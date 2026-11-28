@@ -12,7 +12,8 @@ import {
   type ReportRow,
 } from "./report-document";
 import { reportEntries } from "./report-entry-data";
-import { reportToCsv, reportToHtml } from "./report-formats";
+import type { WorkplaceData } from "@/domain/workplace-rules";
+import { reportChecksToCsv, reportToCsv, reportToHtml } from "./report-formats";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import type { MonthlyNetPaySettings, SavedMonthlyNetPaySettings } from "@/domain/net-pay-profile";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
@@ -995,7 +996,52 @@ describe("PDF und App mit gleicher Bedeutung", () => {
     },
   );
 
-  it("erhält alle Hinweise zu Dienstfolgen und macht den vollständigen PDF-Prüfumfang sichtbar", () => {
+  it.each([
+    ["06:30", 540, 0],
+    ["09:00", 720, 1],
+  ] as const)(
+    "gleicht die betriebliche Ruhezeit bei Folgedienst um %s Uhr ab",
+    (startTime, minutes, expected) => {
+      const workplace: WorkplaceData = {
+        handled: true,
+        exceptions: [],
+        history: [
+          {
+            from: "2026-01-01",
+            rules: {
+              rest: {
+                mode: "rest",
+                source: "agreed",
+                onRequest: false,
+                minutes,
+                duty: "regular",
+                basis: "",
+                compensation: "",
+              },
+            },
+          },
+        ],
+      };
+      const report = build({
+        workplace,
+        profile: { ...profile, industry: "HEALTHCARE", workplaceHistory: workplace.history },
+        entries: [
+          shift("late", "2026-08-03", { startTime: "14:00", endTime: "22:00" }),
+          shift("early", "2026-08-04", { startTime }),
+        ],
+      });
+      expect(report.checkMonths?.[0].counts.workplace).toBe(expected);
+      expect(reportToHtml(report)).toContain(`Betriebsregeln: ${expected}`);
+      const csv = reportChecksToCsv(report);
+      expect(csv.split("\r\n").filter((line) => line.includes('"Betriebsregeln"'))).toHaveLength(
+        expected,
+      );
+      if (!expected) expect(csv).toContain("Ruhezeit");
+      expect(reportToCsv(report)).not.toContain("Betriebsregeln");
+    },
+  );
+
+  it("zeigt dieselben Empfehlungen im Monatsbericht und in der Befund-CSV wie in der App", () => {
     const report = build({
       entries: Array.from({ length: 7 }, (_, i) =>
         shift(`day-${i}`, `2026-08-${String(i + 3).padStart(2, "0")}`),
@@ -1006,8 +1052,16 @@ describe("PDF und App mit gleicher Bedeutung", () => {
         (row) => /^issues\.\d+\.rule$/.test(row.field) && row.value === "PLANNING_7_DAYS",
       ),
     ).toBe(true);
-    expect(reportToHtml(report)).toContain(
-      "Gesetzliche und hinterlegte tarifliche Regeln sowie alle Hinweise &amp; Empfehlungen – auch in der App ausgeblendete.",
-    );
+    const csv = reportChecksToCsv(report);
+    expect(csv).toContain("Hinweise & Empfehlungen");
+    expect(reportToHtml(report)).toContain("Dienstplan-Check");
+    const hidden = build({
+      showPlanning: false,
+      entries: Array.from({ length: 7 }, (_, i) =>
+        shift(`day-${i}`, `2026-08-${String(i + 3).padStart(2, "0")}`),
+      ),
+    });
+    expect(reportChecksToCsv(hidden)).not.toContain("Hinweise & Empfehlungen");
+    expect(reportToHtml(hidden)).toContain("Hinweise &amp; Empfehlungen: 0");
   });
 });

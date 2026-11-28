@@ -96,10 +96,24 @@ export function ReportExportOptions({
           </Text>
         </>
       ) : (
-        <Text maxFontSizeMultiplier={TEXT_MAX_SCALE} style={caption}>
-          Für Excel: eine Zeile pro Dienst, Abwesenheit oder Termin mit Datum, Zeiten, Pause und
-          Zeitgutschrift.
-        </Text>
+        <>
+          <SegmentedControl
+            accessibilityLabel="CSV-Inhalt"
+            value={options.csvContent ?? "entries"}
+            items={[
+              { value: "entries", label: "Dienstliste" },
+              { value: "checks", label: "Dienstplan-Check" },
+            ]}
+            onChange={(value) =>
+              onOptionsChange({ ...options, csvContent: value === "checks" ? "checks" : "entries" })
+            }
+          />
+          <Text maxFontSizeMultiplier={TEXT_MAX_SCALE} style={caption}>
+            {options.csvContent === "checks"
+              ? "Alle sichtbaren Befunde mit Zeitraum, Kategorie und Beschreibung."
+              : "Für Excel: eine Zeile pro Dienst, Abwesenheit oder Termin mit Datum, Zeiten, Pause und Zeitgutschrift."}
+          </Text>
+        </>
       )}
       <Pressable
         accessibilityRole="button"

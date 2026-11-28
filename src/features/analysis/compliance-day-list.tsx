@@ -8,21 +8,15 @@ import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { CardSeparator, SurfaceCard } from "@/ui/design-system";
 import { Text } from "@/ui/text";
 import { isCheckLimited, selectVisibleCompliance } from "./check-visibility";
-import { checkIssueOccurrences, ComplianceIssueContent } from "./compliance-issue-content";
+import { ComplianceIssueContent } from "./compliance-issue-content";
 import { CheckPrerequisitesCard } from "./check-prerequisites-card";
 import { CheckRunnerEgg } from "./check-runner-egg";
-import {
-  checkDisplayProjection,
-  groupCheckDisplayIssues,
-  type CheckDisplayGroup,
-} from "./check-display-groups";
-import { CHECK_NOT_ASSESSABLE, LEGAL_TARIFF_TITLE } from "./check-copy";
+import { checkDisplayProjection } from "./check-display-groups";
+import { CHECK_NOT_ASSESSABLE } from "./check-copy";
 import { weekendAssessmentOpen } from "./weekend-assessment-summary";
-import { planningHintGroups } from "./planning-hint-list";
-import { PLANNING_TITLE } from "./check-presentation";
 import type { MonthlyCheckArea } from "@/navigation/routes";
 
-const severityOrder = { critical: 0, warning: 1, info: 2 };
+import { checkSections } from "@/features/dienstplan-check/check-occurrences";
 
 export function ComplianceDayList({
   compliance,
@@ -46,38 +40,7 @@ export function ComplianceDayList({
   );
   const display = useMemo(() => checkDisplayProjection(visible), [visible]);
   const sections = useMemo(() => {
-    const rowsFor = (groups: readonly CheckDisplayGroup[]) =>
-      groups
-        .flatMap(({ primary, relatedIssues }) =>
-          checkIssueOccurrences({ issue: primary, relatedIssues, shifts, timeZone }),
-        )
-        .sort(
-          (a, b) =>
-            a.period.from.localeCompare(b.period.from) ||
-            a.period.until.localeCompare(b.period.until) ||
-            severityOrder[a.issue.severity] - severityOrder[b.issue.severity] ||
-            a.key.localeCompare(b.key),
-        );
-    return [
-      {
-        title: LEGAL_TARIFF_TITLE,
-        id: "check-inbox-legal",
-        area: "legal",
-        rows: rowsFor(
-          groupCheckDisplayIssues(
-            display.issues.filter((issue) => issue.kind !== "PLANNING"),
-            shifts,
-            timeZone,
-          ),
-        ),
-      },
-      {
-        title: PLANNING_TITLE,
-        id: "check-inbox-planning",
-        area: "planning",
-        rows: rowsFor(planningHintGroups(display.issues, shifts)),
-      },
-    ].filter(({ rows }) => rows.length > 0);
+    return checkSections(display.issues, shifts, timeZone);
   }, [display.issues, shifts, timeZone]);
   const limited =
     isCheckLimited(visible) ||

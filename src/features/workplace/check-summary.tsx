@@ -1,7 +1,8 @@
 import { useContext, useMemo, type ReactNode } from "react";
 import { usePflegeShiftEntries, usePflegeShiftProfile } from "@/application/pflegeshift-provider";
 import { rulesAt, type WorkplaceData } from "@/domain/workplace-rules";
-import { workplaceFindingGroupKey, workplaceFindings } from "@/engine/workplace-check";
+import { workplaceFindings } from "@/engine/workplace-check";
+import { groupWorkplaceFindings } from "./finding-groups";
 import { WorkplaceDataContext } from "./store";
 
 export function useWorkplaceGroups(
@@ -25,16 +26,7 @@ export function useWorkplaceGroups(
     [data, entries, period, zone],
   );
   return useMemo(() => {
-    const byKey = new Map<string, typeof findings>();
-    const legalRest = new Set(restKeys);
-    for (const finding of findings) {
-      if (finding.durationEvidenceKey && legalRest.has(finding.durationEvidenceKey)) continue;
-      const key = workplaceFindingGroupKey(finding);
-      const group = byKey.get(key);
-      if (group) group.push(finding);
-      else byKey.set(key, [finding]);
-    }
-    return [...byKey.entries()];
+    return groupWorkplaceFindings(findings, restKeys);
   }, [findings, restKeys]);
 }
 

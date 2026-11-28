@@ -19,11 +19,7 @@ import {
 } from "@/navigation/check-issue-session";
 import { PlanningHintDetails } from "./planning-hint-details";
 import { planningHintPresentation } from "./planning-hint-presentation";
-import {
-  affectedWeekendWindows,
-  planningWeekendWindowsForIssue,
-  weekendHintTitle,
-} from "./weekend-assessment-summary";
+import { affectedWeekendWindows } from "./weekend-assessment-summary";
 import { TariffCheckDetails, tariffCheckStatus } from "./tariff-check-details";
 import { complianceTimeline, restDuration } from "./compliance-timeline";
 import {
@@ -36,6 +32,7 @@ import { LegalCheckDetails } from "./legal-check-details";
 import { legalCheckPresentation } from "./legal-check-presentation";
 import { tariffCheckPresentation } from "./tariff-check-presentation";
 import { CheckDetailDisclosure } from "./check-detail-disclosure";
+import type { CheckIssueOccurrence } from "@/features/dienstplan-check/check-occurrences";
 import { CheckDutyOverview } from "./check-duty-overview";
 import {
   CheckDetailCard,
@@ -45,6 +42,10 @@ import {
 } from "./check-detail-layout";
 import { checkPeriodLabel } from "./check-period-label";
 import { CheckRestTimeline, formatCheckRestDuration } from "./check-rest-timeline";
+export {
+  checkIssueOccurrences,
+  type CheckIssueOccurrence,
+} from "@/features/dienstplan-check/check-occurrences";
 
 const MONTHS = [
   "Januar",
@@ -275,42 +276,6 @@ function checkIssueContext({ issue, relatedIssues = [], shifts, timeZone }: Chec
       a.id.localeCompare(b.id),
   );
   return { members, grouped, shareDutyOverview, groupLabel, allRelated };
-}
-
-export interface CheckIssueOccurrence {
-  readonly key: string;
-  readonly issue: ComplianceIssue;
-  readonly period: { readonly from: string; readonly until: string };
-  readonly weekend?: PlanningWeekendWindow;
-}
-
-export function checkIssueOccurrences(input: CheckIssueInput): CheckIssueOccurrence[] {
-  const { members } = checkIssueContext(input);
-  return members.flatMap<CheckIssueOccurrence>(({ issue, model }) => {
-    const weekends = planningWeekendWindowsForIssue(issue);
-    if (weekends.length)
-      return weekends.map((weekend) => ({
-        key: `${issue.id}/${weekend.until}`,
-        issue,
-        period: weekend,
-        weekend,
-      }));
-    const { rest, series } = model;
-    const period =
-      issue.tariff?.period ??
-      (rest
-        ? { from: rest.endDate, until: rest.startDate }
-        : series?.from && series.until
-          ? { from: series.from, until: series.until }
-          : { from: issue.date, until: issue.date });
-    return [
-      {
-        key: issue.id,
-        issue,
-        period,
-      },
-    ];
-  });
 }
 
 export function openCheckIssueDetails(input: CheckDetailInput) {
@@ -583,11 +548,10 @@ export function ComplianceIssueContent({
   const { rest, series } = model;
   const compactPlanning = compact && planning;
   const rowTitle =
-    inbox && rest && issue.rule === "ARBZG_5_REST_10H"
+    occurrence?.title ??
+    (inbox && rest && issue.rule === "ARBZG_5_REST_10H"
       ? "Kurze Ruhezeit"
-      : occurrence?.weekend
-        ? weekendHintTitle(occurrence.weekend.freeCount)
-        : (hint?.compactTitle ?? title);
+      : (hint?.compactTitle ?? title));
   const rowPeriod =
     hint?.weekendPeriod ??
     (issue.rule === "PLANNING_7_DAYS" && series?.from && series.until
