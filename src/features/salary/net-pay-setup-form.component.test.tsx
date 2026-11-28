@@ -194,7 +194,7 @@ describe("one continuous net forecast settings page", () => {
     );
   });
 
-  it("saves monthly row amounts and the additional-deductions flag without changing the pension", async () => {
+  it("offers only the two calculated monthly amounts for a regular profile", async () => {
     const { element, onSave } = setup(automatedSettings());
     const screen = await render(element);
     const gross = screen.getByLabelText("Weitere feste monatliche Zulage (€)");
@@ -204,11 +204,12 @@ describe("one continuous net forecast settings page", () => {
     await fireEvent(gross, "blur");
     await fireEvent.changeText(screen.getByLabelText("Weitere monatliche Netto-Abzüge (€)"), "20");
     expect(screen.getByLabelText("Weitere monatliche Netto-Abzüge (€)").props.value).toBe("20,00");
-    await fireEvent.press(screen.getByRole("checkbox", { name: "Weitere Abzüge vor Steuer / SV" }));
+    expect(screen.queryByTestId("net-pay-native-menu:Beschäftigungsart")).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Weitere Abzüge vor Steuer / SV" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Änderungen speichern" }));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
-        specialCases: expect.arrayContaining(["ADDITIONAL_DEDUCTIONS"]),
+        specialCases: [],
         automation: expect.objectContaining({
           additionalRecurringGrossCents: 12550,
           additionalNetDeductionCents: 2000,
@@ -260,13 +261,38 @@ describe("one continuous net forecast settings page", () => {
     );
   });
 
-  it("locks compact insurance, amount and checkbox rows during a save", async () => {
-    const { element } = setup(automatedSettings(), true);
+  it("preserves stored cases on unrelated edits and removes only a deselected case", async () => {
+    const initial = automatedSettings();
+    const { element, onSave } = setup({
+      ...initial,
+      specialCases: ["MIDIJOB", "ADDITIONAL_DEDUCTIONS", "ONE_OFF_PAYMENT"],
+    });
+    const screen = await render(element);
+    expect(screen.queryByRole("checkbox", { name: "Minijob" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Midijob" })).toBeChecked();
+    const deductions = screen.getByRole("checkbox", { name: "Weitere Abzüge vor Steuer / SV" });
+    expect(deductions).toBeChecked();
+    await fireEvent.changeText(screen.getByLabelText("Weitere monatliche Netto-Abzüge (€)"), "10");
+    await fireEvent.press(screen.getByRole("button", { name: "Änderungen speichern" }));
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        specialCases: ["MIDIJOB", "ADDITIONAL_DEDUCTIONS", "ONE_OFF_PAYMENT"],
+      }),
+    );
+    await fireEvent.press(deductions);
+    await fireEvent.press(screen.getByRole("button", { name: "Änderungen speichern" }));
+    expect(onSave).toHaveBeenLastCalledWith(
+      expect.objectContaining({ specialCases: ["MIDIJOB", "ONE_OFF_PAYMENT"] }),
+    );
+  });
+
+  it("locks compact insurance, amount and previously saved checkbox rows during a save", async () => {
+    const { element } = setup(
+      { ...automatedSettings(), specialCases: ["ADDITIONAL_DEDUCTIONS"] },
+      true,
+    );
     const screen = await render(element);
     expect(screen.getByRole("button", { name: /^Krankenversicherung bearbeiten/ })).toBeDisabled();
-    expect(
-      screen.getByTestId("net-pay-native-menu:Beschäftigungsart").props.modifiers,
-    ).toContainEqual(expect.objectContaining({ $type: "disabled", disabled: true }));
     expect(screen.getByLabelText("Weitere feste monatliche Zulage (€)").props.editable).toBe(false);
     expect(screen.getByRole("button", { name: /^Geburtsdatum auswählen:/ })).toBeDisabled();
     expect(screen.getByTestId("net-pay-native-menu:Gültig ab").props.modifiers).toContainEqual(
