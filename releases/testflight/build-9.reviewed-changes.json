@@ -10871,8 +10871,8 @@
     {
       "path": "src/features/salary/net-pay-setup-form.tsx",
       "kind": "modified",
-      "sha256": "b16e96f604db54f623a99505c71ab50b126627b4fe3077289a8ce822a9da439b",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls."
+      "sha256": "d040c8c29bcdf7b190e3484c3e71d8e8abc022b812935c383d89e4b24d049055",
+      "reason": "Net-pay setup offers the two calculated monthly amounts. Previously stored payroll cases can be corrected individually. Supported training is determined by the existing tariff profile. The user accepted the net-pay form on iPhone Preview Build 57 with update 01a22474-ec40-7d95-a399-56b6b3b68230."
     },
     {
       "path": "src/features/salary/net-pay-validity.tsx",

@@ -18,7 +18,6 @@ import { FormSection, FormStatus, HeaderSaveAction } from "@/ui/form-layout";
 import { useProfileLeaveGuard } from "@/features/settings/use-profile-leave-guard";
 import { NetPayValidity } from "./net-pay-validity";
 import { NetPaySettingDate } from "./net-pay-setting-date";
-import { SalaryChoiceMenu } from "./salary-choice-menu";
 import {
   NetPaySettingAmount,
   NetPaySettingCheck,
@@ -49,13 +48,14 @@ const YES_NO = [
   { value: true, label: "Ja" },
   { value: false, label: "Nein" },
 ] as const;
-const EMPLOYMENT_CASES = new Set([
+const LEGACY_PAYROLL_CASES = new Set([
   "MINIJOB",
   "MIDIJOB",
   "MULTIPLE_EMPLOYMENTS",
   "PARTIAL_MONTH",
   "PENSIONER",
   "APPRENTICE",
+  "ADDITIONAL_DEDUCTIONS",
 ]);
 const GUIDE_LAST_STEP = 4;
 
@@ -126,7 +126,9 @@ export function NetPaySetupForm({
     decimalFormValue(initial?.automation?.additionalNetDeductionCents ?? 0),
   );
   const locked = busy || saving;
-  const employmentCases = (form.specialCases ?? []).filter((value) => EMPLOYMENT_CASES.has(value));
+  const storedPayrollCases = NET_PAY_SPECIAL_CASE_OPTIONS.filter(
+    ({ value }) => LEGACY_PAYROLL_CASES.has(value) && initial?.specialCases.includes(value),
+  );
   const [familyHelp, setFamilyHelp] = useState(false);
   const [insuranceHelp, setInsuranceHelp] = useState(false);
   const submitting = useRef(false);
@@ -250,6 +252,7 @@ export function NetPaySetupForm({
       {insuranceHelp ? (
         <NetPayText>
           Voller bezahlter Monat, gesetzliche Versicherungen, geplante Dienste mit mittiger Pause.
+          Weitere Abzüge vor Steuer oder Sozialversicherung kann LUNA noch nicht berechnen.
           Sonderzahlungen erfasst du getrennt in der Gehaltsübersicht. Deine Zusatzversorgung steht
           auf der Gehaltsabrechnung und hängt vom Arbeitgeber ab. Das Bundesland allein reicht zur
           Auswahl nicht aus.
@@ -278,7 +281,6 @@ export function NetPaySetupForm({
         ) : null}
       </ValidityContainer>
     ) : null;
-  const EmploymentSelect = inline ? NetPayWorkflowSelect : SalaryChoiceMenu;
   const content = (
     <View style={{ gap: SPACING.xl }}>
       {guideStep === null ? validity : null}
@@ -685,51 +687,13 @@ export function NetPaySetupForm({
         hidden={guideStep !== null ? guideStep !== GUIDE_LAST_STEP : inline && !expanded}
         grouped={!inline}
         footer={
-          !inline && guideStep === null ? (
-            <NetPayText>Zusatzversorgung oben auswählen.</NetPayText>
-          ) : undefined
+          <NetPayText>
+            Die Schätzung gilt für eine reguläre Beschäftigung oder eine tarifliche Pflegeausbildung
+            im vollen Monat.
+          </NetPayText>
         }
       >
         <View style={{ gap: inline ? SPACING.lg : 0 }}>
-          <EmploymentSelect
-            label={inline ? "Beschäftigungsfall" : "Beschäftigungsart"}
-            compact={!inline}
-            value={
-              employmentCases.length > 1 ? "LEGACY_MULTIPLE" : (employmentCases[0] ?? "STANDARD")
-            }
-            disabled={locked}
-            options={[
-              { value: "STANDARD", label: "Reguläre Beschäftigung" },
-              ...NET_PAY_SPECIAL_CASE_OPTIONS.filter((option) =>
-                EMPLOYMENT_CASES.has(option.value),
-              ),
-              ...(employmentCases.length > 1
-                ? [{ value: "LEGACY_MULTIPLE", label: "Mehrere gespeicherte Sonderfälle" }]
-                : []),
-            ]}
-            onChange={(value) => {
-              if (value === "LEGACY_MULTIPLE") return;
-              change("specialCases", [
-                ...(form.specialCases ?? []).filter((v) => !EMPLOYMENT_CASES.has(v)),
-                ...(value === "STANDARD"
-                  ? []
-                  : [value as NonNullable<NetPayFormValues["specialCases"]>[number]]),
-              ]);
-            }}
-          />
-          {employmentCases.length ? (
-            <View
-              style={{
-                paddingHorizontal: inline ? 0 : SPACING.lg,
-                paddingBottom: inline ? 0 : SPACING.lg,
-              }}
-            >
-              <NetPayText>
-                Abweichende Beschäftigungsfälle benötigen eine eigene Berechnung. Ausbildung wird
-                bei passender Gehaltsbasis unterstützt.
-              </NetPayText>
-            </View>
-          ) : null}
           {form.specialCases?.includes("ONE_OFF_PAYMENT") ? (
             <View
               style={{
@@ -771,27 +735,32 @@ export function NetPaySetupForm({
             }}
             disabled={locked}
           />
-          <NetPaySettingCheck
-            compact={!inline}
-            label={
-              inline
-                ? "Weitere steuer- oder SV-wirksame Abzüge, die hier noch fehlen"
-                : "Weitere Abzüge vor Steuer / SV"
-            }
-            checked={form.specialCases?.includes("ADDITIONAL_DEDUCTIONS") ?? false}
-            disabled={locked}
-            onChange={(checked) =>
-              change("specialCases", [
-                ...(form.specialCases ?? []).filter((v) => v !== "ADDITIONAL_DEDUCTIONS"),
-                ...(checked ? ["ADDITIONAL_DEDUCTIONS" as const] : []),
-              ])
-            }
-          />
-          {inline ? (
-            <NetPayText>
-              Zusatzversorgung oben auswählen. Reine Abzüge vom ausgezahlten Netto gehören ins
-              Euro-Feld.
-            </NetPayText>
+          {storedPayrollCases.length > 0 ? (
+            <>
+              <View style={{ padding: inline ? 0 : SPACING.lg }}>
+                <NetPayText>
+                  Entferne den Haken, wenn eine gespeicherte Angabe nicht mehr zutrifft.
+                </NetPayText>
+              </View>
+              {storedPayrollCases.map(({ value, label }) => (
+                <NetPaySettingCheck
+                  key={value}
+                  compact={!inline}
+                  label={
+                    value === "ADDITIONAL_DEDUCTIONS" ? "Weitere Abzüge vor Steuer / SV" : label
+                  }
+                  checked={form.specialCases?.includes(value) ?? false}
+                  disabled={locked}
+                  onChange={(checked) => {
+                    const cases = form.specialCases ?? [];
+                    change(
+                      "specialCases",
+                      checked ? [...cases, value] : cases.filter((item) => item !== value),
+                    );
+                  }}
+                />
+              ))}
+            </>
           ) : null}
         </View>
       </NetPaySettingsSection>
