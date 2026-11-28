@@ -2,8 +2,9 @@ import { Platform, Share } from "react-native";
 import { File, Paths } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
 import { DEFAULT_REPORT_OPTIONS, type ReportDocument, type ReportOptions } from "./report-document";
-import { reportToCsv } from "./report-formats";
-import { REPORT_PRINT_PAGE, reportToIosHtml } from "./report-print-layout";
+import { reportChecksToCsv, reportToCsv } from "./report-formats";
+import { STANDARD_PDF_FINDING_LIMIT } from "./report-pdf";
+import { REPORT_PRINT_PAGE, prepareIosReport } from "./report-print-layout";
 import { ReportExportError } from "./report-export-error";
 import type { ReportFormat } from "./share-report";
 
@@ -19,22 +20,37 @@ export async function shareReport(
   try {
     file = new File(
       Paths.cache,
-      `LUNA-Shift-Bericht-${report.period}-${randomUUID()}.${format.toLowerCase()}`,
+      `LUNA-Shift-${format === "CSV" && options.csvContent === "checks" ? "Dienstplan-Check" : "Bericht"}-${report.period}-${randomUUID()}.${format.toLowerCase()}`,
     );
     if (format === "CSV") {
       file.create();
-      file.write(reportToCsv(report));
+      file.write(options.csvContent === "checks" ? reportChecksToCsv(report) : reportToCsv(report));
     } else {
       // Load on demand so an older native build can still open reports and export CSV.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { printToFileAsync } = require("expo-print") as typeof import("expo-print");
       const limit = options.layout === "compact" ? 1 : 3;
-      // One bounded fitting retry covers small differences between iOS WebKit versions.
-      for (const fit of [1, 0.94]) {
+      const findingCount =
+        options.layout === "standard" && report.period.length === 7
+          ? (report.checkMonths?.[0]?.findings.length ?? 0)
+          : 0;
+      const attempts = [
+        { fit: 1, findingLimit: STANDARD_PDF_FINDING_LIMIT },
+        { fit: 0.94, findingLimit: STANDARD_PDF_FINDING_LIMIT },
+        ...(findingCount > 3 ? [{ fit: 0.94, findingLimit: 3 }] : []),
+      ];
+      for (const [index, attempt] of attempts.entries()) {
+        const { html, pageCount } = prepareIosReport(
+          report,
+          options,
+          attempt.fit,
+          attempt.findingLimit,
+        );
+        const pageLimit = findingCount ? Math.min(pageCount, limit) : limit;
         let result;
         try {
           result = await printToFileAsync({
-            html: reportToIosHtml(report, options, fit),
+            html,
             width: REPORT_PRINT_PAGE.width,
             height: REPORT_PRINT_PAGE.height,
             margins: {
@@ -54,10 +70,14 @@ export async function shareReport(
           throw new ReportExportError(
             "iOS hat keine gültige PDF-Datei erstellt. Bitte versuche den Export erneut.",
           );
-        if (result.numberOfPages > limit) {
+        if (result.numberOfPages > pageLimit) {
           if (printed.exists) printed.delete();
           printed = null;
-          if (fit === 1) continue;
+          if (index + 1 < attempts.length) continue;
+          if (pageLimit < limit)
+            throw new ReportExportError(
+              "Der Dienstplan-Check passt nicht auf die vorgesehene PDF-Seite. Bitte wähle Kompakt oder CSV.",
+            );
           throw new ReportExportError(
             `iOS hat ${result.numberOfPages} PDF-Seiten erstellt. Für ${options.layout === "compact" ? "Kompakt ist eine Seite" : "Standard sind höchstens drei Seiten"} vorgesehen. Bitte wähle ${options.layout === "compact" ? "Standard oder CSV" : "CSV"}.`,
           );

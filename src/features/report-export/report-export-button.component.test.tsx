@@ -24,6 +24,12 @@ let mockCalculationProfile: { timeZone: string; manualMonthlyGrossCents: number 
 let mockReady = true;
 let mockYouth: boolean | null = false;
 let mockSchedule: (() => void) | null = null;
+jest.mock("@/features/workplace/store", () => ({
+  readWorkplaceData: async () => ({ handled: false, history: [], exceptions: [] }),
+}));
+jest.mock("@/infrastructure/database/training-repository", () => ({
+  loadTrainingSnapshot: async () => ({ profiles: [], shifts: [] }),
+}));
 jest.mock("expo-sqlite", () => ({ useSQLiteContext: () => ({}) }));
 jest.mock("@/infrastructure/database/net-pay-profile-repository", () => ({
   loadNetPayProfileTimeline: () => mockLoadNetTimeline(),
@@ -118,6 +124,7 @@ describe("Exportbedienung", () => {
     expect(action.props.accessibilityState.disabled).toBe(false);
     await fireEvent.press(action);
     await fireEvent.press(screen.getByRole("radio", { name: "CSV" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Dienstplan-Check" }));
     await fireEvent.press(screen.getByRole("button", { name: "CSV erstellen und teilen" }));
     await act(async () => {
       mockSchedule?.();
@@ -125,7 +132,7 @@ describe("Exportbedienung", () => {
     expect(mockShare).toHaveBeenCalledWith(
       expect.objectContaining({ period: "2026-08" }),
       "CSV",
-      expect.any(Object),
+      expect.objectContaining({ csvContent: "checks" }),
     );
   });
   it.each(["2026-08", "2026"])(

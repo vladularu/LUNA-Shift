@@ -1,8 +1,9 @@
+import type { ReportCheckMonth } from "./report-checks";
 import type { MonthlyWorkingTimeTarget } from "@/domain/working-time-target";
 import { SHIFT_TYPE_LABELS, type ShiftType } from "@/domain/types";
 
 export const REPORT_CHECK_SCOPE =
-  "Gesetzliche und hinterlegte tarifliche Regeln sowie alle Hinweise & Empfehlungen – auch in der App ausgeblendete.";
+  "Der Bericht verwendet die Einstellungen deines Dienstplan-Checks.";
 
 export interface ReportRow {
   readonly section: string;
@@ -14,6 +15,7 @@ export interface ReportRow {
   readonly unit: string;
 }
 export interface ReportDocument {
+  readonly checkMonths?: readonly ReportCheckMonth[];
   readonly workingTimeTargets?: readonly MonthlyWorkingTimeTarget[];
   readonly period: string;
   readonly createdAt: string;
@@ -37,6 +39,7 @@ export interface ReportEntry {
 }
 
 export interface ReportOptions {
+  readonly csvContent?: "entries" | "checks";
   readonly layout: "standard" | "compact";
   readonly includeSalary: boolean;
 }

@@ -9257,8 +9257,8 @@
     {
       "path": "src/features/analysis/compliance-day-list.tsx",
       "kind": "modified",
-      "sha256": "591b5d99b93af81c7554241115fc61fb0418f74e9cf3b88e4439e7abaffa2763",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Zeigt im leeren Ergebnis den Dino und bietet beim Einstieg über einen Prüfbereich die passenden Hinweiskarten an. Die Gesamtansicht behält die vollständige Liste."
+      "sha256": "392929b4f3ae544be01376dccb326d0e07cee129ac85ff5f4ccb641251525511",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Zeigt im leeren Ergebnis den Dino und bietet beim Einstieg über einen Prüfbereich die passenden Hinweiskarten an. Die Gesamtansicht behält die vollständige Liste. Dienstplan-Check im Preview-Export: Verwendet die gemeinsame Liste der gesetzlichen, tariflichen und freiwilligen Prüfpunkte."
     },
     {
       "path": "src/features/analysis/compliance-details-screen.tsx",
@@ -9275,8 +9275,8 @@
     {
       "path": "src/features/analysis/compliance-issue-content.tsx",
       "kind": "modified",
-      "sha256": "546cee2bec5b4ee62bdde1dbfb34a255d3a27d3c23c555b04411ed79be98c48b",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte."
+      "sha256": "709c485ae5b903cf491c59fb28e5618e56df5d5720adb743580d6eacfeb8e280",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Dienstplan-Check im Preview-Export: Verwendet den gemeinsamen Befundtitel und die gemeinsamen Zeiträume in der Detailansicht."
     },
     {
       "path": "src/features/analysis/compliance-issue-legacy.ts",
@@ -9455,8 +9455,8 @@
     {
       "path": "src/features/analysis/planning-hint-list.tsx",
       "kind": "added",
-      "sha256": "b26834287ac9cab3c601fd055621129e3b5a41b79b489b7123fc9c68123fb59c",
-      "reason": "Compact-list implementation: Render individually tappable planning rows in a neutral existing LUNA card; consolidate only validated observations of the same night phase."
+      "sha256": "8c97cdf4adb4682aaf4003dbd0b5e852299110c57898b6760efb0c21d4905608",
+      "reason": "Compact-list implementation: Render individually tappable planning rows in a neutral existing LUNA card; consolidate only validated observations of the same night phase. Dienstplan-Check im Preview-Export: Bezieht die bisherige Gruppierung der Planungshinweise aus dem gemeinsamen Modul."
     },
     {
       "path": "src/features/analysis/planning-hint-presentation.ts",
@@ -9605,8 +9605,8 @@
     {
       "path": "src/features/analysis/weekend-assessment-summary.tsx",
       "kind": "added",
-      "sha256": "3970314b8ef50703ae2cfe62a5b387bdc2147a9a5ad7b496864a3dc2914013ca",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen."
+      "sha256": "74f1d8944addc59a9d45e1c9fe4e581377533efb5797406cb93b9e4f20e166b8",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Dienstplan-Check im Preview-Export: Teilt die Auswahl betroffener Wochenenden und die Bewertung unvollständiger Zeiträume mit dem Bericht."
     },
     {
       "path": "src/features/analysis/worktime-details-screen.tsx",
@@ -9983,14 +9983,14 @@
     {
       "path": "src/features/report-export/report-data.ts",
       "kind": "modified",
-      "sha256": "7b972d96f260c4d340d8c71bcf9cb548f222701d6bb16a7cbf1bfb4abed2e411",
-      "reason": "Align the exported check record title with Dienstfolgen & Erholung. Preserve source values and export coverage. iPhone visual acceptance pending.  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete."
+      "sha256": "32e0e49d0ce8378c955eb3a7d6d237fa212888439930776a170b367213730223",
+      "reason": "Align the exported check record title with Dienstfolgen & Erholung. Preserve source values and export coverage. iPhone visual acceptance pending.  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Dienstplan-Check im Preview-Export: Übernimmt die Sichtbarkeit, Ausbildungsdaten der Jahresprüfung und betriebliche Befunde in die Berichtsdaten."
     },
     {
       "path": "src/features/report-export/report-document.ts",
       "kind": "modified",
-      "sha256": "f7ef95d349310ae5692d361983fc11f0f4aa4bc1902d1404f5ffc53a12ef4f70",
-      "reason": "Use Dienstfolgen & Erholung in human-readable export labels and scope text. Preserve internal keys and complete export coverage. iPhone visual acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-requested local check correction: Use readable German labels for the newly exported weekend facts; do not change exported values or pay calculations. Preserve all other accepted Preview sources; no device acceptance or release is asserted. Weekend implementation: Label new weekend evidence readably in exports while preserving salary and time calculations. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. VKA-Preview § 21: Gibt den VKA-Aufschlag im TypeScript-Berichtsexport aus. Preview Build 57: Names continued pay consistently in exports across agreements."
+      "sha256": "bfdda80eb789830fcf24c07adf5547285128a2932d25417b39161d8cb6af2d2c",
+      "reason": "Use Dienstfolgen & Erholung in human-readable export labels and scope text. Preserve internal keys and complete export coverage. iPhone visual acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-requested local check correction: Use readable German labels for the newly exported weekend facts; do not change exported values or pay calculations. Preserve all other accepted Preview sources; no device acceptance or release is asserted. Weekend implementation: Label new weekend evidence readably in exports while preserving salary and time calculations. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. VKA-Preview § 21: Gibt den VKA-Aufschlag im TypeScript-Berichtsexport aus. Preview Build 57: Names continued pay consistently in exports across agreements. Dienstplan-Check im Preview-Export: Ergänzt die Berichtsdaten und die Auswahl für den Dienstplan-Check als CSV."
     },
     {
       "path": "src/features/report-export/report-export-action.tsx",
@@ -10001,14 +10001,14 @@
     {
       "path": "src/features/report-export/report-export-button.tsx",
       "kind": "modified",
-      "sha256": "935031884a6b71d6306b8f972e020802a6a756f1c59865304c2d06bd6bc114d5",
-      "reason": "  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. User-reported November 2026 PDF/UI discrepancy: load the existing saved salary payout preferences for monthly PDF reports with salary as well as annual reports. This fixes the missing payout-month input (including deferred premiums/overtime); no calculation formulas, JSX, PDF layout, CSV, native code or data are changed. Local same-TypeScript comparison reproduces the displayed payout gross 9263.88 and net 5499.62. Preview release and device PDF acceptance pending; TestFlight untouched."
+      "sha256": "3c6788d5ab6f5b21544b0b1e9d512a8bd20ccd16fbc6f0daab0c5799ad70f88b",
+      "reason": "Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. User-reported November 2026 PDF/UI discrepancy: load the existing saved salary payout preferences for monthly PDF reports with salary as well as annual reports. This fixes the missing payout-month input (including deferred premiums/overtime); no calculation formulas, JSX, PDF layout, CSV, native code or data are changed. Local same-TypeScript comparison reproduces the displayed payout gross 9263.88 and net 5499.62. Preview release and device PDF acceptance pending; TestFlight untouched. Dienstplan-Check im Preview-Export: Lädt die benötigten Berichtsdaten und verwendet die gewählte Sichtbarkeit der Empfehlungen."
     },
     {
       "path": "src/features/report-export/report-pdf.ts",
       "kind": "modified",
-      "sha256": "4236232353f03cc2cd6e15fb67dd0a2de732803251d10a087ba8e5f0a1fe10e8",
-      "reason": "User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete."
+      "sha256": "1ff1a74763411da7dc5c111013a64b82e7ad42975bd42818317e73327a0bb099",
+      "reason": "User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Dienstplan-Check im Preview-Export: Zeigt Prüfstatus, Kategorien, Monatsbezug und Umfang des sichtbaren Ausschnitts im PDF. Zeigt im Standard-Monatsbericht mehr datierte Befunde mit Kategorie und berücksichtigt Betriebsregeln auch bei gekürzter Liste."
     },
     {
       "path": "src/features/report-export/report-view-data.ts",
@@ -10415,8 +10415,8 @@
     {
       "path": "src/features/workplace/check-summary.tsx",
       "kind": "added",
-      "sha256": "ba276869cc84d456ba4e8a3043ed8934e0f9830275d77c8b128d5464edd17777",
-      "reason": "iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Jahresansicht in iOS Preview 56: Gibt der Jahresprüfung die bereits berechneten Gruppen für die Zuordnung der betrieblichen Hinweise zu Monatszeilen."
+      "sha256": "f5ff452445dbc767ecf13073777fe956e24a9dc98852f87f9ad45845152033df",
+      "reason": "iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Jahresansicht in iOS Preview 56: Gibt der Jahresprüfung die bereits berechneten Gruppen für die Zuordnung der betrieblichen Hinweise zu Monatszeilen. Dienstplan-Check im Preview-Export: Nutzt die auch vom Export verwendete Gruppierung für Betriebshinweise."
     },
     {
       "path": "src/features/workplace/finding-details.tsx",
@@ -11077,6 +11077,48 @@
       "kind": "modified",
       "sha256": "38e3e8fd1bf84174e3c8091268f5861113fae912363f3dc939116fc6531f50c3",
       "reason": "U/K-Preview: Ergänzt eindeutig zugeordnete und filterbare Tagesbeträge für Urlaub und Krankheit."
+    },
+    {
+      "path": "src/features/report-export/report-checks.ts",
+      "kind": "added",
+      "sha256": "d543462d0f4068029ed83b0ae89f85d6282efa05784419729f15faa8b740f658",
+      "reason": "Dienstplan-Check im Preview-Export: Erstellt Monats- und Jahreszahlen sowie datierte Befunde einschließlich betrieblicher Regeln."
+    },
+    {
+      "path": "src/features/report-export/report-export-options.tsx",
+      "kind": "modified",
+      "sha256": "30ad21772305cc598addeda6771dd21d0b760581cf277e346826a08677f9a8f4",
+      "reason": "Dienstplan-Check im Preview-Export: Bietet die separate Befund-CSV neben der bestehenden Dienstliste an."
+    },
+    {
+      "path": "src/features/report-export/report-formats.ts",
+      "kind": "modified",
+      "sha256": "35ae5efddf6817f2d1ed25beb953d46c82a747ae701cfd20bf016773a36ecff4",
+      "reason": "Dienstplan-Check im Preview-Export: Schreibt den sichtbaren Dienstplan-Check als eigene CSV mit Zeitraum und Kategorie."
+    },
+    {
+      "path": "src/features/report-export/share-report.native.ts",
+      "kind": "modified",
+      "sha256": "d0e2183d49f5414898235e56ebd728a629fcf28f8a9ba15fb4e391803c5975b5",
+      "reason": "Dienstplan-Check im Preview-Export: Teilt die ausgewählte CSV mit zutreffendem Dateinamen auf dem iPhone. Wiederholt den iOS-Druck bei einer Extraseite mit einer kürzeren Befundliste."
+    },
+    {
+      "path": "src/features/dienstplan-check/check-occurrences.ts",
+      "kind": "added",
+      "sha256": "1ce3588aa192dcbb6ee4cba12f14d2702611054a558bf35c1f06cfc0c1d34a5e",
+      "reason": "Dienstplan-Check im Preview-Export: Bündelt sichtbare Prüfpunkte, Wochenendfenster, Titel und Zeiträume für App und Export."
+    },
+    {
+      "path": "src/features/workplace/finding-groups.ts",
+      "kind": "added",
+      "sha256": "7ba91657e07f5d7447b982b643e6cdcd1d1d2d5fa48de191a1723b441ae100a8",
+      "reason": "Dienstplan-Check im Preview-Export: Teilt die Gruppierung betrieblicher Befunde und den Ruhezeitabgleich mit dem Export."
+    },
+    {
+      "path": "src/features/report-export/report-print-layout.ts",
+      "kind": "modified",
+      "sha256": "49d0e88784d888784e003f740d1bda9161759ad5bed3286f2c2f02bbe0f09815",
+      "reason": "Gibt die geplante Seitenzahl zusammen mit dem iOS-Drucklayout zurück."
     }
   ]
 }

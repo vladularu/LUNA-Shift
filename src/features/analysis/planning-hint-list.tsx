@@ -1,36 +1,13 @@
 import { View } from "react-native";
-import type { ComplianceIssue, ShiftEntry } from "@/domain/types";
+import type { ShiftEntry } from "@/domain/types";
 import { usePalette } from "@/theme/palette";
 import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { Text } from "@/ui/text";
-import { groupCheckDisplayIssues, type CheckDisplayGroup } from "./check-display-groups";
+import type { CheckDisplayGroup } from "./check-display-groups";
 import { ComplianceIssueContent, checkDate } from "./compliance-issue-content";
 import { PLANNING_TITLE } from "./check-presentation";
-
-const nightRule = (issue: ComplianceIssue) =>
-  issue.rule === "PLANNING_NIGHT_SERIES" || issue.rule === "PLANNING_NIGHT_RECOVERY";
-const priority = (issue: ComplianceIssue) =>
-  issue.rule === "PLANNING_7_DAYS" ? 0 : nightRule(issue) ? 1 : 2;
-
-/** Work is always a distinct point; only validated observations of one night phase may share a row. */
-export function planningHintGroups(
-  issues: readonly ComplianceIssue[],
-  shifts: readonly ShiftEntry[],
-): readonly CheckDisplayGroup[] {
-  const planning = issues.filter((issue) => issue.kind === "PLANNING");
-  return [
-    ...planning
-      .filter((issue) => !nightRule(issue))
-      .map((primary) => ({ id: primary.id, date: primary.date, primary, relatedIssues: [] })),
-    ...groupCheckDisplayIssues(planning.filter(nightRule), shifts),
-  ].sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) ||
-      priority(a.primary) - priority(b.primary) ||
-      a.id.localeCompare(b.id),
-  );
-}
+export { planningHintGroups } from "@/features/dienstplan-check/check-occurrences";
 
 export function PlanningHintList({
   groups,

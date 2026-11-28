@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { Pressable, View, useWindowDimensions } from "react-native";
-import { validComplianceIssueFacts } from "@/domain/compliance-issue-facts";
-import type { ComplianceIssue } from "@/domain/types";
+import type { PlanningWeekendAssessment } from "@/domain/planning-weekend-policy";
 import {
-  PLANNING_WEEKEND_POLICY,
-  type PlanningWeekendAssessment,
-} from "@/domain/planning-weekend-policy";
+  affectedWeekendWindows,
+  weekendAssessmentOpen,
+} from "@/features/dienstplan-check/check-occurrences";
 import { usePalette } from "@/theme/palette";
 import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
@@ -13,6 +12,12 @@ import { Text } from "@/ui/text";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { selectionFeedback } from "@/ui/haptics";
 import { CheckDetailDisclosure } from "./check-detail-disclosure";
+export {
+  affectedWeekendWindows,
+  planningWeekendWindowsForIssue,
+  weekendAssessmentOpen,
+  weekendHintTitle,
+} from "@/features/dienstplan-check/check-occurrences";
 
 const date = (value: string) => value.split("-").reverse().join(".");
 const statuses = { FREE: "Vollständig frei", OCCUPIED: "Belegt", UNKNOWN: "Offen" } as const;
@@ -26,37 +31,6 @@ const reasons = {
   EMPLOYMENT_CONTEXT_CHANGED:
     "Arbeitsprofil oder Geltungsbereich wechselt im betrachteten Zeitraum.",
 } as const;
-
-export function weekendAssessmentOpen(assessment?: PlanningWeekendAssessment): boolean {
-  if (!assessment) return false;
-  const covered = assessment.windows.some((window) => window.workplaceRuleApplies);
-  if (!covered && assessment.unknownCount > 0) return true;
-  return assessment.windows.some(
-    (window) =>
-      !window.workplaceRuleApplies && (!window.assessmentComplete || window.unknownCount > 0),
-  );
-}
-
-export function affectedWeekendWindows(assessment?: PlanningWeekendAssessment) {
-  return (assessment?.windows ?? []).filter(
-    (window) =>
-      !window.workplaceRuleApplies &&
-      window.assessmentComplete &&
-      window.unknownCount === 0 &&
-      window.freeCount < PLANNING_WEEKEND_POLICY.minimumFreeWeekends,
-  );
-}
-
-export function planningWeekendWindowsForIssue(issue: ComplianceIssue) {
-  if (issue.kind !== "PLANNING" || issue.rule !== "PLANNING_WEEKEND_RECOVERY") return [];
-  const facts = validComplianceIssueFacts(issue.facts, issue.rule);
-  return facts?.rule === "PLANNING_WEEKEND_RECOVERY"
-    ? affectedWeekendWindows(facts.assessment)
-    : [];
-}
-
-export const weekendHintTitle = (freeCount: number) =>
-  freeCount === 1 ? "1 freies Wochenende in 4 Wochen" : "Kein freies Wochenende in 4 Wochen";
 
 export function WeekendAssessmentWindows({
   assessment,
