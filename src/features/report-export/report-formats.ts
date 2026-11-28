@@ -111,5 +111,27 @@ export function reportToCsv(report: ReportDocument): string {
       "",
     ]);
   }
+  return encodeCsv(lines);
+}
+
+function encodeCsv(lines: readonly (readonly string[])[]) {
   return "\uFEFF" + lines.map((line) => line.map(csvCell).join(";")).join("\r\n") + "\r\n";
+}
+
+export function reportChecksToCsv(report: ReportDocument): string {
+  const lines = [["Monat", "Von", "Bis", "Kategorie", "Befund", "Beschreibung"]];
+  for (const { month, status, findings } of report.checkMonths ?? []) {
+    for (const item of findings)
+      lines.push([month, item.from, item.until, item.category, item.title, item.description]);
+    if (status || findings.length === 0)
+      lines.push([
+        month,
+        "",
+        "",
+        "Prüfstatus",
+        status || "Keine Auffälligkeiten in den unterstützten Prüfungen.",
+        "",
+      ]);
+  }
+  return encodeCsv(lines);
 }

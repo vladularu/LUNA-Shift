@@ -45,7 +45,18 @@ import { annualSalaryGrossCents } from "@/domain/annual-salary-payment";
 import { annualSalaryForecast } from "@/features/salary/annual-salary-forecast";
 import { salaryPaymentInputSteps } from "@/features/salary/salary-payment-input";
 
+import {
+  trainingComplianceForState,
+  type TrainingComplianceData,
+} from "@/features/analysis/training-compliance";
+import type { AnnualMonthReport } from "@/features/analysis/annual-report";
+import { reportCheckMonth, type ReportCheckMonth } from "./report-checks";
+import type { WorkplaceData } from "@/domain/workplace-rules";
+
 export interface ReportInput {
+  readonly training?: TrainingComplianceData;
+  readonly showPlanning?: boolean;
+  readonly workplace?: WorkplaceData;
   readonly period: string;
   readonly entries: readonly CalendarEntry[];
   readonly profile: UserProfile & WorkingTimeTargetProfile;
@@ -102,6 +113,10 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
     collectAnnualSalaryPayments(input.netPayTimeline ?? []),
   ).payments;
   const rows: ReportRow[] = [];
+  const checkMonths: ReportCheckMonth[] = [];
+  const annualCheckMonths = new Map<string, AnnualMonthReport>();
+  const shifts = input.entries.filter((entry) => entry.kind === "SHIFT");
+  const showPlanning = input.showPlanning ?? true;
   const workingTimeTargets: MonthlyWorkingTimeTarget[] = [];
   const readableEntries: NonNullable<ReportDocument["entries"]>[number][] = [];
   const annualNetMonths: AnnualNetPayMonth[] = [];
@@ -157,7 +172,10 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
       input.workPatternSettings,
       input.referenceDate,
       input.ruleResolver,
-      { youthProtection: input.youthProtection },
+      {
+        youthProtection: input.youthProtection,
+        ...(input.training ? { training: { data: input.training, shifts } } : {}),
+      },
     );
     let step = steps.next();
     while (!step.done) {
@@ -165,10 +183,11 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
       step = steps.next();
     }
     const annual = withAnnualSalaryPayments(
-      selectAnnualCheckDisplay(step.value, true),
+      selectAnnualCheckDisplay(step.value, showPlanning),
       input.netPayTimeline ?? [],
       annualPayments,
     );
+    for (const row of annual.months) annualCheckMonths.set(row.month, row);
     add("Jahresauswertung", input.period, "Jahresübersicht", {
       ...annual,
       premiumAmount: annual.availablePayMonthCount === 0 ? null : annual.premiumAmount,
@@ -348,6 +367,7 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
     add("Tarifbestätigung", month, "Zulagen", decision ?? null);
     yield;
     const selected = calculation.complianceShifts;
+    let checkResult = null;
     if (!selected.ok) {
       add("Auswertung", month, "Arbeitszeitprüfung", {
         status: "Nicht verfügbar",
@@ -377,7 +397,20 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
           yield;
           step = steps.next();
         }
-        const compliance = selectVisibleCompliance(step.value, true);
+        const assessed =
+          annual && input.training
+            ? trainingComplianceForState({
+                month,
+                adult: step.value,
+                training: input.training,
+                shifts,
+                profile: input.profile,
+                ruleResolver: input.ruleResolver,
+              })
+            : step.value;
+        if (!assessed) throw new Error("Ausbildungsdaten werden geladen.");
+        const compliance = selectVisibleCompliance(assessed, showPlanning);
+        checkResult = compliance;
         add("Auswertung", month, "Arbeitszeitrecht und Hinweise & Empfehlungen", {
           ...compliance,
           prerequisiteCount: compliance.prerequisiteCount ?? 0,
@@ -390,6 +423,17 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
         });
       }
     }
+    checkMonths.push(
+      reportCheckMonth(
+        month,
+        checkResult,
+        shifts,
+        input.profile.timeZone,
+        input.workplace,
+        annualCheckMonths.get(month),
+        showPlanning,
+      ),
+    );
     yield;
     const entries = input.entries
       .filter((entry) => entry.deletedAt === null && entry.date.startsWith(`${month}-`))
@@ -425,6 +469,7 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
     createdAt: input.createdAt,
     rows,
     entries: readableEntries,
+    checkMonths,
     ...(workingTimeTargets.length ? { workingTimeTargets } : {}),
   };
 }

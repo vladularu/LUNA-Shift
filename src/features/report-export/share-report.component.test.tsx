@@ -189,6 +189,60 @@ describe("lokaler Berichtsexport", () => {
     expect(Share.share).toHaveBeenCalledTimes(1);
     expect(mockFiles.size).toBe(0);
   });
+  const reportWithChecks: ReportDocument = {
+    ...report,
+    checkMonths: [
+      {
+        month: report.period,
+        status: "",
+        counts: { legal: 2, planning: 0, workplace: 3 },
+        findings: ["Tarif A", "Tarif B", "Betrieb A", "Betrieb B", "Betrieb C"].map(
+          (title, index) => ({
+            area: index < 2 ? "legal" : "workplace",
+            category: index < 2 ? "Tarifliche Prüfung" : "Betriebsregeln",
+            from: "2026-08-03",
+            until: "2026-08-03",
+            title,
+            description: "",
+          }),
+        ),
+      },
+    ],
+  };
+
+  it("druckt alle fünf Befunde einschließlich der Betriebsregeln auf der vorgesehenen Seite", async () => {
+    await shareReport(reportWithChecks, "PDF");
+    expect(mockPrint).toHaveBeenCalledTimes(1);
+    const html = mockPrint.mock.calls[0][0].html;
+    expect(html.match(/class="check-finding"/g)).toHaveLength(5);
+    expect(html).toContain("Betriebsregeln · Betrieb C");
+    expect(html).not.toContain("von 5 Hinweisen angezeigt");
+  });
+
+  it("kürzt die Liste bei einer unbeabsichtigten Extraseite und zeigt weiterhin Betriebsregeln", async () => {
+    mockPrint.mockImplementation(async () => {
+      mockFiles.set("file:///cache/printed.pdf", "PDF");
+      return { uri: "file:///cache/printed.pdf", numberOfPages: 2 };
+    });
+    mockPrint
+      .mockImplementationOnce(async () => {
+        mockFiles.set("file:///cache/oversized.pdf", "PDF");
+        return { uri: "file:///cache/oversized.pdf", numberOfPages: 3 };
+      })
+      .mockImplementationOnce(async () => {
+        mockFiles.set("file:///cache/oversized.pdf", "PDF");
+        return { uri: "file:///cache/oversized.pdf", numberOfPages: 3 };
+      });
+    await shareReport(reportWithChecks, "PDF");
+    expect(mockPrint).toHaveBeenCalledTimes(3);
+    const html = mockPrint.mock.calls[2][0].html;
+    expect(html.match(/class="check-finding"/g)).toHaveLength(3);
+    expect(html).toContain("Betriebsregeln · Betrieb A");
+    expect(html).toContain("3 von 5 Hinweisen angezeigt");
+    expect(Share.share).toHaveBeenCalledTimes(1);
+    expect(mockFiles.size).toBe(0);
+  });
+
   it("blockiert Plattformen außerhalb des freigegebenen iPhone-Scopes", async () => {
     jest.replaceProperty(Platform, "OS", "android");
     await expect(shareReport(report, "CSV")).rejects.toThrow("iPhone");
