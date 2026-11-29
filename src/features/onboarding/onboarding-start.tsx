@@ -24,7 +24,8 @@ import {
 import { userFacingErrorMessage } from "@/domain/errors";
 import { useOnboardingPalette } from "@/theme/onboarding";
 import { MOTION } from "@/theme/motion";
-import { MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
+import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import { Text } from "@/ui/text";
 import { FieldError } from "./onboarding-controls";
 import { GoogleMark, SyncIllustration } from "./onboarding-start-art";
@@ -217,7 +218,7 @@ export function OnboardingStart({
                         ? AppleAuthenticationButtonStyle.WHITE
                         : AppleAuthenticationButtonStyle.BLACK
                     }
-                    cornerRadius={RADII.control}
+                    cornerRadius={buttonHeight / 2}
                     style={{ width: "100%", height: buttonHeight }}
                     accessibilityState={{ disabled: authDisabled }}
                     onPress={() => {
@@ -226,25 +227,15 @@ export function OnboardingStart({
                   />
                 </View>
               )}
-              <Pressable
-                accessibilityRole="button"
+              <GlassActionButton
+                label="Mit Google fortfahren"
+                icon={<GoogleMark />}
+                backgroundColor={p.rose}
+                foregroundColor={p.text}
+                minHeight={buttonHeight}
                 disabled={authDisabled}
                 onPress={() => void start("google")}
-                style={[
-                  styles.provider,
-                  {
-                    minHeight: buttonHeight,
-                    backgroundColor: p.rose,
-                    borderColor: p.control,
-                    opacity: authDisabled ? 0.5 : 1,
-                  },
-                ]}
-              >
-                <GoogleMark />
-                <Text style={[s.buttonText, styles.shrink, { color: p.text }]}>
-                  Mit Google fortfahren
-                </Text>
-              </Pressable>
+              />
               <View style={styles.or}>
                 {divider}
                 <Text style={[s.caption, { color: p.muted }]}>oder</Text>
@@ -287,16 +278,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.xl,
     gap: SPACING.md,
   },
-  provider: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: SPACING.md,
-    paddingHorizontal: SPACING.lg,
-    borderWidth: 1,
-    borderRadius: RADII.control,
-  },
-  shrink: { flexShrink: 1 },
   or: { flexDirection: "row", alignItems: "center", gap: SPACING.md },
   divider: { flex: 1, height: StyleSheet.hairlineWidth },
   guest: {

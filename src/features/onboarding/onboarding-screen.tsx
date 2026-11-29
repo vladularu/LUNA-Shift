@@ -7,7 +7,6 @@ import { router } from "expo-router";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
-  ActivityIndicator,
   Animated,
   KeyboardAvoidingView,
   Platform,
@@ -31,6 +30,7 @@ import {
   parseManualMonthlyGrossCents,
 } from "@/features/settings/settings-form-values";
 import { focusInvalidField, weeklyHoursFieldError } from "@/ui/form-validation";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import {
   BlueprintIcon,
   type BlueprintIconName,
@@ -420,6 +420,24 @@ export function OnboardingScreen({
       ? "Später im Dienstplan-Check"
       : "Optional · für den Dienstplan-Check";
   const workplaceLoading = step === "workplace" && !workplaceData && !workplaceError;
+  const stepActionLabel =
+    step === "workplace" && workplaceError
+      ? "Erneut laden"
+      : workplaceLoading
+        ? "Fragen starten"
+        : step === 5
+          ? setupPlan
+            ? "Weiter zur Startauswahl"
+            : "Zum Kalender"
+          : step === 3 && salaryView === "choice"
+            ? "Später einrichten"
+            : step === "plan"
+              ? nextSection.label
+              : step === "welcome"
+                ? "Los geht’s"
+                : returnPage !== null
+                  ? "Übernehmen"
+                  : "Weiter";
   const page = (workplacePage?: OnboardingRulePage) => (
     <View
       style={[
@@ -783,15 +801,17 @@ export function OnboardingScreen({
                 }
               />
               {step !== 3 || salaryView !== "tariffs" ? (
-                <Pressable
-                  hitSlop={2}
-                  accessibilityRole="button"
-                  accessibilityLabel={saving ? "LUNA Shift wird eingerichtet" : undefined}
-                  accessibilityState={{
-                    busy: saving || workplaceLoading || workplacePage?.busy,
-                    disabled: saving || workplaceLoading || workplacePage?.primary.disabled,
-                  }}
-                  disabled={saving || workplaceLoading || workplacePage?.primary.disabled}
+                <GlassActionButton
+                  label={
+                    saving
+                      ? "LUNA Shift wird eingerichtet"
+                      : (workplacePage?.primary.label ?? stepActionLabel)
+                  }
+                  backgroundColor={p.accent}
+                  foregroundColor={p.onAccent}
+                  minHeight={CONTROL_HEIGHT.compact + SPACING.sm}
+                  busy={saving || workplaceLoading || workplacePage?.busy}
+                  disabled={workplacePage?.primary.disabled}
                   onPress={() => {
                     if (workplacePage) workplacePage.primary.onPress();
                     else if (step === "workplace") {
@@ -807,41 +827,7 @@ export function OnboardingScreen({
                     else advance();
                   }}
                   testID="onboarding-primary-action"
-                  style={[
-                    s.primary,
-                    {
-                      backgroundColor: p.accent,
-                      opacity:
-                        saving || workplaceLoading || workplacePage?.primary.disabled ? 0.4 : 1,
-                    },
-                  ]}
-                >
-                  {saving ? (
-                    <ActivityIndicator color={p.onAccent} />
-                  ) : (
-                    <Text style={[s.buttonText, { color: p.onAccent }]}>
-                      {workplacePage
-                        ? workplacePage.primary.label
-                        : step === "workplace" && workplaceError
-                          ? "Erneut laden"
-                          : workplaceLoading
-                            ? "Fragen starten"
-                            : step === 5
-                              ? setupPlan
-                                ? "Weiter zur Startauswahl"
-                                : "Zum Kalender"
-                              : step === 3 && salaryView === "choice"
-                                ? "Später einrichten"
-                                : step === "plan"
-                                  ? nextSection.label
-                                  : step === "welcome"
-                                    ? "Los geht’s"
-                                    : returnPage !== null
-                                      ? "Übernehmen"
-                                      : "Weiter"}
-                    </Text>
-                  )}
-                </Pressable>
+                />
               ) : null}
               {step === "workplace" && (workplacePage || !workplaceComplete) ? (
                 <Pressable

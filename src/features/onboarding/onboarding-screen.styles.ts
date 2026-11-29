@@ -88,14 +88,5 @@ export const s = StyleSheet.create({
     gap: SPACING.md,
     paddingBottom: SPACING.md,
   },
-  primary: {
-    borderCurve: CORNER_CURVE,
-    minHeight: CONTROL_HEIGHT.compact + SPACING.sm,
-    width: "100%",
-    borderRadius: RADII.control,
-    padding: 15,
-    justifyContent: "center",
-    alignItems: "center",
-  },
   buttonText: ONBOARDING_TYPOGRAPHY.button,
 });

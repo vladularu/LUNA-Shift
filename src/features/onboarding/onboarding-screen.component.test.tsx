@@ -197,7 +197,9 @@ describe("optional workplace rules", () => {
       await press(screen, "Weiter");
       await fireEvent.changeText(screen.getByLabelText("Anzahl Tage"), "1");
       await fireEvent.press(screen.getByRole("radio", { name: "Ja, das ist vereinbart" }));
-      await fireEvent.press(screen.getByRole("radio", { name: "Für den gesamten Zeitraum" }));
+      expect(
+        screen.getByRole("radio", { name: "Für den gesamten Zeitraum", checked: true }),
+      ).toBeTruthy();
       await press(screen, "Weiter");
       for (let i = 0; i < 6; i++) {
         await fireEvent.press(screen.getByRole("radio", { name: "Weiß ich nicht" }));
@@ -746,7 +748,7 @@ describe("short onboarding with contextual salary", () => {
     for (const palette of [DARK_PALETTE, LIGHT_PALETTE]) {
       mockPalette = palette;
       await screen.rerender(onboarding(true));
-      expect(screen.getByTestId("onboarding-primary-action")).toHaveStyle({
+      expect(screen.getByTestId("onboarding-primary-action").parent).toHaveStyle({
         backgroundColor: palette.accent,
       });
       expect(screen.getByText("Weiter")).toHaveStyle({ color: palette.onAccent });

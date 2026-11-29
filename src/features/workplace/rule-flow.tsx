@@ -1,13 +1,15 @@
 import { SPACING, RADII } from "@/theme/tokens";
 import { type ReactNode, useRef, useState } from "react";
-import { Modal, View, Pressable } from "react-native";
+import { Keyboard, Modal, View, Pressable } from "react-native";
 import { Text, TextInput } from "@/ui/text";
 import { Temporal } from "@js-temporal/polyfill";
 import { usePalette } from "@/theme/palette";
 import { TYPOGRAPHY } from "@/theme/typography";
-import { Field, PrimaryButton } from "@/ui/form-controls";
+import { Field } from "@/ui/form-controls";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import Icon from "@/ui/icon";
 import { DropdownField } from "@/ui/dropdown-field";
+import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
 import { InlineNotice, SectionHeader } from "@/ui/design-system";
 import { InfoDisclosure } from "@/ui/info-disclosure";
 import { ProfileDateField } from "@/features/settings/profile-date-field";
@@ -33,16 +35,30 @@ function Select({
   onChange,
 }: {
   label: string;
-  value: string;
+  value: string | null;
   choices: Record<string, string>;
   onChange: (v: string) => void;
 }) {
+  const options = Object.entries(choices).map(([value, label]) => ({ value, label }));
   return (
-    <DropdownField
+    <LunaChoiceMenu
       label={label}
       value={value}
-      options={Object.entries(choices).map(([v, name]) => ({ value: v, label: name }))}
-      onChange={onChange}
+      options={options}
+      onChange={(value) => {
+        Keyboard.dismiss();
+        onChange(value);
+      }}
+      field={{ inlineLabel: false }}
+      testPrefix="workplace-native"
+      fallback={
+        <DropdownField
+          label={label}
+          value={value ?? "Auswählen"}
+          options={options}
+          onChange={onChange}
+        />
+      }
     />
   );
 }
@@ -125,7 +141,7 @@ export function RuleFlow({
     [example, setExample] = useState(false);
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
-  const [allDates, setAllDates] = useState(false),
+  const [allDates, setAllDates] = useState(true),
     [extra, setExtra] = useState(false);
   const lock = useRef(false);
   const topic = topics[id],
@@ -134,7 +150,9 @@ export function RuleFlow({
   function openRule(key: QuestionId, from: string, edit: boolean) {
     const value = draftFor(rulesAt(data.history, from)[key]);
     const versions = data.history.filter((row) => row.rules[key]);
-    setAllDates(versions.length === 1 && versions[0]?.from === ALL_WORKPLACE_DATES);
+    setAllDates(
+      versions.length === 0 || (versions.length === 1 && versions[0]?.from === ALL_WORKPLACE_DATES),
+    );
     setExtra(false);
     setId(key);
     setDate(from);
@@ -252,7 +270,7 @@ export function RuleFlow({
   const pick = (key: string, label: string, choices: Record<string, string>) => (
     <Select
       label={label}
-      value={draft[key] || (key === "onRequest" ? "false" : "Auswählen")}
+      value={draft[key] || (key === "onRequest" ? "false" : null)}
       choices={choices}
       onChange={(v) => field(key, v)}
     />
@@ -351,9 +369,14 @@ export function RuleFlow({
         <>
           {!!error && <InlineNotice message={error} />}
           {screen !== "overview" && (
-            <PrimaryButton disabled={primaryAction.disabled} onPress={primaryAction.onPress}>
-              {primaryAction.label}
-            </PrimaryButton>
+            <GlassActionButton
+              label={primaryAction.label}
+              backgroundColor={p.primaryAction}
+              foregroundColor={p.onPrimaryAction}
+              busy={busy}
+              disabled={primaryAction.disabled}
+              onPress={primaryAction.onPress}
+            />
           )}
           {screen === "intro" && (
             <View style={{ alignItems: "center" }}>

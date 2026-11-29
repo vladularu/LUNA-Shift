@@ -1,7 +1,7 @@
 import { SpecialDutyReviewRow } from "./special-duty-review-row";
 import { useState } from "react";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import type { MonthlyNetPaySettings } from "@/domain/net-pay-profile";
 import { validateMonthlyNetPaySettings } from "@/domain/net-pay-profile";
 import { annualPayoutMonths, salaryAnnualFamily } from "@/domain/salary-annual-schedule";
@@ -13,13 +13,11 @@ import {
 import type { UserProfile } from "@/domain/types";
 import { Field } from "@/ui/form-controls";
 import { FormStatus } from "@/ui/form-layout";
+import { GlassActionButton } from "@/ui/glass-action-button";
+import { usePalette } from "@/theme/palette";
 import { NetPayCheck } from "./net-pay-controls";
 import { decimalFormValue, parseNetPayDecimal } from "./net-pay-form-values";
-import {
-  NetPayWorkflowAction,
-  NetPayWorkflowText,
-  NetPayWorkflowLink,
-} from "./net-pay-workflow-controls";
+import { NetPayWorkflowText, NetPayWorkflowLink } from "./net-pay-workflow-controls";
 import { SalarySectionCard, SalaryNavigationRow } from "./salary-ui";
 import { NetPaySheet } from "./net-pay-sheet";
 import { SalaryChoiceMenu } from "./salary-choice-menu";
@@ -90,6 +88,7 @@ export function AnnualSalaryPaymentEditor({
   readonly onResetAutomatic?: () => Promise<void>;
   readonly embedded?: boolean;
 }) {
+  const palette = usePalette();
   const year = month.slice(0, 4);
   const payments = settings.automation?.annualPayments ?? [];
   const visible = forecastPayments.length ? forecastPayments : payments;
@@ -268,6 +267,7 @@ export function AnnualSalaryPaymentEditor({
         </SalarySectionCard>
       </View>
       <NetPaySheet
+        luna
         title="Jahressonderzahlung anpassen"
         visible={open}
         busy={locked}
@@ -275,95 +275,112 @@ export function AnnualSalaryPaymentEditor({
           if (!locked) setOpen(false);
         }}
         footer={
-          <NetPayWorkflowAction onPress={() => void save()} disabled={locked} busy={saving}>
-            Änderungen speichern
-          </NetPayWorkflowAction>
+          <GlassActionButton
+            label="Änderungen speichern"
+            backgroundColor={palette.primaryAction}
+            foregroundColor={palette.onPrimaryAction}
+            onPress={() => void save()}
+            disabled={locked}
+            busy={saving}
+          />
         }
       >
-        <Field
-          label="Jahressonderzahlung brutto (€)"
-          value={gross}
-          onChangeText={setGross}
-          keyboardType="decimal-pad"
-          editable={!locked}
-        />
-        <NetPayWorkflowText>
-          {formatMonthTitle(payout)} · 0 € bedeutet keine Zahlung.
-        </NetPayWorkflowText>
-        <NetPayWorkflowLink
-          onPress={() => setDetails(!details)}
-          expanded={details}
-          disabled={locked}
+        <View
+          style={{
+            gap: SPACING.md,
+            paddingHorizontal: Platform.OS === "ios" ? SPACING.lg : 0,
+            paddingBottom: Platform.OS === "ios" ? SPACING.lg : 0,
+          }}
         >
-          Weitere Angaben
-        </NetPayWorkflowLink>
-        {details ? (
-          <View style={{ gap: SPACING.md }}>
-            <SalaryChoiceMenu
-              label="Auszahlungsmonat"
-              value={payout}
-              disabled={locked}
-              options={Array.from({ length: 12 }, (_, i) => {
-                const value = `${year}-${String(i + 1).padStart(2, "0")}`;
-                return { value, label: formatMonthTitle(value) };
-              })}
-              onChange={setPayout}
-            />
-            {proposal ? (
-              <NetPayWorkflowText>
-                {decimalFormValue(proposal.rateBasisPoints)} % aus{" "}
-                {proposal.referenceMonths.map(formatMonthTitle).join(", ")} · voller Jahresanspruch.
-              </NetPayWorkflowText>
-            ) : null}
-            <NetPayWorkflowText>
-              Netto wird mit gleichbleibendem laufendem Entgelt und durchgehender Sozialversicherung
-              seit Januar geschätzt. Bei Abweichungen kannst du Jahreswerte verwenden.
-            </NetPayWorkflowText>
-            <NetPayCheck
-              label="Jahreswerte aus Abrechnung verwenden"
-              checked={payroll}
-              disabled={locked}
-              onChange={setPayroll}
-            />
-            {payroll ? (
-              <>
-                <NetPayWorkflowText>
-                  Jahressteuerbrutto einschließlich früherer Sonderzahlungen, ohne diese Zahlung.
-                  SV-Grundlagen bis einschließlich Auszahlungsmonat, ohne diese Zahlung.
-                </NetPayWorkflowText>
-                {(
-                  [
-                    ["annualTaxableGross", "Voraussichtliches Jahressteuerbrutto (€)"],
-                    ["healthAssessed", "Bereits verbeitragt KV/PV (€)"],
-                    ["pensionAssessed", "Bereits verbeitragt RV/AV (€)"],
-                    ["socialInsuranceDays", "SV-Tage bis zum Auszahlungsmonat"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <Field
-                    key={key}
-                    label={label}
-                    value={yearValues[key]}
-                    keyboardType={key === "socialInsuranceDays" ? "number-pad" : "decimal-pad"}
-                    editable={!locked}
-                    onChangeText={(value) => setYearValues((prior) => ({ ...prior, [key]: value }))}
-                  />
-                ))}
-              </>
-            ) : (
-              <NetPayCheck
-                label="Netto mitschätzen"
-                checked={forecast}
+          <Field
+            label="Jahressonderzahlung brutto (€)"
+            value={gross}
+            onChangeText={setGross}
+            keyboardType="decimal-pad"
+            editable={!locked}
+          />
+          <NetPayWorkflowText>
+            {formatMonthTitle(payout)} · 0 € bedeutet keine Zahlung.
+          </NetPayWorkflowText>
+          <NetPayWorkflowLink
+            onPress={() => setDetails(!details)}
+            expanded={details}
+            disabled={locked}
+          >
+            Weitere Angaben
+          </NetPayWorkflowLink>
+          {details ? (
+            <View style={{ gap: SPACING.md }}>
+              <SalaryChoiceMenu
+                label="Auszahlungsmonat"
+                value={payout}
                 disabled={locked}
-                onChange={setForecast}
+                options={Array.from({ length: 12 }, (_, i) => {
+                  const value = `${year}-${String(i + 1).padStart(2, "0")}`;
+                  return { value, label: formatMonthTitle(value) };
+                })}
+                onChange={setPayout}
               />
-            )}
-            <NetPayWorkflowText>
-              Zusatzversorgung der Sonderzahlung ist noch nicht enthalten. Anspruch und Kürzungen
-              kannst du über den Bruttobetrag anpassen.
-            </NetPayWorkflowText>
-          </View>
-        ) : null}
-        <FormStatus error={error} />
+              {proposal ? (
+                <NetPayWorkflowText>
+                  {decimalFormValue(proposal.rateBasisPoints)} % aus{" "}
+                  {proposal.referenceMonths.map(formatMonthTitle).join(", ")} · voller
+                  Jahresanspruch.
+                </NetPayWorkflowText>
+              ) : null}
+              <NetPayWorkflowText>
+                Netto wird mit gleichbleibendem laufendem Entgelt und durchgehender
+                Sozialversicherung seit Januar geschätzt. Bei Abweichungen kannst du Jahreswerte
+                verwenden.
+              </NetPayWorkflowText>
+              <NetPayCheck
+                label="Jahreswerte aus Abrechnung verwenden"
+                checked={payroll}
+                disabled={locked}
+                onChange={setPayroll}
+              />
+              {payroll ? (
+                <>
+                  <NetPayWorkflowText>
+                    Jahressteuerbrutto einschließlich früherer Sonderzahlungen, ohne diese Zahlung.
+                    SV-Grundlagen bis einschließlich Auszahlungsmonat, ohne diese Zahlung.
+                  </NetPayWorkflowText>
+                  {(
+                    [
+                      ["annualTaxableGross", "Voraussichtliches Jahressteuerbrutto (€)"],
+                      ["healthAssessed", "Bereits verbeitragt KV/PV (€)"],
+                      ["pensionAssessed", "Bereits verbeitragt RV/AV (€)"],
+                      ["socialInsuranceDays", "SV-Tage bis zum Auszahlungsmonat"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <Field
+                      key={key}
+                      label={label}
+                      value={yearValues[key]}
+                      keyboardType={key === "socialInsuranceDays" ? "number-pad" : "decimal-pad"}
+                      editable={!locked}
+                      onChangeText={(value) =>
+                        setYearValues((prior) => ({ ...prior, [key]: value }))
+                      }
+                    />
+                  ))}
+                </>
+              ) : (
+                <NetPayCheck
+                  label="Netto mitschätzen"
+                  checked={forecast}
+                  disabled={locked}
+                  onChange={setForecast}
+                />
+              )}
+              <NetPayWorkflowText>
+                Zusatzversorgung der Sonderzahlung ist noch nicht enthalten. Anspruch und Kürzungen
+                kannst du über den Bruttobetrag anpassen.
+              </NetPayWorkflowText>
+            </View>
+          ) : null}
+          <FormStatus error={error} />
+        </View>
       </NetPaySheet>
     </>
   );

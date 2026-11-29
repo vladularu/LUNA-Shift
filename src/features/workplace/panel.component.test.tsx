@@ -195,12 +195,48 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     await fireEvent.press(s.getByText("Weiter"));
     expect(s.queryByText("Wo ist das vereinbart? (falls bekannt)")).toBeNull();
     await fireEvent.press(s.getByText("So wird bei uns üblicherweise geplant"));
-    await fireEvent.press(s.getByText("Für den gesamten Zeitraum"));
+    const allDates = { name: "Für den gesamten Zeitraum", checked: true };
+    expect(s.getByRole("radio", allDates)).toBeTruthy();
     expect(s.queryByLabelText("Gültig ab")).toBeNull();
+    await fireEvent.press(s.getByText("Weitere Angaben (freiwillig)"));
+    const requestPicker = "workplace-native-options:Ausnahme auf eigenen Wunsch";
+    expect(s.getByTestId(requestPicker)).toHaveProp("selection", "false");
+    await fireEvent(s.getByTestId(requestPicker), "selectionChange", {
+      nativeEvent: { selection: "true" },
+    });
+    expect(s.getByTestId(requestPicker)).toHaveProp("selection", "true");
     await fireEvent.press(s.getByText("Änderung speichern"));
     expect(await s.findByText("Mindestens 10 Stunden")).toBeVisible();
     await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
-    expect(s.getByRole("radio", { name: "Für den gesamten Zeitraum", checked: true })).toBeTruthy();
+    expect(s.getByRole("radio", allDates)).toBeTruthy();
+    await fireEvent.press(s.getByText("Weitere Angaben (freiwillig)"));
+    expect(s.getByTestId(requestPicker)).toHaveProp("selection", "true");
+  });
+  it("keeps dated rules in date mode when editing a history with multiple periods", async () => {
+    const s = await render(
+      setup({
+        handled: true,
+        exceptions: [],
+        history: [
+          {
+            from: "0001-01-01",
+            rules: { week: { mode: "limit", count: 5, source: "agreed", onRequest: false } },
+          },
+          {
+            from: "2099-02-03",
+            rules: { week: { mode: "limit", count: 4, source: "agreed", onRequest: false } },
+          },
+        ],
+      })(),
+    );
+    await fireEvent.press(await s.findByText("Sonderregelungen in deinem Betrieb"));
+    await fireEvent.press(s.getAllByText("Arbeitstage pro Woche")[0]);
+    expect(s.getByRole("radio", { name: "Ab Datum", checked: true })).toBeTruthy();
+    await fireEvent.press(s.getByText("Änderung speichern"));
+    expect(await s.findByText("Ab 03.02.2099")).toBeVisible();
+    await fireEvent.press(s.getAllByText("Arbeitstage pro Woche")[1]);
+    expect(s.getByRole("radio", { name: "Ab Datum", checked: true })).toBeTruthy();
+    expect(s.getByLabelText("Gültig ab")).toBeTruthy();
   });
   it("shows six topics, bypasses recovery for non-night workers and completes into the check", async () => {
     const panel = setup(),
