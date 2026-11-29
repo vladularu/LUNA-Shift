@@ -188,7 +188,9 @@ export function ReportExportButton({
         title="Bericht exportieren"
         visible={optionsOpen}
         disabled={busy}
-        closeInHeader
+        luna
+        useModalBottomInset
+        cancelLabel="Schließen"
         onClose={() => {
           setOptionsOpen(false);
           const pending = pendingExport.current;

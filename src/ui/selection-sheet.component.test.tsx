@@ -6,6 +6,7 @@ import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-han
 import { getAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { SPACING } from "@/theme/tokens";
 import { DropdownField } from "@/ui/form-controls";
 import { SelectionSheet } from "@/ui/selection-sheet";
 
@@ -61,6 +62,35 @@ describe("shared dismissible selection sheet", () => {
   });
   afterEach(() => {
     Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+  });
+
+  it("positions the export footer using the open modal's bottom inset across rotations", async () => {
+    const screen = await render(
+      <SafeAreaProvider initialMetrics={{ ...metrics, insets: { ...metrics.insets, bottom: 83 } }}>
+        <SelectionSheet
+          visible
+          luna
+          useModalBottomInset
+          title="Bericht exportieren"
+          cancelLabel="Schließen"
+          onClose={jest.fn()}
+        >
+          {() => <Text>Dateiformat</Text>}
+        </SelectionSheet>
+      </SafeAreaProvider>,
+    );
+    const area = screen.getByTestId("selection-sheet-modal-insets");
+    const sheet = screen.getByTestId("dropdown-modal-content");
+    for (const bottom of [34, 21, 0]) {
+      await fireEvent(area, "insetsChange", {
+        nativeEvent: {
+          insets: { ...metrics.insets, bottom },
+          frame: bottom === 34 ? metrics.frame : { ...metrics.frame, width: 852, height: 393 },
+        },
+      });
+      expect(sheet).toHaveStyle({ paddingBottom: Math.max(bottom, SPACING.md) });
+    }
+    expect(within(sheet).getByRole("button", { name: "Schließen" })).toBeEnabled();
   });
 
   it("dismisses by pulling the header down without changing an existing value", async () => {
