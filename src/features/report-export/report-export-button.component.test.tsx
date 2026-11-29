@@ -101,9 +101,11 @@ describe("Exportbedienung", () => {
     async (period) => {
       const screen = await render(<ReportExportButton period={period} />);
       await fireEvent.press(screen.getByRole("button", { name: "Bericht exportieren" }));
-      expect(screen.getByRole("radio", { name: "Standard" })).toBeChecked();
+      const layout = screen.getByTestId("report-export-options:Berichtsumfang");
+      expect(layout).toHaveProp("selection", "standard");
       expect(screen.getByRole("switch", { name: "Gehaltsprognose einfügen" })).toBeChecked();
-      await fireEvent.press(screen.getByRole("radio", { name: "Kompakt" }));
+      await fireEvent(layout, "selectionChange", { nativeEvent: { selection: "compact" } });
+      expect(screen.getByText(/auf einer Seite/)).toBeTruthy();
       await fireEvent.press(screen.getByRole("switch", { name: "Gehaltsprognose einfügen" }));
       await fireEvent.press(screen.getByRole("button", { name: "PDF erstellen und teilen" }));
       expect(mockLoadNetTimeline).not.toHaveBeenCalled();
@@ -123,8 +125,13 @@ describe("Exportbedienung", () => {
     const action = screen.getByRole("button", { name: "Bericht exportieren" });
     expect(action.props.accessibilityState.disabled).toBe(false);
     await fireEvent.press(action);
-    await fireEvent.press(screen.getByRole("radio", { name: "CSV" }));
-    await fireEvent.press(screen.getByRole("radio", { name: "Dienstplan-Check" }));
+    const format = screen.getByTestId("report-export-options:Dateiformat");
+    expect(format).toHaveProp("selection", "PDF");
+    await fireEvent(format, "selectionChange", { nativeEvent: { selection: "CSV" } });
+    const content = screen.getByTestId("report-export-options:CSV-Inhalt");
+    expect(content).toHaveProp("selection", "entries");
+    await fireEvent(content, "selectionChange", { nativeEvent: { selection: "checks" } });
+    expect(screen.getByText(/Alle sichtbaren Befunde/)).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "CSV erstellen und teilen" }));
     await act(async () => {
       mockSchedule?.();
@@ -140,8 +147,11 @@ describe("Exportbedienung", () => {
     async (period) => {
       const screen = await render(<ReportExportButton period={period} />);
       await fireEvent.press(screen.getByRole("button", { name: "Bericht exportieren" }));
-      await fireEvent.press(screen.getByRole("radio", { name: "CSV" }));
-      expect(screen.queryByText("Berichtsumfang")).toBeNull();
+      await fireEvent(screen.getByTestId("report-export-options:Dateiformat"), "selectionChange", {
+        nativeEvent: { selection: "CSV" },
+      });
+      expect(screen.queryByTestId("report-export-options:Berichtsumfang")).toBeNull();
+      expect(screen.queryByRole("switch", { name: "Gehaltsprognose einfügen" })).toBeNull();
       await fireEvent.press(screen.getByRole("button", { name: "CSV erstellen und teilen" }));
       expect(screen.getByRole("button", { name: "Bericht wird erstellt …" })).toBeDisabled();
       await fireEvent.press(screen.getByRole("button", { name: "Bericht wird erstellt …" }));

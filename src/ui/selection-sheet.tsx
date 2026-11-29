@@ -7,6 +7,7 @@ import {
   Modal,
   Platform,
   Pressable,
+  StyleSheet,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -21,7 +22,11 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  initialWindowMetrics,
+  SafeAreaListener,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import Ionicons from "@/ui/icon";
 
 import { MOTION } from "@/theme/motion";
@@ -51,6 +56,7 @@ export function SelectionSheet({
   footer,
   contentKey,
   luna = false,
+  useModalBottomInset = false,
 }: {
   readonly children: (dismiss: () => void) => ReactNode;
   readonly onClose: () => void;
@@ -66,11 +72,14 @@ export function SelectionSheet({
   readonly footer?: ReactNode;
   readonly contentKey?: string;
   readonly luna?: boolean;
+  readonly useModalBottomInset?: boolean;
 }) {
   const palette = usePalette();
   const lunaSheet = luna && Platform.OS === "ios";
   const headerClose = closeInHeader && !lunaSheet;
   const insets = useSafeAreaInsets();
+  const [modalBottom, setModalBottom] = useState(initialWindowMetrics?.insets.bottom);
+  const bottomInset = useModalBottomInset ? (modalBottom ?? insets.bottom) : insets.bottom;
   const { height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const maxHeight = Math.min(height * 0.85, height - insets.top - SPACING.md, 740);
@@ -225,6 +234,14 @@ export function SelectionSheet({
       visible={visible}
     >
       <GestureHandlerRootView style={{ flex: 1, justifyContent: "flex-end" }}>
+        {useModalBottomInset ? (
+          <SafeAreaListener
+            testID="selection-sheet-modal-insets"
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+            onChange={({ insets: modalInsets }) => setModalBottom(modalInsets.bottom)}
+          />
+        ) : null}
         <KeyboardAvoidingView
           testID="selection-sheet-keyboard-layer"
           behavior="padding"
@@ -259,7 +276,7 @@ export function SelectionSheet({
                 borderCurve: CORNER_CURVE,
                 backgroundColor: lunaSheet ? palette.groupedBackground : palette.surfaceRaised,
                 ...(lunaSheet ? { overflow: "hidden" } : { boxShadow: SHADOWS.overlay }),
-                paddingBottom: Math.max(insets.bottom, SPACING.md),
+                paddingBottom: Math.max(bottomInset, SPACING.md),
               },
               sheetStyle,
             ]}
