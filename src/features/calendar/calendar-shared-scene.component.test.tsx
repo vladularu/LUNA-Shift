@@ -429,6 +429,12 @@ describe("shared live calendar scene", () => {
       width: 120,
       backgroundColor: dark ? palette.weekend : palette.surfaceRaised,
     });
+    for (const [index, initial] of ["M", "D", "M", "D", "F", "S", "S"].entries()) {
+      const column = screen.getByTestId("calendar-weekday-" + index, hidden);
+      expect(within(column).getByText(initial, hidden)).toHaveStyle({
+        color: index >= 5 ? palette.danger : palette.text,
+      });
+    }
     expect(screen.getByTestId("calendar-combined-day-2026-01-03", hidden)).toHaveStyle({
       backgroundColor: "transparent",
     });
@@ -479,7 +485,8 @@ describe("shared live calendar scene", () => {
         "M",
         hidden,
       )[0];
-      expect(weekday).toHaveStyle({
+      expect(weekday).toHaveStyle({ color: LIGHT_PALETTE.text });
+      expect(screen.getByTestId("calendar-adjacent-2025-12-29", hidden)).toHaveStyle({
         color: option.value === "subtle" ? LIGHT_PALETTE.textSecondary : LIGHT_PALETTE.text,
       });
       expect(screen.getByTestId("calendar-custom-background-image", hidden)).toBe(photo);

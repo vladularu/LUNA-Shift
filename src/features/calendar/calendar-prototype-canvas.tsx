@@ -375,7 +375,7 @@ export function PrototypeMonthContent({
               backgroundColor: i >= 5 ? weekendTint : "transparent",
             }}
           >
-            <Text style={{ color: i >= 5 ? palette.danger : labelColor }}>{label}</Text>
+            <Text style={{ color: i >= 5 ? palette.danger : palette.text }}>{label}</Text>
           </View>
         ))}
       </View>
