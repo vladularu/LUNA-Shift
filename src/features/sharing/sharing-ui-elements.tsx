@@ -1,10 +1,16 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import {
+  AppleAuthenticationButton,
+  AppleAuthenticationButtonStyle,
+  AppleAuthenticationButtonType,
+} from "expo-apple-authentication";
 import { useRef, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, View, useWindowDimensions } from "react-native";
 import { usePalette } from "@/theme/palette";
-import { CONTROL_HEIGHT, CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
+import { SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { InlineNotice, SurfaceCard } from "@/ui/design-system";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import { Text } from "@/ui/text";
 import { ScreenScrollView } from "@/ui/screen-layout";
 import type { SharingController } from "./sharing-ui-contract";
@@ -92,61 +98,45 @@ export function SignInActions({
   readonly busy: boolean;
 }) {
   const palette = usePalette();
-  const options = [
-    ...(controller.appleAvailable
-      ? [{ provider: "apple" as const, title: "Mit Apple fortfahren", icon: "logo-apple" as const }]
-      : []),
-    { provider: "google" as const, title: "Mit Google fortfahren", icon: "logo-google" as const },
-  ];
+  const { fontScale } = useWindowDimensions();
+  const height = Math.max(48, Math.ceil(24 * fontScale) + 16);
+  function signIn(provider: "apple" | "google") {
+    if (!busy)
+      void run(() => controller.signIn(provider), "Anmeldung fehlgeschlagen. Versuche es erneut.");
+  }
   return (
     <View style={{ gap: SPACING.md }}>
-      {options.map((option) => (
-        <Pressable
-          key={option.provider}
+      {controller.appleAvailable && (
+        <AppleAuthenticationButton
           accessibilityRole="button"
-          accessibilityLabel={option.title}
+          accessibilityLabel="Mit Apple fortfahren"
           accessibilityState={{ disabled: busy }}
-          disabled={busy}
-          onPress={() =>
-            void run(
-              () => controller.signIn(option.provider),
-              "Anmeldung fehlgeschlagen. Versuche es erneut.",
-            )
+          pointerEvents={busy ? "none" : "auto"}
+          buttonType={AppleAuthenticationButtonType.CONTINUE}
+          buttonStyle={
+            palette.dark
+              ? AppleAuthenticationButtonStyle.WHITE
+              : AppleAuthenticationButtonStyle.BLACK
           }
-          style={({ pressed }) => ({
-            minHeight: CONTROL_HEIGHT.large,
-            gap: SPACING.md,
-            padding: SPACING.md,
-            flexDirection: "row",
-            justifyContent: "center",
-            alignItems: "center",
-            borderWidth: 1,
-            borderColor: palette.border,
-            borderCurve: CORNER_CURVE,
-            borderRadius: RADII.control,
-            backgroundColor: option.provider === "apple" ? palette.primary : palette.surface,
-            opacity: busy ? 0.5 : pressed ? 0.8 : 1,
-          })}
-        >
+          cornerRadius={height / 2}
+          style={{ width: "100%", height, opacity: busy ? 0.5 : 1 }}
+          onPress={() => signIn("apple")}
+        />
+      )}
+      <GlassActionButton
+        label="Mit Google fortfahren"
+        icon={
           <Ionicons
             accessible={false}
             accessibilityElementsHidden
-            name={option.icon}
+            name="logo-google"
             size={22}
-            color={option.provider === "apple" ? palette.onPrimary : palette.text}
+            color={palette.text}
           />
-          <Text
-            maxFontSizeMultiplier={TEXT_MAX_SCALE}
-            style={{
-              ...TYPOGRAPHY.button,
-              color: option.provider === "apple" ? palette.onPrimary : palette.text,
-              flexShrink: 1,
-            }}
-          >
-            {option.title}
-          </Text>
-        </Pressable>
-      ))}
+        }
+        disabled={busy}
+        onPress={() => signIn("google")}
+      />
     </View>
   );
 }

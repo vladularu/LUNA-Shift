@@ -16,7 +16,7 @@ import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { confirmDestructiveAction } from "@/ui/confirm-action";
 import { InlineNotice, SectionHeader, SurfaceCard } from "@/ui/design-system";
 import { useFeedback } from "@/ui/feedback";
-import { PrimaryButton, SecondaryButton } from "@/ui/form-controls";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import { ScreenScrollView } from "@/ui/screen-layout";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
 
@@ -191,14 +191,14 @@ export function DataBackupScreen() {
             tone="warning"
           />
 
-          <PrimaryButton
+          <GlassActionButton
+            backgroundColor={palette.primaryAction}
+            foregroundColor={palette.onPrimaryAction}
             busy={exportBusy}
-            busyLabel="Backup wird erstellt"
+            label={exportBusy ? "Backup wird erstellt" : "Backup erstellen und teilen"}
             disabled={restoreBusy}
             onPress={() => void createBackup()}
-          >
-            Backup erstellen und teilen
-          </PrimaryButton>
+          />
 
           <View style={{ gap: SPACING.sm }}>
             <SectionHeader title="Backup wiederherstellen" />
@@ -209,9 +209,13 @@ export function DataBackupScreen() {
             />
 
             {candidate === null ? (
-              <SecondaryButton disabled={busy} onPress={() => void chooseBackup()}>
-                Backup-Datei auswählen
-              </SecondaryButton>
+              <GlassActionButton
+                backgroundColor={palette.surfaceRaised}
+                foregroundColor={palette.primary}
+                disabled={busy}
+                label="Backup-Datei auswählen"
+                onPress={() => void chooseBackup()}
+              />
             ) : (
               <>
                 <SurfaceCard style={{ padding: SPACING.lg, gap: SPACING.sm }}>
@@ -275,18 +279,21 @@ export function DataBackupScreen() {
                   </Text>
                 </SurfaceCard>
 
-                <SecondaryButton disabled={busy} onPress={() => void chooseBackup()}>
-                  Andere Datei wählen
-                </SecondaryButton>
-                <PrimaryButton
+                <GlassActionButton
+                  backgroundColor={palette.surfaceRaised}
+                  foregroundColor={palette.primary}
+                  disabled={busy}
+                  label="Andere Datei wählen"
+                  onPress={() => void chooseBackup()}
+                />
+                <GlassActionButton
                   busy={restoreBusy}
-                  busyLabel="Daten werden wiederhergestellt"
-                  danger
+                  label={restoreBusy ? "Daten werden wiederhergestellt" : "Aktuelle Daten ersetzen"}
+                  backgroundColor={palette.dangerAction}
+                  foregroundColor={palette.onDanger}
                   disabled={exportBusy}
                   onPress={confirmRestore}
-                >
-                  Aktuelle Daten ersetzen
-                </PrimaryButton>
+                />
               </>
             )}
           </View>

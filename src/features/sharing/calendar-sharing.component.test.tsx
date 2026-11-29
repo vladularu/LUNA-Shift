@@ -353,7 +353,7 @@ describe("Kalenderfreigabe", () => {
     expect(screen.getByText("Gemeinsam planen")).toBeTruthy();
     expect(c.signIn).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Mit LUNA-Konto anmelden" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Mit Apple fortfahren" }));
+    await fireEvent(screen.getByLabelText("Mit Apple fortfahren"), "buttonPress");
     expect(c.signIn).toHaveBeenCalledWith("apple");
     await fireEvent.press(screen.getByRole("button", { name: "Mit Google fortfahren" }));
     expect(c.signIn).toHaveBeenCalledWith("google");

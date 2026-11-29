@@ -217,20 +217,18 @@ describe("shared LUNA account", () => {
         }),
     );
     const screen = await render(<Harness />);
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Mit Apple fortfahren" })).toBeTruthy(),
-    );
+    await waitFor(() => expect(screen.getByLabelText("Mit Apple fortfahren")).toBeTruthy());
     expect(screen.queryByLabelText("E-Mail")).toBeNull();
     expect(screen.queryByLabelText("Passwort")).toBeNull();
     expect(screen.getByText("Anmelden und automatisch synchronisieren.")).toBeTruthy();
     expect(screen.queryByText(/anschließend selbst ein/)).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Mit Google fortfahren" }));
-    expect(screen.getByRole("button", { name: "Mit Apple fortfahren" })).toBeDisabled();
-    await fireEvent.press(screen.getByRole("button", { name: "Mit Apple fortfahren" }));
+    expect(screen.getByLabelText("Mit Apple fortfahren")).toBeDisabled();
+    await fireEvent(screen.getByLabelText("Mit Apple fortfahren"), "buttonPress");
     expect(mockApple).not.toHaveBeenCalled();
     await act(async () => done());
     expect(mockRefresh).toHaveBeenCalledTimes(1);
-    await fireEvent.press(screen.getByRole("button", { name: "Mit Apple fortfahren" }));
+    await fireEvent(screen.getByLabelText("Mit Apple fortfahren"), "buttonPress");
     expect(mockApple).toHaveBeenCalledTimes(1);
   });
   it("hides raw provider errors", async () => {

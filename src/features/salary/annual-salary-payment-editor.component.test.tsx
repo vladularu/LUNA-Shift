@@ -171,6 +171,9 @@ describe("compact automatic annual payment", () => {
       />,
     );
     await fireEvent.press(screen.getByRole("button", { name: /^Anpassen,/ }));
+    expect(screen.getByTestId("net-pay-sheet-card")).toBeTruthy();
+    expect(screen.getByTestId("back-footer-surface")).toBeTruthy();
+    expect(screen.queryByTestId("selection-sheet-header-close")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben" }));
     const payout = screen.getByTestId("salary-payment-native-options");
     const december = within(payout).getByTestId("salary-payment-native-option:Dezember 2026");

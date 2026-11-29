@@ -9795,6 +9795,12 @@
       "reason": "Use the common near-black dark page background on the calendar year overview."
     },
     {
+      "path": "src/features/data-backup/data-backup-screen.tsx",
+      "kind": "modified",
+      "sha256": "1a0d2c1c33bc51730b04fc3bd2e46d49a6dc7582e3cd74f2cb09af7366d4b77a",
+      "reason": "Die iOS-Glasbuttons für Backup, Dateiauswahl und Ersetzen verwenden die bisherigen Aktionsfarben und Bedienzustände."
+    },
+    {
       "path": "src/features/data-backup/use-local-backup-restore.ts",
       "kind": "modified",
       "sha256": "c6de3b88e907494133a5fa5d604ac4b38be82e92456bdf5c8042faa2d59ad472",
@@ -9945,10 +9951,16 @@
       "reason": "Use the stationary page reveal when switching salary views."
     },
     {
+      "path": "src/features/onboarding/onboarding-screen.styles.ts",
+      "kind": "modified",
+      "sha256": "228b0e5e4ab736a148fe5b73a18790a35fefb3288f67135d983fb0cf193f97fe",
+      "reason": "Entfernt den bisherigen Stil des primären Knopfs, weil die Glasfläche die Gestaltung übernimmt."
+    },
+    {
       "path": "src/features/onboarding/onboarding-screen.tsx",
       "kind": "modified",
-      "sha256": "c2dcd18dc3bf0732e6733e30d146fd3d0c63f7c47e6f9b86469a7ce1886b0120",
-      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy."
+      "sha256": "143b45e89fb250b2c518fa9e827b2e098a65f02480a8749c85e0faeca92c9211",
+      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding und in eingebetteten Betriebsfragen mit den vorhandenen Farben und Sperrzuständen."
     },
     {
       "path": "src/features/onboarding/onboarding-start-art.tsx",
@@ -9959,8 +9971,8 @@
     {
       "path": "src/features/onboarding/onboarding-start.tsx",
       "kind": "added",
-      "sha256": "5e8e6c5a15d471e1a42738e254660ed01efb619a9d75c217a40a66ce72293c79",
-      "reason": "Show direct Apple and Google sign-in and the guest action on the iOS Preview final page. Preserve the draft on cancellation and avoid repeat sign-in for an existing session. Reveal the sync illustration first, then lift the sign-in sheet, reserving the iOS Apple button height to avoid a layout jump. Use the shared navigation header and the same already measured modal insets on the sign-in page. Show the test disclosure only in the explicit onboarding preview and preserve the standard sign-in copy and account actions."
+      "sha256": "8730a7ac14e806464fb2d8f449578d2c7fa119ab5fb21c129d6a1e15a8581323",
+      "reason": "Show direct Apple and Google sign-in and the guest action on the iOS Preview final page. Preserve the draft on cancellation and avoid repeat sign-in for an existing session. Reveal the sync illustration first, then lift the sign-in sheet, reserving the iOS Apple button height to avoid a layout jump. Use the shared navigation header and the same already measured modal insets on the sign-in page. Show the test disclosure only in the explicit onboarding preview and preserve the standard sign-in copy and account actions. Rundet den nativen Apple-Knopf und verwendet die passende Glasfläche mit den bestehenden Onboarding-Farben für Google."
     },
     {
       "path": "src/features/onboarding/onboarding-workplace.tsx",
@@ -9995,8 +10007,8 @@
     {
       "path": "src/features/report-export/report-export-action.tsx",
       "kind": "modified",
-      "sha256": "6268c1c88a058c774712b9268b37e77e931d7ff0b7bf0b8ac49928220f5c4672",
-      "reason": "Paket 2 R2, following user screenshots: match the labelled export action to the primary Apple sign-in reference using primary/onPrimary, large control height, medium padding and the same border/radius/pressed treatment. Preserve optional icon action styling, disabled/busy semantics, labels, handlers and all export data. Preview device acceptance pending."
+      "sha256": "3d232d006ed57bdab8d25cbad889d4f32807954f3b6cad712d631fa9ba3b3c48",
+      "reason": "Paket 2 R2, following user screenshots: match the labelled export action to the primary Apple sign-in reference using primary/onPrimary, large control height, medium padding and the same border/radius/pressed treatment. Preserve optional icon action styling, disabled/busy semantics, labels, handlers and all export data. Preview device acceptance pending. Der iOS-Teilen-Button behält die bisherigen Farben für den Berichtsexport und seine kompakte Symbolvariante."
     },
     {
       "path": "src/features/report-export/report-export-button.tsx",
@@ -10031,8 +10043,8 @@
     {
       "path": "src/features/salary/annual-salary-payment-editor.tsx",
       "kind": "modified",
-      "sha256": "951bb0a29c7b3d55aa93496a17666a0cde65233f085b7d3f85e9c472df8246c9",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls."
+      "sha256": "0f4b4225553122d32559a7030f56185fc34b21575b2ac349e51a086a1d7821d0",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Der Editor für die Jahressonderzahlung verwendet die vorhandene LUNA-Karte und den blauen iOS-Glasbutton zum Speichern."
     },
     {
       "path": "src/features/salary/annual-salary-proposal.ts",
@@ -10341,6 +10353,12 @@
       "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
     },
     {
+      "path": "src/features/sharing/sharing-ui-elements.tsx",
+      "kind": "modified",
+      "sha256": "d5d64c1652687e49a6bbd645f127c27734f201bb7115ba99ddbe0f9ab34cba4c",
+      "reason": "Die Anmeldung verwendet Apples Systembutton und eine Glasfläche mit dem ursprünglichen monochromen Google-Logo."
+    },
+    {
       "path": "src/features/templates/compact-input-row.tsx",
       "kind": "modified",
       "sha256": "e3fd645e64a6d59de8a1fdf8f9fb06aaf88532ad3a4fb8a4e2ca444379f2e746",
@@ -10451,8 +10469,8 @@
     {
       "path": "src/features/workplace/rule-flow.tsx",
       "kind": "added",
-      "sha256": "8db9740e1c44011d7d2e30aa0718b34572b0b5fd7b1daaaa3a4691e70729a83b",
-      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Zeigt denselben Fragebogen im Onboarding-Rahmen und weiterhin im Dialog von Dienstplan-Check und Einstellungen."
+      "sha256": "a34b8a5d8ad8f92014072913d46b30242a8a07cc91ce7603d5580044c7016a6b",
+      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Zeigt denselben Fragebogen im Onboarding-Rahmen und weiterhin im Dialog von Dienstplan-Check und Einstellungen. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus."
     },
     {
       "path": "src/features/workplace/store.tsx",
@@ -10651,6 +10669,12 @@
       "kind": "modified",
       "sha256": "f4a4446ea61e6be960255d529fa624b953027968f78fddb6d67b9159e6b674d7",
       "reason": "Paket 1: add optional disabled=false to HeaderSaveAction, including its accessibility state and visual state. Existing callers retain their default behavior; no storage, calculation or native change. Preview R2 accepted by the user on 2026-11-06, group 2acd4c71-ef83-4b8a-b036-ccae4e438be6. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+    },
+    {
+      "path": "src/ui/glass-action-button.tsx",
+      "kind": "added",
+      "sha256": "bd6beb4e94ab0421b49b6f49fa509514ef601ccf80a49378bb0e0150e4d634dc",
+      "reason": "Native iOS-Glasfläche mit den Farben der jeweiligen Aktion für Hintergrund, Text und Ladeanzeige, auch bei reduzierter Transparenz. Unterstützt die vorhandene Mindesthöhe und Testkennung der Onboarding-Aktionen."
     },
     {
       "path": "src/ui/icon.tsx",
