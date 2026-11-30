@@ -8483,14 +8483,14 @@
     {
       "path": "package-lock.json",
       "kind": "modified",
-      "sha256": "c224f9381187434b22b1940fd2c3577c60333354db6872607fb9b158453fe4c1",
-      "reason": "User-authorized maintenance on 2026-11-10: retain the reviewed Vitest/Vite security updates and complete dependency-audit wiring; align the ten Expo SDK 57 patch packages using the matching SDK 57 documentation; remove only expo-auth-session and @bsky.app/expo-scroll-edge-effect after import, dynamic/native reference and package-peer checks. Active Apple/browser authentication retains expo-apple-authentication, expo-web-browser, expo-linking and expo-crypto. No major SDK migration or stored-data/schema change. A new Preview build and iPhone acceptance are required for the changed native runtime; this source review grants neither release nor device approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "c8db4ec1eefaa4309eb401389a0f8207bd53553c86ef5fad2b228f6fcfbb4626",
+      "reason": "User-authorized maintenance on 2026-11-10: retain the reviewed Vitest/Vite security updates and complete dependency-audit wiring; align the ten Expo SDK 57 patch packages using the matching SDK 57 documentation; remove only expo-auth-session and @bsky.app/expo-scroll-edge-effect after import, dynamic/native reference and package-peer checks. Active Apple/browser authentication retains expo-apple-authentication, expo-web-browser, expo-linking and expo-crypto. No major SDK migration or stored-data/schema change. A new Preview build and iPhone acceptance are required for the changed native runtime; this source review grants neither release nor device approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 local update changes Ajv's fast-uri resolution from 3.1.8 to 3.1.9 for GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h and GHSA-333x-w4r6-6crp while keeping Expo SDK 57. The subsequent local dependency fix pins node-forge 1.4.4, updates the Expo fingerprint and TypeScript-ESLint package paths, and removes the affected glob 13 and minimatch 10 resolutions."
     },
     {
       "path": "package.json",
       "kind": "modified",
-      "sha256": "32e459e95c57788a0fd4274e9e6ef7ea528b67921f1e37b0160c7056be4dcd75",
-      "reason": "User-authorized native iPhone Rust pilot, 2026-11-12. Run the scoped pinned Rust device-library preparation before internal iOS Preview pod installation. No production or TestFlight build is requested. Preview only; TestFlight remains unchanged; iPhone acceptance pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "59465e818b837c3120fa66a34d5110c2033ae12cc99727dbb138155639390722",
+      "reason": "User-authorized native iPhone Rust pilot, 2026-11-12. Run the scoped pinned Rust device-library preparation before internal iOS Preview pod installation. No production or TestFlight build is requested. Preview only; TestFlight remains unchanged; iPhone acceptance pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 dependency follow-up pins node-forge 1.4.4 and scopes minimatch 11 to the Expo fingerprint and updated TypeScript-ESLint paths on SDK 57."
     },
     {
       "path": "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",

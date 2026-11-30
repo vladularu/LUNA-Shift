@@ -13,6 +13,7 @@ import {
   isVerifiedNodeForgeHardening,
   NODE_FORGE_SOURCE_SHA256,
   NODE_FORGE_PATCHED_SHA256,
+  NODE_FORGE_VERSION,
 } from "./node-forge-hardening.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,7 +29,7 @@ const lockEntry = JSON.parse(readFileSync(join(root, "package-lock.json"))).pack
 ];
 function fixture(
   t,
-  { source = patchedBytes, version = "1.4.2", entry = lockEntry, extra = {} } = {},
+  { source = patchedBytes, version = NODE_FORGE_VERSION, entry = lockEntry, extra = {} } = {},
 ) {
   const directory = mkdtempSync(join(tmpdir(), "luna-forge-test-"));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
@@ -81,7 +82,7 @@ test("rejects tampering in each verified upstream security module", (t) => {
 
 test("fails closed for version, archive identity, extra copies and altered source", (t) => {
   assert.throws(
-    () => applyNodeForgeHardening(fixture(t, { version: "1.4.0" })),
+    () => applyNodeForgeHardening(fixture(t, { version: "1.4.2" })),
     /NODE_FORGE_INSTALLED_VERSION/,
   );
   assert.throws(
