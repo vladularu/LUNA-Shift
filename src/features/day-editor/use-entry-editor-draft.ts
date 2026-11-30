@@ -33,7 +33,7 @@ export function useEntryEditorDraft(
   const shiftSymbol = useState(initialShift?.symbol ?? "D");
   const shiftNote = useState(initialShift?.note ?? "");
   const shiftNotification = useState<EntryNotification | null>(initialShift?.notification ?? null);
-  const shiftAlarmEnabled = useState(initialShift?.alarmEnabled ?? false);
+  const alarmEnabled = useState((initialShift ?? initialAppointment)?.alarmEnabled ?? false);
   const shiftLocation = useState<EntryLocation | null>(initialShift?.location ?? null);
   const overtimeMinutes = useState(String(initialShift?.overtimeMinutes ?? 0));
   const tariffOvertimeConfirmed = useState(initialShift?.tariffOvertimeConfirmed ?? false);
@@ -65,7 +65,7 @@ export function useEntryEditorDraft(
           shiftSymbol[0],
           shiftNote[0],
           shiftNotification[0],
-          shiftAlarmEnabled[0],
+          alarmEnabled[0],
           shiftLocation[0],
           overtimeMinutes[0],
           tariffOvertimeConfirmed[0],
@@ -78,6 +78,7 @@ export function useEntryEditorDraft(
           appointmentNote[0],
           appointmentRecurrence[0],
           appointmentNotification[0],
+          alarmEnabled[0],
           appointmentLocation[0],
         ],
   );
@@ -121,7 +122,7 @@ export function useEntryEditorDraft(
     shiftSymbol,
     shiftNote,
     shiftNotification,
-    shiftAlarmEnabled,
+    alarmEnabled,
     shiftLocation,
     overtimeMinutes,
     tariffOvertimeConfirmed,

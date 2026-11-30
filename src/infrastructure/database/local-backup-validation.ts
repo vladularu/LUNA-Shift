@@ -200,6 +200,7 @@ export const APPOINTMENT_COLUMNS = [
   "recurrence_frequency",
   "recurrence_interval",
   "notification_json",
+  "alarm_enabled",
   "location_json",
   "revision",
   "created_at",
@@ -629,11 +630,18 @@ function validateShiftRow(value: unknown, version: number): BackupRow {
   return frozenBackupRow(row);
 }
 
-function validateAppointmentRow(value: unknown): BackupRow {
+function validateAppointmentRow(value: unknown, version: number): BackupRow {
+  if (value && typeof value === "object") {
+    // A merged cloud backup can contain appointments created on an older device.
+    if (!("alarm_enabled" in value)) value = { ...value, alarm_enabled: 0 };
+    else if (version < 26 && value.alarm_enabled !== 0) return invalid();
+  }
   const row = exactRecord(value, APPOINTMENT_COLUMNS);
   const id = stringValue(row, "id");
   if (requireNonEmpty(id, "ID") !== id) return invalid();
   const allDay = binaryValue(row, "all_day") === 1;
+  const alarmEnabled = binaryValue(row, "alarm_enabled") === 1;
+  if (allDay && alarmEnabled) return invalid();
   const recurrenceFrequency = nullableStringValue(row, "recurrence_frequency");
   const recurrenceInterval = nullableIntegerValue(row, "recurrence_interval");
   if ((recurrenceFrequency === null) !== (recurrenceInterval === null)) return invalid();
@@ -955,6 +963,7 @@ export async function validateLocalBackup(
       root.version !== 22 &&
       root.version !== 24 &&
       root.version !== 23 &&
+      root.version !== 25 &&
       root.version !== LOCAL_BACKUP_VERSION
     ) {
       return invalid("Diese Backup-Version wird von LUNA Shift nicht unterstützt.");
@@ -970,6 +979,7 @@ export async function validateLocalBackup(
       return invalid("Das Backup stammt aus einer neueren LUNA-Shift-Version.");
     }
 
+    if (root.version >= 26 && (databaseSchemaVersion as number) < 37) return invalid();
     if (root.version >= 25 && (databaseSchemaVersion as number) < 36) return invalid();
     if (root.version >= 22 && (databaseSchemaVersion as number) < 35) return invalid();
     if (root.version >= 2 && (databaseSchemaVersion as number) < 14) return invalid();
@@ -1049,7 +1059,9 @@ export async function validateLocalBackup(
         validateShiftRow(upgradeDutyRow(row, root.version as number), root.version as number),
       ),
     );
-    const appointments = Object.freeze(asArray(data.appointments).map(validateAppointmentRow));
+    const appointments = Object.freeze(
+      asArray(data.appointments).map((row) => validateAppointmentRow(row, root.version as number)),
+    );
     const monthlyTariffDecisions = Object.freeze(
       asArray(data.monthlyTariffDecisions).map(validateTariffDecisionRow),
     );
@@ -1600,7 +1612,12 @@ export async function validateLocalBackup(
       appVersion: document.appVersion,
       databaseSchemaVersion: document.databaseSchemaVersion,
       data: Object.fromEntries(
-        Object.entries({ ...document.data, templates: data.templates, shifts: data.shifts }).filter(
+        Object.entries({
+          ...document.data,
+          templates: data.templates,
+          shifts: data.shifts,
+          appointments: data.appointments,
+        }).filter(
           ([key]) =>
             !(document.version < 2 && key === "remunerationProfiles") &&
             !(document.version < 3 && key === "allowanceDecisions") &&

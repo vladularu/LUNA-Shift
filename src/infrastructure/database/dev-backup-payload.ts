@@ -48,6 +48,7 @@ export interface RawAppointmentRow {
   recurrence_frequency: string | null;
   recurrence_interval: number | null;
   notification_json: string | null;
+  alarm_enabled: number;
   location_json: string | null;
   revision: number;
   created_at: string;
@@ -232,6 +233,8 @@ function validateAppointment(
   assertDateInMonth(date, month);
   const allDay = integerValue(row, "all_day");
   if (allDay !== 0 && allDay !== 1) invalid("Ganztagsstatus");
+  const alarmEnabled = row.alarm_enabled === undefined ? 0 : integerValue(row, "alarm_enabled");
+  if (alarmEnabled !== 0 && (alarmEnabled !== 1 || allDay === 1)) invalid("Weckerstatus");
   const recurrenceFrequency = versionedNullableString(row, "recurrence_frequency", currentPayload);
   const recurrenceInterval =
     !currentPayload && row.recurrence_interval === undefined
@@ -254,6 +257,7 @@ function validateAppointment(
     end_time: nullableString(row, "end_time"),
     color: stringValue(row, "color"),
     note: nullableString(row, "note"),
+    alarm_enabled: alarmEnabled,
     recurrence_frequency: recurrenceFrequency,
     recurrence_interval: recurrenceInterval,
     notification_json: versionedNullableString(row, "notification_json", currentPayload),

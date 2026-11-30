@@ -615,6 +615,7 @@ describe("SQLite repository", () => {
     const appointment = await saveAppointment(db, {
       date: "2026-07-30",
       title: "Arzt",
+      alarmEnabled: true,
       allDay: false,
       startTime: "16:00",
       endTime: "17:00",
@@ -629,6 +630,7 @@ describe("SQLite repository", () => {
       location: { name: "Heppenheim", latitude: 49.6408, longitude: 8.6373 },
     });
     expect(appointment).toMatchObject({
+      alarmEnabled: true,
       recurrence: { frequency: "WEEK", interval: 1 },
       notification: { amount: 30, unit: "MINUTE" },
       location: { name: "Heppenheim" },
@@ -649,7 +651,13 @@ describe("SQLite repository", () => {
     });
 
     await deleteCalendarEntry(db, updated);
-    await deleteCalendarEntry(db, appointment);
+    const allDayAppointment = await saveAppointment(db, {
+      ...appointment,
+      expectedRevision: appointment.revision,
+      allDay: true,
+    });
+    expect(allDayAppointment).toMatchObject({ alarmEnabled: false, startTime: null });
+    await deleteCalendarEntry(db, allDayAppointment);
     expect(await listCalendarEntries(db)).toHaveLength(0);
     expect(
       testDb.database

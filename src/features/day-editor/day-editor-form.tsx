@@ -85,7 +85,7 @@ export function DayEditorForm({
   const [shiftSymbol] = draftState.shiftSymbol;
   const [shiftNote, setShiftNote] = draftState.shiftNote;
   const [shiftNotification, setShiftNotification] = draftState.shiftNotification;
-  const [shiftAlarmEnabled, setShiftAlarmEnabled] = draftState.shiftAlarmEnabled;
+  const [alarmEnabled, setAlarmEnabled] = draftState.alarmEnabled;
   const [shiftLocation, setShiftLocation] = draftState.shiftLocation;
   const [overtimeMinutes, setOvertimeMinutes] = draftState.overtimeMinutes;
   const [tariffOvertimeConfirmed, setTariffOvertimeConfirmed] = draftState.tariffOvertimeConfirmed;
@@ -214,7 +214,7 @@ export function DayEditorForm({
           symbol: shiftSymbol,
           note: shiftNote,
           notification: shiftNotification,
-          alarmEnabled: shiftIsTimed ? shiftAlarmEnabled : false,
+          alarmEnabled: shiftIsTimed && alarmEnabled,
           location: shiftLocation,
           overtimeMinutes: overtime,
           tariffOvertimeConfirmed: overtime > 0 && tariffOvertimeConfirmed,
@@ -238,6 +238,7 @@ export function DayEditorForm({
           note: appointmentNote,
           recurrence: appointmentRecurrence,
           notification: appointmentNotification,
+          alarmEnabled: !allDay && alarmEnabled,
           location: appointmentLocation,
         });
       }
@@ -296,6 +297,22 @@ export function DayEditorForm({
     if (exit.action) navigation.dispatch(exit.action);
     else router.back();
   }, [exit, navigation]);
+  const reminderSheet =
+    optionSheet === "ALARM" ? (
+      <AlarmSheet
+        startLabel={mode === "SHIFT" ? "Zum Dienstbeginn" : "Zum Terminbeginn"}
+        onChange={setAlarmEnabled}
+        onClose={() => setOptionSheet(null)}
+        value={alarmEnabled}
+      />
+    ) : optionSheet === "NOTIFICATION" ? (
+      <NotificationSheet
+        deferredSelection={mode === "SHIFT"}
+        onChange={mode === "SHIFT" ? setShiftNotification : setAppointmentNotification}
+        onClose={() => setOptionSheet(null)}
+        value={mode === "SHIFT" ? shiftNotification : appointmentNotification}
+      />
+    ) : null;
   if (mode === "SHIFT") {
     const durationMinutes = editorDutyDuration(
       shiftIsTimed,
@@ -327,7 +344,7 @@ export function DayEditorForm({
                   initialShift,
                 )
           }
-          alarmEnabled={shiftAlarmEnabled}
+          alarmEnabled={alarmEnabled}
           breakMinutes={breakMinutes}
           busy={saving}
           date={initialShift?.date ?? date}
@@ -373,14 +390,7 @@ export function DayEditorForm({
           startTime={startTime}
           tariffOvertimeConfirmed={tariffOvertimeConfirmed}
         >
-          {optionSheet === "NOTIFICATION" ? (
-            <NotificationSheet
-              deferredSelection
-              onChange={setShiftNotification}
-              onClose={() => setOptionSheet(null)}
-              value={shiftNotification}
-            />
-          ) : null}
+          {reminderSheet}
           {optionSheet === "PAUSE" ? (
             <PauseSheet
               onChange={(value) => {
@@ -389,13 +399,6 @@ export function DayEditorForm({
               }}
               onClose={() => setOptionSheet(null)}
               value={Number(breakMinutes) || 0}
-            />
-          ) : null}
-          {optionSheet === "ALARM" ? (
-            <AlarmSheet
-              onChange={setShiftAlarmEnabled}
-              onClose={() => setOptionSheet(null)}
-              value={shiftAlarmEnabled}
             />
           ) : null}
         </ShiftEditOverlay>
@@ -421,6 +424,8 @@ export function DayEditorForm({
       <AppointmentEditOverlay
         existing={initialAppointment !== null}
         allDay={allDay}
+        alarmEnabled={alarmEnabled}
+        onAlarmPress={() => setOptionSheet("ALARM")}
         appointmentColor={appointmentColor}
         busy={saving}
         date={date}
@@ -459,13 +464,7 @@ export function DayEditorForm({
         startTime={appointmentStart}
         title={appointmentTitle}
       />
-      {optionSheet === "NOTIFICATION" ? (
-        <NotificationSheet
-          onChange={setAppointmentNotification}
-          onClose={() => setOptionSheet(null)}
-          value={appointmentNotification}
-        />
-      ) : null}
+      {reminderSheet}
     </>
   );
 }

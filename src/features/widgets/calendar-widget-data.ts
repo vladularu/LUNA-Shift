@@ -68,6 +68,8 @@ function widgetPalette(palette: Palette) {
     surface: palette.surfaceMuted,
     text: palette.text,
     muted: palette.textMuted,
+    weekday: palette.textSecondary,
+    weekend: calendarDayTints(palette).weekend,
     today: palette.calendarToday,
     onToday: palette.onCalendarToday,
     separator: palette.border,

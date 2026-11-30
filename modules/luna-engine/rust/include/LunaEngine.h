@@ -25,6 +25,7 @@ LunaEngineBuffer luna_engine_execute(const uint8_t *, size_t);
 /* Bounded worker-only calendar/time/form utilities, maximum input 256 KiB.
  * Owner/draft/snapshot guards are echoed. Never a CALCULATE queue bypass. */
 LunaEngineBuffer luna_engine_utility(const uint8_t *, size_t);
+LunaEngineBuffer luna_engine_export_format(const uint8_t *, size_t);
 /* Worker-only raw source assembly; JSON replies contain opaque safe builder IDs.
  * Source has two separate original UTF8 ranges, never a host-parsed value. */
 LunaEngineBuffer luna_engine_snapshot_begin(const uint8_t *header, size_t length);

@@ -317,6 +317,7 @@ export interface Appointment {
   readonly note: string | null;
   readonly recurrence?: RecurrenceRule | null;
   readonly notification?: EntryNotification | null;
+  readonly alarmEnabled?: boolean;
   readonly location?: EntryLocation | null;
   readonly revision: number;
   readonly createdAt: string;
@@ -597,6 +598,7 @@ export interface SaveAppointmentInput {
   readonly note?: string | null;
   readonly recurrence?: RecurrenceRule | null;
   readonly notification?: EntryNotification | null;
+  readonly alarmEnabled?: boolean;
   readonly location?: EntryLocation | null;
 }
 

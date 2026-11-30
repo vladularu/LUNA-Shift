@@ -558,10 +558,25 @@ describe("DayEditorScreen", () => {
     expect(mockUpsertAppointment).not.toHaveBeenCalled();
   });
 
+  it("saves the start alarm as the only change to a new timed appointment", async () => {
+    mockRouteParams = { date: "2026-08-23", mode: "APPOINTMENT" };
+    const screen = await render(deletionScreen());
+    await fireEvent.press(screen.getByRole("button", { name: "Wecker: Aus" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Zum Terminbeginn" }));
+    expect(screen.getByRole("button", { name: "Wecker: Zum Terminbeginn" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Schließen und speichern" }));
+    await waitFor(() =>
+      expect(mockUpsertAppointment).toHaveBeenCalledWith(
+        expect.objectContaining({ alarmEnabled: true, allDay: false, notification: null }),
+      ),
+    );
+  });
+
   it("saves a new untitled appointment exactly once when only its settings change", async () => {
     mockRouteParams = { date: "2026-08-23", mode: "APPOINTMENT" };
     const screen = await render(deletionScreen());
     await fireEvent(screen.getByRole("switch", { name: "Termin ganztägig" }), "valueChange", true);
+    expect(screen.queryByRole("button", { name: /Wecker/ })).toBeNull();
     const action = { type: "GO_BACK" };
     await act(async () => {
       mockBeforeRemoveListener?.({ preventDefault: jest.fn(), data: { action } });
@@ -860,6 +875,7 @@ describe("DayEditorScreen", () => {
       {
         kind: "APPOINTMENT",
         id: "appointment-1",
+        alarmEnabled: true,
         date: "2026-08-22",
         title: "Ohne Titel",
         allDay: false,
@@ -897,6 +913,9 @@ describe("DayEditorScreen", () => {
 
     expect(screen.getByTestId("appointment-edit-overlay")).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Termin bearbeiten" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Wecker: Zum Terminbeginn" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Aus" }));
+    expect(screen.getByRole("button", { name: "Wecker: Aus" })).toBeTruthy();
     await confirmEntryText(screen, "title", "Arzttermin");
     const preventDefault = jest.fn();
     await act(async () => {
@@ -911,6 +930,7 @@ describe("DayEditorScreen", () => {
         expect.objectContaining({
           id: "appointment-1",
           expectedRevision: 3,
+          alarmEnabled: false,
           date: "2026-08-22",
           title: "Arzttermin",
           startTime: "12:00",

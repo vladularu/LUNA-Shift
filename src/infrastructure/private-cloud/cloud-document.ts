@@ -45,6 +45,7 @@ export async function validatePrivateCloudDocument(
         document.backupVersion !== 22 &&
         document.backupVersion !== 24 &&
         document.backupVersion !== 23 &&
+        document.backupVersion !== 25 &&
         document.backupVersion !== LOCAL_BACKUP_VERSION) ||
       !Number.isSafeInteger(document.databaseSchemaVersion) ||
       !document.data ||

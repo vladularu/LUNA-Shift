@@ -300,6 +300,38 @@ describe("local backup restore", () => {
     destination.database.close();
   });
 
+  it.each([25, 26])("restores timed appointment alarms from backup v%i", async (version) => {
+    await sourceDb.runAsync(
+      "UPDATE appointments SET alarm_enabled=1 WHERE id=?",
+      "appointment-source",
+    );
+    const exported = await createLocalBackupDocument(await loadLocalBackupSnapshot(sourceDb), {
+      appVersion: null,
+      createdAt: new Date(),
+      sha256,
+    });
+    const serialized =
+      version === 26
+        ? exported.serialized
+        : await signedSerialized(exported.document, (unsigned) => {
+            unsigned.version = 25;
+            unsigned.databaseSchemaVersion = 36;
+            const data = unsigned.data as { appointments: Record<string, unknown>[] };
+            for (const row of data.appointments) delete row.alarm_enabled;
+          });
+    const validated = await validateLocalBackup(serialized, {
+      maxDatabaseSchemaVersion: LATEST_DATABASE_SCHEMA_VERSION,
+      sha256,
+    });
+    await restoreLocalBackup(destinationDb, validated);
+    expect(
+      await destinationDb.getFirstAsync(
+        "SELECT alarm_enabled FROM appointments WHERE id=?",
+        "appointment-source",
+      ),
+    ).toEqual({ alarm_enabled: version === 26 ? 1 : 0 });
+  });
+
   it("round-trips identity and appearance together", async () => {
     await sourceDb.runAsync(
       "UPDATE user_profile SET display_name=?,employer_name=?",

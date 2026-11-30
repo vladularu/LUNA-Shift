@@ -3,6 +3,18 @@
   "baselineUpdateId": "01a1a4fe-ffeb-7cfd-bb3a-15efac9aa2f2",
   "changes": [
     {
+      "path": "app.config.ts",
+      "kind": "modified",
+      "sha256": "b43d41f6eafa17bb54cedbce525bff1334730aff01968816b9007f3e0da931fe",
+      "reason": "Preview-Sammelstand. Hinterlegt den iOS-Berechtigungstext für AlarmKit in der nativen App-Konfiguration."
+    },
+    {
+      "path": "app.json",
+      "kind": "modified",
+      "sha256": "e7222b4f62b62d745a9c601a7dbd0ec0ce31fdc4f16216d3d7d6336cdae95316",
+      "reason": "Preview-Sammelstand. Ergänzt das Profilfoto als zweiten Verwendungszweck des vorhandenen Fotozugriffs."
+    },
+    {
       "path": "app/_layout.tsx",
       "kind": "modified",
       "sha256": "a473f674be0463f74e9613dfc5a090ca8c271bb151d7eb5aee6474774490df49",
@@ -131,8 +143,8 @@
     {
       "path": "modules/luna-engine/ios/LunaEngineModule.swift",
       "kind": "added",
-      "sha256": "4c727da3169397f13628ea44a9a01c424978b38d792915dd0839d135fb07aac0",
-      "reason": "Exportiert die native Fähigkeit und tatsächlich kompilierte Rust-Engine-Version für die Jahresbrutto-Summe."
+      "sha256": "b9bb2c868171f70798ff99de66ae7db11dc9aba4c6012f37243a580f45c3c5b6",
+      "reason": "Exportiert die native Fähigkeit und tatsächlich kompilierte Rust-Engine-Version für die Jahresbrutto-Summe. Preview-Sammelstand. Stellt die versionierte Exportoperation auf der vorhandenen nativen Arbeitswarteschlange bereit."
     },
     {
       "path": "modules/luna-engine/package.json",
@@ -1985,8 +1997,8 @@
     {
       "path": "modules/luna-engine/rust/include/LunaEngine.h",
       "kind": "added",
-      "sha256": "152d009f5429a9af9bbad62c8e6e84ceb0acad49d2838e3320f2063d691d77d5",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "40057d20bcba96c7f81ca032b5c0515cbafcd0b73ac8d0d545fac33e0909efd9",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Preview-Sammelstand. Deklariert den begrenzten Exportaufruf für die iOS-Brücke."
     },
     {
       "path": "modules/luna-engine/rust/rust-toolchain.toml",
@@ -2771,8 +2783,8 @@
     {
       "path": "modules/luna-engine/rust/src/ffi.rs",
       "kind": "added",
-      "sha256": "50f4bdec18ec9feae63b997c8d33c88dc6a181e2b19366b8cbafc08662f9ddee",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "0fbfaf81d552c240020340b6e4f2977329515f3996ab79d3866052d6cd021b9a",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Preview-Sammelstand. Bindet die separate Rust-Schnittstelle für PDF-Zeilen und CSV ein."
     },
     {
       "path": "modules/luna-engine/rust/src/ffi/assembly.rs",
@@ -2833,6 +2845,12 @@
       "kind": "added",
       "sha256": "77ca2a4f2e618a783e9149bac4bd881c2a799c3546d7364d421203acaece6d03",
       "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/ffi/export_format.rs",
+      "kind": "added",
+      "sha256": "c7beba122000b4018c336f7b83e8bfa53ee8695dca8d13ac7551859aca6cd8f5",
+      "reason": "Preview-Sammelstand. Validiert und formatiert PDF-Zeilen sowie Kalender- und Prüfbericht-CSV mit begrenzten Ein- und Ausgaben."
     },
     {
       "path": "modules/luna-engine/rust/src/ffi/financial_collation.rs",
@@ -4439,8 +4457,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/export_csv.rs",
       "kind": "added",
-      "sha256": "9c9e746e25e2c975c9aa9d70c09e1938635fc33c5c8c9c68e7e940ebf790ca31",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "069ee21ba270194f4a41f2233c9a26950bad020029f53e8f0eb6d6f311fbdcb2",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Preview-Sammelstand. Verwendet den bestehenden CSV-Writer mit Formel- und Anführungszeichenschutz für Prüfberichte."
     },
     {
       "path": "modules/luna-engine/rust/src/report/export_document/annual.rs",
@@ -4529,8 +4547,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/export_rows.rs",
       "kind": "added",
-      "sha256": "fc2e5d550bb02b0cf81561890b249cd6abca929f8b696283a6803cb5ff5735b8",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "4fe5895c244249e80f69627189d2ad8918f7f9ef7c7f189f3b0a9344badd565a",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Preview-Sammelstand. Erlaubt der nativen CSV-Schnittstelle, die bereits aufbereiteten Kalendereinträge einzulesen."
     },
     {
       "path": "modules/luna-engine/rust/src/report/export_view/mod.rs",
@@ -8307,6 +8325,30 @@
       "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
     },
     {
+      "path": "modules/luna-entry-alarm/expo-module.config.json",
+      "kind": "added",
+      "sha256": "03428c761f5884f29a74663e9b22882345cd053f761ee84f92c838599b004dec",
+      "reason": "Preview-Sammelstand. Registriert das lokale AlarmKit-Modul über Expo Autolinking für Apple."
+    },
+    {
+      "path": "modules/luna-entry-alarm/ios/LunaEntryAlarm.podspec",
+      "kind": "added",
+      "sha256": "3af6fdec255a71ddff8e376e45e6d6311d73040f3134f7e68925ef7071a870c6",
+      "reason": "Preview-Sammelstand. Bindet das native Modul mit ExpoModulesCore in den iOS-Build ein."
+    },
+    {
+      "path": "modules/luna-entry-alarm/ios/LunaEntryAlarmModule.swift",
+      "kind": "added",
+      "sha256": "3f2636edd77d3569d2dd6ff747f28c0a86f9d6fae711e3b88ad7f4750324aeb4",
+      "reason": "Preview-Sammelstand. Plant und entfernt Systemalarme für Termine mit AlarmKit und prüft iOS-Version und Autorisierung."
+    },
+    {
+      "path": "modules/luna-entry-alarm/package.json",
+      "kind": "added",
+      "sha256": "aa9b8e021c52c3fa1a608ccb902486418c723b29323f2b5c48014b90f99785bb",
+      "reason": "Preview-Sammelstand. Identifiziert das lokale iOS-Modul für Expo Autolinking."
+    },
+    {
       "path": "modules/luna-rest-pilot/.gitignore",
       "kind": "added",
       "sha256": "dce0d844739e07a588a7b8d29caff9568673a7393cf187f2e1f3606efe296cd7",
@@ -8451,6 +8493,12 @@
       "reason": "User-authorized native iPhone Rust pilot, 2026-11-12. Run the scoped pinned Rust device-library preparation before internal iOS Preview pod installation. No production or TestFlight build is requested. Preview only; TestFlight remains unchanged; iPhone acceptance pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
     },
     {
+      "path": "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
+      "kind": "modified",
+      "sha256": "89997d2d3c976888510de6be9ee852621476d50845e7615367a462aab606d83b",
+      "reason": "Preview-Sammelstand. Überträgt Wochentagszeile, Wochenendtönung, Heute-Markierung und Randtage aus der Kalendergestaltung auf die Widget-Raster."
+    },
+    {
       "path": "scripts/runtime-policy.test.mjs",
       "kind": "modified",
       "sha256": "d0acb225a7bc8d24c9955112f7b3540d2e1db883198e31d0eccd32eb0e35b1e1",
@@ -8485,6 +8533,12 @@
       "kind": "added",
       "sha256": "45bbd69b5a079b03662301e5e3f6548469ce1b193e2510410269e27c2297c1ff",
       "reason": "User-authorized iOS Preview FPS diagnosis 2026-11-17: add one opt-in navigation-wide UI-cadence/JS-lag probe, hideable overlay and bounded numeric export with a 60-FPS comparison target. Preserve calculations, data, native configuration, dependencies and animations. This neither caps refresh nor measures GPU presentation. TestFlight publication and iPhone acceptance remain separate."
+    },
+    {
+      "path": "src/application/pflegeshift-notifications.ts",
+      "kind": "modified",
+      "sha256": "3352b0a4aca7e2b2b5450e8dbb9ce4ad72ef311821ea5133b9d353b8c103933f",
+      "reason": "Preview-Sammelstand. Bezieht gespeicherte Terminwecker in die bestehende Wiederherstellung lokaler Benachrichtigungen ein."
     },
     {
       "path": "src/application/pflegeshift-ports.ts",
@@ -8531,8 +8585,8 @@
     {
       "path": "src/application/use-cloud-calendar-notifications.ts",
       "kind": "added",
-      "sha256": "02f4f4e9fa9f1d8b3c4a1d1e2999053702ec32cd2fdd0b70876c0761a63fcadf",
-      "reason": " R2 after iPhone feedback: calendar-only Cloud changes use a stable background read and keep the existing screen/tab/month visible. Committed-state reminder reconciliation uses the pre-read generation and shared per-entry queue; retired/paused generations cannot block fresh restore revisions. Other document changes retain the full React refresh. Preserve native SQLite lifetime guards, schema, packages and the accepted TestFlight baseline. Preview-only candidate; iPhone visual acceptance pending."
+      "sha256": "a2121aa871614e9828ed20d625effb9562ed19d6e154608e9495f9095626f806",
+      "reason": " R2 after iPhone feedback: calendar-only Cloud changes use a stable background read and keep the existing screen/tab/month visible. Committed-state reminder reconciliation uses the pre-read generation and shared per-entry queue; retired/paused generations cannot block fresh restore revisions. Other document changes retain the full React refresh. Preserve native SQLite lifetime guards, schema, packages and the accepted TestFlight baseline. Preview-only candidate; iPhone visual acceptance pending. Preview-Sammelstand. Plant Terminwecker nach dem Laden des privaten Kalenders über die vorhandene Warteschlange erneut."
     },
     {
       "path": "src/application/use-pflegeshift-loading.ts",
@@ -8645,8 +8699,8 @@
     {
       "path": "src/domain/types.ts",
       "kind": "modified",
-      "sha256": "0fca2a859a70274af216c324c7c3e5ef0281bf121769bc2729b226d7b4787845",
-      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Attach optional monthly weekend assessment metadata to calculated compliance results. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Beschreibt Abwesenheitsangaben im Dienst und nachvollziehbare Beträge im Monatsergebnis."
+      "sha256": "ced9918e4bb753d5db738a50087d642a15acab7233bd529c09e5e344e493c04a",
+      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Attach optional monthly weekend assessment metadata to calculated compliance results. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Beschreibt Abwesenheitsangaben im Dienst und nachvollziehbare Beträge im Monatsergebnis. Preview-Sammelstand. Ergänzt das optionale Weckerfeld für Termine und deren Speichereingaben."
     },
     {
       "path": "src/domain/workplace-rules.ts",
@@ -8927,8 +8981,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "1ba5ad83b9d69b3da51e8a5c7a1977e999142c120fa44568ee6176f061470152",
-      "reason": "Versioniert die Analyse-Ergebnisse für die Änderungen an Rust-Bericht und Analyse-Bridge. VKA-Preview § 21: Bindet gespeicherte Analysen an den geänderten Stand der Berechnungsquellen. Kennzeichnet den geänderten Stand der Quellen für Gehaltsauswertungen. Preview Build 57, U/K-Automatik: Verwirft vorbereitete Ergebnisse aus der früheren Abwesenheitsberechnung. U/K-Preview: Invalidiert zuvor zwischengespeicherte Beträge und Netto-Fehlermeldungen. Zwischengespeicherte Beträge aus der früher festen U/K-Fälligkeit neu berechnen. Preview Build 57: Invalidates cached results after the additional continued-pay rules."
+      "sha256": "7a367f226d159e5c5a463977d827dd80baaa37e15b8e7b865ed87e50cf3a6c2e",
+      "reason": "Versioniert die Analyse-Ergebnisse für die Änderungen an Rust-Bericht und Analyse-Bridge. VKA-Preview § 21: Bindet gespeicherte Analysen an den geänderten Stand der Berechnungsquellen. Kennzeichnet den geänderten Stand der Quellen für Gehaltsauswertungen. Preview Build 57, U/K-Automatik: Verwirft vorbereitete Ergebnisse aus der früheren Abwesenheitsberechnung. U/K-Preview: Invalidiert zuvor zwischengespeicherte Beträge und Netto-Fehlermeldungen. Zwischengespeicherte Beträge aus der früher festen U/K-Fälligkeit neu berechnen. Preview Build 57: Invalidates cached results after the additional continued-pay rules. Preview-Sammelstand. Erzeugt die Cache-Identität für die geänderten nativen Rust-Quellen und die neue Datenbankmigration."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9803,8 +9857,8 @@
     {
       "path": "src/features/data-backup/use-local-backup-restore.ts",
       "kind": "modified",
-      "sha256": "c6de3b88e907494133a5fa5d604ac4b38be82e92456bdf5c8042faa2d59ad472",
-      "reason": " User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending."
+      "sha256": "3862c6199951e20b6c24adfc17823aa0f260cfe85aa5c645e96ba7a8b6921cbf",
+      "reason": " User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending. Preview-Sammelstand. Erfasst Terminwecker bei der Neuplanung nach dem Wiederherstellen eines lokalen Backups."
     },
     {
       "path": "src/features/day-editor/appointment-recurrence-overlay.tsx",
@@ -9821,8 +9875,8 @@
     {
       "path": "src/features/day-editor/day-editor-form.tsx",
       "kind": "modified",
-      "sha256": "3adac46006b6963acc33b9c9900549ff7a1f30aaefc31e5ddd14dc45d434a46a",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verbindet den bestehenden Editorentwurf mit dem Wechsel zwischen der Übersicht und der Bearbeitung von Dienst oder Termin. VKA-Preview § 21: Bindet die Erfassung an die Dienstbearbeitung und übermittelt bestätigte Werte beim Speichern. Preview Build 57, U/K-Automatik: Übergibt Arbeitsmodell und vorhandenen Dienst an die Abwesenheitsvorschau. U/K-Preview: Verbindet die reine Tagessatzanzeige mit dem Kalender und erhält gespeicherte Abwesenheitsdaten."
+      "sha256": "1e364b439283ac44873c38e762fdceffbf18ed48aea93a34a5776a875c6b9f3e",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verbindet den bestehenden Editorentwurf mit dem Wechsel zwischen der Übersicht und der Bearbeitung von Dienst oder Termin. VKA-Preview § 21: Bindet die Erfassung an die Dienstbearbeitung und übermittelt bestätigte Werte beim Speichern. Preview Build 57, U/K-Automatik: Übergibt Arbeitsmodell und vorhandenen Dienst an die Abwesenheitsvorschau. U/K-Preview: Verbindet die reine Tagessatzanzeige mit dem Kalender und erhält gespeicherte Abwesenheitsdaten. Preview-Sammelstand. Verbindet den Weckerentwurf des Termin-Editors mit der bestehenden Speichern-Aktion."
     },
     {
       "path": "src/features/day-editor/day-editor-screen.tsx",
@@ -9851,8 +9905,8 @@
     {
       "path": "src/features/day-editor/entry-options.tsx",
       "kind": "modified",
-      "sha256": "ce0d7304003af5154ea057d90f9d5ee7b9503cf8ef653d1b9fd64bbb36e2bc53",
-      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending."
+      "sha256": "5a2f583beba9531e1194113dca5b158ee38d87aef058b82e6a01ec64ebaf7468",
+      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending. Preview-Sammelstand. Verwendet das vorhandene Wecker-Auswahlblatt auch mit der Beschriftung für Termine."
     },
     {
       "path": "src/features/day-editor/entry-text-editor-session.ts",
@@ -9995,8 +10049,8 @@
     {
       "path": "src/features/report-export/report-data.ts",
       "kind": "modified",
-      "sha256": "32e0e49d0ce8378c955eb3a7d6d237fa212888439930776a170b367213730223",
-      "reason": "Align the exported check record title with Dienstfolgen & Erholung. Preserve source values and export coverage. iPhone visual acceptance pending.  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Dienstplan-Check im Preview-Export: Übernimmt die Sichtbarkeit, Ausbildungsdaten der Jahresprüfung und betriebliche Befunde in die Berichtsdaten."
+      "sha256": "3a9efb84293c7685001d2c964c30944ab86156d6c8b89fb7b19ef5dac65916d2",
+      "reason": "Align the exported check record title with Dienstfolgen & Erholung. Preserve source values and export coverage. iPhone visual acceptance pending.  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Dienstplan-Check im Preview-Export: Übernimmt die Sichtbarkeit, Ausbildungsdaten der Jahresprüfung und betriebliche Befunde in die Berichtsdaten. Preview-Sammelstand. Übergibt PDF-Abschnitte bei vorhandenem nativem Formatter strukturiert an die Rust-Zeilenaufbereitung."
     },
     {
       "path": "src/features/report-export/report-document.ts",
@@ -10013,8 +10067,14 @@
     {
       "path": "src/features/report-export/report-export-button.tsx",
       "kind": "modified",
-      "sha256": "381facdba1e29ad6ebefce63cd5295c42c3af89be09092e23ed611371eb4a005",
-      "reason": "Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. User-reported November 2026 PDF/UI discrepancy: load the existing saved salary payout preferences for monthly PDF reports with salary as well as annual reports. This fixes the missing payout-month input (including deferred premiums/overtime); no calculation formulas, JSX, PDF layout, CSV, native code or data are changed. Local same-TypeScript comparison reproduces the displayed payout gross 9263.88 and net 5499.62. Preview release and device PDF acceptance pending; TestFlight untouched. Dienstplan-Check im Preview-Export: Lädt die benötigten Berichtsdaten und verwendet die gewählte Sichtbarkeit der Empfehlungen. Das Exportmenü verwendet die LUNA-Darstellung mit Schließen-Aktion. Der Schließen-Button im Export richtet sich nach der Unterkante des Modalfensters."
+      "sha256": "d397b31b9a87ea20a363f11fe4ed0d7ae241cf777a1c0d871ee3fc481018054e",
+      "reason": "Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. User-reported November 2026 PDF/UI discrepancy: load the existing saved salary payout preferences for monthly PDF reports with salary as well as annual reports. This fixes the missing payout-month input (including deferred premiums/overtime); no calculation formulas, JSX, PDF layout, CSV, native code or data are changed. Local same-TypeScript comparison reproduces the displayed payout gross 9263.88 and net 5499.62. Preview release and device PDF acceptance pending; TestFlight untouched. Dienstplan-Check im Preview-Export: Lädt die benötigten Berichtsdaten und verwendet die gewählte Sichtbarkeit der Empfehlungen. Das Exportmenü verwendet die LUNA-Darstellung mit Schließen-Aktion. Der Schließen-Button im Export richtet sich nach der Unterkante des Modalfensters. Preview-Sammelstand. Verwendet den optionalen nativen Formatter im bestehenden Exportablauf mit Abbruchkontrolle bei Navigation."
+    },
+    {
+      "path": "src/features/report-export/report-native-format.ts",
+      "kind": "added",
+      "sha256": "ff39787c0b1ba2a22becc48b59dcc34800350e8acb70289286a7552960104b86",
+      "reason": "Preview-Sammelstand. Validiert die Antworten des nativen Exportmoduls und bietet Rückfallpfade für ältere Builds und große Berichte."
     },
     {
       "path": "src/features/report-export/report-pdf.ts",
@@ -10391,8 +10451,8 @@
     {
       "path": "src/features/widgets/calendar-widget-data.ts",
       "kind": "modified",
-      "sha256": "9bd881fda1d2291ed84b166e26bc0dd74c372e32126e0a62a1bc196d0cae55ca",
-      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending."
+      "sha256": "9103894f29923be7e4b00c57ca33f721c2e5690a377eda8d8778b28452914ead",
+      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Preview-Sammelstand. Überträgt aktuelle Wochentagsfarben und transparente Wochenendtönung aus dem Kalender-Theme."
     },
     {
       "path": "src/features/widgets/calendar-widget-preparation.ts",
@@ -10499,8 +10559,8 @@
     {
       "path": "src/infrastructure/database/calendar-entry-repository.ts",
       "kind": "modified",
-      "sha256": "f41b2dfb60a791fd1bf50aa8a6b6360484fd582ad331b95577befc7389ce26be",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. VKA-Preview § 21: Speichert Abwesenheitsnachweise beim Anlegen und Ändern eines Dienstes revisionsgebunden."
+      "sha256": "fc13655318efec3a51561ab31abba3c6d2aa8b07aea191017bee526fc4dbe023",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. VKA-Preview § 21: Speichert Abwesenheitsnachweise beim Anlegen und Ändern eines Dienstes revisionsgebunden. Preview-Sammelstand. Liest und speichert das Terminweckerfeld im SQLite-Repository unter Beibehaltung der Revisionsprüfung."
     },
     {
       "path": "src/infrastructure/database/local-backup-restore.ts",
@@ -10511,8 +10571,8 @@
     {
       "path": "src/infrastructure/database/local-backup-validation.ts",
       "kind": "modified",
-      "sha256": "c9d29ff0233c153bdd34057532a87232bfc43f1e4876eaf9384f351594dbc3e6",
-      "reason": "Validiert die betrieblichen Regeln beim Import eines lokalen Backups. VKA-Preview § 21: Validiert alte Sicherungen und das neue optionale Feld einschließlich bestätigtem Nullbetrag."
+      "sha256": "28a35677932c3cb4183c1017e06c41e73603103348692981b2a79ae7a31853f3",
+      "reason": "Validiert die betrieblichen Regeln beim Import eines lokalen Backups. VKA-Preview § 21: Validiert alte Sicherungen und das neue optionale Feld einschließlich bestätigtem Nullbetrag. Preview-Sammelstand. Validiert und normalisiert das Terminweckerfeld bei der Wiederherstellung älterer und aktueller Sicherungen."
     },
     {
       "path": "src/infrastructure/database/preferences-repository.ts",
@@ -10535,8 +10595,8 @@
     {
       "path": "src/infrastructure/notifications/entry-notifications.native.ts",
       "kind": "modified",
-      "sha256": "da1db120af99d509b995f7f1801b405ee8355f90af40b6ebe14fe04841b8faf3",
-      "reason": " User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending."
+      "sha256": "ea5b9f5569922bc9aa41babb6e9c1fe4eaf45c7312df05d5ac921dc0657f9930",
+      "reason": " User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending. Preview-Sammelstand. Verbindet Terminplanung, Verschieben, Löschen und Restore mit AlarmKit-IDs sowie dem vorhandenen Benachrichtigungspfad für ältere iOS-Versionen."
     },
     {
       "path": "src/infrastructure/notifications/entry-notifications.ts",
@@ -10817,8 +10877,8 @@
     {
       "path": "src/features/day-editor/appointment-edit-overlay.tsx",
       "kind": "modified",
-      "sha256": "34df4a828d94cc174c83647d3441bef40c28e3eed53c171cf44570001ec86aa6",
-      "reason": "Zeigt Titel, Zeiten und bei Koordinaten die kompakte Kartenkachel innerhalb der vorhandenen Höhe. Neue Termine öffnen direkt das Formular. Ergänzt die direkte Titelbearbeitung um die native Tastaturaktion und den Vollbildeditor. Der Termin-Titel ist ohne Pfeil direkt editierbar. Die Beschriftung öffnet die Vollbildbearbeitung. Die gesamte Titelzeile öffnet die Eingabemaske wie beim Ort."
+      "sha256": "1f8933a60cbfb613dd1ba96a586e7d38e7918748e6829dca4614a0d210f77767",
+      "reason": "Zeigt Titel, Zeiten und bei Koordinaten die kompakte Kartenkachel innerhalb der vorhandenen Höhe. Neue Termine öffnen direkt das Formular. Ergänzt die direkte Titelbearbeitung um die native Tastaturaktion und den Vollbildeditor. Der Termin-Titel ist ohne Pfeil direkt editierbar. Die Beschriftung öffnet die Vollbildbearbeitung. Die gesamte Titelzeile öffnet die Eingabemaske wie beim Ort. Preview-Sammelstand. Zeigt die Weckerzeile bei Terminen mit Uhrzeit im vorhandenen Editor."
     },
     {
       "path": "src/features/day-editor/entry-edit-header.tsx",
@@ -10991,8 +11051,8 @@
     {
       "path": "src/domain/validation.ts",
       "kind": "modified",
-      "sha256": "cf3a6042baacc2705157766d8e1b3ce3d83b875dd032c1e48a5e2b74ea8b8b8b",
-      "reason": "VKA-Preview § 21: Prüft §-21-Einträge beim Speichern mit der bestehenden Dienstvalidierung."
+      "sha256": "13620b99df6f03fea40b3b9bfdf251ae1f2efcfb4d0d37905e1eb54ea49893cd",
+      "reason": "VKA-Preview § 21: Prüft §-21-Einträge beim Speichern mit der bestehenden Dienstvalidierung. Preview-Sammelstand. Validiert die Weckereinstellung und schließt ganztägige Termine aus."
     },
     {
       "path": "src/engine/net-pay-automatic-forecast.ts",
@@ -11027,8 +11087,8 @@
     {
       "path": "src/features/day-editor/use-entry-editor-draft.ts",
       "kind": "modified",
-      "sha256": "3c5a35c01952e24d6b5aba185bba60349173c3cc59f4d00e8144732036312461",
-      "reason": "VKA-Preview § 21: Übernimmt die ursprüngliche Dienstzeit und bereits gespeicherte §-21-Angaben in den Editorentwurf."
+      "sha256": "9b26944cf1ce8b79d81d1ce13ee9cd0c83a7c8ed382ac0c299106a9da0a3bd34",
+      "reason": "VKA-Preview § 21: Übernimmt die ursprüngliche Dienstzeit und bereits gespeicherte §-21-Angaben in den Editorentwurf. Preview-Sammelstand. Initialisiert den Terminwecker aus dem gespeicherten Eintrag und berücksichtigt ihn bei Entwurfsänderungen."
     },
     {
       "path": "src/features/salary/salary-payment-input.ts",
@@ -11039,38 +11099,38 @@
     {
       "path": "src/infrastructure/database/calendar-entry-row.ts",
       "kind": "modified",
-      "sha256": "2766bc979ae961c8e94e7dbe0fa01011938a20ebe1457117ba687415aea80584",
-      "reason": "VKA-Preview § 21: Überführt die optionale Datenbankspalte in den Kalendereintrag."
+      "sha256": "cae0dfb78e35a4814c67f1bfe860db9b61a5214dfd40fe187a5ab6d96160ffa2",
+      "reason": "VKA-Preview § 21: Überführt die optionale Datenbankspalte in den Kalendereintrag. Preview-Sammelstand. Übernimmt das persistierte Terminweckerfeld in das validierte Terminmodell."
     },
     {
       "path": "src/infrastructure/database/dev-backup-payload.ts",
       "kind": "modified",
-      "sha256": "4e95462a2eea0c2585939e810a30701d44f16c44f4494f78492ad3f1b4286493",
-      "reason": "VKA-Preview § 21: Erhält den Abwesenheitsnachweis beim Lesen von Entwicklungsdatensicherungen."
+      "sha256": "e8100c8779be0bfda68e5ec4bc54c9cb2159f78faa232ca0c406e0a6e6e0f378",
+      "reason": "VKA-Preview § 21: Erhält den Abwesenheitsnachweis beim Lesen von Entwicklungsdatensicherungen. Preview-Sammelstand. Liest das Terminweckerfeld aus Testlabor-Sicherungen mit einem Standardwert für ältere Sicherungen."
     },
     {
       "path": "src/infrastructure/database/dev-tools-repository.ts",
       "kind": "modified",
-      "sha256": "bbd85a1f47d949719c8e33270b7ebffc76f18b42e2f6f9bdbaebb04f7ef21171",
-      "reason": "VKA-Preview § 21: Übernimmt die optionale Spalte beim lokalen Sichern und Wiederherstellen der Dienste."
+      "sha256": "713e4fb879c9ad1ef2f5ba115878a5a71d8fd3c842ed30571a9c8b443c39ff0b",
+      "reason": "VKA-Preview § 21: Übernimmt die optionale Spalte beim lokalen Sichern und Wiederherstellen der Dienste. Preview-Sammelstand. Stellt das Terminweckerfeld beim Einspielen eines Testlabor-Backups wieder her."
     },
     {
       "path": "src/infrastructure/database/local-backup.ts",
       "kind": "modified",
-      "sha256": "31655b67eb261ce99c9fd5571ec1456509307ca38d0ec6bdcb7617eb12eda331",
-      "reason": "VKA-Preview § 21: Versioniert lokale Sicherungen mit §-21-Daten und unterstützt das vorangegangene Format."
+      "sha256": "5ae9038af6fcd306b4b910374ad5ce14f94131df8af4f79db8e183f72ca1bca6",
+      "reason": "VKA-Preview § 21: Versioniert lokale Sicherungen mit §-21-Daten und unterstützt das vorangegangene Format. Preview-Sammelstand. Sichert Terminwecker im Backupformat 26 und führt Version 25 weiterhin als unterstütztes Vorgängerformat."
     },
     {
       "path": "src/infrastructure/database/migrations.ts",
       "kind": "modified",
-      "sha256": "77cddfd5075fab01284803d91639ab47dca29e7418f7290942b7e3d36728e20a",
-      "reason": "VKA-Preview § 21: Ergänzt bestehende Kalendereinträge mit einer optionalen Spalte für die Abwesenheitsangaben."
+      "sha256": "66662c2a2552cec4de42174208c584820bc618cea54f91a8ac756a80414f6b02",
+      "reason": "VKA-Preview § 21: Ergänzt bestehende Kalendereinträge mit einer optionalen Spalte für die Abwesenheitsangaben. Preview-Sammelstand. Fügt mit SQLite-Migration 37 das geprüfte Terminweckerfeld mit dem Standardwert aus hinzu."
     },
     {
       "path": "src/infrastructure/private-cloud/cloud-document.ts",
       "kind": "modified",
-      "sha256": "c7a18a399091f89263f23c818e3d5daffe0f960e0f3f4d11d012813f8b9418da",
-      "reason": "VKA-Preview § 21: Akzeptiert die neue und die vorherige Sicherungsversion beim Lesen persönlicher Cloud-Dokumente."
+      "sha256": "5e3f388fabb520c2598ea777f6e50ad3eaed1ef8d9fb06a72b1dcd86eba88f34",
+      "reason": "VKA-Preview § 21: Akzeptiert die neue und die vorherige Sicherungsversion beim Lesen persönlicher Cloud-Dokumente. Preview-Sammelstand. Akzeptiert private Cloud-Dokumente im Backupformat 25 auch mit dem neuen Format 26."
     },
     {
       "path": "src/features/analysis/salary-summary-state.tsx",
@@ -11123,8 +11183,8 @@
     {
       "path": "src/features/report-export/share-report.native.ts",
       "kind": "modified",
-      "sha256": "d0e2183d49f5414898235e56ebd728a629fcf28f8a9ba15fb4e391803c5975b5",
-      "reason": "Dienstplan-Check im Preview-Export: Teilt die ausgewählte CSV mit zutreffendem Dateinamen auf dem iPhone. Wiederholt den iOS-Druck bei einer Extraseite mit einer kürzeren Befundliste."
+      "sha256": "ede3d1186de144b8bd2c3cb10e8b8d13c0f52368d1e34dccfd099af6c7bee8b6",
+      "reason": "Dienstplan-Check im Preview-Export: Teilt die ausgewählte CSV mit zutreffendem Dateinamen auf dem iPhone. Wiederholt den iOS-Druck bei einer Extraseite mit einer kürzeren Befundliste. Preview-Sammelstand. Schreibt native Kalender- und Prüfbericht-CSV in den bestehenden temporären Teilen-Ablauf."
     },
     {
       "path": "src/features/dienstplan-check/check-occurrences.ts",

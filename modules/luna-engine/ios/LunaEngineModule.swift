@@ -22,6 +22,7 @@ public final class LunaEngineModule: Module {
     Name("LunaEngine")
     Constant("transportAbiVersion") { 1 }
     Constant("annualGrossSummaryEngineVersion") { Self.annualGrossSummaryEngineVersion() }
+    Constant("exportFormatVersion") { 1 }
     AsyncFunction("invoke") { (operation: String, payload: String, lane: String?, promise: Promise) in
       do {
         let (queue, slots) = try self.queue(operation: operation, lane: lane)
@@ -133,7 +134,7 @@ public final class LunaEngineModule: Module {
     case "calendarWindowPrepare", "calendarWindowCandidates", "calendarWindowRead": return (Self.calendar, Self.calendarSlots)
     case "runFinance": return (Self.finance, Self.financeSlots)
     case "runChecks": return (Self.checks, Self.checksSlots)
-    case "utility": return (Self.utilities, Self.utilitySlots)
+    case "utility", "exportFormat": return (Self.utilities, Self.utilitySlots)
     default: throw TransportFailure.invalid
     }
   }
@@ -145,6 +146,7 @@ public final class LunaEngineModule: Module {
     case "bindOwner", "advanceRevision", "cancelJob", "snapshotSeal", "snapshotAbort", "snapshotCalendarCandidates", "snapshotCatalogCandidates", "snapshotProfileClock", "financialCollationCandidates", "financialCollationAbort", "calendarSeal", "calendarAbort", "calendarWindowCandidates", "calendarWindowRead", "calendarWindowAbort": maximum = 1024
     case "snapshotBegin": maximum = 131072
     case "utility": maximum = 262144
+    case "exportFormat": maximum = 2097152
     case "financialCollationPrepare", "calendarBegin", "calendarWindowPrepare": maximum = 8192
     case "info", "reset", "collectRetired", "runFinance", "runChecks": maximum = 0
     default: maximum = 33554432
@@ -158,6 +160,7 @@ public final class LunaEngineModule: Module {
       case "advanceRevision": return luna_engine_advance_revision(input.baseAddress, input.count)
       case "execute": return luna_engine_execute(input.baseAddress, input.count)
       case "utility": return luna_engine_utility(input.baseAddress, input.count)
+      case "exportFormat": return luna_engine_export_format(input.baseAddress, input.count)
       case "snapshotBegin": return luna_engine_snapshot_begin(input.baseAddress, input.count)
       case "snapshotSeal": return luna_engine_snapshot_seal(input.baseAddress, input.count)
       case "snapshotAbort": return luna_engine_snapshot_abort(input.baseAddress, input.count)

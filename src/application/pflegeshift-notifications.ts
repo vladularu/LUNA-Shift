@@ -16,10 +16,7 @@ export async function reconcileLoadedEntryNotifications(
 ): Promise<boolean> {
   const results = await Promise.allSettled(
     entries
-      .filter(
-        (entry) =>
-          entry.notification != null || (entry.kind === "SHIFT" && entry.alarmEnabled === true),
-      )
+      .filter((entry) => entry.notification != null || entry.alarmEnabled === true)
       .map((entry) => notifications.syncEntry(entry, timeZone)),
   );
   let failed = false;

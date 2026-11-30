@@ -74,6 +74,22 @@ fn formula(value: &str) -> bool {
     });
     !numeric_minus
 }
+pub(crate) fn encode_cells(lines: &[Vec<String>], limit: usize) -> Result<String, CsvError> {
+    let mut writer = Writer {
+        text: String::new(),
+        limit,
+    };
+    writer.push("\u{feff}")?;
+    for line in lines {
+        let cells = line
+            .iter()
+            .map(|value| Cow::Borrowed(value.as_str()))
+            .collect::<Vec<_>>();
+        writer.row(&cells)?;
+    }
+    Ok(writer.text)
+}
+
 fn date_text(value: &str) -> Result<(String, usize), CsvError> {
     let date = parse_date(value).map_err(|_| CsvError::InvalidData)?;
     Ok((

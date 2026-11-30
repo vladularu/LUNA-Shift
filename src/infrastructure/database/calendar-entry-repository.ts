@@ -36,7 +36,7 @@ export async function listCalendarEntries(
   );
   const appointments = await db.getAllAsync<AppointmentRow>(
     `SELECT id,date,title,all_day,start_time,end_time,color,note,
-      recurrence_frequency,recurrence_interval,notification_json,location_json,revision,
+      recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,revision,
       created_at,updated_at,deleted_at
      FROM appointments
      WHERE deleted_at IS NULL AND date <= ?
@@ -167,9 +167,9 @@ export async function saveAppointment(
     await db.runAsync(
       `INSERT INTO appointments(
         id,date,title,all_day,start_time,end_time,color,note,
-        recurrence_frequency,recurrence_interval,notification_json,location_json,revision,
+        recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,revision,
         created_at,updated_at,deleted_at
-      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
+      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
       id,
       input.date,
       input.title,
@@ -181,6 +181,7 @@ export async function saveAppointment(
       input.recurrence?.frequency ?? null,
       input.recurrence?.interval ?? null,
       serializeJson(input.notification),
+      input.alarmEnabled ? 1 : 0,
       serializeJson(input.location),
       now,
       now,
@@ -189,7 +190,7 @@ export async function saveAppointment(
     const result = await db.runAsync(
       `UPDATE appointments SET
         date=?,title=?,all_day=?,start_time=?,end_time=?,color=?,note=?,
-        recurrence_frequency=?,recurrence_interval=?,notification_json=?,location_json=?,
+        recurrence_frequency=?,recurrence_interval=?,notification_json=?,alarm_enabled=?,location_json=?,
         revision=revision+1,updated_at=?
        WHERE id=? AND revision=? AND deleted_at IS NULL`,
       input.date,
@@ -202,6 +203,7 @@ export async function saveAppointment(
       input.recurrence?.frequency ?? null,
       input.recurrence?.interval ?? null,
       serializeJson(input.notification),
+      input.alarmEnabled ? 1 : 0,
       serializeJson(input.location),
       now,
       id,
@@ -212,7 +214,7 @@ export async function saveAppointment(
 
   const row = await db.getFirstAsync<AppointmentRow>(
     `SELECT id,date,title,all_day,start_time,end_time,color,note,
-      recurrence_frequency,recurrence_interval,notification_json,location_json,revision,
+      recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,revision,
       created_at,updated_at,deleted_at FROM appointments WHERE id=?`,
     id,
   );

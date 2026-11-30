@@ -337,10 +337,12 @@ export function PauseSheet({
 }
 
 export function AlarmSheet({
+  startLabel = "Zum Dienstbeginn",
   onChange,
   onClose,
   value,
 }: {
+  readonly startLabel?: string;
   readonly onChange: (value: boolean) => void;
   readonly onClose: () => void;
   readonly value: boolean;
@@ -366,7 +368,7 @@ export function AlarmSheet({
           selected={!value}
         />
         <ChoiceButton
-          label="Zum Dienstbeginn"
+          label={startLabel}
           onPress={() => {
             onChange(true);
             onClose();

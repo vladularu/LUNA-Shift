@@ -43,7 +43,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Wähle ein eigenes Bild für deinen Kalender.",
+          "photosPermission": "Wähle ein eigenes Bild für deinen Kalender oder dein Profil.",
           "cameraPermission": false,
           "microphonePermission": false
         }
