@@ -4,6 +4,14 @@ import { shareReport } from "./share-report.native";
 import type { ReportDocument } from "./report-document";
 
 const mockFiles = new Map<string, string>();
+const mockNativeFormat =
+  jest.fn<(operation: string, payload: string, lane: null) => Promise<string>>();
+const mockNativeEngine = jest.fn<
+  () => {
+    exportFormatVersion: number;
+    invoke: typeof mockNativeFormat;
+  } | null
+>();
 const mockPrint =
   jest.fn<
     (options: {
@@ -15,6 +23,7 @@ const mockPrint =
   >();
 let mockWriteFailure = false;
 let mockMoveFailure = false;
+jest.mock("expo", () => ({ requireOptionalNativeModule: () => mockNativeEngine() }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "uuid" }));
 jest.mock("expo-print", () => ({
   printToFileAsync: (options: Parameters<typeof mockPrint>[0]) => mockPrint(options),
@@ -83,6 +92,7 @@ describe("lokaler Berichtsexport", () => {
     mockFiles.clear();
     mockWriteFailure = false;
     mockMoveFailure = false;
+    mockNativeEngine.mockReturnValue(null);
     jest.replaceProperty(Platform, "OS", "ios");
     mockPrint.mockImplementation(async () => {
       mockFiles.set("file:///cache/printed.pdf", "PDF");
@@ -111,6 +121,24 @@ describe("lokaler Berichtsexport", () => {
   it("räumt auch bei abgebrochenem Teilen auf", async () => {
     jest.spyOn(Share, "share").mockResolvedValue({ action: Share.dismissedAction });
     await shareReport(report, "CSV");
+    expect(mockFiles.size).toBe(0);
+  });
+  it("übergibt Kalendereinträge an Rust und teilt das native CSV", async () => {
+    const csv = '\uFEFF"Kalenderdaten aus Rust"\r\n';
+    mockNativeEngine.mockReturnValue({ exportFormatVersion: 1, invoke: mockNativeFormat });
+    mockNativeFormat.mockResolvedValue(JSON.stringify({ ok: true, text: csv }));
+    jest.spyOn(Share, "share").mockImplementation(async () => {
+      expect(mockFiles.get("file:///cache/LUNA-Shift-Bericht-2026-08-uuid.csv")).toBe(csv);
+      return { action: Share.sharedAction };
+    });
+
+    await shareReport(report, "CSV");
+
+    expect(mockNativeFormat).toHaveBeenCalledWith(
+      "exportFormat",
+      JSON.stringify({ format: "calendarCsv", entries: report.entries, targets: [] }),
+      null,
+    );
     expect(mockFiles.size).toBe(0);
   });
   it("räumt bei Schreibfehlern auf", async () => {

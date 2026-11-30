@@ -27,6 +27,8 @@ async function renderOverlay(
   overrides: Partial<React.ComponentProps<typeof AppointmentEditOverlay>> = {},
 ) {
   const props: React.ComponentProps<typeof AppointmentEditOverlay> = {
+    alarmEnabled: false,
+    onAlarmPress: jest.fn(),
     allDay: false,
     appointmentColor: "#2F80ED",
     busy: false,

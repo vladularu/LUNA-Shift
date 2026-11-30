@@ -26,7 +26,15 @@ const repositoryMocks = vi.hoisted(() => ({
   listIds: vi.fn(),
   replace: vi.fn(),
 }));
+const alarmKitMocks = vi.hoisted(() => ({
+  isAvailable: vi.fn(),
+  authorize: vi.fn(),
+  schedule: vi.fn(),
+  cancel: vi.fn(),
+}));
 
+vi.mock("react-native", () => ({ Platform: { OS: "ios" } }));
+vi.mock("expo-modules-core", () => ({ requireOptionalNativeModule: () => alarmKitMocks }));
 vi.mock("expo-notifications", () => ({
   SchedulableTriggerInputTypes: { DATE: "date" },
   cancelScheduledNotificationAsync: notificationMocks.cancel,
@@ -112,6 +120,7 @@ describe("entry alarms", () => {
     repositoryMocks.listIds.mockResolvedValue([]);
     repositoryMocks.replace.mockResolvedValue(undefined);
     notificationMocks.getPermissions.mockResolvedValue({ granted: true });
+    alarmKitMocks.isAvailable.mockReturnValue(false);
     let nextNotificationId = 0;
     notificationMocks.schedule.mockImplementation(
       async () => `notification-${++nextNotificationId}`,
@@ -132,6 +141,48 @@ describe("entry alarms", () => {
     expect(notificationMocks.cancel).toHaveBeenNthCalledWith(1, "notification-2");
     expect(notificationMocks.cancel).toHaveBeenNthCalledWith(2, "notification-1");
     expect(repositoryMocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("uses AlarmKit independently of notification permission and cancels its saved ID", async () => {
+    const appointment = { ...baseAppointment, alarmEnabled: true };
+    const db = {} as SQLiteDatabase;
+    alarmKitMocks.isAvailable.mockReturnValue(true);
+    alarmKitMocks.authorize.mockResolvedValue(true);
+    alarmKitMocks.schedule.mockResolvedValue("system-id");
+
+    await syncEntryNotifications(db, appointment, "Europe/Berlin");
+
+    expect(notificationMocks.getPermissions).not.toHaveBeenCalled();
+    expect(notificationMocks.schedule).not.toHaveBeenCalled();
+    expect(alarmKitMocks.schedule).toHaveBeenCalledWith(Date.parse("2026-08-20T11:00:00Z"));
+    expect(repositoryMocks.replace).toHaveBeenLastCalledWith(db, appointment, [
+      { occurrenceDate: "2026-08-20", notificationId: "luna-alarm:system-id" },
+    ]);
+
+    repositoryMocks.listIds.mockResolvedValue(["luna-alarm:system-id", "legacy-id"]);
+    await cancelEntryNotifications(db, appointment);
+
+    expect(alarmKitMocks.cancel).toHaveBeenCalledWith("system-id");
+    expect(notificationMocks.cancel).toHaveBeenCalledWith("legacy-id");
+  });
+
+  it("keeps a configured start reminder if the system alarm permission is denied", async () => {
+    const appointment: Appointment = {
+      ...baseAppointment,
+      alarmEnabled: true,
+      notification: { amount: 0, unit: "MINUTE", direction: "BEFORE", reference: "START" },
+    };
+    alarmKitMocks.isAvailable.mockReturnValue(true);
+    alarmKitMocks.authorize.mockResolvedValue(false);
+    await expect(
+      syncEntryNotifications({} as SQLiteDatabase, appointment, "Europe/Berlin"),
+    ).rejects.toThrow("iOS-Einstellungen");
+    expect(alarmKitMocks.schedule).not.toHaveBeenCalled();
+    expect(notificationMocks.schedule).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: expect.objectContaining({ data: { reminderKind: "NOTIFICATION" } }),
+      }),
+    );
   });
 
   it("ignores permission results belonging to data from before a restore", async () => {
@@ -257,6 +308,56 @@ describe("entry alarms", () => {
     expect(notificationMocks.schedule.mock.calls[0]?.[0].content.data).toEqual({
       reminderKind: "NOTIFICATION",
     });
+  });
+
+  it("schedules one audible start per recurring appointment and clears disabled alarms", async () => {
+    const db = {} as SQLiteDatabase;
+    const entry: Appointment = {
+      ...baseAppointment,
+      alarmEnabled: true,
+      recurrence: { frequency: "WEEK", interval: 1 },
+      notification: { amount: 0, unit: "MINUTE", direction: "BEFORE", reference: "START" },
+    };
+    await syncEntryNotifications(db, entry, "Europe/Berlin");
+    const requests = notificationMocks.schedule.mock.calls.map(([request]) => request);
+    expect(requests).toHaveLength(48);
+    expect(requests[0]?.trigger.date.toISOString()).toBe("2026-08-20T11:00:00.000Z");
+    expect(requests[1]?.trigger.date.toISOString()).toBe("2026-08-27T11:00:00.000Z");
+    for (const request of requests) {
+      expect(request.content).toMatchObject({
+        body: "Erinnerung: Terminbeginn",
+        sound: "default",
+        data: { reminderKind: "ALARM" },
+      });
+    }
+    notificationMocks.schedule.mockClear();
+    repositoryMocks.listIds.mockResolvedValue(["old-alarm"]);
+    await syncEntryNotifications(
+      db,
+      { ...entry, alarmEnabled: false, notification: null },
+      "Europe/Berlin",
+    );
+    expect(notificationMocks.cancel).toHaveBeenCalledWith("old-alarm");
+    expect(notificationMocks.schedule).not.toHaveBeenCalled();
+  });
+
+  it("keeps an earlier appointment reminder and its start alarm within the pending limit", async () => {
+    await syncEntryNotifications(
+      {} as SQLiteDatabase,
+      {
+        ...baseAppointment,
+        alarmEnabled: true,
+        recurrence: { frequency: "DAY" as const, interval: 1 },
+        notification: { amount: 15, unit: "MINUTE", direction: "BEFORE", reference: "START" },
+      },
+      "Europe/Berlin",
+    );
+    const requests = notificationMocks.schedule.mock.calls.map(([request]) => request);
+    expect(requests).toHaveLength(48);
+    expect(requests[0]?.trigger.date.toISOString()).toBe("2026-08-20T10:45:00.000Z");
+    expect(requests[0]?.content.data).toEqual({ reminderKind: "NOTIFICATION" });
+    expect(requests[1]?.trigger.date.toISOString()).toBe("2026-08-20T11:00:00.000Z");
+    expect(requests[1]?.content.sound).toBe("default");
   });
 
   it("deduplicates a notification that already occurs at shift start", async () => {

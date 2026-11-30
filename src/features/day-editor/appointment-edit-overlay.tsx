@@ -30,6 +30,7 @@ import {
 const OVERVIEW_MAP_HEIGHT = 100;
 
 export function AppointmentEditOverlay({
+  alarmEnabled,
   allDay,
   appointmentColor,
   busy,
@@ -41,6 +42,7 @@ export function AppointmentEditOverlay({
   location,
   note,
   notification,
+  onAlarmPress,
   onAllDayChange,
   onDelete,
   onDismiss,
@@ -57,6 +59,7 @@ export function AppointmentEditOverlay({
   startTime,
   title,
 }: {
+  readonly alarmEnabled: boolean;
   readonly allDay: boolean;
   readonly appointmentColor: string;
   readonly busy: boolean;
@@ -68,6 +71,7 @@ export function AppointmentEditOverlay({
   readonly location: EntryLocation | null;
   readonly note: string;
   readonly notification: EntryNotification | null;
+  readonly onAlarmPress: () => void;
   readonly onAllDayChange: (value: boolean) => void;
   readonly onDelete?: (() => void) | undefined;
   readonly onDismiss: () => void;
@@ -223,9 +227,17 @@ export function AppointmentEditOverlay({
               <ValueRow
                 label="Erinnerung"
                 onPress={openNotificationPicker}
-                separator={false}
+                separator={!allDay}
                 value={notificationLabel(notification)}
               />
+              {!allDay ? (
+                <ValueRow
+                  label="Wecker"
+                  onPress={onAlarmPress}
+                  separator={false}
+                  value={alarmEnabled ? "Zum Terminbeginn" : "Aus"}
+                />
+              ) : null}
             </EntryEditGroup>
             <EntryEditNotesLocation
               emptyLocationLabel="Kein Ort"

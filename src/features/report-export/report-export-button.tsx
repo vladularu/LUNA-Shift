@@ -26,6 +26,7 @@ import { ReportExportOptions } from "./report-export-options";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { ReportExportError } from "./report-export-error";
 import { ReportExportAction } from "./report-export-action";
+import { getReportSectionFormatter, type ReportSection } from "./report-native-format";
 
 export function ReportExportButton({
   period,
@@ -104,24 +105,31 @@ export function ReportExportButton({
         includeChecks && period.length === 4 ? await loadTrainingSnapshot(db) : undefined;
       if (!mounted.current) return;
       const createdAt = Temporal.Now.zonedDateTimeISO(profile.timeZone);
-      const steps = buildReportSteps({
-        period,
-        entries,
-        profile,
-        tariffDecisions,
-        workPatternSettings,
-        ruleResolver: resolver,
-        createdAt: createdAt.toString(),
-        referenceDate: createdAt.toPlainDate().toString(),
-        youthProtection: youthEnabled,
-        showPlanning: showPlanning !== false,
-        workplace,
-        training: training ? { ...training, status: "ready", error: null } : undefined,
-        testMonths,
-        netPayTimeline,
-        salaryPaymentPreferences,
-        netPayProfile: savedProfile ?? undefined,
-      });
+      const formatSections = format === "PDF" ? getReportSectionFormatter() : null;
+      const sections: ReportSection[] = [];
+      const steps = buildReportSteps(
+        {
+          period,
+          entries,
+          profile,
+          tariffDecisions,
+          workPatternSettings,
+          ruleResolver: resolver,
+          createdAt: createdAt.toString(),
+          referenceDate: createdAt.toPlainDate().toString(),
+          youthProtection: youthEnabled,
+          showPlanning: showPlanning !== false,
+          workplace,
+          training: training ? { ...training, status: "ready", error: null } : undefined,
+          testMonths,
+          netPayTimeline,
+          salaryPaymentPreferences,
+          netPayProfile: savedProfile ?? undefined,
+        },
+        formatSections
+          ? (section, period, record, data) => sections.push({ section, period, record, data })
+          : undefined,
+      );
       const report = await new Promise<ReportDocument>((resolve, reject) => {
         const advance = () => {
           try {
@@ -153,7 +161,11 @@ export function ReportExportButton({
           reject(new Error("Export abgebrochen."));
         };
       });
-      if (mounted.current && report) await shareReport(report, format, selectedOptions);
+      if (!mounted.current) return;
+      const formatted = formatSections
+        ? { ...report, rows: await formatSections(sections) }
+        : report;
+      if (mounted.current) await shareReport(formatted, format, selectedOptions);
     } catch (failure) {
       if (mounted.current)
         Alert.alert(

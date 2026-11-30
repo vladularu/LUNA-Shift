@@ -3,6 +3,7 @@ import { File, Paths } from "expo-file-system";
 import { randomUUID } from "expo-crypto";
 import { DEFAULT_REPORT_OPTIONS, type ReportDocument, type ReportOptions } from "./report-document";
 import { reportChecksToCsv, reportToCsv } from "./report-formats";
+import { encodeReportCsvNative } from "./report-native-format";
 import { STANDARD_PDF_FINDING_LIMIT } from "./report-pdf";
 import { REPORT_PRINT_PAGE, prepareIosReport } from "./report-print-layout";
 import { ReportExportError } from "./report-export-error";
@@ -23,8 +24,12 @@ export async function shareReport(
       `LUNA-Shift-${format === "CSV" && options.csvContent === "checks" ? "Dienstplan-Check" : "Bericht"}-${report.period}-${randomUUID()}.${format.toLowerCase()}`,
     );
     if (format === "CSV") {
+      const nativeCsv = encodeReportCsvNative(report, options.csvContent);
+      const csv = nativeCsv ? await nativeCsv : null;
       file.create();
-      file.write(options.csvContent === "checks" ? reportChecksToCsv(report) : reportToCsv(report));
+      file.write(
+        csv ?? (options.csvContent === "checks" ? reportChecksToCsv(report) : reportToCsv(report)),
+      );
     } else {
       // Load on demand so an older native build can still open reports and export CSV.
       // eslint-disable-next-line @typescript-eslint/no-require-imports

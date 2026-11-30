@@ -24,7 +24,7 @@ import { captureEntryNotificationGeneration } from "@/infrastructure/notificatio
 function needsNotification(
   entry: Awaited<ReturnType<typeof listCalendarEntries>>[number],
 ): boolean {
-  return entry.notification !== null || (entry.kind === "SHIFT" && entry.alarmEnabled === true);
+  return entry.notification != null || entry.alarmEnabled === true;
 }
 
 async function recoverCurrentNotifications(db: ReturnType<typeof useSQLiteContext>): Promise<void> {

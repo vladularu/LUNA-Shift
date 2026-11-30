@@ -1,6 +1,8 @@
 import { Temporal } from "@js-temporal/polyfill";
+import { requireOptionalNativeModule } from "expo-modules-core";
 import * as Notifications from "expo-notifications";
 import type { SQLiteDatabase } from "expo-sqlite";
+import { Platform } from "react-native";
 
 import { PRODUCT_NAME } from "@/brand";
 import type { CalendarEntry, EntryNotification } from "@/domain/types";
@@ -18,6 +20,26 @@ import {
 } from "./entry-notification-lifecycle";
 
 const MAX_PENDING_FOR_ENTRY = 48;
+const SYSTEM_ALARM_PREFIX = "luna-alarm:";
+
+interface EntryAlarmModule {
+  isAvailable(): boolean;
+  authorize(): Promise<boolean>;
+  schedule(epochMilliseconds: number): Promise<string>;
+  cancel(id: string): Promise<void>;
+}
+
+const systemAlarm =
+  Platform.OS === "ios" ? requireOptionalNativeModule<EntryAlarmModule>("LunaEntryAlarm") : null;
+
+async function cancelScheduledAlert(id: string): Promise<void> {
+  if (!id.startsWith(SYSTEM_ALARM_PREFIX)) {
+    await Notifications.cancelScheduledNotificationAsync(id);
+    return;
+  }
+  if (!systemAlarm) throw new Error("Der Systemwecker ist nicht verfügbar.");
+  await systemAlarm.cancel(id.slice(SYSTEM_ALARM_PREFIX.length));
+}
 
 Notifications.setNotificationHandler({
   handleNotification: async (notification) => ({
@@ -77,10 +99,10 @@ interface ReminderSpec {
   readonly rule: EntryNotification;
 }
 
-function reminderSpecs(entry: CalendarEntry): readonly ReminderSpec[] {
+function reminderSpecs(entry: CalendarEntry, includeAlarm: boolean): readonly ReminderSpec[] {
   const specs: ReminderSpec[] = [];
   if (entry.notification) specs.push({ kind: "NOTIFICATION", rule: entry.notification });
-  if (entry.kind === "SHIFT" && entry.alarmEnabled && entry.startTime !== null) {
+  if (includeAlarm && entry.alarmEnabled && !entry.allDay && entry.startTime !== null) {
     const alarmRule: EntryNotification = {
       amount: 0,
       unit: "MINUTE",
@@ -132,7 +154,7 @@ function occurrenceDates(
 export async function cancelAllEntryNotifications(db: SQLiteDatabase): Promise<void> {
   await invalidateEntryNotifications(db);
   const ids = await listAllScheduledNotificationIds(db);
-  await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+  await Promise.all(ids.map(cancelScheduledAlert));
 }
 
 export async function cancelEntryNotifications(
@@ -143,7 +165,7 @@ export async function cancelEntryNotifications(
   if (!current()) return;
   const ids = await listScheduledNotificationIds(db, entry);
   if (!current()) return;
-  await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+  await Promise.all(ids.map(cancelScheduledAlert));
   await writeEntryNotificationSchedule(db, current, () =>
     replaceScheduledNotifications(db, entry, []),
   );
@@ -158,16 +180,59 @@ export async function syncEntryNotifications(
   if (!current()) return;
   await cancelEntryNotifications(db, entry, current);
   if (!current()) return;
-  const specs = reminderSpecs(entry);
-  if (specs.length === 0 || entry.deletedAt !== null) return;
+  if (entry.deletedAt !== null) return;
+  const appointmentAlarm =
+    entry.kind === "APPOINTMENT" && entry.alarmEnabled && !entry.allDay && entry.startTime !== null
+      ? systemAlarm
+      : null;
+  const nativeAlarm = appointmentAlarm?.isAvailable() ? appointmentAlarm : null;
+  let alarmFailure: unknown;
+  if (nativeAlarm) {
+    try {
+      if (!(await nativeAlarm.authorize())) {
+        alarmFailure = new Error("Bitte erlaube Alarme für LUNA Shift in den iOS-Einstellungen.");
+      }
+    } catch (error) {
+      alarmFailure = error;
+    }
+    if (!current()) return;
+  }
+  const specs = reminderSpecs(entry, alarmFailure === undefined);
+  if (specs.some((spec) => spec.kind !== "ALARM" || !nativeAlarm)) {
+    const currentPermission = await Notifications.getPermissionsAsync();
+    if (!current()) return;
+    const permission = currentPermission.granted
+      ? currentPermission
+      : await Notifications.requestPermissionsAsync();
+    if (!current()) return;
+    if (!permission.granted && !nativeAlarm) return;
+    if (!permission.granted && alarmFailure !== undefined) throw alarmFailure;
+    return scheduleEntryAlerts(
+      db,
+      entry,
+      timeZone,
+      permission.granted ? specs : specs.filter((spec) => spec.kind === "ALARM"),
+      nativeAlarm,
+      current,
+      alarmFailure,
+    );
+  }
+  await scheduleEntryAlerts(db, entry, timeZone, specs, nativeAlarm, current, alarmFailure);
+}
 
-  const currentPermission = await Notifications.getPermissionsAsync();
-  if (!current()) return;
-  const permission = currentPermission.granted
-    ? currentPermission
-    : await Notifications.requestPermissionsAsync();
-  if (!current() || !permission.granted) return;
-
+async function scheduleEntryAlerts(
+  db: SQLiteDatabase,
+  entry: CalendarEntry,
+  timeZone: string,
+  specs: readonly ReminderSpec[],
+  nativeAlarm: EntryAlarmModule | null,
+  current: () => boolean,
+  alarmFailure: unknown,
+): Promise<void> {
+  if (specs.length === 0) {
+    if (alarmFailure !== undefined) throw alarmFailure;
+    return;
+  }
   const now = Temporal.Now.zonedDateTimeISO(timeZone);
   const today = now.toPlainDate().toString();
   const yesterday = now.toPlainDate().subtract({ days: 1 }).toString();
@@ -184,10 +249,22 @@ export async function syncEntryNotifications(
 
   try {
     for (const occurrenceDate of occurrenceDates(entry, startDate, endDate)) {
+      if (schedules.length + specs.length > MAX_PENDING_FOR_ENTRY) break;
       for (const spec of specs) {
         const triggerDate = scheduledInstant(entry, occurrenceDate, spec.rule, timeZone);
         if (triggerDate.getTime() <= Date.now()) continue;
         const alarm = spec.kind === "ALARM";
+        if (alarm && nativeAlarm) {
+          if (alarmFailure !== undefined) continue;
+          try {
+            const id = await nativeAlarm.schedule(triggerDate.getTime());
+            schedules.push({ occurrenceDate, notificationId: SYSTEM_ALARM_PREFIX + id });
+          } catch (error) {
+            alarmFailure = error;
+          }
+          if (!current()) return;
+          continue;
+        }
         const notificationId = await Notifications.scheduleNotificationAsync({
           content: {
             title: PRODUCT_NAME,
@@ -212,11 +289,10 @@ export async function syncEntryNotifications(
     } finally {
       if (!current()) {
         await Promise.all(
-          schedules.map(({ notificationId }) =>
-            Notifications.cancelScheduledNotificationAsync(notificationId),
-          ),
+          schedules.map(({ notificationId }) => cancelScheduledAlert(notificationId)),
         );
       }
     }
   }
+  if (alarmFailure !== undefined) throw alarmFailure;
 }

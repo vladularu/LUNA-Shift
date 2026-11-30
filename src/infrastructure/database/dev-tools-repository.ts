@@ -279,7 +279,7 @@ export async function listTestBackups(db: SQLiteDatabase): Promise<readonly Test
 const SHIFT_COLUMNS =
   "id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,color,symbol,note,notification_json,alarm_enabled,location_json,overtime_minutes,tariff_overtime_confirmed,holiday_premium_mode,revision,created_at,updated_at,deleted_at,test_run_id,special_duty_json,absence_pay_json";
 const APPOINTMENT_COLUMNS =
-  "id,date,title,all_day,start_time,end_time,color,note,recurrence_frequency,recurrence_interval,notification_json,location_json,revision,created_at,updated_at,deleted_at,test_run_id";
+  "id,date,title,all_day,start_time,end_time,color,note,recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,revision,created_at,updated_at,deleted_at,test_run_id";
 
 export async function restoreTestBackup(
   db: SQLiteDatabase,
@@ -336,7 +336,7 @@ export async function restoreTestBackup(
       await restoreDevTraining(tx, payload.training);
       for (const row of payload.appointments) {
         await tx.runAsync(
-          `INSERT INTO appointments(${APPOINTMENT_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          `INSERT INTO appointments(${APPOINTMENT_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           row.id,
           row.date,
           row.title,
@@ -348,6 +348,7 @@ export async function restoreTestBackup(
           row.recurrence_frequency,
           row.recurrence_interval,
           row.notification_json,
+          row.alarm_enabled,
           row.location_json,
           row.revision,
           row.created_at,

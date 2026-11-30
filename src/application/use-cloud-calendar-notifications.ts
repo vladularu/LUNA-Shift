@@ -20,7 +20,7 @@ export function useCloudCalendarNotifications(
     if (!refresh || reconciled.current === refresh || !refresh.isCurrent()) return;
     reconciled.current = refresh;
     for (const entry of entries) {
-      if (entry.notification == null && !(entry.kind === "SHIFT" && entry.alarmEnabled)) continue;
+      if (entry.notification == null && !entry.alarmEnabled) continue;
       queue.sync(entry, refresh.timeZone, warning, true, refresh.notifications);
     }
   }, [entries, queue, refresh, warning]);

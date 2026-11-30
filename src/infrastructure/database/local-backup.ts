@@ -38,7 +38,7 @@ import { withImmediateTransaction } from "@/infrastructure/database/transaction"
 import { REMUNERATION_PROFILE_COLUMNS } from "./remuneration-profile-repository";
 
 export const LOCAL_BACKUP_FORMAT = "lunashift-local-backup";
-export const LOCAL_BACKUP_VERSION = 25;
+export const LOCAL_BACKUP_VERSION = 26;
 
 type BackupScalar = string | number | null;
 type BackupRow = Readonly<Record<string, BackupScalar>>;
@@ -100,6 +100,7 @@ interface UnsignedLocalBackupDocument {
     | 22
     | 23
     | 24
+    | 25
     | typeof LOCAL_BACKUP_VERSION;
   readonly createdAt: string;
   readonly appVersion: string | null;
@@ -286,7 +287,7 @@ export async function readLocalBackupSnapshotInTransaction(
   );
   const appointments = await transaction.getAllAsync<BackupRow>(
     `SELECT id,date,title,all_day,start_time,end_time,color,note,
-              recurrence_frequency,recurrence_interval,notification_json,location_json,
+              recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,
               revision,created_at,updated_at,deleted_at
          FROM appointments
         ORDER BY date,id`,

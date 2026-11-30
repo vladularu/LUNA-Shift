@@ -460,8 +460,12 @@ export function validateShift(input: SaveShiftInput): SaveShiftInput {
 }
 
 export function validateAppointment(input: SaveAppointmentInput): SaveAppointmentInput {
+  if (input.alarmEnabled !== undefined && typeof input.alarmEnabled !== "boolean") {
+    throw new ValidationError("Die Weckereinstellung ist ungültig.");
+  }
   const base = {
     ...input,
+    alarmEnabled: !input.allDay && (input.alarmEnabled ?? false),
     date: requireLocalDate(input.date),
     title: requireNonEmpty(input.title, "Titel"),
     color: requireColor(input.color),

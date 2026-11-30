@@ -98,7 +98,10 @@ function reportPayrollValues(value: unknown): unknown {
   return value;
 }
 
-export function* buildReportSteps(input: ReportInput): Generator<void, ReportDocument, void> {
+export function* buildReportSteps(
+  input: ReportInput,
+  collectSection?: (section: string, period: string, record: string, data: unknown) => void,
+): Generator<void, ReportDocument, void> {
   const months = reportMonths(input.period);
   const annualPayments = annualSalaryForecast(
     Number(input.period.slice(0, 4)),
@@ -128,14 +131,11 @@ export function* buildReportSteps(input: ReportInput): Generator<void, ReportDoc
     resolver: input.ruleResolver,
     testMonths: input.testMonths,
   };
-  const add = (section: string, period: string, record: string, data: unknown) =>
-    appendReportData(
-      rows,
-      section,
-      period,
-      record,
-      section === "Gehaltsprognose" ? reportPayrollValues(data) : data,
-    );
+  const add = (section: string, period: string, record: string, data: unknown) => {
+    const values = section === "Gehaltsprognose" ? reportPayrollValues(data) : data;
+    if (collectSection) collectSection(section, period, record, values);
+    else appendReportData(rows, section, period, record, values);
+  };
   add("Bericht", input.period, "Grundlagen", {
     createdAt: input.createdAt,
     referenceDate: input.referenceDate,

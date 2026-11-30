@@ -47,6 +47,7 @@ export interface AppointmentRow {
   recurrence_frequency: RecurrenceFrequency | null;
   recurrence_interval: number | null;
   notification_json: string | null;
+  alarm_enabled: number;
   location_json: string | null;
   revision: number;
   created_at: string;
@@ -129,6 +130,7 @@ export function mapAppointment(row: AppointmentRow): Appointment {
       row.recurrence_frequency !== null && row.recurrence_interval !== null
         ? { frequency: row.recurrence_frequency, interval: row.recurrence_interval }
         : null,
+    alarmEnabled: row.alarm_enabled === 1,
     notification: parseJson<EntryNotification>(row.notification_json, "Benachrichtigung"),
     location: parseJson<EntryLocation>(row.location_json, "Ort"),
   });
@@ -143,6 +145,7 @@ export function mapAppointment(row: AppointmentRow): Appointment {
     color: validated.color,
     note: validated.note ?? null,
     recurrence: validated.recurrence ?? null,
+    alarmEnabled: validated.alarmEnabled ?? false,
     notification: validated.notification ?? null,
     location: validated.location ?? null,
     revision: row.revision,
