@@ -203,6 +203,9 @@ before(async () => {
   );
   assert.equal(securityMigrations.length, 1);
   await db.exec(await readFile(`supabase/migrations/${securityMigrations[0]}`, "utf8"));
+  await db.exec(
+    await readFile("supabase/migrations/20261130224558_private_cloud_write_limits.sql", "utf8"),
+  );
 });
 beforeEach(async () => {
   await db.exec("reset role; truncate realtime.messages");

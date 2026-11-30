@@ -29,10 +29,14 @@ export function createPrivateCloudClient(
       ]);
       if (result.error?.message === "CLOUD_REVISION_CONFLICT")
         throw new PrivateCloudConflictError();
+      if (result.error?.code === "PT429" && result.error.message === "CLOUD_RATE_LIMIT")
+        throw new UserFacingError(
+          "Die Cloud hat gerade das Limit für Sicherungen erreicht. Bitte versuche es später erneut. Deine Daten bleiben auf diesem Gerät.",
+        );
       if (result.error) throw new Error("Cloud request failed");
       return result.data as unknown;
     } catch (error) {
-      if (error instanceof PrivateCloudConflictError) throw error;
+      if (error instanceof UserFacingError) throw error;
       throw new UserFacingError(
         "Die Cloud ist gerade nicht erreichbar. Deine Daten bleiben auf diesem Gerät.",
       );
