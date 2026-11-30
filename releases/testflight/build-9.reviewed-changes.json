@@ -11127,6 +11127,12 @@
       "reason": "VKA-Preview § 21: Ergänzt bestehende Kalendereinträge mit einer optionalen Spalte für die Abwesenheitsangaben. Preview-Sammelstand. Fügt mit SQLite-Migration 37 das geprüfte Terminweckerfeld mit dem Standardwert aus hinzu."
     },
     {
+      "path": "src/infrastructure/private-cloud/cloud-client.ts",
+      "kind": "modified",
+      "sha256": "90b057afbf183da49996dc2a88cb16ca1373280eef22cb1fbcc46bc3f630ad17",
+      "reason": "User-authorized local Private Cloud write limits. Maps the server quota response to a retryable sync message so the existing outbox can resume the same pending write."
+    },
+    {
       "path": "src/infrastructure/private-cloud/cloud-document.ts",
       "kind": "modified",
       "sha256": "5e3f388fabb520c2598ea777f6e50ad3eaed1ef8d9fb06a72b1dcd86eba88f34",

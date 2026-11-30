@@ -51,6 +51,9 @@ before(async () => {
   `);
   await db.exec(await readFile("supabase/migrations/202610120001_calendar_sharing.sql", "utf8"));
   await db.exec(await readFile("supabase/migrations/20261017211850_private_cloud.sql", "utf8"));
+  await db.exec(
+    await readFile("supabase/migrations/20261130224558_private_cloud_write_limits.sql", "utf8"),
+  );
 });
 beforeEach(async () => {
   await db.exec("truncate auth.users cascade");
@@ -198,4 +201,72 @@ test("pruning old daily copies does not break retries of an earlier acknowledged
   );
   assert.deepEqual(await rpc("private_cloud_write", first), receipt);
   assert.equal((await rpc("private_cloud_read")).revision, 3);
+});
+
+test("the rolling account quota counts new writes and preserves acknowledged retries", async () => {
+  const first = write();
+  const receipt = await rpc("private_cloud_write", first);
+  for (let revision = 1; revision < 120; revision++) {
+    assert.equal((await rpc("private_cloud_write", write(revision))).revision, revision + 1);
+  }
+
+  const pending = write(120);
+  await assert.rejects(rpc("private_cloud_write", pending), {
+    code: "PT429",
+    message: "CLOUD_RATE_LIMIT",
+  });
+  assert.deepEqual(await rpc("private_cloud_write", first), receipt);
+  await assert.rejects(
+    rpc("private_cloud_write", write(0, first[1], { ...document, data: {} })),
+    /CLOUD_MUTATION_REUSED/,
+  );
+  assert.equal((await rpc("private_cloud_head")).revision, 120);
+  assert.equal(
+    (await db.query("select count(*)::int as n from luna_private_cloud.mutations")).rows[0].n,
+    120,
+  );
+
+  const otherSession = crypto.randomUUID();
+  await db.query("insert into auth.sessions(id,user_id) values($1,$2)", [otherSession, OTHER]);
+  assert.equal((await rpc("private_cloud_write", write(), OTHER, OTHER, otherSession)).revision, 1);
+
+  await db.query(
+    "update luna_private_cloud.mutations set updated_at=now()-interval '61 minutes' where user_id=$1 and mutation_id=$2",
+    [OWNER, first[1]],
+  );
+  const resumed = await rpc("private_cloud_write", pending);
+  assert.equal(resumed.revision, 121);
+  assert.deepEqual(await rpc("private_cloud_read"), resumed);
+  assert.deepEqual(await rpc("private_cloud_write", pending), resumed);
+});
+
+test("expired receipts reject stale retries and are pruned on writes and scheduled retention", async () => {
+  const first = write();
+  const ownerReceipt = await rpc("private_cloud_write", first);
+  const otherSession = crypto.randomUUID();
+  await db.query("insert into auth.sessions(id,user_id) values($1,$2)", [otherSession, OTHER]);
+  const otherReceipt = await rpc("private_cloud_write", write(), OTHER, OTHER, otherSession);
+  await db.exec("update luna_private_cloud.mutations set updated_at=now()-interval '721 hours'");
+
+  await assert.rejects(rpc("private_cloud_write", first), /CLOUD_REVISION_CONFLICT/);
+  await assert.rejects(rpc("private_cloud_write", write(1, first[1])), /CLOUD_MUTATION_REUSED/);
+  assert.deepEqual(await rpc("private_cloud_read"), ownerReceipt);
+
+  const next = await rpc("private_cloud_write", write(1));
+  assert.deepEqual(await rpc("private_cloud_read"), next);
+  assert.deepEqual(
+    (await db.query("select user_id from luna_private_cloud.mutations order by user_id")).rows,
+    [{ user_id: OWNER }, { user_id: OTHER }],
+  );
+
+  await db.exec("set role authenticated");
+  await assert.rejects(db.exec("select public.private_cloud_retention()"), /permission denied/);
+  await db.exec("reset role");
+  await db.exec("set role service_role; select public.private_cloud_retention(); reset role");
+  assert.deepEqual((await db.query("select user_id from luna_private_cloud.mutations")).rows, [
+    { user_id: OWNER },
+  ]);
+  assert.deepEqual(await rpc("private_cloud_read", [], OTHER, OTHER, otherSession), otherReceipt);
+  await assert.rejects(rpc("private_cloud_write", first), /CLOUD_REVISION_CONFLICT/);
+  assert.equal((await rpc("private_cloud_head")).revision, 2);
 });
