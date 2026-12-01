@@ -8483,14 +8483,14 @@
     {
       "path": "package-lock.json",
       "kind": "modified",
-      "sha256": "c8db4ec1eefaa4309eb401389a0f8207bd53553c86ef5fad2b228f6fcfbb4626",
-      "reason": "User-authorized maintenance on 2026-11-10: retain the reviewed Vitest/Vite security updates and complete dependency-audit wiring; align the ten Expo SDK 57 patch packages using the matching SDK 57 documentation; remove only expo-auth-session and @bsky.app/expo-scroll-edge-effect after import, dynamic/native reference and package-peer checks. Active Apple/browser authentication retains expo-apple-authentication, expo-web-browser, expo-linking and expo-crypto. No major SDK migration or stored-data/schema change. A new Preview build and iPhone acceptance are required for the changed native runtime; this source review grants neither release nor device approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 local update changes Ajv's fast-uri resolution from 3.1.8 to 3.1.9 for GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h and GHSA-333x-w4r6-6crp while keeping Expo SDK 57. The subsequent local dependency fix pins node-forge 1.4.4, updates the Expo fingerprint and TypeScript-ESLint package paths, and removes the affected glob 13 and minimatch 10 resolutions."
+      "sha256": "4de5e25961969dfec31d86a5da68a770cb84efb227f6a0467e31036cc2705302",
+      "reason": "User-authorized maintenance on 2026-11-10: retain the reviewed Vitest/Vite security updates and complete dependency-audit wiring; align the ten Expo SDK 57 patch packages using the matching SDK 57 documentation; remove only expo-auth-session and @bsky.app/expo-scroll-edge-effect after import, dynamic/native reference and package-peer checks. Active Apple/browser authentication retains expo-apple-authentication, expo-web-browser, expo-linking and expo-crypto. No major SDK migration or stored-data/schema change. A new Preview build and iPhone acceptance are required for the changed native runtime; this source review grants neither release nor device approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 local update changes Ajv's fast-uri resolution from 3.1.8 to 3.1.9 for GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h and GHSA-333x-w4r6-6crp while keeping Expo SDK 57. The subsequent local dependency fix pins node-forge 1.4.4, updates the Expo fingerprint and TypeScript-ESLint package paths, and removes the affected glob 13 and minimatch 10 resolutions. Finding #2 locks @jimp/jpeg-js 2.2.1 for local server integration tests as a development dependency. Expo SDK 57 remains the app baseline."
     },
     {
       "path": "package.json",
       "kind": "modified",
-      "sha256": "59465e818b837c3120fa66a34d5110c2033ae12cc99727dbb138155639390722",
-      "reason": "User-authorized native iPhone Rust pilot, 2026-11-12. Run the scoped pinned Rust device-library preparation before internal iOS Preview pod installation. No production or TestFlight build is requested. Preview only; TestFlight remains unchanged; iPhone acceptance pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 dependency follow-up pins node-forge 1.4.4 and scopes minimatch 11 to the Expo fingerprint and updated TypeScript-ESLint paths on SDK 57."
+      "sha256": "6daeb7abe9b6637e094d0cc02330a814709cba6b44ca7ab74b11b64a7a942b0b",
+      "reason": "User-authorized native iPhone Rust pilot, 2026-11-12. Run the scoped pinned Rust device-library preparation before internal iOS Preview pod installation. No production or TestFlight build is requested. Preview only; TestFlight remains unchanged; iPhone acceptance pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 dependency follow-up pins node-forge 1.4.4 and scopes minimatch 11 to the Expo fingerprint and updated TypeScript-ESLint paths on SDK 57. Finding #2 adds the pinned JPEG codec as a development dependency for local server integration tests."
     },
     {
       "path": "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
@@ -10609,6 +10609,12 @@
       "kind": "modified",
       "sha256": "d5c39f61ccba92a0edccdecbc1713b1ecf611ad2497bf32150b4524a1a99bf46",
       "reason": "User-authorized robustness maintenance on 2026-11-10: read SDK-57 streaming fetch bodies with a 524288-byte ceiling, cancel on overflow and enforce the deadline during body reads. Keep HTTPS/path/status/content-type/URL/UTF-8 checks and verification inputs unchanged; never fall back to unbounded arrayBuffer. Explicit streaming overflow, exact-boundary, UTF-8, timeout and transport regressions are added. Preview/iPhone network acceptance remains pending."
+    },
+    {
+      "path": "src/infrastructure/sharing/cloud-sharing-client.ts",
+      "kind": "modified",
+      "sha256": "070274d12cb2d82ed11fff5e16b475079c25237cb910111082b1191ea2819134",
+      "reason": "Finding #2 requests server normalization on the first eligible read and retrieves the resulting preview through the membership and consent checks. This entry records local source verification."
     },
     {
       "path": "src/navigation/analysis-sheet-options.ts",

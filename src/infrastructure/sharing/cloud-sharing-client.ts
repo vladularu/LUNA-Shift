@@ -399,36 +399,59 @@ export function createCloudSharingClient(client: SharingCloudTransport) {
       input(() => {
         if (knownKey !== null && !HEX.test(knownKey)) return fail();
       });
-      return rpc(
-        "sharing_get_profile_photo",
-        { p_calendar_id: requested, p_known_key: knownKey },
-        (value) => {
-          const r = object(value, ["calendarId", "photoKey", "image", "unchanged"]);
-          const calendar = id(r.calendarId);
-          // The deployed RPC compares a photo key with SQL NULL on the first request.
-          const unchanged =
-            r.unchanged === null && knownKey === null ? false : boolean(r.unchanged);
-          if (
-            calendar !== requested ||
-            (r.photoKey !== null && (typeof r.photoKey !== "string" || !HEX.test(r.photoKey)))
-          )
-            return fail();
-          if (
-            unchanged
-              ? r.photoKey === null || r.photoKey !== knownKey || r.image !== null
-              : r.photoKey === null
-                ? r.image !== null
-                : !isSharedProfilePhoto(r.image)
-          )
-            return fail();
-          return Object.freeze({
-            calendarId: calendar,
-            photoKey: r.photoKey as string | null,
-            image: r.image as string | null,
-            unchanged,
-          });
-        },
-      );
+      const readPreview = () =>
+        rpc(
+          "sharing_get_profile_photo_v2",
+          { p_calendar_id: requested, p_known_key: knownKey },
+          (value) => {
+            const r = object(value, [
+              "calendarId",
+              "photoKey",
+              "image",
+              "unchanged",
+              "needsNormalization",
+            ]);
+            const calendar = id(r.calendarId);
+            const unchanged = boolean(r.unchanged);
+            const needsNormalization = boolean(r.needsNormalization);
+            if (
+              calendar !== requested ||
+              (r.photoKey !== null && (typeof r.photoKey !== "string" || !HEX.test(r.photoKey))) ||
+              (needsNormalization && r.photoKey !== null)
+            )
+              return fail();
+            if (
+              unchanged
+                ? r.photoKey === null || r.photoKey !== knownKey || r.image !== null
+                : r.photoKey === null
+                  ? r.image !== null
+                  : !isSharedProfilePhoto(r.image)
+            )
+              return fail();
+            return {
+              needsNormalization,
+              photo: Object.freeze({
+                calendarId: calendar,
+                photoKey: r.photoKey as string | null,
+                image: r.image as string | null,
+                unchanged,
+              }),
+            };
+          },
+        );
+      const first = await readPreview();
+      if (!first.needsNormalization) return first.photo;
+
+      try {
+        const result = await client.functions.invoke("sharing-profile-photo", {
+          body: { calendarId: requested },
+        });
+        if (result.error) throw result.error;
+      } catch (error) {
+        throw transportError(error);
+      }
+      // Recheck the membership and consent after the Edge Function has finished.
+      return (await readPreview()).photo;
     },
     async setMemberProfilePhoto(value: string, userId: string, allowed: boolean) {
       if (!profilePhotos) throw new SharingCloudError("SHARE_INVALID_ARGUMENT");

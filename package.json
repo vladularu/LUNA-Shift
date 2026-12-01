@@ -112,6 +112,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.9",
+    "@jimp/jpeg-js": "2.2.1",
     "@react-native/jest-preset": "^0.86.3",
     "@testing-library/react-native": "^14.0.1",
     "@types/better-sqlite3": "^7.6.13",
