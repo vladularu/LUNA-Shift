@@ -7,6 +7,8 @@ import { promisify } from "node:util";
 
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+import { decodeJpeg, encodeJpeg } from "@jimp/jpeg-js";
+import { createProfilePhotoHandler } from "../functions/sharing-profile-photo/handler.ts";
 
 test("private cloud security contract runs in an isolated process", async (context) => {
   const { stdout } = await promisify(execFile)(process.execPath, [
@@ -39,6 +41,14 @@ const CALENDAR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const DEVICE = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const MUTATION = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 const DEVICE_SECRET = "a".repeat(64);
+const jpeg = (width, height, color = 52) =>
+  Buffer.from(
+    encodeJpeg(
+      { width, height, data: Buffer.alloc(width * height * 3, color) },
+      { comments: ["original metadata"], exif: Uint8Array.of(0x49, 0x49, 0x2a, 0) },
+    ),
+  ).toString("base64");
+const SOURCE_PHOTO = jpeg(512, 384);
 const SESSIONS = {
   [OWNER]: "00000000-0000-4000-8000-000000000001",
   [VIEWER]: "00000000-0000-4000-8000-000000000002",
@@ -61,6 +71,7 @@ const rpcNames = new Set([
   "sharing_list_members_v3",
   "sharing_set_member_profile_photo",
   "sharing_get_profile_photo",
+  "sharing_get_profile_photo_v2",
   "sharing_capabilities_v3",
   "sharing_publish_calendar_v3",
   "sharing_fetch_calendar_v3",
@@ -206,6 +217,9 @@ before(async () => {
   await db.exec(
     await readFile("supabase/migrations/20261130224558_private_cloud_write_limits.sql", "utf8"),
   );
+  await db.exec(
+    await readFile("supabase/migrations/20261201001706_shared_profile_photo_previews.sql", "utf8"),
+  );
 });
 beforeEach(async () => {
   await db.exec("reset role; truncate realtime.messages");
@@ -224,11 +238,7 @@ const rights = (shifts = true, appointments = false, notes = false) => ({
   notes,
 });
 
-async function photoSnapshot(image = "/9j/AA==", revision = 1) {
-  await db.query(
-    "insert into luna_private_cloud.accounts(user_id,revision) values($1,$2) on conflict(user_id) do update set revision=excluded.revision",
-    [OWNER, revision],
-  );
+async function photoSnapshot(image = SOURCE_PHOTO, revision = 1) {
   await db.query(
     "insert into luna_private_cloud.snapshots(user_id,revision,mutation_id,expected_revision,document) values($1,$2,$3,$4,$5)",
     [
@@ -239,9 +249,43 @@ async function photoSnapshot(image = "/9j/AA==", revision = 1) {
       JSON.stringify({ presentation: { accountPhoto: image }, data: { secret: "never shared" } }),
     ],
   );
+  await db.query(
+    "insert into luna_private_cloud.accounts(user_id,revision) values($1,$2) on conflict(user_id) do update set revision=excluded.revision",
+    [OWNER, revision],
+  );
 }
 const photoRead = (user = VIEWER, key = null) =>
   rpc(user, "sharing_get_profile_photo", [CALENDAR, key]);
+const previewRead = (user = VIEWER, key = null) =>
+  rpc(user, "sharing_get_profile_photo_v2", [CALENDAR, key]);
+async function workerRpc(args, role = "service_role") {
+  await db.exec(`set role ${role}`);
+  try {
+    const values = args.length === 3 ? [...args, null, null] : args;
+    const result = await db.query(
+      "select public.sharing_normalize_profile_photo($1,$2,$3,$4,$5) as value",
+      values,
+    );
+    return result.rows[0].value;
+  } finally {
+    await db.exec("reset role");
+  }
+}
+const normalize = createProfilePhotoHandler({
+  getSession: async (actor) => (SESSIONS[actor] ? { actor, sessionId: SESSIONS[actor] } : null),
+  readSource: (calendarId, session) => workerRpc([calendarId, session.actor, session.sessionId]),
+  storePreview: (calendarId, session, sourceKey, image) =>
+    workerRpc([calendarId, session.actor, session.sessionId, sourceKey, image]),
+});
+function requestPreview(actor = VIEWER, body = { calendarId: CALENDAR }) {
+  return normalize(
+    new Request("http://localhost/sharing-profile-photo", {
+      method: "POST",
+      headers: { authorization: `Bearer ${actor}`, "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  );
+}
 async function joinWithPhoto(allowed = true, user = VIEWER, mutation = crypto.randomUUID()) {
   const invitation = await rpc(OWNER, "sharing_create_invite_v3", [
     CALENDAR,
@@ -277,13 +321,26 @@ test("profile photo is opt-in for old invitations and recipients; legacy respons
     failure("SHARE_NOT_FOUND", "42501"),
   );
 });
-test("photo consent travels with the invitation to each active join and returns only the bounded photo", async () => {
+test("active opt-in members receive a fresh, metadata-free thumbnail and can reuse its key", async () => {
   await create();
   await photoSnapshot();
   const invitation = await joinWithPhoto();
   await rpc(OTHER, "sharing_claim_invite", [invitation.token, "Zweite Person"]);
+  assert.equal((await photoRead()).image, null);
+  assert.equal((await previewRead()).needsNormalization, true);
+  const response = await requestPreview();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), { ready: true });
   const result = await photoRead();
-  assert.equal(result.image, "/9j/AA==");
+  assert.notEqual(result.image, SOURCE_PHOTO);
+  const preview = decodeJpeg(Buffer.from(result.image, "base64"), { tolerantDecoding: false });
+  assert.equal(preview.width, 256);
+  assert.equal(preview.height, 192);
+  assert.equal(preview.comments, undefined);
+  assert.equal(preview.exifBuffer, undefined);
+  assert.equal((await previewRead()).needsNormalization, false);
+  assert.equal(await workerRpc([CALENDAR, VIEWER, SESSIONS[VIEWER]]), null);
   assert.match(result.photoKey, /^[a-f0-9]{64}$/);
   assert.deepEqual(Object.keys(result).sort(), ["calendarId", "image", "photoKey", "unchanged"]);
   assert.equal((await photoRead(OTHER)).image, result.image);
@@ -295,6 +352,7 @@ test("photo consent travels with the invitation to each active join and returns 
   });
   await rpc(OWNER, "sharing_set_member_profile_photo", [CALENDAR, VIEWER, false]);
   assert.equal((await photoRead(VIEWER, result.photoKey)).photoKey, null);
+  assert.equal((await previewRead()).needsNormalization, false);
   assert.equal((await photoRead(OTHER)).image, result.image);
   // Reopening an already used link must not silently re-enable the recipient's permission.
   await rpc(VIEWER, "sharing_claim_invite", [invitation.token, "Leserin"]);
@@ -305,8 +363,10 @@ test("owner can explicitly change an existing recipient's photo permission, incl
   await photoSnapshot();
   await rpc(OWNER, "sharing_set_member_profile_photo", [CALENDAR, VIEWER, true]);
   await assert.rejects(photoRead(), failure("SHARE_NOT_FOUND", "42501"));
+  assert.equal((await requestPreview()).status, 403);
   await rpc(OWNER, "sharing_set_member", [CALENDAR, VIEWER, "APPROVE"]);
-  assert.equal((await photoRead()).image, "/9j/AA==");
+  assert.equal((await requestPreview()).status, 200);
+  assert.notEqual((await photoRead()).image, null);
   await rpc(OWNER, "sharing_set_member_profile_photo", [CALENDAR, VIEWER, false]);
   assert.equal((await photoRead()).image, null);
   await assert.rejects(
@@ -319,6 +379,20 @@ test("photo RPC denies non-members, pending, revoked, departed, anonymous and ex
   await photoSnapshot();
   await joinWithPhoto();
   await assert.rejects(photoRead(OTHER), failure("SHARE_NOT_FOUND", "42501"));
+  assert.equal((await requestPreview(OTHER)).status, 403);
+  assert.equal((await requestPreview("unauthenticated")).status, 401);
+  assert.equal(
+    (await requestPreview(VIEWER, { calendarId: CALENDAR, image: SOURCE_PHOTO })).status,
+    400,
+  );
+  await assert.rejects(
+    workerRpc([CALENDAR, VIEWER, SESSIONS[VIEWER]], "authenticated"),
+    /permission denied/,
+  );
+  await assert.rejects(
+    workerRpc([CALENDAR, VIEWER, SESSIONS[OTHER]]),
+    failure("SHARE_UNAUTHENTICATED", "42501"),
+  );
   await assert.rejects(
     rpc(VIEWER, "sharing_get_profile_photo", [CALENDAR, null], "anon"),
     /permission denied/,
@@ -329,6 +403,7 @@ test("photo RPC denies non-members, pending, revoked, departed, anonymous and ex
   );
   await rpc(OWNER, "sharing_set_member", [CALENDAR, VIEWER, "REVOKE"]);
   await assert.rejects(photoRead(), failure("SHARE_NOT_FOUND", "42501"));
+  assert.equal((await requestPreview()).status, 403);
   assert.equal(
     (await rpc(OWNER, "sharing_list_members_v3", [CALENDAR])).members[0].shareProfilePhoto,
     false,
@@ -379,14 +454,31 @@ test("photo updates/removal use the latest private snapshot only and never revea
   await joinWithPhoto();
   assert.equal((await photoRead()).image, null);
   await photoSnapshot();
+  const { sourceKey } = await workerRpc([CALENDAR, VIEWER, SESSIONS[VIEWER]]);
+  await rpc(OWNER, "sharing_set_member_profile_photo", [CALENDAR, VIEWER, false]);
+  await workerRpc([CALENDAR, VIEWER, SESSIONS[VIEWER], sourceKey, SOURCE_PHOTO]);
+  await rpc(OWNER, "sharing_set_member_profile_photo", [CALENDAR, VIEWER, true]);
+  assert.equal((await previewRead()).needsNormalization, true);
+  assert.equal((await requestPreview()).status, 200);
   const first = await photoRead();
-  await photoSnapshot("/9j/AAA=", 2);
+  await photoSnapshot(SOURCE_PHOTO, 2);
+  assert.equal((await photoRead()).photoKey, first.photoKey);
+  await photoSnapshot(jpeg(320, 240, 178), 3);
+  assert.equal((await photoRead()).image, null);
+  await workerRpc([CALENDAR, VIEWER, SESSIONS[VIEWER], sourceKey, first.image]);
+  assert.equal((await previewRead()).needsNormalization, true);
+  assert.equal((await requestPreview()).status, 200);
   const second = await photoRead(VIEWER, first.photoKey);
-  assert.equal(second.image, "/9j/AAA=");
+  assert.notEqual(second.image, null);
   assert.notEqual(second.photoKey, first.photoKey);
-  await photoSnapshot(null, 3);
+  await photoSnapshot(null, 4);
   assert.equal((await photoRead(VIEWER, second.photoKey)).image, null);
-  await photoSnapshot("/9j/" + "A".repeat(524288), 4);
+  assert.equal(
+    (await db.query("select count(*)::int as count from luna_sharing.profile_photo_previews"))
+      .rows[0].count,
+    0,
+  );
+  await photoSnapshot("/9j/" + "A".repeat(524288), 5);
   assert.equal((await photoRead()).image, null);
   await assert.rejects(
     rpc(VIEWER, "sharing_get_profile_photo", [CALENDAR, "bad"]),
@@ -394,7 +486,11 @@ test("photo updates/removal use the latest private snapshot only and never revea
   );
   await db.exec("set role authenticated");
   await assert.rejects(
-    db.query("select luna_sharing.current_profile_photo($1)", [OWNER]),
+    db.query("select luna_sharing.current_profile_photo_source($1)", [OWNER]),
+    /permission denied/,
+  );
+  await assert.rejects(
+    db.query("select image from luna_sharing.profile_photo_previews"),
     /permission denied/,
   );
   await assert.rejects(
@@ -402,6 +498,19 @@ test("photo updates/removal use the latest private snapshot only and never revea
     /permission denied/,
   );
   await db.exec("reset role");
+});
+test("invalid JPEGs and photos over the decoded pixel budget are rejected and do not get decoded again", async () => {
+  await create();
+  await joinWithPhoto();
+  const cutOff = Buffer.from(SOURCE_PHOTO, "base64").subarray(0, -2).toString("base64");
+  for (const [index, image] of ["/9j/AA==", cutOff, jpeg(1001, 1000)].entries()) {
+    await photoSnapshot(image, index + 1);
+    assert.equal((await previewRead()).needsNormalization, true);
+    assert.equal((await requestPreview()).status, 200);
+    assert.equal((await photoRead()).image, null);
+    assert.equal((await previewRead()).needsNormalization, false);
+    assert.equal(await workerRpc([CALENDAR, VIEWER, SESSIONS[VIEWER]]), null);
+  }
 });
 async function publishV2(
   entries,
@@ -834,10 +943,21 @@ test("RPC entry points are unavailable to anon and PUBLIC; auth without a real u
     failure("SHARE_UNAUTHENTICATED", "42501"),
   );
   const grants = await db.query(
-    "select proname, has_function_privilege('anon', p.oid, 'EXECUTE') as anonymous from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname='public' and p.proname like 'sharing_%'",
+    `select proname, has_function_privilege('anon', p.oid, 'EXECUTE') as anonymous,
+      has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated,
+      has_function_privilege('service_role', p.oid, 'EXECUTE') as service
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and p.proname like 'sharing_%'
+      order by p.proname`,
   );
-  assert.equal(grants.rows.length, rpcNames.size);
+  assert.deepEqual(
+    grants.rows.map((row) => row.proname),
+    [...rpcNames, "sharing_normalize_profile_photo"].sort(),
+  );
   assert.ok(grants.rows.every((row) => !row.anonymous));
+  const worker = grants.rows.find((row) => row.proname === "sharing_normalize_profile_photo");
+  assert.equal(worker.authenticated, false);
+  assert.equal(worker.service, true);
 });
 test("private tables have RLS and no direct authenticated grants", async () => {
   const result = await db.query(
@@ -856,7 +976,7 @@ test("private tables have RLS and no direct authenticated grants", async () => {
   }
 });
 
-test("only the 31 reviewed user RPCs expose SECURITY DEFINER, and all require a live session", async () => {
+test("only the reviewed user RPCs expose SECURITY DEFINER, and all require a live session", async () => {
   const expected = [
     ...rpcNames,
     "private_cloud_head",

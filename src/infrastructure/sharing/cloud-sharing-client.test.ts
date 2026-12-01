@@ -85,10 +85,17 @@ it("sends explicit photo consent only through v3 invitations and strictly decode
     p_share_profile_photo: true,
   });
   f.rpc.mockResolvedValue({
-    data: { calendarId: ID, photoKey: SECRET, image: null, unchanged: true },
+    data: {
+      calendarId: ID,
+      photoKey: SECRET,
+      image: null,
+      unchanged: true,
+      needsNormalization: false,
+    },
     error: null,
   });
   expect((await f.api.getProfilePhoto(ID, SECRET)).unchanged).toBe(true);
+  expect(f.invoke).not.toHaveBeenCalled();
   for (const response of [
     { calendarId: USER, photoKey: null, image: null, unchanged: false },
     { calendarId: ID, photoKey: SECRET, image: null, unchanged: true },
@@ -101,7 +108,7 @@ it("sends explicit photo consent only through v3 invitations and strictly decode
     { calendarId: ID, photoKey: SECRET, image: "/9j/AA==", unchanged: false },
     { calendarId: ID, photoKey: null, image: null, unchanged: false, document: {} },
   ]) {
-    f.rpc.mockResolvedValue({ data: response, error: null });
+    f.rpc.mockResolvedValue({ data: { needsNormalization: false, ...response }, error: null });
     await expect(f.api.getProfilePhoto(ID, null)).rejects.toThrow("SHARE_INVALID_RESPONSE");
   }
 });
@@ -593,31 +600,53 @@ it("accepts exact48 elapsed hours and25hour DST availability day", async () => {
   }
 });
 
-it("accepts a first opted-in photo when the deployed RPC returns SQL-null unchanged", async () => {
+it("requests normalization once and reads the preview through the membership-protected RPC", async () => {
   const f = fixture({ profilePhotoVersion: 1 });
   await f.api.supportsProfilePhotos();
   const image = Buffer.from([
     255, 216, 255, 192, 0, 17, 8, 1, 0, 1, 0, 3, 1, 17, 0, 2, 17, 0, 3, 17, 0, 255, 217,
   ]).toString("base64");
-  f.rpc.mockResolvedValue({
-    data: { calendarId: ID, photoKey: SECRET, image, unchanged: null },
+  const pending = {
+    calendarId: ID,
+    photoKey: null,
+    image: null,
+    unchanged: false,
+    needsNormalization: true,
+  };
+  f.rpc.mockResolvedValueOnce({ data: pending, error: null }).mockResolvedValueOnce({
+    data: { calendarId: ID, photoKey: SECRET, image, unchanged: false, needsNormalization: false },
     error: null,
   });
+  f.invoke.mockResolvedValue({ data: { ready: true }, error: null });
   await expect(f.api.getProfilePhoto(ID, null)).resolves.toEqual({
     calendarId: ID,
     photoKey: SECRET,
     image,
     unchanged: false,
   });
-  await expect(f.api.getProfilePhoto(ID, SECRET)).rejects.toThrow("SHARE_INVALID_RESPONSE");
-  f.rpc.mockResolvedValue({
-    data: {
-      calendarId: ID,
-      photoKey: SECRET,
-      image: "https://invalid.example/photo",
-      unchanged: null,
-    },
+  expect(f.invoke).toHaveBeenCalledExactlyOnceWith("sharing-profile-photo", {
+    body: { calendarId: ID },
+  });
+  expect(f.rpc.mock.calls.slice(1)).toEqual([
+    ["sharing_get_profile_photo_v2", { p_calendar_id: ID, p_known_key: null }],
+    ["sharing_get_profile_photo_v2", { p_calendar_id: ID, p_known_key: null }],
+  ]);
+
+  f.rpc.mockResolvedValueOnce({ data: pending, error: null }).mockResolvedValueOnce({
+    data: { ...pending, needsNormalization: false },
     error: null,
   });
-  await expect(f.api.getProfilePhoto(ID, null)).rejects.toThrow("SHARE_INVALID_RESPONSE");
+  await expect(f.api.getProfilePhoto(ID, SECRET)).resolves.toMatchObject({
+    photoKey: null,
+    image: null,
+  });
+});
+
+it("does not fall back to the original photo RPC when the preview migration is missing", async () => {
+  const f = fixture({ profilePhotoVersion: 1 });
+  await f.api.supportsProfilePhotos();
+  f.rpc.mockResolvedValue({ data: null, error: { code: "PGRST202" } });
+  await expect(f.api.getProfilePhoto(ID, null)).rejects.toThrow("SHARE_NETWORK_FAILED");
+  expect(f.rpc).toHaveBeenCalledTimes(2);
+  expect(f.invoke).not.toHaveBeenCalled();
 });
