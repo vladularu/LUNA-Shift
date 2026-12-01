@@ -220,6 +220,12 @@ before(async () => {
   await db.exec(
     await readFile("supabase/migrations/20261201001706_shared_profile_photo_previews.sql", "utf8"),
   );
+  await db.exec(
+    await readFile(
+      "supabase/migrations/20261201011535_private_cloud_document_validation.sql",
+      "utf8",
+    ),
+  );
 });
 beforeEach(async () => {
   await db.exec("reset role; truncate realtime.messages");
