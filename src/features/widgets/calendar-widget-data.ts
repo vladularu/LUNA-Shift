@@ -109,6 +109,12 @@ export interface CalendarWidgetTimelineEntry {
 const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"] as const;
 export const WIDGET_TIMELINE_DAYS = 14;
 export const WIDGET_VISIBLE_DAYS = 28;
+// Special duties can end 14 days after their start. Two extra dates cover time zones.
+const WIDGET_DUTY_LOOKBACK_DAYS = 16;
+
+export function calendarWidgetMonthUrl(scheme: string, date: Temporal.PlainDate): string {
+  return `${scheme}:///?month=${date.toString().slice(0, 7)}`;
+}
 
 function widgetToday(now: Date, timeZone: string) {
   return Temporal.Instant.fromEpochMilliseconds(now.getTime())
@@ -120,12 +126,18 @@ function monday(date: Temporal.PlainDate) {
 }
 export function widgetEntryRange(now: Date, timeZone: string) {
   const today = widgetToday(now, timeZone);
+  const start = monday(today.with({ day: 1 }));
+  const recentDuties = today.subtract({ days: WIDGET_DUTY_LOOKBACK_DAYS });
   const last = today.add({ days: WIDGET_TIMELINE_DAYS - 1 });
   const monthEnd = last.with({ day: last.daysInMonth });
   const gridEnd = monthEnd.add({ days: 7 - monthEnd.dayOfWeek });
   const weekEnd = monday(last).add({ days: WIDGET_VISIBLE_DAYS - 1 });
   return {
-    startDate: monday(today.with({ day: 1 })).toString(),
+    startDate: start.toString(),
+    queryStartDate: (Temporal.PlainDate.compare(start, recentDuties) < 0
+      ? start
+      : recentDuties
+    ).toString(),
     endDate: (Temporal.PlainDate.compare(gridEnd, weekEnd) > 0 ? gridEnd : weekEnd).toString(),
   };
 }
@@ -277,7 +289,7 @@ export function* calendarWidgetTimelineSteps({
       fontSize: CALENDAR_METRICS.entryFontSize,
       textColor: CALENDAR_METRICS.chipTextColor,
     },
-    url: `${scheme}:///?month=${start.toString().slice(0, 7)}`,
+    url: calendarWidgetMonthUrl(scheme, start),
     light: widgetPalette(LIGHT_PALETTE),
     dark: widgetPalette(DARK_PALETTE),
   };
@@ -472,7 +484,7 @@ export function* calendarWidgetTimelineSteps({
     const expired = at >= expiresAt;
     const monthStart = date.with({ day: 1 });
     const monthCount = Math.ceil((monthStart.dayOfWeek - 1 + date.daysInMonth) / 7) * 7;
-    const url = `${scheme}:///?month=${date.toString().slice(0, 7)}`;
+    const url = calendarWidgetMonthUrl(scheme, date);
     result.push({
       date: new Date(at),
       props: {

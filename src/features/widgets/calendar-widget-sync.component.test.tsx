@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import type { PflegeShiftPorts } from "@/application/pflegeshift-ports";
 import { SharedCalendarsContext } from "@/application/shared-calendars-context";
 import type { CachedSharedCalendar } from "@/domain/calendar-sharing";
+import { shift as createShift } from "@/domain/confirmation-test-fixtures";
 import { CalendarWidgetSync } from "./calendar-widget-sync";
 import { calendarWidgetsAvailable, publishCalendarWidgetTimeline } from "./native-calendar-widget";
 import { startupPresentation } from "@/infrastructure/startup-presentation";
@@ -169,6 +170,30 @@ it("loads today's range independently and refreshes after data changes", async (
   await act(async () => {});
   expect(publish).toHaveBeenCalledTimes(2);
   expect(publish.mock.calls.at(-1)?.[0][0].props.days[0].appointments?.[0].title).toBe("Neu");
+  await screen.unmount();
+});
+
+it("loads an ongoing night shift from the previous month", async () => {
+  jest.setSystemTime(new Date("2026-06-01T04:30:00Z"));
+  const night = createShift({
+    date: "2026-05-31",
+    title: "Nacht",
+    startTime: "21:00",
+    endTime: "07:30",
+  });
+  const p = ports(
+    jest
+      .fn<LoadEntries>()
+      .mockImplementation(async (start) => (start <= night.date ? [night] : [])),
+  );
+  const screen = await render(<CalendarWidgetSync ports={p.value} />);
+  await act(async () => {});
+
+  expect(p.load).toHaveBeenCalledWith("2026-05-16", expect.any(String));
+  expect(publish.mock.calls[0][0][0].props.nextShiftTimeline?.[0]).toMatchObject({
+    state: "ready",
+    shift: { day: "Läuft", title: "Nacht", startTime: "21:00", time: "21:00–07:30" },
+  });
   await screen.unmount();
 });
 
@@ -469,7 +494,7 @@ it("refreshes at midnight and when the app returns, then removes subscriptions",
   await act(async () => {
     jest.advanceTimersByTime(11 * 3600000 + 100);
   });
-  expect(p.load).toHaveBeenLastCalledWith("2026-12-28", "2027-02-07");
+  expect(p.load).toHaveBeenLastCalledWith("2026-12-16", "2027-02-07");
   await act(async () => {
     foreground("active");
   });

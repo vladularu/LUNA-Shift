@@ -220,3 +220,9 @@ Lokale Belege liegen unter `artifacts/calendar-sharing/widget-proportions/`: `ve
 Der Nutzer bestätigt auf seinem iPhone: „Ja, Proportionen und Funktionen passen“. Die vorausgehende Prüffrage umfasste die entfernten KW-Zahlen, passende Proportionen der mittleren und großen Wochenwidgets sowie Kalenderfoto, Hell/Dunkel, zweifarbige Dienste und die weiterhin ausschließliche Kalenderöffnung.
 
 Die visuelle und funktionale Geräteabnahme dieses Umfangs ist damit für den internen iOS-Build 41 (`a8a35a6d-9d92-46cf-8b24-1afe0d28d245`, Runtime `43b795d13a44499e37cc461aa80ce8c239783788`) durch Nutzerbestätigung bestanden. Die früheren Prüf- und Abnahmestände bleiben historisch dokumentiert. Die Bestätigung betrifft die Widget-Korrektur; sie erweitert keine Git- oder Store-Freigaben.
+
+## Geräteabnahme der Sperrbildschirm-Widgets in Preview Build 60 am 01.12.2026
+
+Für LUNA Shift Internal meldet EAS den nativen iOS-Build `07ee2c92-f67c-4661-9263-e063250241ee` als `FINISHED`. Profil und Kanal lauten `preview`. Die bestätigte Runtime ist `d2f8299e4c90ae9ad7f074e18c5a9b584d612d81`. [EAS-Build 60](https://expo.dev/accounts/vladularu/projects/pflegeshift/builds/07ee2c92-f67c-4661-9263-e063250241ee)
+
+Die iPhone-Abnahme für das Sperrbildschirm-Widget „Nächster Dienst“ ist bestanden. Der Nutzer hat beide Formen auf dem iPhone mit Preview Build 60 geprüft und bestätigt, dass die runde und die rechteckige Variante passen.

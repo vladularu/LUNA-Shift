@@ -8,8 +8,11 @@ import test from "node:test";
 const require = createRequire(import.meta.url);
 const native = require("../plugins/with-native-calendar-widget.js");
 const sdkSource = require("expo-widgets/plugin/build/ios/withWidgetSourceFiles.js").default;
+const sdkTarget = require("expo-widgets/plugin/build/ios/xcode/withTargetXcodeProject.js").default;
+const xcode = require("xcode");
 const plist = require("@expo/plist").default;
 const app = require("../app.json").expo;
+const artwork = require("../src/theme/shift-symbol-artwork.json");
 const widgets = app.plugins.find((entry) => Array.isArray(entry) && entry[0] === "expo-widgets")[1]
   .widgets;
 const widget = widgets[0];
@@ -36,6 +39,34 @@ async function fixture(t) {
   return absolute;
 }
 
+function projectFixture(directory) {
+  const project = xcode.project(join(directory, "project.pbxproj"));
+  project.hash = {
+    project: {
+      objects: {
+        PBXProject: {
+          PROJECT: {
+            attributes: {},
+            mainGroup: "ROOT",
+            targets: [{ value: "APP", comment: "App" }],
+          },
+        },
+        PBXNativeTarget: { APP: { name: "App", buildPhases: [] } },
+        PBXGroup: {
+          ROOT: { children: [{ value: "PRODUCTS", comment: "Products" }] },
+          PRODUCTS: { name: "Products", children: [] },
+        },
+        PBXFileReference: {},
+        PBXBuildFile: {},
+        XCBuildConfiguration: {},
+        XCConfigurationList: {},
+      },
+    },
+  };
+  project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", "APP");
+  return project;
+}
+
 for (const [scheme, bundle, group = "group." + bundle] of [
   ["pflegeshift-internal", "com.pflegeshift.app.internal"],
   ["lunashift-design", "com.lunashift.app.design"],
@@ -53,6 +84,12 @@ for (const [scheme, bundle, group = "group." + bundle] of [
         generated = files;
       },
     });
+    config = sdkTarget(config, {
+      targetName: "ExpoWidgetsTarget",
+      bundleIdentifier: bundle + ".widgets",
+      deploymentTarget: "16.4",
+      getFileUris: () => generated,
+    });
     config = native(config);
     const request = {
       projectRoot: directory,
@@ -63,11 +100,14 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     const result = await config.mods.ios.dangerous({ ...config, modRequest: request });
     const destination = join(ios, "ExpoWidgetsTarget", "LUNAShiftCalendar.swift");
     assert.ok((await readFile(destination, "utf8")).includes("WidgetsEntryView(entry: entry)"));
-    await result.mods.ios.xcodeproj({
-      ...result,
-      modResults: {},
-      modRequest: { ...request, modName: "xcodeproj" },
-    });
+    const project = projectFixture(directory);
+    const runXcodeMod = () =>
+      result.mods.ios.xcodeproj({
+        ...result,
+        modResults: project,
+        modRequest: { ...request, modName: "xcodeproj" },
+      });
+    await runXcodeMod();
     const source = await readFile(destination, "utf8");
     assert.ok(source.includes("LUNA_NATIVE_CALENDAR_RENDERER"));
     assert.ok(source.includes('lunaDefaultURL = "' + scheme + ':///"'));
@@ -102,11 +142,40 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     assert.ok(nextDutySource.includes('props["nextShiftTimeline"]'));
     assert.ok(nextDutySource.includes(".widgetURL(entry.destination)"));
     assert.ok(nextDutySource.includes('"Nächster Dienst"'));
+    assert.ok(nextDutySource.includes('UIImage(named: "LUNAShiftSymbol-'));
+    assert.ok(nextDutySource.includes("if shift.daysAway > 0"));
+    assert.match(nextDutySource, /shiftIcon\(shift, size: 24\)/);
+    assert.match(nextDutySource, /Text\(caption\)\s+\.font\(\.system\(size: 13,/);
+    assert.match(nextDutySource, /shiftIcon\(shift, size: 26\)\s+\.frame\(width: 40, height: 40\)/);
+    assert.match(
+      nextDutySource,
+      /Text\(shift\.title\)\s+\.font\(\.system\(size: 19,[^\n]+\n\s+\.truncationMode\(\.tail\)/,
+    );
+    assert.match(nextDutySource, /Text\(shift\.displayTime\)\s+\.font\(\.system\(size: 14,/);
     assert.doesNotMatch(nextDutySource, /WidgetsEntryView|__LUNA_/);
     assert.ok(source.includes(".supportedFamilies([.systemSmall, .systemMedium, .systemLarge])"));
     assert.ok(source.includes("Link(destination: URL(string: day.url)"));
     assert.ok(source.includes("let ownerName, ownerColor: String?"));
-    await native.replaceWidgetSource(ios, native.widgetOptions(configured(scheme, bundle)));
+    const catalog = "LUNAShiftSymbols.xcassets";
+    for (const [id, path] of Object.entries(artwork)) {
+      const svg = await readFile(
+        join(ios, "ExpoWidgetsTarget", catalog, `LUNAShiftSymbol-${id}.imageset`, "symbol.svg"),
+        "utf8",
+      );
+      assert.ok(svg.includes(`fill-rule="evenodd" d="${path}"`));
+    }
+    const widgetTarget = project.findTargetKey("ExpoWidgetsTarget");
+    const resources = project.pbxResourcesBuildPhaseObj(widgetTarget).files;
+    assert.equal(resources.length, 1);
+    const file = project.pbxBuildFileSection()[resources[0].value];
+    assert.equal(project.pbxFileReferenceSection()[file.fileRef].path, JSON.stringify(catalog));
+    assert.equal(
+      project.pbxFileReferenceSection()[file.fileRef].lastKnownFileType,
+      "folder.assetcatalog",
+    );
+    assert.deepEqual(project.pbxResourcesBuildPhaseObj("APP").files, []);
+    await runXcodeMod();
+    assert.equal(project.pbxResourcesBuildPhaseObj(widgetTarget).files.length, 1);
     assert.equal(
       await readFile(destination, "utf8"),
       source,
@@ -176,6 +245,7 @@ test("keeps the native source and plugin in runtime fingerprinting", () => {
     "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
     "plugins/luna-calendar-widget/LUNAShiftMonth.swift",
     "plugins/luna-calendar-widget/LUNAShiftNextDuty.swift",
+    "src/theme/shift-symbol-artwork.json",
   ]) {
     assert.ok(config.extraSources.some((source) => source.filePath === file));
   }

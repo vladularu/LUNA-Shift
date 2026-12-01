@@ -1,6 +1,7 @@
 // LUNA_NATIVE_CALENDAR_RENDERER
 import Foundation
 import SwiftUI
+import UIKit
 import WidgetKit
 
 struct LUNAShiftNextDuty: Widget {
@@ -23,9 +24,16 @@ private struct LUNANextDutyEntry: TimelineEntry, Decodable, Sendable {
     let day: String
     let daysAway: Int
     let title: String
+    let startTime: String?
     let time: String
     let symbol: String
+    let symbolText: String?
     let url: String
+
+    var displayTime: String {
+      // Old local timelines may include an overnight suffix.
+      time.replacingOccurrences(of: #" \+\d+$"#, with: "", options: .regularExpression)
+    }
   }
 
   let timestamp: Int
@@ -34,7 +42,13 @@ private struct LUNANextDutyEntry: TimelineEntry, Decodable, Sendable {
   let through: String?
 
   var date: Date { Date(timeIntervalSince1970: Double(timestamp) / 1000) }
-  var destination: URL? { URL(string: shift?.url ?? lunaDefaultURL) }
+  var destination: URL? {
+    let calendar = URL(string: lunaDefaultURL)
+    // A cached timeline from an earlier build may still point to the day details.
+    guard let shift, let url = URL(string: shift.url),
+          url.scheme == calendar?.scheme, url.path == "/" else { return calendar }
+    return url
+  }
 
   static func setup(at date: Date) -> Self {
     Self(timestamp: Int(date.timeIntervalSince1970 * 1000), state: .setup, shift: nil, through: nil)
@@ -43,8 +57,8 @@ private struct LUNANextDutyEntry: TimelineEntry, Decodable, Sendable {
   static func preview(at date: Date) -> Self {
     Self(
       timestamp: Int(date.timeIntervalSince1970 * 1000), state: .ready,
-      shift: Shift(day: "Morgen", daysAway: 1, title: "Spätdienst", time: "13:18–21:00",
-                   symbol: "sun.max", url: lunaDefaultURL),
+      shift: Shift(day: "Morgen", daysAway: 1, title: "Spätdienst", startTime: "13:18", time: "13:18–21:00",
+                   symbol: "sun", symbolText: nil, url: lunaDefaultURL),
       through: nil
     )
   }
@@ -100,26 +114,36 @@ private struct LUNANextDutyView: View {
           ZStack {
             AccessoryWidgetBackground()
             VStack(spacing: 2) {
-              Image(systemName: shift.symbol).font(.system(size: 15, weight: .semibold))
-              Text(shift.daysAway == 0 ? "Heute" : "+\(shift.daysAway) T")
-                .font(.system(size: 11, weight: .semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+              shiftIcon(shift, size: 24)
+              if let caption = shift.daysAway > 0 ? "+\(shift.daysAway) T" : shift.startTime {
+                Text(caption)
+                  .font(.system(size: 13, weight: .semibold))
+                  .monospacedDigit()
+                  .lineLimit(1)
+                  .minimumScaleFactor(0.8)
+              }
             }
           }
         } else {
-          VStack(alignment: .leading, spacing: 2) {
-            Text(shift.day.uppercased())
-              .font(.system(size: 10, weight: .semibold))
-              .foregroundStyle(.secondary)
-            HStack(spacing: 6) {
-              Image(systemName: shift.symbol).font(.system(size: 14, weight: .semibold))
+          HStack(spacing: 8) {
+            shiftIcon(shift, size: 26)
+              .frame(width: 40, height: 40)
+              .background(.primary.opacity(0.15), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+              if shift.daysAway > 0 {
+                Text(shift.day.uppercased())
+                  .font(.system(size: 12, weight: .semibold))
+              }
               VStack(alignment: .leading, spacing: 0) {
-                Text(shift.title).font(.system(size: 14, weight: .semibold))
-                Text(shift.time).font(.system(size: 11, weight: .medium)).monospacedDigit()
+                Text(shift.title)
+                  .font(.system(size: 19, weight: .semibold))
+                  .truncationMode(.tail)
+                Text(shift.displayTime)
+                  .font(.system(size: 14, weight: .medium))
+                  .monospacedDigit()
               }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
           }
           .lineLimit(1)
           .minimumScaleFactor(0.8)
@@ -129,12 +153,12 @@ private struct LUNANextDutyView: View {
         if family == .accessoryCircular {
           ZStack {
             AccessoryWidgetBackground()
-            Image(systemName: "calendar").font(.system(size: 15, weight: .semibold))
+            Image(systemName: "calendar").font(.system(size: 24, weight: .semibold))
           }
         } else {
           VStack(alignment: .leading, spacing: 2) {
-            Text(emptyTitle).font(.system(size: 13, weight: .semibold))
-            Text(emptyDetail).font(.system(size: 11)).foregroundStyle(.secondary)
+            Text(emptyTitle).font(.system(size: 14, weight: .semibold))
+            Text(emptyDetail).font(.system(size: 12)).foregroundStyle(.secondary)
           }
           .lineLimit(1)
           .minimumScaleFactor(0.8)
@@ -148,6 +172,27 @@ private struct LUNANextDutyView: View {
     .widgetURL(entry.destination)
   }
 
+  @ViewBuilder
+  private func shiftIcon(_ shift: LUNANextDutyEntry.Shift, size: CGFloat) -> some View {
+    if let label = shift.symbolText {
+      Text(label)
+        .font(.system(size: size * 0.72, weight: .bold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.65)
+        .frame(maxWidth: size * 1.5)
+    } else if let artwork = UIImage(named: "LUNAShiftSymbol-\(shift.symbol)") {
+      Image(uiImage: artwork)
+        .renderingMode(.template)
+        .resizable()
+        .scaledToFit()
+        .frame(width: size, height: size)
+    } else {
+      Image(systemName: shift.symbol)
+        .symbolVariant(.fill)
+        .font(.system(size: size, weight: .semibold))
+    }
+  }
+
   private var emptyTitle: String {
     entry.state == .empty ? "Kein Dienst geplant" : "Dienstplan öffnen"
   }
@@ -158,7 +203,7 @@ private struct LUNANextDutyView: View {
   }
 
   private var accessibilityText: String {
-    if let shift = entry.shift { return "\(shift.day), \(shift.title), \(shift.time)" }
+    if let shift = entry.shift { return "\(shift.day), \(shift.title), \(shift.displayTime)" }
     return "\(emptyTitle). \(emptyDetail)"
   }
 }

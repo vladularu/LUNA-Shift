@@ -1,11 +1,14 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { createRunOncePlugin, withXcodeProject } = require("expo/config-plugins");
+const { createRunOncePlugin, IOSConfig, withBaseMod } = require("expo/config-plugins");
+const shiftSymbolArtwork = require("../src/theme/shift-symbol-artwork.json");
 
 const WIDGET_NAME = "LUNAShiftCalendar";
 const MONTH_NAME = "LUNAShiftMonth";
 const NEXT_DUTY_NAME = "LUNAShiftNextDuty";
 const MARKER = "LUNA_NATIVE_CALENDAR_RENDERER";
+const TARGET_NAME = "ExpoWidgetsTarget";
+const ARTWORK_CATALOG = "LUNAShiftSymbols.xcassets";
 
 function swiftString(value) {
   return JSON.stringify(value).replace(/\\u([0-9a-f]{4})/gi, "\\u{$1}");
@@ -69,7 +72,7 @@ async function replaceWidgetSource(platformProjectRoot, options) {
     throw new Error("Native LUNA widget integration requires Expo SDK 57.");
   const replacements = [];
   for (const widget of [options, options.month, options.nextDuty]) {
-    const destination = path.resolve(root, "ExpoWidgetsTarget", widget.name + ".swift");
+    const destination = path.resolve(root, TARGET_NAME, widget.name + ".swift");
     if (!destination.startsWith(root + path.sep))
       throw new Error("Widget source escapes the iOS project.");
     const existing = await fs.readFile(destination, "utf8");
@@ -96,13 +99,51 @@ async function replaceWidgetSource(platformProjectRoot, options) {
     await fs.writeFile(replacement.destination, replacement.source);
 }
 
+async function addShiftSymbolAssets(project, platformProjectRoot) {
+  const targetUuid = project.findTargetKey(TARGET_NAME);
+  if (!targetUuid) throw new Error("Missing Expo widget target for LUNA shift symbols.");
+
+  const catalog = path.join(platformProjectRoot, TARGET_NAME, ARTWORK_CATALOG);
+  const info = { author: "xcode", version: 1 };
+  await fs.mkdir(catalog, { recursive: true });
+  await fs.writeFile(path.join(catalog, "Contents.json"), JSON.stringify({ info }));
+  for (const [id, artwork] of Object.entries(shiftSymbolArtwork)) {
+    const imageSet = path.join(catalog, `LUNAShiftSymbol-${id}.imageset`);
+    const contents = {
+      images: [{ filename: "symbol.svg", idiom: "universal" }],
+      info,
+      properties: { "preserves-vector-representation": true },
+    };
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill-rule="evenodd" d="${artwork}"/></svg>\n`;
+    await fs.mkdir(imageSet, { recursive: true });
+    await fs.writeFile(path.join(imageSet, "Contents.json"), JSON.stringify(contents));
+    await fs.writeFile(path.join(imageSet, "symbol.svg"), svg);
+  }
+
+  if (!project.buildPhase("Resources", targetUuid))
+    project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", targetUuid);
+  IOSConfig.XcodeUtils.addResourceFileToGroup({
+    filepath: ARTWORK_CATALOG,
+    groupName: TARGET_NAME,
+    isBuildFile: true,
+    project,
+    targetUuid,
+  });
+}
+
 function withNativeCalendarWidget(config) {
   const options = widgetOptions(config);
-  // Dangerous mods generate the SDK target first. Replacing an existing source in
-  // the Xcode-project phase preserves its existing group and Sources build entry.
-  return withXcodeProject(config, async (mod) => {
-    await replaceWidgetSource(mod.modRequest.platformProjectRoot, options);
-    return mod;
+  return withBaseMod(config, {
+    platform: "ios",
+    mod: "xcodeproj",
+    async action(mod) {
+      // Let the SDK create its widget target before linking the catalog to it.
+      const { nextMod, ...modRequest } = mod.modRequest;
+      const generated = await nextMod({ ...mod, modRequest });
+      await replaceWidgetSource(modRequest.platformProjectRoot, options);
+      await addShiftSymbolAssets(generated.modResults, modRequest.platformProjectRoot);
+      return generated;
+    },
   });
 }
 
