@@ -116,7 +116,6 @@
     "@react-native/jest-preset": "^0.86.3",
     "@testing-library/react-native": "^14.0.1",
     "@types/better-sqlite3": "^7.6.13",
-    "@types/jest": "29.5.14",
     "@types/react": "~19.2.14",
     "@vitest/coverage-v8": "^4.1.12",
     "better-sqlite3": "^13.0.2",
