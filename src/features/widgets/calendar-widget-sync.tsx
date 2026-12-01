@@ -97,11 +97,11 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
       try {
         const now = new Date();
         const range = widgetEntryRange(now, timeZone);
-        // Provider entries may belong to a different year; query today's own range.
+        // Include duties that started before the first visible calendar day.
         const loaded =
           profile === null
             ? []
-            : await ports.repository.listCalendarEntries(range.startDate, range.endDate);
+            : await ports.repository.listCalendarEntries(range.queryStartDate, range.endDate);
         if (!isCurrent()) return;
         // Serialize photo-copy + publication so an older pending photo cannot
         // overwrite or remove a newer snapshot during rapid settings changes.
@@ -121,6 +121,7 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
           const currentRange = widgetEntryRange(publishedAt, timeZone);
           if (
             currentRange.startDate !== range.startDate ||
+            currentRange.queryStartDate !== range.queryStartDate ||
             currentRange.endDate !== range.endDate
           ) {
             void refresh();

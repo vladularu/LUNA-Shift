@@ -2,14 +2,17 @@ import { Temporal } from "@js-temporal/polyfill";
 import type { CalendarEntry, ShiftEntry } from "@/domain/types";
 import { compareCalendarEntries } from "@/engine/calendar-entry-order";
 import { calculateTimedShiftBounds } from "@/engine/working-time";
-import { widgetSymbol, WIDGET_VISIBLE_DAYS } from "./calendar-widget-data";
+import { isShiftSymbolId } from "@/theme/shift-symbols";
+import { calendarWidgetMonthUrl, WIDGET_VISIBLE_DAYS } from "./calendar-widget-data";
 
 interface NextShiftWidgetShift {
   readonly day: string;
   readonly daysAway: number;
   readonly title: string;
+  readonly startTime: string | null;
   readonly time: string;
   readonly symbol: string;
+  readonly symbolText?: string;
   readonly url: string;
 }
 
@@ -44,16 +47,15 @@ export function* nextShiftWidgetSteps({
   const today = localDay(timestamp);
   const afterLastDay = today.add({ days: WIDGET_VISIBLE_DAYS });
   const expiration = afterLastDay.toZonedDateTime(timeZone).epochMilliseconds;
-  const firstDate = today.toString();
   const finalDate = afterLastDay.toString();
   const through = shortDate(afterLastDay.subtract({ days: 1 }));
-  const candidates: { entry: ShiftEntry; endOfPreview: number; time: string }[] = [];
+  const candidates: { entry: ShiftEntry; sortTimestamp: number; endsAt: number; time: string }[] =
+    [];
   for (const entry of entries) {
     yield;
     if (
       entry.kind !== "SHIFT" ||
       entry.deletedAt !== null ||
-      entry.date < firstDate ||
       entry.date >= finalDate ||
       entry.type === "FREE" ||
       entry.type === "VACATION" ||
@@ -63,53 +65,62 @@ export function* nextShiftWidgetSteps({
 
     const bounds = calculateTimedShiftBounds(entry, timeZone);
     if (bounds === null && !entry.allDay) continue;
-    const endOfPreview = bounds
-      ? bounds.startEpochMinutes * 60_000
+    const endsAt = bounds
+      ? bounds.endEpochMinutes * 60_000
       : Temporal.PlainDate.from(entry.date).add({ days: 1 }).toZonedDateTime(timeZone)
           .epochMilliseconds;
-    if (endOfPreview <= timestamp) continue;
-    const endDay = entry.specialDuty?.endDay ?? Number(entry.endTime! <= entry.startTime!);
+    if (endsAt <= timestamp) continue;
     candidates.push({
       entry,
-      endOfPreview,
-      time: bounds
-        ? `${entry.startTime}–${entry.endTime}${endDay > 0 ? ` +${endDay}` : ""}`
-        : "Ganztägig",
+      sortTimestamp: bounds ? bounds.startEpochMinutes * 60_000 : endsAt,
+      endsAt,
+      time: bounds ? `${entry.startTime}–${entry.endTime}` : "Ganztägig",
     });
   }
   candidates.sort(
-    (a, b) => a.endOfPreview - b.endOfPreview || compareCalendarEntries(a.entry, b.entry),
+    (a, b) => a.sortTimestamp - b.sortTimestamp || compareCalendarEntries(a.entry, b.entry),
   );
 
   const timeline: NextShiftWidgetEntry[] = [];
   let at = timestamp;
-  for (const { entry, endOfPreview, time } of candidates) {
+  for (const { entry, endsAt, time } of candidates) {
     if (at >= expiration) break;
-    if (endOfPreview <= at) continue;
+    if (endsAt <= at) continue;
     const shiftDay = Temporal.PlainDate.from(entry.date);
-    const url = `${scheme}:///day-details?date=${entry.date}`;
-    const symbol = widgetSymbol(entry.symbol) ?? "calendar";
+    const url = calendarWidgetMonthUrl(scheme, shiftDay);
+    const symbolId =
+      entry.symbol === "sunrise" ? "rise" : entry.symbol === "clock" ? "time" : entry.symbol;
+    const symbol = isShiftSymbolId(symbolId) ? symbolId : null;
     do {
       const currentDay = localDay(at);
-      const daysAway = Math.max(0, currentDay.until(shiftDay).days);
+      const daysAway = currentDay.until(shiftDay).days;
       timeline.push({
         timestamp: at,
         state: "ready",
         shift: {
-          day: daysAway === 0 ? "Heute" : daysAway === 1 ? "Morgen" : shortDate(shiftDay),
-          daysAway,
+          day:
+            daysAway < 0
+              ? "Läuft"
+              : daysAway === 0
+                ? "Heute"
+                : daysAway === 1
+                  ? "Morgen"
+                  : shortDate(shiftDay),
+          daysAway: Math.max(0, daysAway),
           title: entry.title,
+          startTime: entry.allDay ? null : entry.startTime,
           time,
-          symbol,
+          symbol: symbol ?? "calendar",
+          ...(symbol === null && entry.symbol ? { symbolText: entry.symbol } : {}),
           url,
         },
       });
       at = Math.min(
-        endOfPreview,
+        endsAt,
         currentDay.add({ days: 1 }).toZonedDateTime(timeZone).epochMilliseconds,
       );
       yield;
-    } while (at < endOfPreview && at < expiration);
+    } while (at < endsAt && at < expiration);
   }
   if (at < expiration) timeline.push({ timestamp: at, state: "empty", through });
   timeline.push({ timestamp: expiration, state: "expired" });

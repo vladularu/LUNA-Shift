@@ -59,6 +59,11 @@ module.exports = {
       filePath: "plugins/luna-calendar-widget/LUNAShiftNextDuty.swift",
       reasons: ["nativeWidgetRenderer"],
     },
+    {
+      type: "file",
+      filePath: "src/theme/shift-symbol-artwork.json",
+      reasons: ["nativeWidgetRenderer"],
+    },
   ],
   // Generated libraries vary by toolchain/build path. Their reviewed sources,
   // locked dependencies and compiler version above define compatibility.

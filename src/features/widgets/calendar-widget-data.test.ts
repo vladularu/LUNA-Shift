@@ -83,6 +83,7 @@ describe("calendar widget timeline", () => {
     expect(result[0].props.monthDays.at(-1)?.date).toBe("2027-01-03");
     expect(widgetEntryRange(NOW, "Europe/Berlin")).toEqual({
       startDate: "2026-11-30",
+      queryStartDate: "2026-11-30",
       endDate: "2027-02-07",
     });
     for (const entry of result) {
