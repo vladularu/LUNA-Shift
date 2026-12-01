@@ -85,6 +85,7 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     const index = await readFile(join(ios, "ExpoWidgetsTarget", "index.swift"), "utf8");
     assert.ok(index.includes("LUNAShiftCalendar()"));
     assert.ok(index.includes("LUNAShiftMonth()"));
+    assert.ok(index.includes("LUNAShiftNextDuty()"));
     const monthSource = await readFile(
       join(ios, "ExpoWidgetsTarget", "LUNAShiftMonth.swift"),
       "utf8",
@@ -92,6 +93,16 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     assert.ok(monthSource.includes("LUNACalendarEntryView(entry: entry, month: true)"));
     assert.ok(monthSource.includes(".supportedFamilies([.systemSmall])"));
     assert.doesNotMatch(monthSource, /WidgetsEntryView|__LUNA_/);
+    const nextDutyPath = join(ios, "ExpoWidgetsTarget", "LUNAShiftNextDuty.swift");
+    assert.ok(generated.includes(nextDutyPath));
+    const nextDutySource = await readFile(nextDutyPath, "utf8");
+    assert.ok(
+      nextDutySource.includes(".supportedFamilies([.accessoryCircular, .accessoryRectangular])"),
+    );
+    assert.ok(nextDutySource.includes('props["nextShiftTimeline"]'));
+    assert.ok(nextDutySource.includes(".widgetURL(entry.destination)"));
+    assert.ok(nextDutySource.includes('"Nächster Dienst"'));
+    assert.doesNotMatch(nextDutySource, /WidgetsEntryView|__LUNA_/);
     assert.ok(source.includes(".supportedFamilies([.systemSmall, .systemMedium, .systemLarge])"));
     assert.ok(source.includes("Link(destination: URL(string: day.url)"));
     assert.ok(source.includes("let ownerName, ownerColor: String?"));
@@ -164,6 +175,7 @@ test("keeps the native source and plugin in runtime fingerprinting", () => {
     "plugins/with-native-calendar-widget.js",
     "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
     "plugins/luna-calendar-widget/LUNAShiftMonth.swift",
+    "plugins/luna-calendar-widget/LUNAShiftNextDuty.swift",
   ]) {
     assert.ok(config.extraSources.some((source) => source.filePath === file));
   }

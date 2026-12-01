@@ -6,7 +6,7 @@ import UIKit
 import WidgetKit
 
 private let lunaWidgetKind = "LUNAShiftCalendar"
-private let lunaDefaultURL = __LUNA_DEFAULT_URL__
+let lunaDefaultURL = __LUNA_DEFAULT_URL__
 
 // Shared proportions for every widget; the month grid scales to its available row height.
 private enum LUNAWidgetLayout {
@@ -133,9 +133,8 @@ struct LUNACalendarProvider: TimelineProvider {
     completion(Timeline(entries: timeline, policy: .atEnd))
   }
   private func entries() -> [LUNACalendarEntry] {
-    guard let identifier = Bundle.main.object(forInfoDictionaryKey: "ExpoWidgetsAppGroupIdentifier") as? String,
-          let defaults = UserDefaults(suiteName: identifier),
-          let saved = defaults.array(forKey: "__expo_widgets_\(lunaWidgetKind)_timeline") else { return [] }
+    guard let identifier = LUNACalendarStorage.groupIdentifier else { return [] }
+    let saved = LUNACalendarStorage.timeline
     var images: [String: Data] = [:]
     return saved.compactMap { value -> LUNACalendarEntry? in
       guard let entry = value as? [String: Any],
@@ -163,6 +162,17 @@ struct LUNACalendarProvider: TimelineProvider {
     guard let attributes = try? FileManager.default.attributesOfItem(atPath: file.path),
           let size = attributes[.size] as? NSNumber, size.intValue > 0, size.intValue <= 8 * 1024 * 1024 else { return nil }
     return try? Data(contentsOf: file, options: .mappedIfSafe)
+  }
+}
+
+enum LUNACalendarStorage {
+  static var groupIdentifier: String? {
+    Bundle.main.object(forInfoDictionaryKey: "ExpoWidgetsAppGroupIdentifier") as? String
+  }
+
+  static var timeline: [Any] {
+    guard let identifier = groupIdentifier, let defaults = UserDefaults(suiteName: identifier) else { return [] }
+    return defaults.array(forKey: "__expo_widgets_\(lunaWidgetKind)_timeline") ?? []
   }
 }
 

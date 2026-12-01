@@ -90,6 +90,14 @@
               "ios": {
                 "supportedFamilies": ["systemSmall"]
               }
+            },
+            {
+              "name": "LUNAShiftNextDuty",
+              "displayName": "Nächster Dienst",
+              "description": "Sieh auf dem Sperrbildschirm, wann dein nächster Dienst beginnt.",
+              "ios": {
+                "supportedFamilies": ["accessoryCircular", "accessoryRectangular"]
+              }
             }
           ]
         }

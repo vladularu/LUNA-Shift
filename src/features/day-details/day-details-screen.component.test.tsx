@@ -7,7 +7,7 @@ import { DayDetailsScreen } from "@/features/day-details/day-details-screen";
 import { SCREEN_LAYOUT } from "@/theme/tokens";
 
 jest.mock("expo-router", () => ({
-  router: { back: jest.fn(), push: jest.fn() },
+  router: { back: jest.fn(), canGoBack: jest.fn(), push: jest.fn(), replace: jest.fn() },
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ date: "2026-08-04" }),
 }));
@@ -67,5 +67,12 @@ describe("DayDetailsScreen", () => {
       pathname: "/appointment-editor",
       params: { date: "2026-08-04", mode: "APPOINTMENT" },
     });
+  });
+
+  it("returns to the calendar after a direct launch without navigation history", async () => {
+    jest.mocked(router.canGoBack).mockReturnValueOnce(false);
+    const screen = await render(<DayDetailsScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));
+    expect(router.replace).toHaveBeenLastCalledWith("/");
   });
 });

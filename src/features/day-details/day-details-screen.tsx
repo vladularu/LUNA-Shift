@@ -58,10 +58,14 @@ export function DayDetailsScreen() {
   const { entries } = usePflegeShiftEntries();
   const { profile: savedProfile, calculationProfile } = usePflegeShiftProfile();
   const profile = calculationProfile ?? savedProfile;
-  const { error, ready, reload } = usePflegeShiftStatus();
+  const { calendarRange, error, ready, reload } = usePflegeShiftStatus();
   const { resolver: ruleResolver } = useRuleCatalogRuntime();
   const parsedDate = parseLocalDateRouteParam(params.date);
   const date = parsedDate.status === "valid" ? parsedDate.value : today();
+  function close() {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
   const sharedCalendars = useVisibleSharedCalendars();
   const shared = useMemo(
     () =>
@@ -101,7 +105,7 @@ export function DayDetailsScreen() {
       <LoadFailureView
         actionLabel="Schließen"
         message="Der Link zu den Tagesdetails enthält kein gültiges Datum."
-        onRetry={() => router.back()}
+        onRetry={close}
         title="Tagesdetails können nicht geöffnet werden"
       />
     );
@@ -109,10 +113,15 @@ export function DayDetailsScreen() {
   if (ready && error) {
     return <LoadFailureView message={error} onRetry={() => void reload()} />;
   }
-  if (!ready || profile === null) return <LoadingView />;
+  if (
+    !ready ||
+    profile === null ||
+    (calendarRange && (date < calendarRange.startDate || date > calendarRange.endDate))
+  )
+    return <LoadingView />;
 
   return (
-    <BackFooterLayout onPress={() => router.back()}>
+    <BackFooterLayout onPress={close}>
       {(bottomPadding) => (
         <ScreenScrollView
           bottomPadding={bottomPadding}

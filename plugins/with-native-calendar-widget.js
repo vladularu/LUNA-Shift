@@ -4,6 +4,7 @@ const { createRunOncePlugin, withXcodeProject } = require("expo/config-plugins")
 
 const WIDGET_NAME = "LUNAShiftCalendar";
 const MONTH_NAME = "LUNAShiftMonth";
+const NEXT_DUTY_NAME = "LUNAShiftNextDuty";
 const MARKER = "LUNA_NATIVE_CALENDAR_RENDERER";
 
 function swiftString(value) {
@@ -40,7 +41,19 @@ function widgetOptions(config) {
   ) {
     throw new Error("Native LUNA widget requires the static small month configuration.");
   }
-  return { ...widget, month, url: `${scheme}:///` };
+  const nextDuty = plugin[1].widgets.find((entry) => entry.name === NEXT_DUTY_NAME);
+  if (
+    !nextDuty ||
+    nextDuty.ios?.configuration ||
+    nextDuty.ios?.contentMarginsDisabled ||
+    JSON.stringify(nextDuty.ios?.supportedFamilies) !==
+      JSON.stringify(["accessoryCircular", "accessoryRectangular"])
+  ) {
+    throw new Error(
+      "Native LUNA widget requires the static circular and rectangular duty families.",
+    );
+  }
+  return { ...widget, month, nextDuty, url: `${scheme}:///` };
 }
 
 function renderSource(template, options) {
@@ -55,7 +68,7 @@ async function replaceWidgetSource(platformProjectRoot, options) {
   if (!/^57\./.test(require("expo-widgets/package.json").version))
     throw new Error("Native LUNA widget integration requires Expo SDK 57.");
   const replacements = [];
-  for (const widget of [options, options.month]) {
+  for (const widget of [options, options.month, options.nextDuty]) {
     const destination = path.resolve(root, "ExpoWidgetsTarget", widget.name + ".swift");
     if (!destination.startsWith(root + path.sep))
       throw new Error("Widget source escapes the iOS project.");

@@ -144,6 +144,9 @@ it("loads today's range independently and refreshes after data changes", async (
   await act(async () => {});
   expect(p.load).toHaveBeenCalledWith("2026-11-30", "2027-02-07");
   expect(publish).toHaveBeenCalledTimes(1);
+  const [first, ...later] = publish.mock.calls[0][0];
+  expect(first.props.nextShiftTimeline?.[0]).toMatchObject({ state: "empty" });
+  expect(later.every((item) => item.props.nextShiftTimeline === undefined)).toBe(true);
   p.load.mockResolvedValue([
     {
       kind: "APPOINTMENT",

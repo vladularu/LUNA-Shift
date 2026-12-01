@@ -20,6 +20,7 @@ import {
 } from "@/theme/color-contrast";
 import { DARK_PALETTE, LIGHT_PALETTE, type Palette } from "@/theme/palette-values";
 import { calendarDayTints } from "@/theme/calendar-day-tints";
+import type { NextShiftWidgetEntry } from "./next-shift-widget-data";
 
 export interface WidgetShift {
   readonly ownerName?: string;
@@ -77,6 +78,7 @@ function widgetPalette(palette: Palette) {
 }
 
 export interface CalendarWidgetProps {
+  readonly nextShiftTimeline?: readonly NextShiftWidgetEntry[];
   readonly pastelColors?: boolean;
   readonly days: readonly WidgetDay[];
   readonly weekDays: readonly WidgetDay[];
@@ -181,7 +183,7 @@ function shiftData(
 }
 
 // Native equivalents of the existing app symbols; unknown custom symbols remain text.
-function widgetSymbol(value: string): string | null {
+export function widgetSymbol(value: string): string | null {
   const symbols: Record<string, string> = {
     coff: "cup.and.saucer",
     rise: "sunrise",

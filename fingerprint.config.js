@@ -54,6 +54,11 @@ module.exports = {
       filePath: "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
       reasons: ["nativeWidgetRenderer"],
     },
+    {
+      type: "file",
+      filePath: "plugins/luna-calendar-widget/LUNAShiftNextDuty.swift",
+      reasons: ["nativeWidgetRenderer"],
+    },
   ],
   // Generated libraries vary by toolchain/build path. Their reviewed sources,
   // locked dependencies and compiler version above define compatibility.

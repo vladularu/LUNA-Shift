@@ -31,6 +31,7 @@ import {
   widgetEntryRange,
 } from "./calendar-widget-data";
 import { calendarWidgetsAvailable, publishCalendarWidgetTimeline } from "./native-calendar-widget";
+import { nextShiftWidgetSteps } from "./next-shift-widget-data";
 
 export function CalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPorts }) {
   // Unsupported binaries/platforms do not depend on display providers or photos.
@@ -162,7 +163,7 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
               profile && display.showHolidays
                 ? yield* widgetCalendarHighlightSteps(currentRange, profile, resolver)
                 : undefined;
-            return yield* calendarWidgetTimelineSteps({
+            const timeline = yield* calendarWidgetTimelineSteps({
               entries: loaded,
               sharedCalendars,
               now: publishedAt,
@@ -184,6 +185,17 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
               backgroundFileName,
               backgroundStrength: background.strength,
             });
+            const nextShiftTimeline = yield* nextShiftWidgetSteps({
+              entries: loaded,
+              now: publishedAt,
+              timeZone,
+              scheme,
+              hasProfile: profile !== null,
+            });
+            // Both native kinds read one App Group write. The lock-screen timeline
+            // has its own update times, so it only needs to be stored once.
+            const [first, ...rest] = timeline;
+            return [{ ...first, props: { ...first.props, nextShiftTimeline } }, ...rest];
           }
           let timeline: readonly CalendarWidgetTimelineEntry[] | null = null;
           let cpu = 0,
