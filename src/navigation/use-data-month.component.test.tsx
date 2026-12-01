@@ -7,7 +7,7 @@ import { useDataMonth } from "./use-data-month";
 
 let mockCoordinator = createActiveMonthCoordinator("2035-12");
 let mockSegments = ["(tabs)", "(calendar)"];
-let mockParams: { month?: string | string[] } = {};
+let mockParams: { month?: string | string[]; date?: string } = {};
 jest.mock("@/navigation/active-month", () => ({
   ...jest.requireActual<typeof import("@/navigation/active-month")>("@/navigation/active-month"),
   useActiveMonthCoordinator: () => mockCoordinator,
@@ -32,6 +32,17 @@ beforeEach(() => {
 });
 
 describe("data month for independent calendar and analysis tabs", () => {
+  it("loads the day linked from a widget without moving the calendar selection", async () => {
+    mockSegments = ["day-details"];
+    mockParams = { date: "2036-01-03" };
+    const screen = await renderHook(useDataMonth);
+    expect(screen.result.current).toBe("2036-01");
+    expect(mockCoordinator.getMonth()).toBe("2035-12");
+    mockParams = { date: "2036-02-31" };
+    await screen.rerender(undefined);
+    expect(screen.result.current).toBe("2035-12");
+  });
+
   it("loads the focused tab's own year and restores the calendar data window on return", async () => {
     const screen = await renderHook(useDataMonth);
     expect(screen.result.current).toBe("2035-12");

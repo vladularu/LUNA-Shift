@@ -11,8 +11,8 @@
     {
       "path": "app.json",
       "kind": "modified",
-      "sha256": "e7222b4f62b62d745a9c601a7dbd0ec0ce31fdc4f16216d3d7d6336cdae95316",
-      "reason": "Preview-Sammelstand. Ergänzt das Profilfoto als zweiten Verwendungszweck des vorhandenen Fotozugriffs."
+      "sha256": "6178e0bcbabba7514aebec742f8887e41d4dfe017a10b99ea3ee4c7c4728455f",
+      "reason": "Preview-Sammelstand. Ergänzt das Profilfoto als zweiten Verwendungszweck des vorhandenen Fotozugriffs. Registriert Nächster Dienst mit der runden und rechteckigen WidgetKit-Familie für den iPhone-Sperrbildschirm."
     },
     {
       "path": "app/_layout.tsx",
@@ -53,8 +53,8 @@
     {
       "path": "fingerprint.config.js",
       "kind": "modified",
-      "sha256": "04bf03d6d6f801ebf172b34d34809ada2a55a30944a7433ac478c68e2c9d51cc",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "4170ca7a5893b6c16830141f8de357a93828c20daa3b74b85e48ee6508d1179f",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Bezieht den neuen SwiftUI-Renderer in den nativen iOS-Fingerprint ein."
     },
     {
       "path": "modules/luna-engine/.gitignore",
@@ -8495,8 +8495,20 @@
     {
       "path": "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
       "kind": "modified",
-      "sha256": "89997d2d3c976888510de6be9ee852621476d50845e7615367a462aab606d83b",
-      "reason": "Preview-Sammelstand. Überträgt Wochentagszeile, Wochenendtönung, Heute-Markierung und Randtage aus der Kalendergestaltung auf die Widget-Raster."
+      "sha256": "6f9a9acf2da5348e78f07877ba72d6f7c39f95d1a74c825d239fe810f891d6a2",
+      "reason": "Preview-Sammelstand. Überträgt Wochentagszeile, Wochenendtönung, Heute-Markierung und Randtage aus der Kalendergestaltung auf die Widget-Raster. Stellt den bestehenden lokalen App-Group-Speicher auch dem neuen Sperrbildschirm-Widget bereit."
+    },
+    {
+      "path": "plugins/luna-calendar-widget/LUNAShiftNextDuty.swift",
+      "kind": "added",
+      "sha256": "e07afba6ed480ca55040e1b27d01455a3c01ad3ba63c7a6d4cd8df13ee0615c3",
+      "reason": "Rendert den nächsten eigenen Dienst im Sperrbildschirm-Widget und verlinkt auf die Tagesdetails."
+    },
+    {
+      "path": "plugins/with-native-calendar-widget.js",
+      "kind": "modified",
+      "sha256": "ef029afa3d744307e9459a1258f4589b6f3d072acd95e8735a5af46a12d40f56",
+      "reason": "Validiert und registriert den nativen Sperrbildschirm-Renderer zusammen mit den Kalender-Widgets."
     },
     {
       "path": "scripts/runtime-policy.test.mjs",
@@ -9861,6 +9873,12 @@
       "reason": " User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending. Preview-Sammelstand. Erfasst Terminwecker bei der Neuplanung nach dem Wiederherstellen eines lokalen Backups."
     },
     {
+      "path": "src/features/day-details/day-details-screen.tsx",
+      "kind": "modified",
+      "sha256": "c5a08b73a1ceeeb30db6f866adf3b5ad0e22a02a2a24081eebf0444d7e8aed79",
+      "reason": "Wartet bei direktem Einstieg auf Kalendereinträge des gewählten Tages und bietet einen Rückweg zum Kalender."
+    },
+    {
       "path": "src/features/day-editor/appointment-recurrence-overlay.tsx",
       "kind": "modified",
       "sha256": "a221c263d5554b315e6540af3e76ddf626177eed7341a078da3ffec98c4b4949",
@@ -10451,8 +10469,8 @@
     {
       "path": "src/features/widgets/calendar-widget-data.ts",
       "kind": "modified",
-      "sha256": "9103894f29923be7e4b00c57ca33f721c2e5690a377eda8d8778b28452914ead",
-      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Preview-Sammelstand. Überträgt aktuelle Wochentagsfarben und transparente Wochenendtönung aus dem Kalender-Theme."
+      "sha256": "bcfd85e071705f0c23b21ac4384eefc238452a6346b57f7e5b397d6721875751",
+      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Preview-Sammelstand. Überträgt aktuelle Wochentagsfarben und transparente Wochenendtönung aus dem Kalender-Theme. Ermöglicht eine optionale Sperrbildschirm-Zeitreihe im bestehenden lokalen Widget-Datensatz und gibt die Widget-Symbolzuordnung zur Wiederverwendung frei."
     },
     {
       "path": "src/features/widgets/calendar-widget-preparation.ts",
@@ -10463,14 +10481,14 @@
     {
       "path": "src/features/widgets/calendar-widget-sync.component.test.tsx",
       "kind": "modified",
-      "sha256": "70dfcb2e89526d44bd2db4389075259027d0985b684cba43308d2653b4af793f",
-      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending."
+      "sha256": "f1b57013c0c2abf288fa3ab86d829c5805f412a5d7b57d429d32dca6d1a0799f",
+      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Prüft, dass die Zeitreihe für den Sperrbildschirm nur einmal im Datensatz liegt."
     },
     {
       "path": "src/features/widgets/calendar-widget-sync.tsx",
       "kind": "modified",
-      "sha256": "40ce04a3d0e83f7fbde5b7f797b6ff52b10c723666c31ad2c5c022ae55170621",
-      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending."
+      "sha256": "61e2e26a5100c4c8330e4286050d6ecc7c3ff4ef95371653935b12b6a253b153",
+      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Überträgt die vorbereitete Sperrbildschirm-Zeitreihe über denselben lokalen Widget-Schreibvorgang."
     },
     {
       "path": "src/features/widgets/native-calendar-widget.component.test.tsx",
@@ -10483,6 +10501,12 @@
       "kind": "modified",
       "sha256": "338c80ba4de5fc871f5190efb6d9e5cbec1c4cec6dad093a8d0dfa20f81ce8f5",
       "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending."
+    },
+    {
+      "path": "src/features/widgets/next-shift-widget-data.ts",
+      "kind": "added",
+      "sha256": "883d543e0480cc61641cd3dd375f5d52a088b85955a73bb07321636d4fe2dd9b",
+      "reason": "Berechnet kommende eigene Dienste und ihre Anzeigezeitpunkte mit der vorhandenen Kalender- und Zeitlogik."
     },
     {
       "path": "src/features/widgets/widget-calendar-highlights.ts",
@@ -10639,6 +10663,12 @@
       "kind": "modified",
       "sha256": "cdf8f6f174053255ee3e8db351aa86047a294841b43e5f07e6612e5ef2b2d303",
       "reason": "User-authorized cleanup on 2026-11-10: remove only the seven unused overtime-allocation, TVL shift-work, SuE, Annex-A month/premium facts, paid-absence and annual-payment route builders whose destination files no longer exist. Preserve every active editor, calendar, analysis, salary, tariff and sharing route. Existing active month validation and focused navigation tests remain enforced; Preview acceptance remains pending. User-authorized cleanup 2026-11-11: remove only the listed proven-unused exports after current master and the preserved iOS Preview both show no identifier, import, literal, native or route consumer. Keep active neighboring behavior, stored data, packages, native configuration, accepted TestFlight baseline and visible UI unchanged. No TestFlight publication is authorized. Removed: salaryPaymentSettingsRoute. Optionaler Prüfbereich für den bestehenden Monatsdetail-Link. Alte Aufrufe und die Gesamtansicht behalten ihre Parameter."
+    },
+    {
+      "path": "src/navigation/use-data-month.ts",
+      "kind": "modified",
+      "sha256": "3b81d345ec4d2828f919a01fe4c9942c9e28ec2656ab4a9750918cf7ddd25cbd",
+      "reason": "Lädt beim Tagesdetail-Link den Monat des geöffneten Kalendertags."
     },
     {
       "path": "src/navigation/use-report-month.ts",
