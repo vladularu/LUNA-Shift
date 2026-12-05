@@ -115,6 +115,12 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     assert.ok(source.includes("LUNACalendarEntryView(entry: entry)"));
     assert.doesNotMatch(source, /WidgetsEntryView|AppContext|JSContext|evaluateLayout/);
     assert.doesNotMatch(source, /__LUNA_(DEFAULT_URL|DISPLAY_NAME|DESCRIPTION)__/);
+    const shiftChip = source.match(/^  private func shiftChip\([\s\S]*?^  }$/m)?.[0];
+    assert.ok(shiftChip);
+    const shiftRowBackgrounds = shiftChip.match(/\.background\([^\n]+/g) ?? [];
+    assert.equal(shiftRowBackgrounds.length, 2, "check both the label and detail rows");
+    for (const background of shiftRowBackgrounds)
+      assert.match(background, /^\.background\(tinted \? \.clear : Color\.lunaHex\(/);
     assert.ok(generated.includes(destination), "the existing Sources entry remains valid");
     const info = plist.parse(await readFile(join(ios, "ExpoWidgetsTarget", "Info.plist"), "utf8"));
     assert.equal(info.ExpoWidgetsAppGroupIdentifier, group);
