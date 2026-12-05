@@ -405,25 +405,33 @@ struct LUNACalendarContent: View {
     let size = min(data.chipStyle?.fontSize ?? 12, LUNAWidgetLayout.chipFont)
     let ownForeground = data.pastelColors == true ? (colors?.onMain ?? shift.textColor) : (data.chipStyle?.textColor ?? "#FFFFFF")
     let titleForeground = shift.ownerColor == nil ? ownForeground : (colors?.onDetail ?? shift.textColor)
+    let titleBackground = shift.ownerColor == nil ? (colors?.main ?? shift.color) : (colors?.detail ?? shift.color)
+    let shape = RoundedRectangle(cornerRadius: data.chipStyle?.radius ?? 2, style: .continuous)
+    // WidgetKit recolors opaque fills and text alike in monochrome modes.
     return VStack(spacing: 0) {
       Group {
         if let symbol = shift.symbol { Image(systemName: symbol).font(.system(size: size, weight: .medium)) }
         else { Text(shift.displayLabel ?? shift.title).font(.system(size: size, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7) }
       }.foregroundStyle(tinted ? primary : Color.lunaHex(titleForeground))
         .frame(maxWidth: .infinity, minHeight: lineHeight)
-        .background(Color.lunaHex(shift.ownerColor == nil ? (colors?.main ?? shift.color) : (colors?.detail ?? shift.color)))
+        .background(tinted ? .clear : Color.lunaHex(titleBackground))
       if showDetail, let detail, !detail.isEmpty {
         Text(detail).font(.system(size: size, weight: .regular)).monospacedDigit()
           .lineLimit(1).minimumScaleFactor(0.7)
           .foregroundStyle(tinted ? primary : Color.lunaHex(colors?.onDetail ?? shift.textColor))
           .frame(maxWidth: .infinity, minHeight: lineHeight)
-          .background(Color.lunaHex(colors?.detail ?? shift.color))
+          .background(tinted ? .clear : Color.lunaHex(colors?.detail ?? shift.color))
       }
     }.overlay(alignment: .leading) {
       if let ownerColor = shift.ownerColor {
         Rectangle().fill(tinted ? primary : Color.lunaHex(ownerColor)).frame(width: 3)
       }
-    }.clipShape(RoundedRectangle(cornerRadius: data.chipStyle?.radius ?? 2, style: .continuous))
+    }.clipShape(shape)
+      .overlay {
+        if tinted {
+          shape.strokeBorder(primary.opacity(0.35), lineWidth: 0.5).accessibilityHidden(true)
+        }
+      }
   }
   private func spokenLabel(_ day: LUNAWidgetDay) -> String {
     let shifts = day.visibleShifts.map { shift in

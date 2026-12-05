@@ -8495,8 +8495,8 @@
     {
       "path": "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
       "kind": "modified",
-      "sha256": "6f9a9acf2da5348e78f07877ba72d6f7c39f95d1a74c825d239fe810f891d6a2",
-      "reason": "Preview-Sammelstand. Überträgt Wochentagszeile, Wochenendtönung, Heute-Markierung und Randtage aus der Kalendergestaltung auf die Widget-Raster. Stellt den bestehenden lokalen App-Group-Speicher auch dem neuen Sperrbildschirm-Widget bereit."
+      "sha256": "dd11fc21cd06fe6a99dcf78bcf40e72b389ea41cc196bca456022b62493eb1b3",
+      "reason": "Preview-Sammelstand. Überträgt Wochentagszeile, Wochenendtönung, Heute-Markierung und Randtage aus der Kalendergestaltung auf die Widget-Raster. Stellt den bestehenden lokalen App-Group-Speicher auch dem neuen Sperrbildschirm-Widget bereit. Ersetzt deckende Schichtflächen im transparenten und eingefärbten iOS-Homescreen-Modus durch einen dezenten Rahmen, damit Beschriftung, Symbol und Uhrzeit sichtbar bleiben."
     },
     {
       "path": "plugins/luna-calendar-widget/LUNAShiftNextDuty.swift",
