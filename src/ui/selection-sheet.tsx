@@ -274,7 +274,7 @@ export function SelectionSheet({
                 borderTopLeftRadius: RADII.sheet,
                 borderTopRightRadius: RADII.sheet,
                 borderCurve: CORNER_CURVE,
-                backgroundColor: lunaSheet ? palette.groupedBackground : palette.surfaceRaised,
+                backgroundColor: lunaSheet ? palette.sheetBackground : palette.surfaceRaised,
                 ...(lunaSheet ? { overflow: "hidden" } : { boxShadow: SHADOWS.overlay }),
                 paddingBottom: Math.max(bottomInset, SPACING.md),
               },

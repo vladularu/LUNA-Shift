@@ -86,7 +86,7 @@ export const ShiftSelectionPanel = memo(function ShiftSelectionPanel({
       style={[
         styles.screen,
         {
-          backgroundColor: palette.background,
+          backgroundColor: palette.sheetBackground,
           paddingTop: inNativeSheet ? SPACING.lg : undefined,
         },
       ]}

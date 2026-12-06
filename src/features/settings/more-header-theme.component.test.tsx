@@ -49,7 +49,10 @@ jest.mock("@/ui/feedback", () => ({
   useFeedback: () => ({ showFeedback: jest.fn() }),
 }));
 
-async function expectThemeRoundTrip(element: React.ReactElement) {
+async function expectThemeRoundTrip(
+  element: React.ReactElement,
+  surface: "background" | "sheetBackground",
+) {
   const screen = await render(element);
   const title = mockOptions.title;
   expect(typeof title).toBe("string");
@@ -58,7 +61,7 @@ async function expectThemeRoundTrip(element: React.ReactElement) {
     await screen.rerender(cloneElement(element));
     expect(mockOptions).toMatchObject({
       title,
-      headerStyle: { backgroundColor: palette.background },
+      headerStyle: { backgroundColor: palette[surface] },
       headerTintColor: palette.text,
       headerTitleStyle: { color: palette.text },
       statusBarStyle: palette.dark ? "light" : "dark",
@@ -78,12 +81,12 @@ describe("More native header theme", () => {
     "updates %s header from light to dark and back",
     async (section) => {
       mockSection = section;
-      await expectThemeRoundTrip(<SettingsInfoDetailsScreen />);
+      await expectThemeRoundTrip(<SettingsInfoDetailsScreen />, "sheetBackground");
     },
   );
 
   it("updates the backup header without exporting, selecting or restoring data", async () => {
-    await expectThemeRoundTrip(<DataBackupScreen />);
+    await expectThemeRoundTrip(<DataBackupScreen />, "background");
     expect(mockOptions.title).toBe("Datensicherung");
     expect(mockCreateAndShare).not.toHaveBeenCalled();
     expect(mockSelectBackup).not.toHaveBeenCalled();
@@ -92,7 +95,7 @@ describe("More native header theme", () => {
 
   it.each([false, true])("updates the allowance header even when ready=%s", async (ready) => {
     mockReady = ready;
-    await expectThemeRoundTrip(<TariffAssessmentScreen />);
+    await expectThemeRoundTrip(<TariffAssessmentScreen />, "sheetBackground");
     expect(mockOptions.title).toBe("Schichtzulage");
   });
 });

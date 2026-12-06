@@ -67,7 +67,7 @@ export function TariffAssessmentScreen() {
       <Stack.Screen
         options={{
           title: "Schichtzulage",
-          headerStyle: { backgroundColor: palette.background },
+          headerStyle: { backgroundColor: palette.sheetBackground },
           ...nativeSheetScrollEdgeOptions(),
           headerTintColor: palette.text,
           headerTitleStyle: { color: palette.text },
@@ -179,7 +179,7 @@ function TariffAssessmentForm({
     return (
       <BackFooterLayout onPress={() => router.back()}>
         {(bottomPadding) => (
-          <ReportScrollView bottomPadding={bottomPadding}>
+          <ReportScrollView bottomPadding={bottomPadding} surface="sheetBackground">
             <AnalysisDetailSummaryCard
               caption="Deine Angaben bleiben erhalten."
               period={formatMonthTitle(month)}
@@ -200,7 +200,7 @@ function TariffAssessmentForm({
     return (
       <BackFooterLayout onPress={() => router.back()}>
         {(bottomPadding) => (
-          <ReportScrollView bottomPadding={bottomPadding}>
+          <ReportScrollView bottomPadding={bottomPadding} surface="sheetBackground">
             <AnalysisDetailSummaryCard
               caption="Deine Angaben bleiben erhalten."
               period={formatMonthTitle(month)}
@@ -246,7 +246,7 @@ function TariffAssessmentForm({
   return (
     <BackFooterLayout onPress={() => router.back()} disabled={saving}>
       {(bottomPadding) => (
-        <ReportScrollView bottomPadding={bottomPadding}>
+        <ReportScrollView bottomPadding={bottomPadding} surface="sheetBackground">
           <AnalysisDetailSummaryCard
             caption={
               assessmentResult.tariffCaption ??

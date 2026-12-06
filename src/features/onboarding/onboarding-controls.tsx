@@ -207,7 +207,7 @@ function SelectFieldModal<T extends string | number>({
           <View
             accessibilityViewIsModal
             onAccessibilityEscape={() => setOpen(false)}
-            style={[s.modalCard, { backgroundColor: p.canvas, maxHeight }]}
+            style={[s.modalCard, { backgroundColor: p.sheet, maxHeight }]}
           >
             <View style={s.modalHeader}>
               <Text accessibilityRole="header" style={[s.modalTitle, { color: p.text }]}>

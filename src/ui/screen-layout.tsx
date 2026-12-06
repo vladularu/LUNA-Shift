@@ -19,7 +19,8 @@ import { MINIMUM_TOUCH_TARGET, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 
 import { SoftScrollView, useSoftScrollEdgeEnabled } from "@/ui/soft-scroll-layout";
 
-export type ScreenSurface = "background" | "groupedBackground" | "calendarBackground";
+export type ScreenSurface =
+  "background" | "groupedBackground" | "calendarBackground" | "sheetBackground";
 
 export function ScreenScrollView({
   bottomPadding = SCREEN_LAYOUT.contentBottomPadding,

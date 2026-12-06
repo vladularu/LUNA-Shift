@@ -6,7 +6,7 @@ import { appResumeStore } from "@/navigation/app-resume-storage";
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { RADII, REPORT_CARD_GAP, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
-import { ScreenScrollView } from "@/ui/screen-layout";
+import { ScreenScrollView, type ScreenSurface } from "@/ui/screen-layout";
 import { PeriodSwipeScroll } from "@/ui/period-swipe-scroll";
 import {
   useReportScrollHeaderBinding,
@@ -16,6 +16,7 @@ import {
 type ReportScrollProps = PropsWithChildren<{
   readonly bottomPadding?: number;
   readonly resumeKey?: string | null;
+  readonly surface?: ScreenSurface;
 }>;
 
 export function ReportScrollView(props: ReportScrollProps) {
@@ -26,7 +27,12 @@ export function ReportScrollView(props: ReportScrollProps) {
   return <ReportScrollContent key={key} {...props} />;
 }
 
-function ReportScrollContent({ children, bottomPadding, resumeKey }: ReportScrollProps) {
+function ReportScrollContent({
+  children,
+  bottomPadding,
+  resumeKey,
+  surface = "groupedBackground",
+}: ReportScrollProps) {
   const scrollRef = useRef<ScrollView>(null);
   const header = useReportScrollHeaderBinding(scrollRef);
   const [initialY] = useState(() => {
@@ -69,7 +75,7 @@ function ReportScrollContent({ children, bottomPadding, resumeKey }: ReportScrol
   return (
     <PeriodSwipeScroll>
       <ScreenScrollView
-        surface="groupedBackground"
+        surface={surface}
         bottomPadding={bottomPadding}
         scrollRef={scrollRef}
         contentOffset={header.enabled || resumeKey ? startOffset : undefined}
