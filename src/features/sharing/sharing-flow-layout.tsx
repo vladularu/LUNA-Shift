@@ -65,8 +65,9 @@ export function SharingFlowLayout({
 }>) {
   const palette = usePalette();
   const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, bottom: 0 };
+  const surface = close ? "sheetBackground" : "groupedBackground";
   return (
-    <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
+    <View style={{ flex: 1, backgroundColor: palette[surface] }}>
       <SoftScrollScope>
         <SoftScrollAnchor>
           <View
@@ -100,7 +101,7 @@ export function SharingFlowLayout({
           </View>
         </SoftScrollAnchor>
         <ScreenScrollView
-          surface="groupedBackground"
+          surface={surface}
           style={{ flex: 1 }}
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{ flexGrow: 1 }}

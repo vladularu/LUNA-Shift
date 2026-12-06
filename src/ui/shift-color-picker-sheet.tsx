@@ -90,9 +90,9 @@ export function ShiftColorPickerSheet({
       presentationStyle="fullScreen"
       visible={visible}
     >
-      <BackFooterLayout onPress={onClose} style={{ backgroundColor: palette.groupedBackground }}>
+      <BackFooterLayout onPress={onClose} style={{ backgroundColor: palette.sheetBackground }}>
         {(bottomPadding) => (
-          <View style={[styles.screen, { backgroundColor: palette.groupedBackground }]}>
+          <View style={[styles.screen, { backgroundColor: palette.sheetBackground }]}>
             <SoftScrollScope>
               <View style={[styles.header, { paddingTop: Math.max(insets.top, SPACING.md) }]}>
                 <Pressable

@@ -167,13 +167,13 @@ export function AnalysisViewControls({ compact = false }: { readonly compact?: b
         <SafeAreaProvider>
           <BackFooterLayout
             onPress={() => setOpen(false)}
-            style={{ backgroundColor: p.groupedBackground }}
+            style={{ backgroundColor: p.sheetBackground }}
           >
             {(bottomPadding) => (
               <SafeAreaView
                 edges={["left", "right"]}
                 testID="analysis-customization-safe-area"
-                style={{ flex: 1, backgroundColor: p.groupedBackground }}
+                style={{ flex: 1, backgroundColor: p.sheetBackground }}
               >
                 <SoftScrollScope>
                   <SoftScrollAnchor>

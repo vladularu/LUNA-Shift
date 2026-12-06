@@ -6,6 +6,8 @@ import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-han
 import { getAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AppearanceContext } from "@/theme/appearance-context";
+import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { SPACING } from "@/theme/tokens";
 import { DropdownField } from "@/ui/form-controls";
 import { SelectionSheet } from "@/ui/selection-sheet";
@@ -63,6 +65,42 @@ describe("shared dismissible selection sheet", () => {
   afterEach(() => {
     Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
   });
+
+  it.each(["light", "dark"] as const)(
+    "uses the %s Luna sheet and backdrop colors",
+    async (mode) => {
+      const screen = await render(
+        <AppearanceContext.Provider
+          value={{
+            mode,
+            themeId: "standard",
+            ready: true,
+            error: null,
+            saving: false,
+            setTheme: jest.fn(),
+            setMode: jest.fn(),
+            retry: jest.fn(),
+            reset: jest.fn(),
+          }}
+        >
+          <SafeAreaProvider initialMetrics={metrics}>
+            <SelectionSheet visible luna title="Zuschläge je Dienst" onClose={jest.fn()}>
+              {() => <Text>Zuschläge</Text>}
+            </SelectionSheet>
+          </SafeAreaProvider>
+        </AppearanceContext.Provider>,
+      );
+
+      expect(screen.getByTestId("dropdown-modal-content")).toHaveStyle({
+        backgroundColor: mode === "dark" ? "#1A1A1A" : LIGHT_PALETTE.groupedBackground,
+      });
+      expect(
+        screen.getByTestId("selection-sheet-backdrop", { includeHiddenElements: true }),
+      ).toHaveStyle({
+        backgroundColor: mode === "dark" ? DARK_PALETTE.overlay : LIGHT_PALETTE.overlay,
+      });
+    },
+  );
 
   it("positions the export footer using the open modal's bottom inset across rotations", async () => {
     const screen = await render(

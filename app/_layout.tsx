@@ -213,7 +213,7 @@ function ThemedApp() {
                             options={({ route }) =>
                               entryEditorScreenOptions(
                                 Platform.OS,
-                                palette.groupedBackground,
+                                palette.sheetBackground,
                                 route.params,
                               )
                             }
@@ -223,7 +223,7 @@ function ThemedApp() {
                             options={({ route }) =>
                               entryEditorScreenOptions(
                                 Platform.OS,
-                                palette.groupedBackground,
+                                palette.sheetBackground,
                                 route.params,
                               )
                             }
@@ -233,7 +233,7 @@ function ThemedApp() {
                             options={({ route }) =>
                               entryEditorScreenOptions(
                                 Platform.OS,
-                                palette.groupedBackground,
+                                palette.sheetBackground,
                                 route.params,
                               )
                             }
@@ -244,7 +244,9 @@ function ThemedApp() {
                               title: "Tagesdetails",
                               ...nativeSheetScrollEdgeOptions(),
                               presentation: "formSheet",
-                              contentStyle: { backgroundColor: "transparent" },
+                              contentStyle: {
+                                backgroundColor: dark ? palette.sheetBackground : "transparent",
+                              },
                               sheetAllowedDetents: [1],
                               sheetGrabberVisible: true,
                             }}
@@ -273,7 +275,9 @@ function ThemedApp() {
                               title: "Information",
                               ...nativeSheetScrollEdgeOptions(),
                               presentation: "formSheet",
-                              contentStyle: { backgroundColor: "transparent" },
+                              contentStyle: {
+                                backgroundColor: dark ? palette.sheetBackground : "transparent",
+                              },
                               sheetAllowedDetents: [1],
                               sheetGrabberVisible: true,
                             }}
@@ -312,6 +316,9 @@ function ThemedApp() {
                             options={{
                               title: "Schichtzulage",
                               ...analysisSheetOptions(),
+                              ...(dark
+                                ? { contentStyle: { backgroundColor: palette.sheetBackground } }
+                                : {}),
                             }}
                           />
                           <Stack.Screen
@@ -332,7 +339,7 @@ function ThemedApp() {
                               presentation: "formSheet",
                               sheetAllowedDetents: [1],
                               sheetGrabberVisible: true,
-                              contentStyle: { backgroundColor: palette.background },
+                              contentStyle: { backgroundColor: palette.sheetBackground },
                             }}
                           />
                           <Stack.Screen

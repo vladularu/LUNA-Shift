@@ -12,7 +12,7 @@ import { AnalysisDetailSummaryCard } from "./analysis-detail-layout";
 export function checkReferenceColors(palette: Palette) {
   if (!palette.dark) return CHECK_REFERENCE_LIGHT_PALETTE;
   return {
-    background: palette.background,
+    background: palette.sheetBackground,
     paper: palette.surface,
     text: palette.text,
     secondary: palette.textMuted,

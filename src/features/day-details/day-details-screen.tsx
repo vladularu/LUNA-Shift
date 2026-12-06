@@ -126,6 +126,7 @@ export function DayDetailsScreen() {
         <ScreenScrollView
           bottomPadding={bottomPadding}
           contentContainerStyle={{ flexGrow: 1 }}
+          surface="sheetBackground"
           testID="day-details-screen"
         >
           <Stack.Screen options={{ title: formatDateTitle(date) }} />

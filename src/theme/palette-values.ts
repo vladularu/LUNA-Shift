@@ -6,6 +6,7 @@ export interface Palette {
   readonly calendarBackground: string;
   readonly onboardingBackground: string;
   readonly groupedBackground: string;
+  readonly sheetBackground: string;
   readonly surface: string;
   readonly surfaceRaised: string;
   readonly surfaceMuted: string;
@@ -70,6 +71,7 @@ export const LIGHT_PALETTE: Palette = {
   background: "#F3F2F8",
   onboardingBackground: "#F3F2F8",
   groupedBackground: "#F3F2F8",
+  sheetBackground: "#F3F2F8",
   surface: SHADCN_COLORS.white,
   surfaceRaised: "#F8F7FB",
   surfaceMuted: "#EDEDEF",
@@ -133,6 +135,7 @@ export const DARK_PALETTE: Palette = {
   background: DARK_SCREEN_BACKGROUND,
   onboardingBackground: DARK_SCREEN_BACKGROUND,
   groupedBackground: DARK_SCREEN_BACKGROUND,
+  sheetBackground: "#1A1A1A",
   surface: DARK_CARD_SURFACE,
   surfaceRaised: "#2C2C2E",
   surfaceMuted: "#2C2C2E",
