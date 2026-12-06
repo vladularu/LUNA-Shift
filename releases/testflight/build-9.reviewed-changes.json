@@ -9389,8 +9389,8 @@
     {
       "path": "src/features/analysis/month-overview.tsx",
       "kind": "modified",
-      "sha256": "da39c3f2005f7d79eafb3cdcf73421e950e2b982145c3d9feeef1205b235dacf",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Setzt die gewählte Variante Nach Prüfbereich in der Monatsauswertung ein und verbindet die Zeilen mit dem jeweiligen Prüfbereich. U/K-Preview: Übernimmt U/K-Ausfalltage in die Übersicht der erarbeiteten Zuschläge."
+      "sha256": "2a737185014eedc70fc6360f887f650b8a0eca3cf079d587237999e9fc285e4d",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Setzt die gewählte Variante Nach Prüfbereich in der Monatsauswertung ein und verbindet die Zeilen mit dem jeweiligen Prüfbereich. U/K-Preview: Übernimmt U/K-Ausfalltage in die Übersicht der erarbeiteten Zuschläge. Die Arbeitszeitkarte der Monatsübersicht verwendet den gemeinsamen unteren Kartenabstand ohne Infotext. Antippen öffnet keine Seite."
     },
     {
       "path": "src/features/analysis/monthly-analysis.ts",
@@ -9557,8 +9557,8 @@
     {
       "path": "src/features/analysis/salary-overview-cards.tsx",
       "kind": "modified",
-      "sha256": "aff3a972d2bc7f374d714e2dbc2e574e78aa6d8c2928db13cde41b595e4f2d26",
-      "reason": "Preview-only preservation of src/features/analysis/salary-overview-cards.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. U/K-Preview: Zeigt den U/K-Aufschlag als eigenen Betrag in der Karte Zuschläge erarbeitet."
+      "sha256": "41d2deee896d2378cb501d769b4c4366c830ff6b08351cf0364a280bae1463d5",
+      "reason": "Preview-only preservation of src/features/analysis/salary-overview-cards.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. U/K-Preview: Zeigt den U/K-Aufschlag als eigenen Betrag in der Karte Zuschläge erarbeitet. Die Karte zeigt keinen zusätzlichen Monatshinweis und verwendet den gemeinsamen unteren Kartenabstand. Antippen öffnet die Zuschlagsdetails."
     },
     {
       "path": "src/features/analysis/salary-persistence-test-fixtures.ts",

@@ -1253,11 +1253,8 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
 
     await expectShiftCount(1);
     expect(screen.queryByLabelText("Stunden pro Schicht, Gesamt 0:00 h")).toBeNull();
-    expect(
-      screen.getByText(
-        "Soll und Zeitgutschriften sind noch offen. Tippe für die Berechnungsgrundlagen.",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByLabelText("Soll: Nicht verfügbar")).toBeTruthy();
+    expect(screen.getByLabelText("Stundensaldo: Nicht verfügbar")).toBeTruthy();
   });
 
   it("keeps April work time visible alongside provisional gross and premiums", async () => {
@@ -1418,14 +1415,17 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     expect(mockActiveMonthCoordinator.setMonth).not.toHaveBeenCalled();
   });
 
-  it("opens employment from worktime for the selected month without moving the analysis period", async () => {
+  it("shows a static worktime card without a calculation caption", async () => {
     mockRouteMonth = "2026-12";
     const screen = await render(<AnalysisScreen />);
-    await fireEvent.press(screen.getByRole("button", { name: /^Stunden,/ }));
-    expect(router.push).toHaveBeenLastCalledWith({
-      pathname: "/working-time-profile",
-      params: { origin: "analysis", month: "2026-12" },
-    });
+    expect(screen.queryByRole("button", { name: /^Stunden,/ })).toBeNull();
+    expect(screen.queryByText(/^Grundlage:/)).toBeNull();
+    expect(screen.getByLabelText(/^Soll:/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Ist:/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Stundensaldo:/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole("header", { name: "Arbeitszeit" }));
+    await fireEvent.press(screen.getByTestId("worktime-values"));
+    expect(router.push).not.toHaveBeenCalled();
     expect(mockActiveMonthCoordinator.setMonth).not.toHaveBeenCalled();
   });
 
@@ -1434,7 +1434,7 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     mockEntries = [{ ...januaryShift(), date: "2026-09-03" }];
     const overview = await render(<AnalysisScreen />);
     expect(overview.queryByRole("button", { name: "Schichten: Details öffnen" })).toBeNull();
-    expect(overview.getByRole("button", { name: /^Stunden,/ })).toBeTruthy();
+    expect(overview.getByRole("header", { name: "Arbeitszeit" })).toBeTruthy();
     expect(overview.getByLabelText("Gesamt, Anzahl 1, Stunden 7:30 h")).toBeTruthy();
     expect(overview.getByText("D")).toBeTruthy();
     expect(overview.getByLabelText("Sonntagsdienst, Anzahl 1, Stunden 7:30 h")).toBeTruthy();

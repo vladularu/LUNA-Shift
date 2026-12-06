@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { formatMonthTitle } from "@/engine/calendar";
 import { premiumDetailsRoute } from "@/navigation/routes";
 import { AnalysisListCard, AnalysisValueRow } from "./analysis-list-card";
 import { formatEuro } from "./salary-summary-card";
@@ -29,7 +28,6 @@ export function EarnedPremiumsCard({
       title="Zuschläge erarbeitet"
       label={`Zuschläge erarbeitet, ${status ?? formatEuro(amount === null ? null : amount + specialDutyAmount + (absenceAmount ?? 0))}${absencePending ? ", U/K-Aufschlag noch offen" : ""}`}
       onPress={() => router.push(premiumDetailsRoute(month))}
-      caption={`Erarbeitet im ${formatMonthTitle(month)}`}
     >
       <AnalysisValueRow
         first
