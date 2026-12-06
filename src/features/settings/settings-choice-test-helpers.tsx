@@ -96,13 +96,13 @@ export async function chooseTariffDetails(screen: Screen, tariff: string) {
 
 export async function saveSettingsChoice(screen: Screen) {
   await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
-  if (screen.queryByText("Seit wann gelten diese Angaben?")) {
-    await fireEvent.press(screen.getByRole("radio", { name: "Für den gesamten Zeitraum" }));
+  if (screen.queryByText("Ab wann gilt die Änderung?")) {
+    await fireEvent.press(screen.getByRole("radio", { name: "Rückwirkend berichtigen" }));
     await fireEvent.press(screen.getByRole("button", { name: "Gesamten Zeitraum berichtigen" }));
   }
 }
 
 export async function closeSettingsSave(screen: Screen) {
   await fireEvent.press(screen.getByRole("button", { name: "Zurück zu deinen Angaben" }));
-  await waitFor(() => expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull());
+  await waitFor(() => expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull());
 }

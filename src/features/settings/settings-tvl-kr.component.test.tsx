@@ -108,7 +108,7 @@ describe("TV-L in the familiar salary form", () => {
   });
   it("reopens KR group, level and region with inline validity and no VKA or history menus", async () => {
     const screen = await render(editor());
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(screen.getByRole("button", { name: "Tarifvertrag: TV-L Pflege" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Entgeltgruppe: KR8" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Stufe: Stufe 4" })).toBeTruthy();
@@ -163,7 +163,7 @@ describe("TV-L in the familiar salary form", () => {
     mockProfile = { ...baseProfile, tvlKrTariff: { ...tvl, universityRegion: "EAST" } };
     const screen = await render(editor());
     expect(screen.getAllByText("39,5 Std.")).toBeTruthy();
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
   });
   it("switches to P and restores only the P-specific controls", async () => {
     const screen = await render(editor());

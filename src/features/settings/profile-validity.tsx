@@ -11,21 +11,18 @@ import { requireRemunerationDate } from "@/domain/remuneration-profile";
 import { userFacingErrorMessage } from "@/domain/errors";
 import { usePflegeShiftProfile } from "@/application/pflegeshift-provider";
 import { SelectionSheet } from "@/ui/selection-sheet";
-import { SelectionRow } from "@/ui/selection-option";
-import { PrimaryButton, SecondaryButton } from "@/ui/form-controls";
+import { SecondaryButton } from "@/ui/form-controls";
 import { FormStatus } from "@/ui/form-layout";
+import { SheetBackFooter } from "@/ui/sheet-back-footer";
 import { Text } from "@/ui/text";
 import { usePalette } from "@/theme/palette";
-import { SPACING } from "@/theme/tokens";
+import { CONTROL_CORNERS, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { SurfaceCard, RowButton } from "@/ui/design-system";
 import { profileWorkLabel, profileSalaryLabel } from "./work-profile-summary";
 import { ProfileDateField } from "./profile-date-field";
-import {
-  employmentChangedFields,
-  employmentChangeLines,
-  employmentUndoInput,
-} from "./employment-change";
+import { CalendarChoiceRows } from "./calendar-choice-rows";
+import { employmentChangedFields, employmentUndoInput } from "./employment-change";
 
 type BuildInput = (date: string, final: boolean) => SaveProfileInput;
 export function useEmploymentSaveFlow(initial: UserProfile) {
@@ -34,9 +31,7 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
   const [current, setCurrent] = useState(initial);
   const [editingFrom, setEditingFrom] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  const [pending, setPending] = useState<{ build: BuildInput; lines: readonly string[] } | null>(
-    null,
-  );
+  const [pending, setPending] = useState<{ build: BuildInput } | null>(null);
   const [scope, setScope] = useState<"all" | "date" | null>(null);
   const [date, setDate] = useState("");
   const [saving, setSaving] = useState(false);
@@ -104,9 +99,8 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
     try {
       Keyboard.dismiss();
       setError(null);
-      const input = build(today, false),
-        lines = employmentChangeLines(base, input);
-      if (!lines.length) {
+      const input = build(today, false);
+      if (!employmentChangedFields(base, input).length) {
         setMessage("Keine Änderungen zu speichern.");
         return;
       }
@@ -135,7 +129,7 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
       }
       setScope(editingFrom ? "date" : null);
       setDate(editingFrom ? editingFrom.split("-").reverse().join(".") : "");
-      setPending({ build, lines });
+      setPending({ build });
     } catch (e) {
       setError(userFacingErrorMessage(e, "Bitte deine Angaben prüfen."));
     }
@@ -190,7 +184,7 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
     receipt,
     request,
     undo,
-    confirm: () => (pending ? commit(pending.build, scope!, date) : Promise.resolve()),
+    confirm: () => (pending && scope ? commit(pending.build, scope, date) : Promise.resolve()),
     close: () => {
       if (!busy.current) {
         setPending(null);
@@ -216,69 +210,79 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
   };
 }
 export type EmploymentSaveFlow = ReturnType<typeof useEmploymentSaveFlow>;
+
 export function EmploymentSaveDialog({ flow }: { readonly flow: EmploymentSaveFlow }) {
   const palette = usePalette();
   if (!flow.pending) return null;
+  const saveLabel =
+    flow.scope === "all"
+      ? "Gesamten Zeitraum berichtigen"
+      : flow.scope === "date" && flow.date.trim()
+        ? `Ab ${flow.date} speichern`
+        : "Speichern";
   return (
     <SelectionSheet
       luna
-      title="Seit wann gelten diese Angaben?"
-      visible={flow.pending !== null}
+      closeInHeader="always"
+      title="Ab wann gilt die Änderung?"
+      visible
       onClose={flow.close}
       disabled={flow.saving}
       cancelLabel="Zurück zu deinen Angaben"
       footer={
-        <PrimaryButton
+        <SheetBackFooter
+          accessibilityLabel={flow.saving ? "Wird gespeichert" : undefined}
           busy={flow.saving}
           disabled={flow.saving || !flow.scope || (flow.scope === "date" && !flow.date.trim())}
+          icon="checkmark"
+          label={saveLabel}
           onPress={() => void flow.confirm()}
-        >
-          {flow.scope === "all"
-            ? "Gesamten Zeitraum berichtigen"
-            : flow.scope === "date" && flow.date.trim()
-              ? `Ab ${flow.date} speichern`
-              : "Speichern"}
-        </PrimaryButton>
+          tone="primary"
+        />
       }
     >
       {() => (
-        <View style={{ padding: SPACING.lg, gap: SPACING.md }}>
-          {flow.pending?.lines.map((line) => (
-            <Text key={line} style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>
-              {line}
-            </Text>
-          ))}
-          <View accessibilityRole="radiogroup" accessibilityLabel="Zeitraum der Änderung">
-            <SelectionRow
-              label="Ab einem Datum"
-              selected={flow.scope === "date"}
+        <View
+          style={{ paddingHorizontal: SPACING.lg, paddingVertical: SPACING.sm, gap: SPACING.md }}
+        >
+          <SurfaceCard testID="employment-validity-options">
+            <CalendarChoiceRows
+              label="Zeitraum der Änderung"
+              options={[
+                { value: "date", label: "Ab einem Datum", caption: "Gilt ab dem gewählten Tag." },
+                {
+                  value: "all",
+                  label: "Rückwirkend berichtigen",
+                  caption: "Frühere Berechnungen werden angepasst.",
+                },
+              ]}
+              value={flow.scope}
               disabled={flow.saving}
-              onPress={() => flow.setScope("date")}
+              onChange={(scope) => {
+                if (scope === "date" && !flow.date) {
+                  flow.setDate(flow.referenceDate.split("-").reverse().join("."));
+                }
+                flow.setScope(scope);
+              }}
             />
-            {flow.scope === "date" ? (
-              <>
-                <ProfileDateField
-                  value={flow.date}
-                  onChange={flow.setDate}
-                  disabled={flow.saving}
-                />
-                <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>
-                  Frühere Berechnungen bleiben unverändert.
-                </Text>
-              </>
-            ) : null}
-            <SelectionRow
-              label="Für den gesamten Zeitraum"
-              selected={flow.scope === "all"}
-              disabled={flow.saving}
-              onPress={() => flow.setScope("all")}
-            />
-            {flow.scope === "all" ? (
-              <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>
-                Diese Angaben galten schon vorher. Frühere Berechnungen werden berichtigt.
-              </Text>
-            ) : null}
-          </View>
+          </SurfaceCard>
+          {flow.scope === "date" ? (
+            <View
+              testID="employment-validity-date"
+              style={{
+                ...CONTROL_CORNERS,
+                paddingHorizontal: SPACING.md,
+                backgroundColor: palette.surface,
+              }}
+            >
+              <ProfileDateField
+                alignContent="center"
+                value={flow.date}
+                onChange={flow.setDate}
+                disabled={flow.saving}
+              />
+            </View>
+          ) : null}
           {flow.scope === "all"
             ? (flow.base.employmentTimeline ?? [])
                 .filter((p) => p.effectiveFrom && p.effectiveFrom > flow.referenceDate)

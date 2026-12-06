@@ -14,7 +14,11 @@ export function CalendarChoiceRows<T extends string>({
   multiple = false,
 }: {
   readonly label: string;
-  readonly options: readonly { readonly value: T; readonly label: string }[];
+  readonly options: readonly {
+    readonly value: T;
+    readonly label: string;
+    readonly caption?: string;
+  }[];
   readonly value: T | readonly T[] | null;
   readonly disabled: boolean;
   readonly onChange: (value: T) => void;
@@ -33,6 +37,7 @@ export function CalendarChoiceRows<T extends string>({
             <Pressable
               accessibilityRole={multiple ? "checkbox" : "radio"}
               accessibilityLabel={option.label}
+              accessibilityHint={option.caption}
               accessibilityState={{ checked: selected, disabled }}
               disabled={disabled}
               onPress={() => {
@@ -52,12 +57,22 @@ export function CalendarChoiceRows<T extends string>({
                     : 1,
               })}
             >
-              <Text
-                maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                style={{ ...TYPOGRAPHY.body, color: palette.text, flex: 1 }}
-              >
-                {option.label}
-              </Text>
+              <View style={{ flex: 1, gap: SPACING.xxs }}>
+                <Text
+                  maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                  style={{ ...TYPOGRAPHY.body, color: palette.text }}
+                >
+                  {option.label}
+                </Text>
+                {option.caption ? (
+                  <Text
+                    maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                    style={{ ...TYPOGRAPHY.caption, color: palette.textMuted }}
+                  >
+                    {option.caption}
+                  </Text>
+                ) : null}
+              </View>
               <View
                 accessible={false}
                 style={{

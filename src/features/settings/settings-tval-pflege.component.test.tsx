@@ -108,7 +108,7 @@ describe("TVA-L in the familiar salary form", () => {
   });
   it("reopens training year and region with no group, level, VKA or history fields", async () => {
     const screen = await render(editor());
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Tarifvertrag: TVA-L Pflege · Ausbildung" }),
     ).toBeTruthy();
@@ -229,14 +229,12 @@ describe("TVA-L in the familiar salary form", () => {
   it("offers workplace only for TVA-L and saves it through the shared period dialog", async () => {
     const screen = await render(editor());
     expect(screen.getByRole("button", { name: "Arbeitsbereich: Noch nicht geklärt" })).toBeTruthy();
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     await select(screen, "Arbeitsbereich", "Krankenhaus / ärztliche Behandlung");
     expect(mockUpdateProfile).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
-    expect(
-      screen.getByText("Arbeitsbereich: Noch nicht geklärt → Krankenhaus / ärztliche Behandlung"),
-    ).toBeTruthy();
-    await fireEvent.press(screen.getByRole("radio", { name: "Für den gesamten Zeitraum" }));
+    expect(screen.queryByLabelText(/Arbeitsbereich, bisher .*neu Krankenhaus/)).toBeNull();
+    await fireEvent.press(screen.getByRole("radio", { name: "Rückwirkend berichtigen" }));
     await fireEvent.press(screen.getByRole("button", { name: "Gesamten Zeitraum berichtigen" }));
     expect(mockUpdateProfile).toHaveBeenCalledWith(
       expect.objectContaining({

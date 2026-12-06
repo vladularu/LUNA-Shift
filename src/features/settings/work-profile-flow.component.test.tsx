@@ -8,7 +8,7 @@ import { isValidElement } from "react";
 import { router } from "expo-router";
 import type { SaveProfileInput, UserProfile } from "@/domain/types";
 import type { NavigationAction } from "expo-router/react-navigation";
-import { LIGHT_PALETTE } from "@/theme/palette-values";
+import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import {
   SettingsEditorTestFlow,
   selectSettingsChoice as select,
@@ -120,7 +120,7 @@ describe("work profile draft flow", () => {
     await fireEvent.press(saveButton(screen));
   }
   async function whole(screen: Awaited<ReturnType<typeof render>>) {
-    await fireEvent.press(screen.getByRole("radio", { name: "Für den gesamten Zeitraum" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Rückwirkend berichtigen" }));
     await fireEvent.press(screen.getByRole("button", { name: "Gesamten Zeitraum berichtigen" }));
   }
   it.each([
@@ -161,7 +161,7 @@ describe("work profile draft flow", () => {
 
   it("shows no period question or writes when the editor is unchanged", async () => {
     const screen = await render(<SettingsEditorTestFlow />);
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(screen.queryByLabelText("Gültig ab")).toBeNull();
     await fireEvent.press(saveButton(screen));
     expect(mockUpdate).not.toHaveBeenCalled();
@@ -200,7 +200,7 @@ describe("work profile draft flow", () => {
       }
       expect(saveButton(screen)).toBeEnabled();
       await openSave(screen);
-      expect(screen.getByText("Seit wann gelten diese Angaben?")).toBeTruthy();
+      expect(screen.getByText("Ab wann gilt die Änderung?")).toBeTruthy();
       expect(mockUpdate).not.toHaveBeenCalled();
       await whole(screen);
       expect(mockUpdate).toHaveBeenCalledTimes(1);
@@ -240,8 +240,14 @@ describe("work profile draft flow", () => {
     const screen = await render(<SettingsEditorTestFlow />);
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
     await openSave(screen);
-    expect(screen.getByText("Seit wann gelten diese Angaben?")).toBeTruthy();
-    expect(screen.getByText("Wochenstunden: 38,5 Std. → 30 Std.")).toBeTruthy();
+    expect(screen.getByText("Ab wann gilt die Änderung?")).toBeTruthy();
+    const sheet = within(screen.getByTestId("dropdown-modal-content"));
+    expect(sheet.queryByLabelText(/, bisher .*, neu /)).toBeNull();
+    expect(sheet.getByRole("radio", { name: "Ab einem Datum" })).not.toBeChecked();
+    expect(sheet.getByRole("radio", { name: "Rückwirkend berichtigen" })).not.toBeChecked();
+    const saveFooter = within(sheet.getByTestId("back-footer-surface"));
+    expect(saveFooter.getByRole("button", { name: "Speichern" })).toBeDisabled();
+    expect(sheet.getByText("Frühere Berechnungen werden angepasst.")).toBeTruthy();
     expect(screen.queryByLabelText("Gültig ab")).toBeNull();
     expect(mockUpdate).not.toHaveBeenCalled();
     await whole(screen);
@@ -264,6 +270,12 @@ describe("work profile draft flow", () => {
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
     await openSave(screen);
     await fireEvent.press(screen.getByRole("radio", { name: "Ab einem Datum" }));
+    const today = Temporal.Now.plainDateISO("Europe/Berlin")
+      .toString()
+      .split("-")
+      .reverse()
+      .join(".");
+    expect(screen.getByRole("button", { name: `Ab ${today} speichern` })).toBeEnabled();
     await fireEvent(
       screen.getByLabelText("Gültig ab"),
       "valueChange",
@@ -282,12 +294,38 @@ describe("work profile draft flow", () => {
       }),
     );
   });
+  it.each([LIGHT_PALETTE, DARK_PALETTE])(
+    "matches the validity surfaces and centers the date in both themes",
+    async (palette) => {
+      mockPalette = palette;
+      const screen = await render(<SettingsEditorTestFlow />);
+      await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
+      await openSave(screen);
+      await fireEvent.press(screen.getByRole("radio", { name: "Ab einem Datum" }));
+
+      const sheet = within(screen.getByTestId("dropdown-modal-content"));
+      expect(sheet.getByTestId("employment-validity-options")).toHaveStyle({
+        backgroundColor: palette.surface,
+      });
+      const dateSurface = sheet.getByTestId("employment-validity-date");
+      expect(dateSurface).toHaveStyle({ backgroundColor: palette.surface });
+      expect(within(dateSurface).getByTestId("profile-date-field-row")).toHaveStyle({
+        alignContent: "center",
+        alignItems: "center",
+      });
+      expect(sheet.getByTestId("back-footer-surface")).toHaveStyle({
+        backgroundColor: palette.primaryAction,
+      });
+    },
+  );
   it("returns from the period dialog without losing the draft", async () => {
     const screen = await render(<SettingsEditorTestFlow />);
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
     await openSave(screen);
-    await fireEvent.press(screen.getByRole("button", { name: "Zurück zu deinen Angaben" }));
-    await waitFor(() => expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull());
+    const close = screen.getByRole("button", { name: "Zurück zu deinen Angaben" });
+    expect(close).toBe(screen.getByTestId("selection-sheet-header-close"));
+    await fireEvent.press(close);
+    await waitFor(() => expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull());
     expect(screen.getByLabelText("Wochenarbeitszeit in Stunden").props.value).toBe("30");
     expect(mockUpdate).not.toHaveBeenCalled();
   });
@@ -298,7 +336,7 @@ describe("work profile draft flow", () => {
     expect(saveButton(screen)).toBeDisabled();
     await fireEvent.press(saveButton(screen));
     expect(mockUpdate).not.toHaveBeenCalled();
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
   });
   it("shares one draft and one period for hours, tariff level and Sunday answers", async () => {
     mockSection = "EMPLOYMENT";
@@ -310,6 +348,9 @@ describe("work profile draft flow", () => {
     await select(screen, "Sonn- und Feiertagsarbeit", "Ja");
     expect(mockUpdate).not.toHaveBeenCalled();
     await openSave(screen);
+    const sheet = within(screen.getByTestId("dropdown-modal-content"));
+    expect(sheet.queryByText("Tarif & Gehalt")).toBeNull();
+    expect(sheet.queryByLabelText(/, bisher .*, neu /)).toBeNull();
     await whole(screen);
     expect(mockUpdate).toHaveBeenCalledTimes(1);
     expect(mockUpdate).toHaveBeenCalledWith(
@@ -413,7 +454,7 @@ describe("work profile draft flow", () => {
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
     await openSave(screen);
     await whole(screen);
-    expect(screen.getByText("Seit wann gelten diese Angaben?")).toBeTruthy();
+    expect(screen.getByText("Ab wann gilt die Änderung?")).toBeTruthy();
     expect(screen.getByText("Die Angaben konnten nicht gespeichert werden.")).toBeTruthy();
     expect(router.back).not.toHaveBeenCalled();
   });
@@ -428,7 +469,7 @@ describe("work profile draft flow", () => {
     const screen = await render(<SettingsEditorTestFlow />);
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
     await openSave(screen);
-    await fireEvent.press(screen.getByRole("radio", { name: "Für den gesamten Zeitraum" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Rückwirkend berichtigen" }));
     await fireEvent.press(screen.getByRole("button", { name: "Gesamten Zeitraum berichtigen" }));
     expect(mockUpdate).toHaveBeenCalledTimes(1);
     await act(async () => resolve({ ...mockProfile, weeklyMinutes: 1800 }));
@@ -437,7 +478,7 @@ describe("work profile draft flow", () => {
     const screen = await render(<SettingsEditorTestFlow />);
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "");
     await openSave(screen);
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(mockUpdate).not.toHaveBeenCalled();
   });
   it("reuses the explicit date of a historical correction and guards the current timeline", async () => {
@@ -523,7 +564,7 @@ describe("work profile draft flow", () => {
     const screen = await render(<SettingsEditorTestFlow />);
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
     await openSave(screen);
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ validity: expect.objectContaining({ effectiveFrom: null }) }),
     );
