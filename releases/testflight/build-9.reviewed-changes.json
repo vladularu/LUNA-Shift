@@ -11275,18 +11275,6 @@
       "kind": "added",
       "sha256": "953d6edae80f6f3e749df3fd2a0f514d8e5f3aed036839f88ebe67a980826784",
       "reason": "Stellt die gemeinsame runde Glasfläche für Regler und Zurück-Button bereit."
-    },
-    {
-      "path": "src/features/analysis/compliance-details-screen.component.test.tsx",
-      "kind": "modified",
-      "sha256": "ff1d8128c191c5ff6360d8ada5302ab0937e68b3ad32c38cf9dcf79f0ebd3699",
-      "reason": "Prüft den direkten Aufruf der Dienstplan-Check-Einstellungen vom Regler aus."
-    },
-    {
-      "path": "src/features/settings/check-settings-screen.component.test.tsx",
-      "kind": "modified",
-      "sha256": "3b0d9dd1e64030a2b5766ba058e6b0046a7eafd96fed41ade87af344cc972f8c",
-      "reason": "Prüft die neutrale Zurück-Beschriftung und die vorhandene Rücknavigation."
     }
   ]
 }
