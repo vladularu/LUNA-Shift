@@ -1,7 +1,9 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { router } from "expo-router";
 import type { ReactNode } from "react";
 
+import ComplianceDetailsRoute from "../../../app/compliance-details";
 import type { MonthlyComplianceResult } from "@/domain/types";
 import { ComplianceDetailsScreen } from "@/features/analysis/compliance-details-screen";
 
@@ -32,7 +34,11 @@ jest.mock("@/features/settings/check-preferences", () => ({
 }));
 
 jest.mock("expo-router", () => ({
-  router: { back: jest.fn() },
+  router: { back: jest.fn(), push: jest.fn() },
+  Stack: {
+    Screen: ({ options }: { options: { headerRight?: () => ReactNode } }) =>
+      options.headerRight?.() ?? null,
+  },
   useLocalSearchParams: () => ({ month: "2026-08", area: mockArea }),
 }));
 
@@ -90,6 +96,14 @@ describe("ComplianceDetailsScreen", () => {
     mockArea = undefined;
     mockWorkplaceCount = 0;
     mockWorkplaceMount.mockClear();
+  });
+
+  it("opens check settings directly from the header's round controls button", async () => {
+    const screen = await render(<ComplianceDetailsRoute />);
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Dienstplan-Check-Einstellungen öffnen" }),
+    );
+    expect(router.push).toHaveBeenCalledWith("/check-settings");
   });
 
   it.each([

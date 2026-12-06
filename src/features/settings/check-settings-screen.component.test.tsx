@@ -87,7 +87,7 @@ it("loads the saved choice and keeps mandatory checks clearly visible", async ()
     backgroundColor: legalStyle.backgroundColor,
     borderColor: legalStyle.borderColor,
   });
-  await fireEvent.press(screen.getByRole("button", { name: "Zurück zu Mehr" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));
   expect(router.back).toHaveBeenCalledTimes(1);
   expect(mockSave).not.toHaveBeenCalled();
   expect(mockSaveYouth).not.toHaveBeenCalled();
@@ -206,7 +206,7 @@ it("saves the choice and prevents overlapping writes", async () => {
   expect(screen.getByLabelText("Hinweise & Empfehlungen").props.accessibilityState.disabled).toBe(
     true,
   );
-  const back = screen.getByRole("button", { name: "Zurück zu Mehr" });
+  const back = screen.getByRole("button", { name: "Zurück" });
   expect(back.props.accessibilityState.disabled).toBe(true);
   await fireEvent.press(back);
   expect(router.back).not.toHaveBeenCalled();
@@ -217,9 +217,9 @@ it("saves the choice and prevents overlapping writes", async () => {
       false,
     ),
   );
-  expect(
-    screen.getByRole("button", { name: "Zurück zu Mehr" }).props.accessibilityState.disabled,
-  ).toBe(false);
+  expect(screen.getByRole("button", { name: "Zurück" }).props.accessibilityState.disabled).toBe(
+    false,
+  );
 });
 
 it("keeps the previous choice on write failure and permits retry", async () => {
@@ -246,7 +246,7 @@ it("shows a load error without writing defaults and can reload", async () => {
     expect(screen.getByText("Prüfungseinstellungen konnten nicht geladen werden.")).toBeTruthy(),
   );
   expect(mockSave).not.toHaveBeenCalled();
-  expect(screen.getByRole("button", { name: "Zurück zu Mehr" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Zurück" })).toBeTruthy();
   await fireEvent.press(screen.getByText("Erneut versuchen"));
   await waitFor(() => expect(screen.getByLabelText("Hinweise & Empfehlungen")).toBeTruthy());
 });

@@ -23,7 +23,6 @@ export function CheckSettingsScreen() {
   return (
     <BackFooterLayout
       disabled={saving}
-      label="Zurück zu Mehr"
       onPress={() => router.back()}
       style={{ backgroundColor: palette.groupedBackground }}
     >
