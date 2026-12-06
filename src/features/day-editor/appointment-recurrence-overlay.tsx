@@ -320,7 +320,7 @@ export function AppointmentRecurrenceOverlay({
         style={[
           styles.presetSheet,
           {
-            backgroundColor: palette.groupedBackground,
+            backgroundColor: palette.sheetBackground,
             borderColor: palette.border,
             paddingBottom: Math.max(insets.bottom, 18),
           },

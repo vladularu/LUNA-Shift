@@ -111,7 +111,7 @@ function PageBody({ title, onBack, aside, footer, children, pageKey, busy = fals
   );
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: p.groupedBackground }}
+      style={{ flex: 1, backgroundColor: p.sheetBackground }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       {!Edge && header}

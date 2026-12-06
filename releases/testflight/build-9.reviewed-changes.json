@@ -17,8 +17,8 @@
     {
       "path": "app/_layout.tsx",
       "kind": "modified",
-      "sha256": "a473f674be0463f74e9613dfc5a090ca8c271bb151d7eb5aee6474774490df49",
-      "reason": "Dienstplan-Check nutzt das native Hinweis-Popup und die weiche Scrollkante auf unterstützten iPhones. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Wählt auf dem iPhone den transparenten Host für eigene gespeicherte Dienste sowie bestehende und neue Termine. Titel, Notizen und Ort verwenden dieselbe native Formblatt-Konfiguration und dieselben Abstände des iOS-Stacks."
+      "sha256": "cab098125f55abd72bbeb3215f523d443d52e80fc8410834b784d6b882eee8b7",
+      "reason": "Dienstplan-Check nutzt das native Hinweis-Popup und die weiche Scrollkante auf unterstützten iPhones. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Wählt auf dem iPhone den transparenten Host für eigene gespeicherte Dienste sowie bestehende und neue Termine. Titel, Notizen und Ort verwenden dieselbe native Formblatt-Konfiguration und dieselben Abstände des iOS-Stacks. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "app/check-issue.tsx",
@@ -9083,8 +9083,8 @@
     {
       "path": "src/features/analysis/analysis-view-controls.tsx",
       "kind": "modified",
-      "sha256": "9927210c83a44f61ab95a8ae57ee8f05163539c639bac5a1c814f816b8e69f96",
-      "reason": "Paket 4 correction: the independent NET card participates in existing visibility and sorting controls, using the already mapped calculator icon. No other control or Luftig styling change. Sorting visual follow-up requested on 2026-11-07: reuse normal row content and card surfaces in sorting mode, preserve text, colors and spacing, and show edit chevrons for templates. Preserve existing reorder persistence/gesture behavior and Luftig. Regression coverage includes style parity, large text and edit affordance. Candidate awaiting iPhone acceptance; no TestFlight release approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the status-bar safe inset in the fixed customization header, so the existing soft scroll edge can extend into that area. Preview device acceptance pending."
+      "sha256": "0dbb130c0f55942b4fd5aff25da107a5b59c4758914e117c40cf9de84d09a0eb",
+      "reason": "Paket 4 correction: the independent NET card participates in existing visibility and sorting controls, using the already mapped calculator icon. No other control or Luftig styling change. Sorting visual follow-up requested on 2026-11-07: reuse normal row content and card surfaces in sorting mode, preserve text, colors and spacing, and show edit chevrons for templates. Preserve existing reorder persistence/gesture behavior and Luftig. Regression coverage includes style parity, large text and edit affordance. Candidate awaiting iPhone acceptance; no TestFlight release approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the status-bar safe inset in the fixed customization header, so the existing soft scroll edge can extend into that area. Preview device acceptance pending. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/analysis/analysis-warmup-runtime.ts",
@@ -9251,8 +9251,8 @@
     {
       "path": "src/features/analysis/check-detail-layout.tsx",
       "kind": "added",
-      "sha256": "89fdb8ffb260a7f783d25af478bf9d8eef8fa28c2d9006426044f366de3de371",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte."
+      "sha256": "c452dc2ab81a2efd71577a55401bd646f903fd53fed316d4c5d8784a034ff7f0",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/analysis/check-display-groups.ts",
@@ -9581,8 +9581,8 @@
     {
       "path": "src/features/analysis/tariff-assessment-screen.tsx",
       "kind": "modified",
-      "sha256": "0608ea31595dc1f9eb8eddfdc4306620c89b826a58db2be0b8ca41fd1196a494",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen."
+      "sha256": "a98eb44178326a1be2e0ae058b2e7c3483833cc7e8eefbc0125a0c1b161f139e",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/analysis/tariff-check-details.tsx",
@@ -9833,8 +9833,8 @@
     {
       "path": "src/features/calendar/shift-selection-panel.tsx",
       "kind": "modified",
-      "sha256": "89eea8af926fa6abd9df75459afe79bc1f3bc768593f265b8dff135ab5ad8c93",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top safe inset within the fixed header in the full-screen quick selection. Keep native sheet spacing. Preview device acceptance pending."
+      "sha256": "6694da11126221ca0ab48ec3632d796172e22a4940d7e787faf7332d79178e40",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top safe inset within the fixed header in the full-screen quick selection. Keep native sheet spacing. Preview device acceptance pending. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/calendar/use-calendar-performance.ts",
@@ -9875,14 +9875,14 @@
     {
       "path": "src/features/day-details/day-details-screen.tsx",
       "kind": "modified",
-      "sha256": "c5a08b73a1ceeeb30db6f866adf3b5ad0e22a02a2a24081eebf0444d7e8aed79",
-      "reason": "Wartet bei direktem Einstieg auf Kalendereinträge des gewählten Tages und bietet einen Rückweg zum Kalender."
+      "sha256": "540ce44c7abf0404d3473d7ece87e8cf5630337bbbadec2d0955389bb90a0f24",
+      "reason": "Wartet bei direktem Einstieg auf Kalendereinträge des gewählten Tages und bietet einen Rückweg zum Kalender. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/day-editor/appointment-recurrence-overlay.tsx",
       "kind": "modified",
-      "sha256": "a221c263d5554b315e6540af3e76ddf626177eed7341a078da3ffec98c4b4949",
-      "reason": "Preview-only preservation of src/features/day-editor/appointment-recurrence-overlay.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "5326fa9ff852a2e6a49fa699adba6cf7413b8e6ca9dac9b2691c35d431bd79bf",
+      "reason": "Preview-only preservation of src/features/day-editor/appointment-recurrence-overlay.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/day-editor/day-editor-components.tsx",
@@ -9917,14 +9917,14 @@
     {
       "path": "src/features/day-editor/entry-edit-overlay-frame.tsx",
       "kind": "modified",
-      "sha256": "245e7f000c533a5037287d01dbea6347abc24ed8e5526bdb7e907c4f3bfea22a",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Platziert die Glasübersicht und den separaten Schließen-Button übereinander. Koppelt die Gesten an Übersicht, Bearbeitung und gemeinsames Schließen. Die kompakte Ansicht für Freigaben bietet nur Schließen und lässt sich nicht zum Editor erweitern. Hält den kompakten Kalendereditor unter der Statusleiste und verschiebt Textfelder nur dann, wenn die Tastatur sie verdeckt."
+      "sha256": "e10169c97cae709b517cafd267203f8b0f428df5072a7a1a94a76f3b16673d3b",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Platziert die Glasübersicht und den separaten Schließen-Button übereinander. Koppelt die Gesten an Übersicht, Bearbeitung und gemeinsames Schließen. Die kompakte Ansicht für Freigaben bietet nur Schließen und lässt sich nicht zum Editor erweitern. Hält den kompakten Kalendereditor unter der Statusleiste und verschiebt Textfelder nur dann, wenn die Tastatur sie verdeckt. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/day-editor/entry-options.tsx",
       "kind": "modified",
-      "sha256": "5a2f583beba9531e1194113dca5b158ee38d87aef058b82e6a01ec64ebaf7468",
-      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending. Preview-Sammelstand. Verwendet das vorhandene Wecker-Auswahlblatt auch mit der Beschriftung für Termine."
+      "sha256": "bb4b81be8fd672fda268f8fc4b5113c1e732fc58f98b94d38ba12389e9e7fb38",
+      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending. Preview-Sammelstand. Verwendet das vorhandene Wecker-Auswahlblatt auch mit der Beschriftung für Termine. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/day-editor/entry-text-editor-session.ts",
@@ -9947,8 +9947,8 @@
     {
       "path": "src/features/day-editor/shift-notification-overlay.tsx",
       "kind": "modified",
-      "sha256": "d41a5ac117a78d82569e6946e628bb72859c77de3d5ed3fab1b2f2af3cd184f7",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields."
+      "sha256": "c25ad6851e1a65efbff081d6aaf6cd65c385e80b1cf6464f3dcb538a3dbf11d8",
+      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/day-editor/shift-overtime-fields.tsx",
@@ -10001,8 +10001,8 @@
     {
       "path": "src/features/onboarding/onboarding-controls.tsx",
       "kind": "modified",
-      "sha256": "901daf7f8198d5948f68e335a5c74ff93a2b8d4f519342b5f3daaab1802bff11",
-      "reason": "Use the shared native iOS menu for simple onboarding selections, preserve numeric and string values, and retain the existing modal on other platforms."
+      "sha256": "4ac7e6da42cf7a4d786f0f11d984451a35561ae4995a154aeac483bc0a6c58f4",
+      "reason": "Use the shared native iOS menu for simple onboarding selections, preserve numeric and string values, and retain the existing modal on other platforms. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/onboarding/onboarding-header.tsx",
@@ -10397,8 +10397,8 @@
     {
       "path": "src/features/settings/settings-info-details-screen.tsx",
       "kind": "modified",
-      "sha256": "059d48fefa10ef873c3a422ec103bec5a3cb9b3a0a31161a6a91dfda15c6a0f0",
-      "reason": "Preview-only preservation of src/features/settings/settings-info-details-screen.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. User-requested About LUNA Shift copy revision, 2026-11-17: remove the competitor/affiliation notice, describe personal shift planning and calendar customization in concise German du copy, and display the configured app version without the Expo SDK suffix on the About page. Keep all existing Preview fixes, native glass, sheet layout, other information sections, runtime label consumers, calculations and data unchanged. Device review and separate publication approval pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "a68cac1bda03300d6dee1f23dccf072a4d3c3d7f7f6d06b346679a0dbdf16f91",
+      "reason": "Preview-only preservation of src/features/settings/settings-info-details-screen.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. User-requested About LUNA Shift copy revision, 2026-11-17: remove the competitor/affiliation notice, describe personal shift planning and calendar customization in concise German du copy, and display the configured app version without the Expo SDK suffix on the About page. Keep all existing Preview fixes, native glass, sheet layout, other information sections, runtime label consumers, calculations and data unchanged. Device review and separate publication approval pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/settings/settings-screen.tsx",
@@ -10427,8 +10427,8 @@
     {
       "path": "src/features/sharing/sharing-flow-layout.tsx",
       "kind": "modified",
-      "sha256": "f1838589921947579baab62fd8973fc67025c117cdd3edbff536686eeb5c4da3",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "2acc4dca28d5f53332caedb109b9650d7c17388819de4331c685fdddfd5aa9fe",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/sharing/sharing-ui-elements.tsx",
@@ -10529,8 +10529,8 @@
     {
       "path": "src/features/workplace/flow-layout.tsx",
       "kind": "added",
-      "sha256": "63c31e838d028759b223b399fbc0fa9cd1af4e8dc1d2a70107019a671422ba9e",
-      "reason": "Use LUNA assets, accessible answer rows and a single safe-area footer for the dedicated guided flow. Bind both native soft edges to the scroll view and reuse the glass back button. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview."
+      "sha256": "84c55ebfcec2e449f25d6342d3772469cd4e9d7c900b7bd093f11e6694c693a5",
+      "reason": "Use LUNA assets, accessible answer rows and a single safe-area footer for the dedicated guided flow. Bind both native soft edges to the scroll view and reuse the glass back button. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/features/workplace/overview.tsx",
@@ -10703,14 +10703,14 @@
     {
       "path": "src/theme/onboarding.ts",
       "kind": "modified",
-      "sha256": "2de78df8254e5071237e27363516e9ea01d179cbd9371695159edabb442003bf",
-      "reason": "Die Fortschrittskarte im Einrichtungsplan verwendet die helle und dunkle Farbfläche des getesteten Entwurfs. Define the sync illustration and Google brand colors for the account-first Preview page."
+      "sha256": "3297acbeb2a6ed5260cc9d05d8910d56db35de7f5bdd5274238c530128eaffa8",
+      "reason": "Die Fortschrittskarte im Einrichtungsplan verwendet die helle und dunkle Farbfläche des getesteten Entwurfs. Define the sync illustration and Google brand colors for the account-first Preview page. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/theme/palette-values.ts",
       "kind": "modified",
-      "sha256": "3d7f86b7f51caf3a58ae2a530f96479fdb6bef8a3e5ad029a49a62e5089f5d15",
-      "reason": "Use the Preview net-pay card and action colors for both system color schemes."
+      "sha256": "48551d7752e78ecb965cfda6bb8cf688c4e7df1e3932944918fc0a41dd429a43",
+      "reason": "Use the Preview net-pay card and action colors for both system color schemes. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/theme/shadcn.ts",
@@ -10847,8 +10847,8 @@
     {
       "path": "src/ui/report-layout.tsx",
       "kind": "modified",
-      "sha256": "746b8ac642e90e99b33a0b9159ffcfcb25888c67793d4a6001775e4d226bdfe8",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "ee99807d76d8d0dd13a670c183c4357994a810c78d716bf3aa551f9dbb49abdf",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/ui/report-period-labels.ts",
@@ -10871,8 +10871,8 @@
     {
       "path": "src/ui/screen-layout.tsx",
       "kind": "modified",
-      "sha256": "f0145894c1db3509d3c7d24d57168464d304f8f5181fe07eae8d045d0b30250b",
-      "reason": "User-requested analysis header correction 2026-11-17: Allow an explicit bottomPadding override and include it in minimum-height calculation. Keep the existing 16-point default for all other headers; only the compact monthly analysis header opts out. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No native integration or accepted TestFlight baseline change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Let the live calendar opt into the standard tab title-area height with a transparent surface. Preserve the default size for existing call sites."
+      "sha256": "7ada943a6aa718f70929cd5745bbbde3330aace753c8586ab0236a4e5a3c7c7e",
+      "reason": "User-requested analysis header correction 2026-11-17: Allow an explicit bottomPadding override and include it in minimum-height calculation. Keep the existing 16-point default for all other headers; only the compact monthly analysis header opts out. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No native integration or accepted TestFlight baseline change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Let the live calendar opt into the standard tab title-area height with a transparent surface. Preserve the default size for existing call sites. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/ui/selection-option.tsx",
@@ -10883,14 +10883,14 @@
     {
       "path": "src/ui/selection-sheet.tsx",
       "kind": "modified",
-      "sha256": "8699b793b045ad5e23fd35079895d1d947c8df7c21c7f09d6fedce93c08d114d",
-      "reason": "Add opt-in full-height layout, optional header action and cancel-row omission for check details; preserve existing default layout and gesture behavior. Correct the iOS calendar-format crash and apply the selected LUNA card layout and dismissible detail sheet across legal, tariff and planning findings; preserve calculations, thresholds and recorded duties. Round the read-only LUNA check sheet and duty tiles; remove the extra menu, single-duty edit shortcut and sharing action at the user request; preserve finding facts and all calculation rules. User-requested native Schichtzulage parity correction 2026-11-11: Remove the superseded check-only custom frame/header/full-height modes and restore the generic picker sheet. Preserve the native accessibility focus behavior and its web-only guard. Preview-only refinement of the authorized OTA; calculations, rules, stored data, packages, native binaries and the accepted TestFlight baseline remain unchanged. Physical iPhone acceptance is pending. User-requested native check-window delivery: preserve the concurrent published cold-start salary OTA 01a1cc4e-b87c-7811-80f7-623c00c1ef6c byte for byte. Place the transient finding handoff in navigation, outside calculation sources, so this UI-only change keeps the released calculation/cache identity. Native iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The two salary dialogs opt into clipped rounded corners, grouped color, and the LUNA close footer. Der Export kann den unteren Sicherheitsabstand im geöffneten Modal messen und beim Drehen aktualisieren."
+      "sha256": "e9fb7fde9733584e9073ee988ba15c20d7aaff8df4ea829fc781a7c11c3274a4",
+      "reason": "Add opt-in full-height layout, optional header action and cancel-row omission for check details; preserve existing default layout and gesture behavior. Correct the iOS calendar-format crash and apply the selected LUNA card layout and dismissible detail sheet across legal, tariff and planning findings; preserve calculations, thresholds and recorded duties. Round the read-only LUNA check sheet and duty tiles; remove the extra menu, single-duty edit shortcut and sharing action at the user request; preserve finding facts and all calculation rules. User-requested native Schichtzulage parity correction 2026-11-11: Remove the superseded check-only custom frame/header/full-height modes and restore the generic picker sheet. Preserve the native accessibility focus behavior and its web-only guard. Preview-only refinement of the authorized OTA; calculations, rules, stored data, packages, native binaries and the accepted TestFlight baseline remain unchanged. Physical iPhone acceptance is pending. User-requested native check-window delivery: preserve the concurrent published cold-start salary OTA 01a1cc4e-b87c-7811-80f7-623c00c1ef6c byte for byte. Place the transient finding handoff in navigation, outside calculation sources, so this UI-only change keeps the released calculation/cache identity. Native iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The two salary dialogs opt into clipped rounded corners, grouped color, and the LUNA close footer. Der Export kann den unteren Sicherheitsabstand im geöffneten Modal messen und beim Drehen aktualisieren. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/ui/shift-color-picker-sheet.tsx",
       "kind": "modified",
-      "sha256": "9e36c954e37c869d486634a456292e58c3a2aa0a75970f29930ae79ebd3842b0",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "a51392e387b6afde36ecf23764c4dd5eeb964a6ccb1f8921f2aef9dfb770a964",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
     },
     {
       "path": "src/ui/shift-symbol-picker.tsx",

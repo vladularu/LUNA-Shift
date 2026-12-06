@@ -522,7 +522,7 @@ export function EntryEditOverlayFrame({
                   keyboardVisible && styles.keyboardDockedCard,
                   {
                     backgroundColor:
-                      compactSheet && nativeGlass ? "transparent" : palette.groupedBackground,
+                      compactSheet && nativeGlass ? "transparent" : palette.sheetBackground,
                     borderColor: palette.border,
                     shadowColor: palette.shadow,
                   },

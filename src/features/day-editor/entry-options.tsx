@@ -50,12 +50,12 @@ function SheetShell({
   const headerTop = Math.max(insets.top, 24);
   return (
     <Modal animationType="slide" onRequestClose={onClose} presentationStyle="fullScreen" visible>
-      <BackFooterLayout onPress={onClose} style={{ backgroundColor: palette.background }}>
+      <BackFooterLayout onPress={onClose} style={{ backgroundColor: palette.sheetBackground }}>
         {(bottomPadding) => (
           <View
             style={{
               flex: 1,
-              backgroundColor: palette.background,
+              backgroundColor: palette.sheetBackground,
               paddingHorizontal: 20,
             }}
           >

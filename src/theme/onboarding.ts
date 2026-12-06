@@ -16,6 +16,7 @@ export function useOnboardingPalette() {
   return {
     dark,
     canvas: palette.onboardingBackground,
+    sheet: palette.dark ? palette.sheetBackground : palette.onboardingBackground,
     planProgressSurface: dark ? "#25332C" : "#E4EEE7",
     syncOutline: dark ? "#B6B2C3" : "#615D6C",
     syncSurface: dark ? "#36343E" : "#EEECF3",

@@ -247,13 +247,13 @@ export function SettingsInfoDetailsScreen() {
       nativeSheet={Platform.OS === "ios"}
       onPress={() => router.back()}
       footerTestID="info-details-footer"
-      style={{ backgroundColor: palette.groupedBackground }}
+      style={{ backgroundColor: palette.sheetBackground }}
     >
       {(bottomPadding) => (
         <ScrollView
           testID="info-details-scroll"
           contentInsetAdjustmentBehavior="automatic"
-          style={{ flex: 1, backgroundColor: palette.groupedBackground }}
+          style={{ flex: 1, backgroundColor: palette.sheetBackground }}
           contentContainerStyle={{
             flexGrow: 1,
             gap: 14,
@@ -264,8 +264,8 @@ export function SettingsInfoDetailsScreen() {
           <Stack.Screen
             options={{
               title: content.title,
-              contentStyle: { backgroundColor: palette.groupedBackground },
-              headerStyle: { backgroundColor: palette.background },
+              contentStyle: { backgroundColor: palette.sheetBackground },
+              headerStyle: { backgroundColor: palette.sheetBackground },
               ...nativeSheetScrollEdgeOptions(),
               headerTintColor: palette.text,
               headerTitleStyle: { color: palette.text },
