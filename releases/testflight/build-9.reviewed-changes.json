@@ -10355,8 +10355,8 @@
     {
       "path": "src/features/settings/check-settings-screen.tsx",
       "kind": "modified",
-      "sha256": "169887c0e9d6f658daa0163083eef9ac7c5ed31e6ff200187741c1d2eeef66ee",
-      "reason": "Use the approved title/subtitle and scientific category while retaining both existing switches. Restore the planning setting card to the same neutral surface/border as the legal setting card per iPhone feedback. Preserve saved preferences and legal/youth behavior. iPhone visual acceptance of this correction pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Dienstplan-Check local implementation: Explain the supported integrated Gesetz & Tarif scope while retaining the separate recommendation toggle and neutral settings cards. Local validation only; new iPhone acceptance and OTA approval remain separate. Macht die gespeicherten Antworten unter Mehr und Dienstplan-Check wieder bearbeitbar."
+      "sha256": "ae413485515bd98d87da721cb5691b8d762ad676f0749b80a1f3c228dafca35f",
+      "reason": "Use the approved title/subtitle and scientific category while retaining both existing switches. Restore the planning setting card to the same neutral surface/border as the legal setting card per iPhone feedback. Preserve saved preferences and legal/youth behavior. iPhone visual acceptance of this correction pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Dienstplan-Check local implementation: Explain the supported integrated Gesetz & Tarif scope while retaining the separate recommendation toggle and neutral settings cards. Local validation only; new iPhone acceptance and OTA approval remain separate. Macht die gespeicherten Antworten unter Mehr und Dienstplan-Check wieder bearbeitbar. Zeigt die für beide Einstiege passende Beschriftung „Zurück“."
     },
     {
       "path": "src/features/settings/employment-model-fields.tsx",
@@ -11251,6 +11251,42 @@
       "kind": "modified",
       "sha256": "49d0e88784d888784e003f740d1bda9161759ad5bed3286f2c2f02bbe0f09815",
       "reason": "Gibt die geplante Seitenzahl zusammen mit dem iOS-Drucklayout zurück."
+    },
+    {
+      "path": "app/compliance-details.tsx",
+      "kind": "modified",
+      "sha256": "335d056203481a721935ad3450365db8095ec06e7b9278e1035d8be12802e8cc",
+      "reason": "Öffnet die Einstellungen des Dienstplan-Checks über den auf dem iPhone abgenommenen Regler mit 19 pt."
+    },
+    {
+      "path": "src/ui/glass-back-button.tsx",
+      "kind": "modified",
+      "sha256": "78a17243acba78ea67046c3e2fa5a9f015b0ee2217b7ae52a535ab31627f8061",
+      "reason": "Verwendet dieselbe ungetönte Glasfläche wie der Einstellungen-Regler."
+    },
+    {
+      "path": "src/ui/glass-back-button.component.test.tsx",
+      "kind": "modified",
+      "sha256": "32c9f70e585e9a3e8860045917a26ee560637d470d4b46ec5ef179ab5f56f76f",
+      "reason": "Prüft die gemeinsame Glasfläche in Hell und Dunkel."
+    },
+    {
+      "path": "src/ui/glass-icon-button.tsx",
+      "kind": "added",
+      "sha256": "953d6edae80f6f3e749df3fd2a0f514d8e5f3aed036839f88ebe67a980826784",
+      "reason": "Stellt die gemeinsame runde Glasfläche für Regler und Zurück-Button bereit."
+    },
+    {
+      "path": "src/features/analysis/compliance-details-screen.component.test.tsx",
+      "kind": "modified",
+      "sha256": "ff1d8128c191c5ff6360d8ada5302ab0937e68b3ad32c38cf9dcf79f0ebd3699",
+      "reason": "Prüft den direkten Aufruf der Dienstplan-Check-Einstellungen vom Regler aus."
+    },
+    {
+      "path": "src/features/settings/check-settings-screen.component.test.tsx",
+      "kind": "modified",
+      "sha256": "3b0d9dd1e64030a2b5766ba058e6b0046a7eafd96fed41ade87af344cc972f8c",
+      "reason": "Prüft die neutrale Zurück-Beschriftung und die vorhandene Rücknavigation."
     }
   ]
 }
