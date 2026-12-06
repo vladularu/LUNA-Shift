@@ -74,6 +74,20 @@ npm.cmd run verify:full
 
 `verify:full` prüft zusätzlich Coverage, Produktionsabhängigkeiten, Release-Konfiguration und alle Plattform-Exporte. Signierte Builds und reale Gerätetests bleiben separate Gates.
 
+### Optionaler Speichercheck bei größeren Builds und Exporten unter Windows
+
+Bei größeren lokalen Builds und Exporten kann der Speichercheck in PowerShell 7 freiwillig mitlaufen. Bei kleinen Änderungen gilt der normale Prüfablauf. Der Speichercheck misst den freien Platz auf dem Projektlaufwerk und auf dem Temp-Laufwerk, wenn es abweicht. Die zweite Messung läuft auch, wenn der Build fehlschlägt. Sie zeigt die Differenz zum Start für jedes Laufwerk.
+
+```powershell
+.\scripts\measure-build-storage.ps1 -Build { npm.cmd run export:ios }
+```
+
+Der optionale Aufruf funktioniert auch mit größeren Cargo-Builds oder ausdrücklich freigegebenen EAS-Befehlen. Bei einem EAS-Cloud-Build misst das Skript den lokalen Platzbedarf für den Aufruf einschließlich der Vorbereitung und des Uploads.
+
+Bei weniger als 30 GiB freiem Speicher zeigt der Check die zehn größten lesbaren Unterordner des System-Temp-Verzeichnisses. Die Rangfolge verwendet die Dateigrößen. Verknüpfungen und bekannte npm-Cache-Pfade bleiben bei der Suche außen vor. Prüfergebnisse, Release-Nachweise und laufende Arbeiten bleiben erhalten. Die Diagnose löscht keine Dateien.
+
+Eine einzelne Messung ist mit `.\scripts\measure-build-storage.ps1` möglich.
+
 ## 4. Visuelle Abnahme
 
 Für iPhone-Änderungen werden Gerät, Viewport, App-Build beziehungsweise OTA-ID und Zustand dokumentiert. Vor einem weiteren visuellen Korrekturversuch wird das Ergebnis der vorherigen Version mit Screenshot oder Video bestätigt. Ein erfolgreicher Upload beweist nur die Verteilung, nicht das sichtbare Ergebnis auf dem Gerät.
