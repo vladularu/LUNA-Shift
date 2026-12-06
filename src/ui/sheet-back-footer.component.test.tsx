@@ -39,6 +39,25 @@ describe("floating back action platform boundary", () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it.each([LIGHT_PALETTE, DARK_PALETTE])(
+    "uses a solid LUNA primary action in both themes",
+    async (palette) => {
+      mockPalette = palette;
+      const onPress = jest.fn();
+      const screen = await render(
+        <SheetBackFooter tone="primary" icon="checkmark" label="Speichern" onPress={onPress} />,
+      );
+      const surface = screen.getByTestId("back-footer-surface");
+      expect(surface.props.isInteractive).toBeUndefined();
+      expect(surface).toHaveStyle({ backgroundColor: LIGHT_PALETTE.primaryAction, opacity: 1 });
+      expect(screen.getByText("Speichern")).toHaveStyle({ color: palette.onPrimaryAction });
+      const button = screen.getByRole("button", { name: "Speichern" });
+      expect(button).toHaveStyle({ minHeight: 48 });
+      await fireEvent.press(button);
+      expect(onPress).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it("keeps a usable return action when the native glass API is unavailable", async () => {
     jest.mocked(isGlassEffectAPIAvailable).mockReturnValue(false);
     const onPress = jest.fn();

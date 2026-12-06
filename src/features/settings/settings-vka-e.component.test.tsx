@@ -97,7 +97,7 @@ describe("simple E table salary form", () => {
   });
   it("reopens the saved E choice in familiar group/step controls and includes inline validity without a history menu", async () => {
     const screen = await render(editor());
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(screen.getByRole("button", { name: "Tarifvertrag: TVöD VKA · E-Tabelle" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Entgeltgruppe: E9b" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Stufe: Stufe 4" })).toBeTruthy();

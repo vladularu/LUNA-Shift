@@ -32,7 +32,14 @@ import Ionicons from "@/ui/icon";
 import { MOTION } from "@/theme/motion";
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
 import { usePalette } from "@/theme/palette";
-import { CORNER_CURVE, SHADOWS, CONTROL_HEIGHT, RADII, SPACING } from "@/theme/tokens";
+import {
+  CORNER_CURVE,
+  SHADOWS,
+  CONTROL_HEIGHT,
+  MINIMUM_TOUCH_TARGET,
+  RADII,
+  SPACING,
+} from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { scheduleAccessibilityFocus } from "@/ui/accessibility-focus";
 import { GlassBackButton } from "@/ui/glass-back-button";
@@ -66,7 +73,7 @@ export function SelectionSheet({
   readonly cancelLabel?: string;
   readonly titleWeight?: "500" | "600";
   readonly keyboardAware?: boolean;
-  readonly closeInHeader?: boolean;
+  readonly closeInHeader?: boolean | "always";
   readonly onBack?: () => void;
   readonly backLabel?: string;
   readonly footer?: ReactNode;
@@ -76,7 +83,9 @@ export function SelectionSheet({
 }) {
   const palette = usePalette();
   const lunaSheet = luna && Platform.OS === "ios";
-  const headerClose = closeInHeader && !lunaSheet;
+  const alwaysCloseInHeader = closeInHeader === "always";
+  const headerClose = alwaysCloseInHeader || (closeInHeader && !lunaSheet);
+  const headerCloseSize = alwaysCloseInHeader ? MINIMUM_TOUCH_TARGET : CONTROL_HEIGHT.regular;
   const insets = useSafeAreaInsets();
   const [modalBottom, setModalBottom] = useState(initialWindowMetrics?.insets.bottom);
   const bottomInset = useModalBottomInset ? (modalBottom ?? insets.bottom) : insets.bottom;
@@ -354,13 +363,14 @@ export function SelectionSheet({
                           onPress={requestClose}
                           disabled={closing || disabled}
                           style={({ pressed }) => ({
-                            width: CONTROL_HEIGHT.regular,
-                            height: CONTROL_HEIGHT.regular,
+                            width: headerCloseSize,
+                            height: headerCloseSize,
                             alignItems: "center",
                             justifyContent: "center",
                             borderRadius: RADII.pill,
-                            borderWidth: 1,
+                            borderWidth: lunaSheet ? 0 : 1,
                             borderColor: palette.primary,
+                            backgroundColor: lunaSheet ? palette.selectionTrack : "transparent",
                             opacity: pressed || disabled ? 0.65 : 1,
                           })}
                         >
@@ -413,7 +423,7 @@ export function SelectionSheet({
                 {footer}
               </View>
             ) : null}
-            {lunaSheet ? (
+            {headerClose ? null : lunaSheet ? (
               <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm }}>
                 <SheetBackFooter
                   label={cancelLabel}
@@ -425,7 +435,7 @@ export function SelectionSheet({
                   onPress={requestClose}
                 />
               </View>
-            ) : !headerClose ? (
+            ) : (
               <Pressable
                 accessibilityLabel={cancelLabel === "Abbrechen" ? "Auswahl abbrechen" : cancelLabel}
                 accessibilityRole="button"
@@ -448,7 +458,7 @@ export function SelectionSheet({
                   {cancelLabel}
                 </Text>
               </Pressable>
-            ) : null}
+            )}
           </Animated.View>
         </KeyboardAvoidingView>
       </GestureHandlerRootView>

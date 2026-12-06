@@ -91,7 +91,7 @@ describe("TV-H in the existing simple salary form", () => {
   });
   it("reopens the exact entry step with inline validity and no unrelated fields", async () => {
     const screen = await render(editor());
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(screen.getByRole("button", { name: "Tarifvertrag: TV-H Pflege · Hessen" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Entgeltgruppe: KR5" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Stufe: Stufe 1b" })).toBeTruthy();

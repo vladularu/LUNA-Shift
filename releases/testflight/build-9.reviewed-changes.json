@@ -10331,8 +10331,8 @@
     {
       "path": "src/features/settings/calendar-choice-rows.tsx",
       "kind": "added",
-      "sha256": "ec1c2e333e7be4525170f6db399c72b4a81c4f6d773a5d1a51a679cd169a8036",
-      "reason": "Paket 3 R3: restore the vertical-only accessible choice rows used for service labels and time. Remove the obsolete horizontal appearance branch; existing vertical selection behavior is unchanged. Requested calendar-content refinement: reuse the existing vertical choice-row geometry and text for independently checked content choices with checkbox semantics. Preserve the default single radio selection for service labels and times."
+      "sha256": "937ba08bd5f6efd620e7e87e09f8d70d921457d96a4cfc717d88d78bf3555541",
+      "reason": "Paket 3 R3: restore the vertical-only accessible choice rows used for service labels and time. Remove the obsolete horizontal appearance branch; existing vertical selection behavior is unchanged. Requested calendar-content refinement: reuse the existing vertical choice-row geometry and text for independently checked content choices with checkbox semantics. Preserve the default single radio selection for service labels and times. Ergänzt optionale Hinweistexte für die gemeinsamen neutralen Kalender-Auswahlzeilen im Zeitraumdialog."
     },
     {
       "path": "src/features/settings/calendar-design-screen.tsx",
@@ -10359,6 +10359,12 @@
       "reason": "Use the approved title/subtitle and scientific category while retaining both existing switches. Restore the planning setting card to the same neutral surface/border as the legal setting card per iPhone feedback. Preserve saved preferences and legal/youth behavior. iPhone visual acceptance of this correction pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Dienstplan-Check local implementation: Explain the supported integrated Gesetz & Tarif scope while retaining the separate recommendation toggle and neutral settings cards. Local validation only; new iPhone acceptance and OTA approval remain separate. Macht die gespeicherten Antworten unter Mehr und Dienstplan-Check wieder bearbeitbar. Zeigt die für beide Einstiege passende Beschriftung „Zurück“."
     },
     {
+      "path": "src/features/settings/employment-change.ts",
+      "kind": "modified",
+      "sha256": "d82cb6a75f3f24af768c19062e38ced547742fefeaf7a19213b35ae0caf66b4f",
+      "reason": "Ermittelt die geänderten Profilfelder für den Zeitraumdialog und seine Speicherprüfung."
+    },
+    {
       "path": "src/features/settings/employment-model-fields.tsx",
       "kind": "modified",
       "sha256": "b93acd88c72917bb3621b310488f098feb3d7ce50db2206f6673825d199fc93a",
@@ -10367,8 +10373,8 @@
     {
       "path": "src/features/settings/profile-date-field.tsx",
       "kind": "modified",
-      "sha256": "cdf72f6de13c9b4a5899704e80fa12d268a4057112d5077bc27d06365361f2e4",
-      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration."
+      "sha256": "1ec5c92759e4ec5f26c3d34ae6093b947c317b0513cb1654c40d6f94ab3b6b51",
+      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Zentriert im Zeitraumdialog die Beschriftung mit dem nativen iOS-Datumspicker."
     },
     {
       "path": "src/features/settings/profile-selection.tsx",
@@ -10883,8 +10889,8 @@
     {
       "path": "src/ui/selection-sheet.tsx",
       "kind": "modified",
-      "sha256": "e9fb7fde9733584e9073ee988ba15c20d7aaff8df4ea829fc781a7c11c3274a4",
-      "reason": "Add opt-in full-height layout, optional header action and cancel-row omission for check details; preserve existing default layout and gesture behavior. Correct the iOS calendar-format crash and apply the selected LUNA card layout and dismissible detail sheet across legal, tariff and planning findings; preserve calculations, thresholds and recorded duties. Round the read-only LUNA check sheet and duty tiles; remove the extra menu, single-duty edit shortcut and sharing action at the user request; preserve finding facts and all calculation rules. User-requested native Schichtzulage parity correction 2026-11-11: Remove the superseded check-only custom frame/header/full-height modes and restore the generic picker sheet. Preserve the native accessibility focus behavior and its web-only guard. Preview-only refinement of the authorized OTA; calculations, rules, stored data, packages, native binaries and the accepted TestFlight baseline remain unchanged. Physical iPhone acceptance is pending. User-requested native check-window delivery: preserve the concurrent published cold-start salary OTA 01a1cc4e-b87c-7811-80f7-623c00c1ef6c byte for byte. Place the transient finding handoff in navigation, outside calculation sources, so this UI-only change keeps the released calculation/cache identity. Native iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The two salary dialogs opt into clipped rounded corners, grouped color, and the LUNA close footer. Der Export kann den unteren Sicherheitsabstand im geöffneten Modal messen und beim Drehen aktualisieren. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
+      "sha256": "5fb3d92f95ed2f02cf78bbe462d0f8f846d445654b9aa992eacf210ee31fef6b",
+      "reason": "Add opt-in full-height layout, optional header action and cancel-row omission for check details; preserve existing default layout and gesture behavior. Correct the iOS calendar-format crash and apply the selected LUNA card layout and dismissible detail sheet across legal, tariff and planning findings; preserve calculations, thresholds and recorded duties. Round the read-only LUNA check sheet and duty tiles; remove the extra menu, single-duty edit shortcut and sharing action at the user request; preserve finding facts and all calculation rules. User-requested native Schichtzulage parity correction 2026-11-11: Remove the superseded check-only custom frame/header/full-height modes and restore the generic picker sheet. Preserve the native accessibility focus behavior and its web-only guard. Preview-only refinement of the authorized OTA; calculations, rules, stored data, packages, native binaries and the accepted TestFlight baseline remain unchanged. Physical iPhone acceptance is pending. User-requested native check-window delivery: preserve the concurrent published cold-start salary OTA 01a1cc4e-b87c-7811-80f7-623c00c1ef6c byte for byte. Place the transient finding handoff in navigation, outside calculation sources, so this UI-only change keeps the released calculation/cache identity. Native iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The two salary dialogs opt into clipped rounded corners, grouped color, and the LUNA close footer. Der Export kann den unteren Sicherheitsabstand im geöffneten Modal messen und beim Drehen aktualisieren. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Erlaubt den einzelnen Schließen-Button im Kopf des kompakten LUNA-Zeitraumdialogs."
     },
     {
       "path": "src/ui/shift-color-picker-sheet.tsx",
@@ -10967,8 +10973,8 @@
     {
       "path": "src/ui/sheet-back-footer.tsx",
       "kind": "modified",
-      "sha256": "6093c11e49b55a20a2398ee4ac75c900dff996c127feee4d80e288471ba51832",
-      "reason": "Ergänzt die Darstellungsoptionen für die getrennte Schließen-Leiste der Dienst- und Terminfenster."
+      "sha256": "18594df8b161939818237c35569c73c9946ef92fcaf9f13736224f8f7f0fcabd",
+      "reason": "Ergänzt die Darstellungsoptionen für die getrennte Schließen-Leiste der Dienst- und Terminfenster. Ergänzt die primäre blaue Speicheraktion des Zeitraumdialogs mit den Maßen des vorhandenen Sheet-Footers."
     },
     {
       "path": "src/features/day-editor/special-duty-controls.tsx",
@@ -11027,14 +11033,14 @@
     {
       "path": "src/features/settings/profile-validity.tsx",
       "kind": "modified",
-      "sha256": "3d3fecc24116ff914b62f69150bf454100f99b44d8b6da8cf5a360391a4eb183",
-      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration."
+      "sha256": "488720ad26431413ca5579be9a10b6777ddda5aae169a216fd832400323572c6",
+      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Zeigt den kompakten Zeitraumdialog mit Kalender-Auswahlzeilen, einheitlichen Flächen und blauer Speicheraktion. Auf dem iPhone in Hell und Dunkel in Preview Build 64 bestätigt (OTA 01a2496c-f12b-7ca5-a62b-4d6c9283c333)."
     },
     {
       "path": "src/features/settings/settings-choice-test-helpers.tsx",
       "kind": "modified",
-      "sha256": "6757ad2617423bb26e1b36ac76d1f416a3def2111f927baa160bc50bad21cf9f",
-      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration."
+      "sha256": "a9b718c58e5e78b2bc1c456f45cc04ec7a6c7e398edaab8ebfd4c7a105d93582",
+      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Bedient im Test die Überschrift und die Auswahl für die rückwirkende Berichtigung im Zeitraumdialog."
     },
     {
       "path": "src/testing/net-pay-menu-test-helpers.ts",

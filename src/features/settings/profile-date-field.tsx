@@ -1,5 +1,5 @@
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
-import { Pressable, View } from "react-native";
+import { Pressable, View, type ViewStyle } from "react-native";
 import { Text } from "@/ui/text";
 import { Field } from "@/ui/form-controls";
 import { usePalette } from "@/theme/palette";
@@ -12,11 +12,13 @@ export function ProfileDateField({
   onChange,
   disabled,
   label = "Gültig ab",
+  alignContent,
 }: {
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly disabled: boolean;
   readonly label?: string;
+  readonly alignContent?: ViewStyle["alignContent"];
 }) {
   const palette = usePalette();
   const [day, month, year] = value.split(".").map(Number);
@@ -61,11 +63,13 @@ export function ProfileDateField({
     );
   return (
     <View
+      testID="profile-date-field-row"
       style={{
         minHeight: 48,
         flexDirection: "row",
         alignItems: "center",
         flexWrap: "wrap",
+        alignContent,
         gap: SPACING.sm,
         justifyContent: "space-between",
       }}

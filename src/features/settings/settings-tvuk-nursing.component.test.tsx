@@ -86,7 +86,7 @@ describe("TV-UK in the familiar simple salary form", () => {
   });
   it("reopens P-UK and seventh stage with fixed 38.5 hours and no unrelated controls", async () => {
     const screen = await render(editor());
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Tarifvertrag: TV-UK Pflege · Baden-Württemberg" }),
     ).toBeTruthy();

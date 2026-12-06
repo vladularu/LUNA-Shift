@@ -90,7 +90,7 @@ describe("simple nursing training salary form", () => {
       nursingTrainingTariff: { ...trainee, tariffRegion: "KAV_BW" },
     };
     const screen = await render(editor());
-    expect(screen.queryByText("Seit wann gelten diese Angaben?")).toBeNull();
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(screen.getAllByText("38,5 Std.").length).toBeGreaterThan(0);
   });
   beforeEach(() => {

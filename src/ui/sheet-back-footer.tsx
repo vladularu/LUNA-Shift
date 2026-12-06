@@ -24,6 +24,7 @@ export function SheetBackFooter({
   label = "Zurück",
   onLayout,
   onPress,
+  tone = "neutral",
 }: {
   readonly accessibilityLabel?: string;
   readonly busy?: boolean;
@@ -32,9 +33,13 @@ export function SheetBackFooter({
   readonly label?: string;
   readonly onLayout?: ViewProps["onLayout"];
   readonly onPress: () => void;
+  readonly tone?: "neutral" | "primary";
 }) {
   const palette = usePalette();
+  const primary = tone === "primary";
+  const contentColor = primary ? palette.onPrimaryAction : palette.text;
   const blocked = disabled || busy;
+  const contentOpacity = blocked && !primary ? 0.45 : 1;
   const [reduceTransparency, setReduceTransparency] = useState(false);
   useEffect(() => {
     let active = true;
@@ -51,6 +56,7 @@ export function SheetBackFooter({
     };
   }, []);
   const nativeGlass =
+    !primary &&
     Platform.OS === "ios" &&
     isGlassEffectAPIAvailable() &&
     isLiquidGlassAvailable() &&
@@ -69,13 +75,16 @@ export function SheetBackFooter({
       style={{
         borderCurve: CORNER_CURVE,
         borderRadius: RADII.pill,
-        borderWidth: nativeGlass ? 0 : StyleSheet.hairlineWidth,
+        borderWidth: primary || nativeGlass ? 0 : StyleSheet.hairlineWidth,
         borderColor: palette.separator,
-        backgroundColor: nativeGlass
-          ? "transparent"
-          : reduceTransparency
-            ? palette.surface
-            : `${palette.surface}ed`,
+        backgroundColor: primary
+          ? palette.primaryAction
+          : nativeGlass
+            ? "transparent"
+            : reduceTransparency
+              ? palette.surface
+              : `${palette.surface}ed`,
+        opacity: primary && blocked ? 0.5 : 1,
       }}
     >
       <Pressable
@@ -91,26 +100,26 @@ export function SheetBackFooter({
           paddingVertical: SPACING.sm,
           borderCurve: CORNER_CURVE,
           borderRadius: RADII.pill,
-          backgroundColor: pressed ? `${palette.text}0a` : "transparent",
+          backgroundColor: pressed ? `${contentColor}0a` : "transparent",
         })}
       >
         <View
           pointerEvents="none"
-          style={{ position: "absolute", left: SPACING.lg, opacity: blocked ? 0.45 : 1 }}
+          style={{ position: "absolute", left: SPACING.lg, opacity: contentOpacity }}
         >
           {busy ? (
-            <ActivityIndicator color={palette.text} size="small" />
+            <ActivityIndicator color={contentColor} size="small" />
           ) : (
-            <Ionicons accessibilityElementsHidden name={icon} size={20} color={palette.text} />
+            <Ionicons accessibilityElementsHidden name={icon} size={20} color={contentColor} />
           )}
         </View>
         <Text
           maxFontSizeMultiplier={TEXT_MAX_SCALE}
           style={{
-            color: palette.text,
+            color: contentColor,
             ...TYPOGRAPHY.body,
             textAlign: "center",
-            opacity: blocked ? 0.45 : 1,
+            opacity: contentOpacity,
           }}
         >
           {label}
