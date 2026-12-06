@@ -141,7 +141,11 @@ describe("separate earned and payout salary cards", () => {
       expect(
         screen.getByLabelText(`Bereitschaftsvergütung · brutto: ${formatEuro(amount)}`),
       ).toBeTruthy();
-      expect(screen.getByText("Erarbeitet im Oktober 2026")).toBeTruthy();
+      expect(screen.queryByText("Erarbeitet im Oktober 2026")).toBeNull();
+      const earnedCard = screen.getByTestId("analysis-card-body-Zuschläge erarbeitet").parent!;
+      const card = within(earnedCard);
+      expect(card.getByTestId("card-info-zone").props.style.minHeight).toBeGreaterThanOrEqual(44);
+      expect(card.queryByTestId("analysis-card-caption")).toBeNull();
     },
   );
   it("keeps earned amounts and work in October while payout follows September", async () => {

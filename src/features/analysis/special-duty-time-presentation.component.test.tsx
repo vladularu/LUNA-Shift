@@ -120,19 +120,18 @@ describe("special-duty time account guidance", () => {
       ).toBeTruthy();
     },
   );
-  it("shows the photographed missing method in the passive table", async () => {
+  it("shows an open time credit in the monthly overview without a worktime caption", async () => {
     mockCardOrder = ["WORK", "SHIFTS"];
     const view = await render(overview([...ordinary, standby()]));
     expect(view.getByLabelText("Zeitkonto: Noch offen")).toBeTruthy();
-    expect(
-      view.getByText(/Erfasst: 71:06 h\. 09\.12\.: Ergänze das vereinbarte Verfahren/),
-    ).toBeTruthy();
+    expect(view.getByLabelText("Stundensaldo: Noch offen")).toBeTruthy();
+    expect(view.queryByText(/Erfasst: 71:06 h/)).toBeNull();
     const row = view.getByLabelText(/Bereitschaftsdienst, Anzahl 1.*Zeitgutschrift offen/);
     expect(row.props.onPress).toBeUndefined();
     expect(view.queryByRole("button", { name: /Dienst bearbeiten/ })).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
   });
-  it("labels paid account time clearly and retains the recorded hours", async () => {
+  it("shows the time account after paid standby without a worktime caption", async () => {
     const entry = standby();
     const view = await render(
       overview([
@@ -141,8 +140,10 @@ describe("special-duty time account guidance", () => {
       ]),
     );
     expect(view.getByLabelText("Zeitkonto: 63:36 h")).toBeTruthy();
-    expect(view.getByText(/Erfasst: 71:06 h/)).toBeTruthy();
-    expect(view.getByText(/7:30 h Bereitschaft mit Auszahlung/)).toBeTruthy();
+    expect(view.getByTestId("card-info-zone").props.style.minHeight).toBeGreaterThanOrEqual(44);
+    expect(view.queryByTestId("analysis-card-caption")).toBeNull();
+    expect(view.queryByText(/Erfasst: 71:06 h/)).toBeNull();
+    expect(view.queryByText(/7:30 h Bereitschaft mit Auszahlung/)).toBeNull();
     expect(view.queryByText("Bereitschaften ansehen")).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
   });

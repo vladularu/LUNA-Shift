@@ -1,7 +1,6 @@
 import { WorkplaceCheckSummary } from "@/features/workplace/check-summary";
 import { restFindingKeys } from "@/engine/workplace-resolution";
 import { incompleteSpecialDuties } from "@/domain/special-duty-review";
-import { targetCalculationCaption } from "./target-calculation-caption";
 import { router } from "expo-router";
 import type { MonthlyComplianceResult, UserProfile } from "@/domain/types";
 import { formatMinutes } from "@/engine/working-time";
@@ -16,11 +15,7 @@ import { ShiftAnalysisCard } from "./shift-analysis-card";
 import { AnalysisNetPayRow } from "./analysis-net-pay-row";
 import { annualSalaryGrossCents, type AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import { useMemo, type ReactNode } from "react";
-import {
-  timeAccountActual,
-  timeAccountBalance,
-  timeAccountCaption,
-} from "./special-duty-time-presentation";
+import { timeAccountActual, timeAccountBalance } from "./special-duty-time-presentation";
 import type { SalaryPaymentProjection } from "@/domain/salary-payment";
 import { salaryPaymentHint } from "@/features/salary/salary-composition";
 import { annualPayoutMonths, salaryAnnualFamily } from "@/domain/salary-annual-schedule";
@@ -121,12 +116,6 @@ export function MonthOverview({
         WORK: (
           <WorkListCard
             actualLabel={hasAccount ? "Zeitkonto" : undefined}
-            onPress={() =>
-              router.push({
-                pathname: "/working-time-profile",
-                params: { origin: "analysis", month },
-              })
-            }
             actual={
               summary.ok
                 ? timeAccountActual(summary.value) +
@@ -142,14 +131,6 @@ export function MonthOverview({
                   ? "Noch offen"
                   : timeAccountBalance(summary.value) + " h"
                 : "Nicht verfügbar"
-            }
-            caption={
-              summary.ok
-                ? (timeAccountCaption(summary.value) ??
-                  (summary.value.specialDutyNotes?.length
-                    ? "Bereitschaften: Zeitgutschrift noch offen"
-                    : targetCalculationCaption(summary.value.targetCalculation)))
-                : "Soll und Zeitgutschriften sind noch offen. Tippe für die Berechnungsgrundlagen."
             }
           />
         ),
