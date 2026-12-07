@@ -21,11 +21,17 @@ export interface AnalysisNetPayModel {
 export function AnalysisNetPayRow({
   month,
   model,
+  hideNotice = false,
 }: {
   readonly month: string;
   readonly model?: AnalysisNetPayModel;
+  readonly hideNotice?: boolean;
 }) {
-  return model ? <NetPayContent model={model} /> : <StandaloneNetPayRow month={month} />;
+  return model ? (
+    <NetPayContent model={model} hideNotice={hideNotice} />
+  ) : (
+    <StandaloneNetPayRow month={month} />
+  );
 }
 
 function StandaloneNetPayRow({ month }: { readonly month: string }) {
@@ -43,7 +49,13 @@ function StandaloneNetPayRow({ month }: { readonly month: string }) {
   return <NetPayContent model={{ blocked, status: data.status, error: data.error, forecast }} />;
 }
 
-function NetPayContent({ model }: { readonly model: AnalysisNetPayModel }) {
+function NetPayContent({
+  model,
+  hideNotice = false,
+}: {
+  readonly model: AnalysisNetPayModel;
+  readonly hideNotice?: boolean;
+}) {
   const palette = usePalette();
   const { blocked, forecast } = model;
   const available = forecast?.result.status === "available" ? forecast.result : null;
@@ -76,7 +88,7 @@ function NetPayContent({ model }: { readonly model: AnalysisNetPayModel }) {
   return (
     <View testID="analysis-net-pay-row">
       <AnalysisValueRow first label={label} value={value} total reserveDisclosure />
-      {notice ? (
+      {notice && !hideNotice ? (
         <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted, paddingBottom: SPACING.md }}>
           {notice}
         </Text>

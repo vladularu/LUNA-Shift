@@ -360,7 +360,10 @@ export function CardSeparator({
   );
 }
 
-export function CardFooterLine({ caption }: { readonly caption?: string } = {}) {
+export function CardFooterLine({
+  caption,
+  children,
+}: { readonly caption?: string; readonly children?: ReactNode } = {}) {
   const palette = usePalette();
   const { fontScale } = useWindowDimensions();
   const infoHeight = Math.max(
@@ -378,14 +381,15 @@ export function CardFooterLine({ caption }: { readonly caption?: string } = {}) 
           paddingVertical: CARD_METRICS.infoPaddingVertical,
         }}
       >
-        {caption ? (
-          <Text
-            testID="analysis-card-caption"
-            style={{ ...TYPOGRAPHY.footnote, ...cardTextStyle(palette, "note") }}
-          >
-            {caption}
-          </Text>
-        ) : null}
+        {children ??
+          (caption ? (
+            <Text
+              testID="analysis-card-caption"
+              style={{ ...TYPOGRAPHY.footnote, ...cardTextStyle(palette, "note") }}
+            >
+              {caption}
+            </Text>
+          ) : null)}
       </View>
     </View>
   );

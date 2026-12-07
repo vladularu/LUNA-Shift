@@ -25,9 +25,11 @@ import { CalendarChoiceRows } from "./calendar-choice-rows";
 import { employmentChangedFields, employmentUndoInput } from "./employment-change";
 
 type BuildInput = (date: string, final: boolean) => SaveProfileInput;
-export function useEmploymentSaveFlow(initial: UserProfile) {
+export function useEmploymentSaveFlow(initial: UserProfile, reviewDate?: string) {
   const { updateProfile } = usePflegeShiftProfile();
-  const [base, setBase] = useState(initial);
+  const profileForReview = (profile: UserProfile) =>
+    reviewDate ? employmentProfileAt(profile, reviewDate) : profile;
+  const [base, setBase] = useState(() => profileForReview(initial));
   const [current, setCurrent] = useState(initial);
   const [editingFrom, setEditingFrom] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
@@ -76,7 +78,7 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
         employmentChangedFields(current, saved).length > 0;
       if (changed) setReceipt({ before: current, saved });
       setCurrent(saved);
-      setBase(saved);
+      setBase(profileForReview(saved));
       setEditingFrom(null);
       setRevision((v) => v + 1);
       setPending(null);
@@ -105,6 +107,7 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
         return;
       }
       if (
+        !reviewDate &&
         !base.salaryBasisConflict &&
         base.regularRotatingNightWork == null &&
         base.sundayHolidayWorkEligible == null &&
@@ -128,7 +131,8 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
         return;
       }
       setScope(editingFrom ? "date" : null);
-      setDate(editingFrom ? editingFrom.split("-").reverse().join(".") : "");
+      const suggestedDate = editingFrom ?? reviewDate;
+      setDate(suggestedDate ? suggestedDate.split("-").reverse().join(".") : "");
       setPending({ build });
     } catch (e) {
       setError(userFacingErrorMessage(e, "Bitte deine Angaben prüfen."));
@@ -142,7 +146,7 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
     try {
       const restored = await updateProfile(employmentUndoInput(receipt.before, receipt.saved));
       setCurrent(restored);
-      setBase(restored);
+      setBase(profileForReview(restored));
       setEditingFrom(null);
       setRevision((v) => v + 1);
       setReceipt(null);
@@ -200,7 +204,7 @@ export function useEmploymentSaveFlow(initial: UserProfile) {
     },
     endHistory: () => {
       if (!busy.current) {
-        setBase(current);
+        setBase(profileForReview(current));
         setEditingFrom(null);
         setRevision((v) => v + 1);
         setMessage(null);

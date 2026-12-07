@@ -12,12 +12,13 @@ import { AnalysisDashboard, PayListCard, WorkListCard, NetListCard } from "./das
 import { MonthlyCheckCard } from "./monthly-check-card";
 import { EarnedPremiumsCard } from "./salary-overview-cards";
 import { ShiftAnalysisCard } from "./shift-analysis-card";
-import { AnalysisNetPayRow } from "./analysis-net-pay-row";
+import { AnalysisNetPayRow, type AnalysisNetPayModel } from "./analysis-net-pay-row";
 import { annualSalaryGrossCents, type AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import { useMemo, type ReactNode } from "react";
 import { timeAccountActual, timeAccountBalance } from "./special-duty-time-presentation";
 import type { SalaryPaymentProjection } from "@/domain/salary-payment";
 import { salaryPaymentHint } from "@/features/salary/salary-composition";
+import { allowanceInputNotice, SalaryInputWarning } from "./salary-input-warning";
 import { annualPayoutMonths, salaryAnnualFamily } from "@/domain/salary-annual-schedule";
 import type { AnnualSalaryIssue } from "@/features/salary/annual-salary-issue";
 
@@ -33,6 +34,7 @@ export function MonthOverview({
   salaryLoading = false,
   salaryError,
   netPay,
+  netPayModel,
   projection,
   projectionPending = false,
   additionalRecurringGrossCents = 0,
@@ -48,6 +50,7 @@ export function MonthOverview({
   readonly salaryLoading?: boolean;
   readonly salaryError?: string | null;
   readonly netPay?: ReactNode;
+  readonly netPayModel?: AnalysisNetPayModel;
   readonly projection?: SalaryPaymentProjection;
   readonly projectionPending?: boolean;
   readonly additionalRecurringGrossCents?: number;
@@ -100,6 +103,23 @@ export function MonthOverview({
     ? undefined
     : salaryTariffCaption(projection?.pay ?? (pay.ok ? pay.value : undefined));
   const paymentHint = projection ? salaryPaymentHint(projection) : null;
+  const paymentNotice =
+    projection && !projectionPending && !salaryError
+      ? allowanceInputNotice(projection, projection.issues[0])
+      : undefined;
+  const netResult = netPayModel?.forecast?.result;
+  const netNotice =
+    projection &&
+    !projectionPending &&
+    !netPayModel?.blocked &&
+    !netPayModel?.pending &&
+    netPayModel?.status === "ready" &&
+    netResult?.status === "unavailable"
+      ? allowanceInputNotice(
+          projection,
+          projection.issues.find((issue) => issue.message === netResult.reason),
+        )
+      : undefined;
   const monthlyGross = estimate?.estimatedGrossAmount ?? estimate?.knownGrossAmount ?? null;
   const annualGross = annualSalaryGrossCents(month, annualPayments) / 100;
   const earned = pay.ok ? pay.value : null;
@@ -207,6 +227,7 @@ export function MonthOverview({
             partial={estimate?.knownGrossAmount !== undefined}
             provisional={!!estimate?.provisionalTariffMonths?.length}
             duties={estimate ? incompleteSpecialDuties(estimate) : []}
+            inputWarning={paymentNotice ? <SalaryInputWarning notice={paymentNotice} /> : undefined}
             gross={
               monthlyGross === null
                 ? null
@@ -240,7 +261,12 @@ export function MonthOverview({
         NET: (
           <NetListCard
             onPress={() => router.push(netPayForecastRoute(month))}
-            netPay={netPay ?? <AnalysisNetPayRow month={month} />}
+            netPay={
+              netPay ?? (
+                <AnalysisNetPayRow month={month} model={netPayModel} hideNotice={!!netNotice} />
+              )
+            }
+            inputWarning={netNotice ? <SalaryInputWarning notice={netNotice} /> : undefined}
             caption={tariffCaption}
           />
         ),

@@ -121,6 +121,7 @@ export function AnalysisListCard({
   onPress,
   children,
   caption,
+  footer,
   headerAccessory,
   busy = false,
   bodyMinHeight,
@@ -130,6 +131,7 @@ export function AnalysisListCard({
   readonly label?: string;
   readonly onPress?: () => void;
   readonly caption?: string;
+  readonly footer?: ReactNode;
   readonly headerAccessory?: ReactNode;
   readonly busy?: boolean;
   readonly bodyMinHeight?: number;
@@ -155,7 +157,7 @@ export function AnalysisListCard({
       >
         {children}
       </View>
-      <CardFooterLine caption={caption} />
+      <CardFooterLine caption={caption}>{footer}</CardFooterLine>
     </SurfaceCard>
   );
 }

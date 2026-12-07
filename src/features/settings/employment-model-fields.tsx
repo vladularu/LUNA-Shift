@@ -6,6 +6,12 @@ import type {
 } from "@/domain/types";
 import { CardSeparator, SectionHeader, SurfaceCard } from "@/ui/design-system";
 import { Fragment } from "react";
+import { View } from "react-native";
+import { formatMonthTitle } from "@/engine/calendar";
+import type { EmploymentModelReviewField } from "@/navigation/routes";
+import { usePalette } from "@/theme/palette";
+import { SPACING } from "@/theme/tokens";
+import Ionicons from "@/ui/icon";
 import { ProfileChoice } from "./profile-selection";
 
 export function employmentModelDraft(profile: UserProfile | null) {
@@ -68,6 +74,7 @@ export function employmentModelQuestions(
     },
     {
       label: "Arbeitsbereich rund um die Uhr",
+      reviewField: "COVERAGE" as const,
       value: value.coverage ?? null,
       options: [
         { value: "AROUND_THE_CLOCK", label: "Ja, durchgehend 24/7" },
@@ -78,6 +85,7 @@ export function employmentModelQuestions(
     },
     {
       label: "Zuordnung zum Schichtmodell",
+      reviewField: "ASSIGNMENT" as const,
       value: value.assignment ?? null,
       options: [
         { value: "PERMANENT", label: "Dauerhaft" },
@@ -92,32 +100,68 @@ export function employmentModelQuestions(
 export function EmploymentModelFields({
   value,
   onChange,
+  review,
 }: {
   readonly value: EmploymentModelDraft;
   readonly onChange: (next: EmploymentModelDraft) => void;
+  readonly review?: { readonly month: string; readonly focus: EmploymentModelReviewField };
 }) {
+  const palette = usePalette();
+  const questions = employmentModelQuestions(value, (changes) =>
+    onChange({ ...value, ...changes }),
+  );
   return (
     <>
       <SectionHeader
         title="Arbeitsmodell"
-        caption="Grundlage für Sollzeit, Schichtzulagen und Arbeitszeitprüfung."
+        caption={
+          review
+            ? `Angaben zur Zulage für ${formatMonthTitle(review.month)}`
+            : "Grundlage für Sollzeit, Schichtzulagen und Arbeitszeitprüfung."
+        }
       />
       <SurfaceCard>
-        {employmentModelQuestions(value, (changes) => onChange({ ...value, ...changes })).map(
-          (question, index) => (
+        {questions.map((question, index) => {
+          const highlighted =
+            review !== undefined &&
+            review.focus === question.reviewField &&
+            (question.value == null || question.value === "UNKNOWN");
+          return (
             <Fragment key={question.label}>
               {index > 0 ? <CardSeparator /> : null}
-              <ProfileChoice
-                label={question.label}
-                modalTitle={question.modalTitle}
-                selectionPrompt={question.selectionPrompt}
-                value={question.value ?? "UNKNOWN"}
-                options={question.options}
-                onChange={question.onChange}
-              />
+              <View
+                testID={highlighted ? `employment-model-open-${review.focus}` : undefined}
+                style={
+                  highlighted
+                    ? { backgroundColor: palette.danger + "12", paddingLeft: SPACING.md }
+                    : undefined
+                }
+              >
+                <ProfileChoice
+                  label={question.label}
+                  modalTitle={question.modalTitle}
+                  selectionPrompt={question.selectionPrompt}
+                  value={question.value ?? "UNKNOWN"}
+                  options={question.options}
+                  onChange={question.onChange}
+                />
+                {highlighted ? (
+                  <View
+                    pointerEvents="none"
+                    style={{ position: "absolute", left: SPACING.xxs, top: SPACING.lg }}
+                  >
+                    <Ionicons
+                      name="alert-circle-outline"
+                      color={palette.danger}
+                      size={16}
+                      accessibilityElementsHidden
+                    />
+                  </View>
+                ) : null}
+              </View>
             </Fragment>
-          ),
-        )}
+          );
+        })}
         <CardSeparator />
         <ProfileChoice
           label="Alle Arbeitszeiten einschließlich Nebenjob erfasst"

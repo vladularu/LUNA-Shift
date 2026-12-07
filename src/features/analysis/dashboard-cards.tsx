@@ -264,13 +264,21 @@ export function NetListCard({
   onPress,
   netPay,
   caption = "Unverbindliche Netto-Schätzung",
+  inputWarning,
 }: {
   readonly onPress: () => void;
   readonly netPay: ReactNode;
   readonly caption?: string;
+  readonly inputWarning?: ReactNode;
 }) {
   return (
-    <AnalysisListCard title="Netto" label="Netto" onPress={onPress} caption={caption}>
+    <AnalysisListCard
+      title="Netto"
+      label="Netto"
+      onPress={onPress}
+      caption={caption}
+      footer={inputWarning}
+    >
       {netPay}
     </AnalysisListCard>
   );
@@ -280,6 +288,7 @@ export function PayListCard({
   partial = false,
   provisional = false,
   duties = [],
+  inputWarning,
   onPress,
   base,
   premiums,
@@ -301,6 +310,7 @@ export function PayListCard({
   readonly partial?: boolean;
   readonly provisional?: boolean;
   readonly duties?: readonly SpecialDutyReview[];
+  readonly inputWarning?: ReactNode;
   readonly premiums?: number;
   readonly overtime?: number;
   readonly allowances?: number;
@@ -347,6 +357,7 @@ export function PayListCard({
       label={"Gehalt, " + (status ?? (loading ? "Wird berechnet …" : formatEuro(gross ?? null)))}
       onPress={onPress}
       caption={caption}
+      footer={inputWarning}
       busy={loading}
       bodyMinHeight={
         !reserveLoadingSpace || status || fontScale > 1.2

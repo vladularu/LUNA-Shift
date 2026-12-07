@@ -15,6 +15,8 @@ import {
 } from "./settings-choice-test-helpers";
 let mockSection = "WORK";
 let mockOrigin: string | undefined;
+let mockReviewMonth: string | undefined;
+let mockFocus: string | undefined;
 let mockProfile: UserProfile;
 let mockPalette = LIGHT_PALETTE;
 const mockUpdate = jest.fn<(input: SaveProfileInput) => Promise<UserProfile>>();
@@ -43,7 +45,12 @@ jest.mock("expo-router/react-navigation", () => ({
 }));
 jest.mock("expo-router", () => ({
   router: { back: jest.fn(), push: jest.fn(), replace: jest.fn() },
-  useLocalSearchParams: () => ({ section: mockSection, origin: mockOrigin }),
+  useLocalSearchParams: () => ({
+    section: mockSection,
+    origin: mockOrigin,
+    reviewMonth: mockReviewMonth,
+    focus: mockFocus,
+  }),
   useNavigation: () => mockNavigation,
   Stack: {
     Toolbar: Object.assign(
@@ -88,6 +95,8 @@ describe("work profile draft flow", () => {
     mockToolbarHidesSharedBackground = undefined;
     mockSection = "WORK";
     mockOrigin = undefined;
+    mockReviewMonth = undefined;
+    mockFocus = undefined;
     mockPalette = LIGHT_PALETTE;
     mockProfile = {
       displayName: "Alex",
@@ -165,6 +174,29 @@ describe("work profile draft flow", () => {
     expect(screen.queryByLabelText("Gültig ab")).toBeNull();
     await fireEvent.press(saveButton(screen));
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+  it("marks the missing payroll field and suggests the claim month only in the validity dialog", async () => {
+    mockSection = "MODEL";
+    mockReviewMonth = "2026-11";
+    mockFocus = "ASSIGNMENT";
+    const screen = await render(<SettingsEditorTestFlow />);
+    expect(screen.getByText("Angaben zur Zulage für November 2026")).toBeVisible();
+    const highlighted = within(screen.getByTestId("employment-model-open-ASSIGNMENT"));
+    expect(
+      highlighted.getByTestId("profile-native-options:Zuordnung zum Schichtmodell"),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("employment-model-open-COVERAGE")).toBeNull();
+    await select(screen, "Zuordnung zum Schichtmodell", "Dauerhaft");
+    expect(screen.queryByTestId("employment-model-open-ASSIGNMENT")).toBeNull();
+    await openSave(screen);
+    expect(mockUpdate).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("radio", { name: "Ab einem Datum" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Ab 01.11.2026 speichern" }));
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        validity: expect.objectContaining({ effectiveFrom: "2026-11-01" }),
+      }),
+    );
   });
   it("uses the native LUNA menus in Arbeitsmodell when opened from the check", async () => {
     mockSection = "MODEL";
