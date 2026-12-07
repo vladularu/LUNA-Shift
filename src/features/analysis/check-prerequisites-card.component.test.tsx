@@ -99,10 +99,7 @@ describe("compact check status", () => {
     ).toBeVisible();
     expect(within(details).getByText("Prüfung eingeschränkt")).toBeVisible();
     expect(within(details).getByText(work.description)).toBeVisible();
-    expect(within(details).queryByTestId("check-scope-details")).toBeNull();
-    await fireEvent.press(
-      within(details).getByRole("button", { name: "Prüfgrenzen", expanded: false }),
-    );
+    expect(within(details).queryByRole("button", { name: "Prüfgrenzen" })).toBeNull();
     expect(within(details).getByTestId("check-scope-details")).toBeVisible();
     await fireEvent.press(within(details).getByRole("button", { name: "Angaben ergänzen" }));
     expect(router.push).toHaveBeenCalledWith({
@@ -117,10 +114,6 @@ describe("compact check status", () => {
     await fireEvent.press(
       screen.getByRole("button", { name: "Prüfstatus: Prüfumfang eingeschränkt" }),
     );
-    expect(
-      screen.queryByText(/Besondere Voraussetzungen und Ausnahmen für Bereitschaften/),
-    ).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Prüfgrenzen", expanded: false }));
     expect(
       screen.getByText(/Besondere Voraussetzungen und Ausnahmen für Bereitschaften/),
     ).toBeVisible();
@@ -165,7 +158,6 @@ describe("compact check status", () => {
     expect(screen.getByText("Tarifgrundlagen unvollständig")).toBeVisible();
     expect(screen.getByText("Einzelheiten findest du in den Monatsprüfungen.")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Angaben ergänzen" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Prüfgrenzen", expanded: false }));
     expect(screen.getByTestId("check-scope-details")).toBeVisible();
   });
 

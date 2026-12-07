@@ -380,8 +380,7 @@ describe("visible check timelines", () => {
       expect(screen.queryByTestId("check-scope-details")).toBeNull();
       await fireEvent.press(button);
       expect(button.props.accessibilityState.expanded).toBe(true);
-      expect(screen.queryByText(/^Bereitschaftsdienst wird/)).toBeNull();
-      await fireEvent.press(screen.getByRole("button", { name: "Prüfgrenzen", expanded: false }));
+      expect(screen.queryByRole("button", { name: "Prüfgrenzen" })).toBeNull();
       expect(screen.getAllByText(/^Bereitschaftsdienst wird/)).toHaveLength(1);
       expect(screen.getAllByText(/^Bei Rufbereitschaft werden/)).toHaveLength(1);
       await fireEvent.press(screen.getByRole("button", { name: "Schließen" }));

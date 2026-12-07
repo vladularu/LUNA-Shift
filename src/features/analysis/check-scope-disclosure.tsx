@@ -7,7 +7,6 @@ import { TYPOGRAPHY } from "@/theme/typography";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
 import { isCheckScopeNotice } from "./check-visibility";
-import { CheckDetailDisclosure } from "./check-detail-disclosure";
 
 export function CheckScopeDisclosure({
   issues = [],
@@ -87,10 +86,7 @@ export function CheckScopeDisclosure({
           />
         </Pressable>
       ) : null}
-      {embedded ? (
-        <CheckDetailDisclosure title="Prüfgrenzen">{details}</CheckDetailDisclosure>
-      ) : null}
-      {expanded && !embedded ? details : null}
+      {embedded || expanded ? details : null}
     </View>
   );
 }
