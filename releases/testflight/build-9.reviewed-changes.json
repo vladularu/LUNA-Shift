@@ -9023,8 +9023,8 @@
     {
       "path": "src/features/analysis/analysis-list-card.tsx",
       "kind": "modified",
-      "sha256": "7c371ca4816016dfa6b2f0abb59c1f1340978450d9b270476ab71b92d1360b96",
-      "reason": "Paket 2: Preserve the previously accepted Preview-specific styling/assertions in this file. Replace navigation-only ellipsis-circle disclosure icons in card headers and value rows with chevrons. Preserve handlers, amounts, availability, widths and accessibility. Preview device acceptance pending."
+      "sha256": "cf000868c8954e91e94754a07812070a7ce23b8ce0360c4aab5d2b414ef3fe28",
+      "reason": "Paket 2: Preserve the previously accepted Preview-specific styling/assertions in this file. Replace navigation-only ellipsis-circle disclosure icons in card headers and value rows with chevrons. Preserve handlers, amounts, availability, widths and accessibility. Preview device acceptance pending. Übergibt den Hinweis an den vorhandenen Kartenfuß unter der Trennlinie."
     },
     {
       "path": "src/features/analysis/analysis-month-data.tsx",
@@ -9041,8 +9041,8 @@
     {
       "path": "src/features/analysis/analysis-net-pay-row.tsx",
       "kind": "modified",
-      "sha256": "de1d7a499b41826d2e4b6fcc16f318973fab848f65e8ff191ee3ed391c839b38",
-      "reason": "Paket 4 correction: mark the existing net result as the first row of its standalone card, removing the separator previously needed beneath gross. Preserve status, estimate and annual-payment labels and Preview styling."
+      "sha256": "b3fd913a37e59071af9af762d4222ae381841b24d335b108e1aeeb25138beb37",
+      "reason": "Paket 4 correction: mark the existing net result as the first row of its standalone card, removing the separator previously needed beneath gross. Preserve status, estimate and annual-payment labels and Preview styling. Blendet den doppelten Erklärungstext nur aus, wenn derselbe Netto-Ausfall im Kartenfuß verlinkt ist."
     },
     {
       "path": "src/features/analysis/analysis-overview-card.tsx",
@@ -9083,8 +9083,8 @@
     {
       "path": "src/features/analysis/analysis-screen.tsx",
       "kind": "modified",
-      "sha256": "d638bcfcf68a6ceaec506a4c0849c243a063e4ac72d37665dde32115bf14f43f",
-      "reason": "Package A: pass navigation focus as annual work activity rather than request validity. Preserve existing monthly presentation, analysis scene, compact net UI and Luftig. Device acceptance pending. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Dienstplan-Check local implementation: Use the common check title and forward the existing optional profile timezone into the secondary result renderer. Local validation only; new iPhone acceptance and OTA approval remain separate. Isolated master integration on 2026-11-09: retain existing master salary/export preparation, unrelated layout and custom sorting-card geometry. Local integration and tests authorized; no release or TestFlight-baseline acceptance is implied. Integrate the user-approved annual-payment status and incomplete special-duty recovery on current master. Preserve known gross, strict full net and annual-reference requirements, direct existing-screen correction, selected atomic transfers and unrelated master UI behavior. User-authorized analysis optimization 2026-11-11: start foreground annual work only for the selected pager page while its route is focused. Preserve valid cached reports on hidden pages, background warmup, every calculation, monthly behavior, layout and stored data. Four mounted-pager regressions reproduce three active years before the change. No native, package, schema or TestFlight software change; new Preview device acceptance pending. Annual/swipe package 2026-11-11: Provide period-correct existing headers and a lightweight preparation state on distant native pages so rapid swipes never traverse completely empty pages; preserve normal report layout and calculation gating. Preview-only delivery authorized; physical iPhone acceptance pending; TestFlight/Production unchanged. User-authorized local page-transition optimization 2026-11-17: preserve the selected report preparation and native ScrollView across first measurement, month/year changes and window recentering. Retain bounded neighbour preparation and reject obsolete layout events. No calculation, stored-data, native-runtime or visual-design change. Physical iPhone performance acceptance and any new publication remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Render one stationary analysis header above the pager. Preserve the actually displayed monthly period and existing annual active-month count using display metadata from the active page only; hide inner page headers in ready, loading and rule-error states. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Contain monthly and annual calculation failures within the selected overview period."
+      "sha256": "bd53bdd7ca2a22271ec171337d42e1b54626270a178aa2edc90703dab2dc7271",
+      "reason": "Package A: pass navigation focus as annual work activity rather than request validity. Preserve existing monthly presentation, analysis scene, compact net UI and Luftig. Device acceptance pending. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Dienstplan-Check local implementation: Use the common check title and forward the existing optional profile timezone into the secondary result renderer. Local validation only; new iPhone acceptance and OTA approval remain separate. Isolated master integration on 2026-11-09: retain existing master salary/export preparation, unrelated layout and custom sorting-card geometry. Local integration and tests authorized; no release or TestFlight-baseline acceptance is implied. Integrate the user-approved annual-payment status and incomplete special-duty recovery on current master. Preserve known gross, strict full net and annual-reference requirements, direct existing-screen correction, selected atomic transfers and unrelated master UI behavior. User-authorized analysis optimization 2026-11-11: start foreground annual work only for the selected pager page while its route is focused. Preserve valid cached reports on hidden pages, background warmup, every calculation, monthly behavior, layout and stored data. Four mounted-pager regressions reproduce three active years before the change. No native, package, schema or TestFlight software change; new Preview device acceptance pending. Annual/swipe package 2026-11-11: Provide period-correct existing headers and a lightweight preparation state on distant native pages so rapid swipes never traverse completely empty pages; preserve normal report layout and calculation gating. Preview-only delivery authorized; physical iPhone acceptance pending; TestFlight/Production unchanged. User-authorized local page-transition optimization 2026-11-17: preserve the selected report preparation and native ScrollView across first measurement, month/year changes and window recentering. Retain bounded neighbour preparation and reject obsolete layout events. No calculation, stored-data, native-runtime or visual-design change. Physical iPhone performance acceptance and any new publication remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Render one stationary analysis header above the pager. Preserve the actually displayed monthly period and existing annual active-month count using display metadata from the active page only; hide inner page headers in ready, loading and rule-error states. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Contain monthly and annual calculation failures within the selected overview period. Reicht die vorhandene Netto-Prognose an die Kartenübersicht für die Zuordnung des Fehlergrunds weiter."
     },
     {
       "path": "src/features/analysis/analysis-view-controls.tsx",
@@ -9371,8 +9371,8 @@
     {
       "path": "src/features/analysis/dashboard-cards.tsx",
       "kind": "modified",
-      "sha256": "fbb62ceb153df3195c47f21a75291dfd66fca8283f2efaa6bf05ec97edbca7a8",
-      "reason": "Keep the overview neutral and use the approved Dienstfolgen & Erholung title. Display planning findings as Hinweis/Hinweise with a muted Info icon, preserving underlying counts, zero/loading states, legal warning labels/icons and navigation. iPhone visual acceptance of the Info-icon correction pending. Dienstplan-Check local implementation: Use Dienstplan-Check and Gesetz & Tarif labels while preserving the neutral overview, original counts, icons, layout and navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. Weekend implementation: Keep compact neutral month statistics visible independently of the recommendations switch. Compact-list implementation: Remove permanent monthly weekend statistics from the analysis card while retaining category counts and limited-check status. User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Display the specific missing annual-payment reason; confirmed amounts, including zero, keep priority. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check."
+      "sha256": "0d11febbeeb3e93f1c1da5654492cfe442f4f20126b45d7892e8947eb53e60da",
+      "reason": "Keep the overview neutral and use the approved Dienstfolgen & Erholung title. Display planning findings as Hinweis/Hinweise with a muted Info icon, preserving underlying counts, zero/loading states, legal warning labels/icons and navigation. iPhone visual acceptance of the Info-icon correction pending. Dienstplan-Check local implementation: Use Dienstplan-Check and Gesetz & Tarif labels while preserving the neutral overview, original counts, icons, layout and navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. Weekend implementation: Keep compact neutral month statistics visible independently of the recommendations switch. Compact-list implementation: Remove permanent monthly weekend statistics from the analysis card while retaining category counts and limited-check status. User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Display the specific missing annual-payment reason; confirmed amounts, including zero, keep priority. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Zeigt den Hinweis im bestehenden Kartenfuß der Gehalt- und Netto-Karten."
     },
     {
       "path": "src/features/analysis/expandable-highlight-card.tsx",
@@ -9395,8 +9395,8 @@
     {
       "path": "src/features/analysis/month-overview.tsx",
       "kind": "modified",
-      "sha256": "2a737185014eedc70fc6360f887f650b8a0eca3cf079d587237999e9fc285e4d",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Setzt die gewählte Variante Nach Prüfbereich in der Monatsauswertung ein und verbindet die Zeilen mit dem jeweiligen Prüfbereich. U/K-Preview: Übernimmt U/K-Ausfalltage in die Übersicht der erarbeiteten Zuschläge. Die Arbeitszeitkarte der Monatsübersicht verwendet den gemeinsamen unteren Kartenabstand ohne Infotext. Antippen öffnet keine Seite."
+      "sha256": "0a7572ef991fbe1ff4d1b10221ab622903e95b4383831a9e24e3967c2329ee7c",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Setzt die gewählte Variante Nach Prüfbereich in der Monatsauswertung ein und verbindet die Zeilen mit dem jeweiligen Prüfbereich. U/K-Preview: Übernimmt U/K-Ausfalltage in die Übersicht der erarbeiteten Zuschläge. Die Arbeitszeitkarte der Monatsübersicht verwendet den gemeinsamen unteren Kartenabstand ohne Infotext. Antippen öffnet keine Seite. Verknüpft den Auszahlungshinweis und den passenden Netto-Ausfall mit dem betroffenen Anspruchsmonat."
     },
     {
       "path": "src/features/analysis/monthly-analysis.ts",
@@ -10367,8 +10367,8 @@
     {
       "path": "src/features/settings/employment-model-fields.tsx",
       "kind": "modified",
-      "sha256": "4183700a3b28e3a40b1f71f236032efba6eb3d4f25c1f97d4fe0de72c68627ec",
-      "reason": "Requested correction for the two Work and Salary selection pages. Use short navigation titles and display the complete questions above the options. Include the regular night or rotating shift selection using a short header and the full question above the existing answers. Teilt die vier Fragen zum Arbeitsmodell mit dem Onboarding und bietet die Vollständigkeit der Arbeitszeiten im Arbeitsprofil an."
+      "sha256": "7036b04abafe13198dc0ef3b126af1845725afb8886bf68fb84d507609c3ee39",
+      "reason": "Requested correction for the two Work and Salary selection pages. Use short navigation titles and display the complete questions above the options. Include the regular night or rotating shift selection using a short header and the full question above the existing answers. Teilt die vier Fragen zum Arbeitsmodell mit dem Onboarding und bietet die Vollständigkeit der Arbeitszeiten im Arbeitsprofil an. Markiert im Arbeitsmodell die offene Angabe und entfernt die Markierung nach einer konkreten Wahl."
     },
     {
       "path": "src/features/settings/profile-date-field.tsx",
@@ -10391,8 +10391,8 @@
     {
       "path": "src/features/settings/settings-editor-screen.tsx",
       "kind": "modified",
-      "sha256": "418a38c9220762bc094cdd022356016094309bc0ff12795fd4188da3f5b2c93c",
-      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Arbeitsmodell nutzt die nativen LUNA-Auswahlen auch beim Einstieg aus dem Dienstplan-Check."
+      "sha256": "28036499aab2082f8455084d21b1d2b8eeeac925cbc31210d77ec193d645db7d",
+      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Arbeitsmodell nutzt die nativen LUNA-Auswahlen auch beim Einstieg aus dem Dienstplan-Check. Öffnet das Arbeitsmodell im Kontext des betroffenen Anspruchsmonats."
     },
     {
       "path": "src/features/settings/settings-form-values.ts",
@@ -10673,8 +10673,8 @@
     {
       "path": "src/navigation/routes.ts",
       "kind": "modified",
-      "sha256": "cdf8f6f174053255ee3e8db351aa86047a294841b43e5f07e6612e5ef2b2d303",
-      "reason": "User-authorized cleanup on 2026-11-10: remove only the seven unused overtime-allocation, TVL shift-work, SuE, Annex-A month/premium facts, paid-absence and annual-payment route builders whose destination files no longer exist. Preserve every active editor, calendar, analysis, salary, tariff and sharing route. Existing active month validation and focused navigation tests remain enforced; Preview acceptance remains pending. User-authorized cleanup 2026-11-11: remove only the listed proven-unused exports after current master and the preserved iOS Preview both show no identifier, import, literal, native or route consumer. Keep active neighboring behavior, stored data, packages, native configuration, accepted TestFlight baseline and visible UI unchanged. No TestFlight publication is authorized. Removed: salaryPaymentSettingsRoute. Optionaler Prüfbereich für den bestehenden Monatsdetail-Link. Alte Aufrufe und die Gesamtansicht behalten ihre Parameter."
+      "sha256": "ae510f237b8ea7cb3adf6074663bb96f0cce688671b4a51896359c3e7cd77810",
+      "reason": "User-authorized cleanup on 2026-11-10: remove only the seven unused overtime-allocation, TVL shift-work, SuE, Annex-A month/premium facts, paid-absence and annual-payment route builders whose destination files no longer exist. Preserve every active editor, calendar, analysis, salary, tariff and sharing route. Existing active month validation and focused navigation tests remain enforced; Preview acceptance remains pending. User-authorized cleanup 2026-11-11: remove only the listed proven-unused exports after current master and the preserved iOS Preview both show no identifier, import, literal, native or route consumer. Keep active neighboring behavior, stored data, packages, native configuration, accepted TestFlight baseline and visible UI unchanged. No TestFlight publication is authorized. Removed: salaryPaymentSettingsRoute. Optionaler Prüfbereich für den bestehenden Monatsdetail-Link. Alte Aufrufe und die Gesamtansicht behalten ihre Parameter. Ergänzt typisierte Routenparameter für das Arbeitsmodell und die gezielte Fokussierung der Angabe."
     },
     {
       "path": "src/navigation/use-data-month.ts",
@@ -10769,8 +10769,8 @@
     {
       "path": "src/ui/design-system.tsx",
       "kind": "modified",
-      "sha256": "b5f62542f9bf65551c3486a8d98061149ebc78f0fbfda3f90dca8d8f964e259c",
-      "reason": "Preview-only preservation of src/ui/design-system.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Requested More-card typography refinement: add an optional titleColor prop to RowButton so only the explicitly selected More rows use primary text. Preserve default title styling for other callers, caption styling, destructive color precedence, layout and interaction behavior. Hide the generic dark card outline while keeping the card geometry and explicit semantic border overrides."
+      "sha256": "05eb8e54ecb4e8aef67de741891a89a10aa0b65f208beaefaa92f9316103d6a5",
+      "reason": "Preview-only preservation of src/ui/design-system.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Requested More-card typography refinement: add an optional titleColor prop to RowButton so only the explicitly selected More rows use primary text. Preserve default title styling for other callers, caption styling, destructive color precedence, layout and interaction behavior. Hide the generic dark card outline while keeping the card geometry and explicit semantic border overrides. Nutzt bei einem Kartenhinweis den vorhandenen Bereich unter der Trennlinie und dessen Abstände."
     },
     {
       "path": "src/ui/dropdown-field.tsx",
@@ -11039,8 +11039,8 @@
     {
       "path": "src/features/settings/profile-validity.tsx",
       "kind": "modified",
-      "sha256": "488720ad26431413ca5579be9a10b6777ddda5aae169a216fd832400323572c6",
-      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Zeigt den kompakten Zeitraumdialog mit Kalender-Auswahlzeilen, einheitlichen Flächen und blauer Speicheraktion. Auf dem iPhone in Hell und Dunkel in Preview Build 64 bestätigt (OTA 01a2496c-f12b-7ca5-a62b-4d6c9283c333)."
+      "sha256": "31a073fbe878c606d38ad99ec512441e9ba2737bae5c011ddf18084cdb894757",
+      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Zeigt den kompakten Zeitraumdialog mit Kalender-Auswahlzeilen, einheitlichen Flächen und blauer Speicheraktion. Auf dem iPhone in Hell und Dunkel in Preview Build 64 bestätigt (OTA 01a2496c-f12b-7ca5-a62b-4d6c9283c333). Schlägt im vorhandenen Gültigkeitsdialog den Anspruchsmonat vor, der erst nach Bestätigung gilt."
     },
     {
       "path": "src/features/settings/settings-choice-test-helpers.tsx",
@@ -11215,6 +11215,18 @@
       "kind": "added",
       "sha256": "01f2a2f5e557ed54c6320ac3b578197ba4ba676ae297cb2b19495f05b014145b",
       "reason": "U/K-Preview: Wählt den kompatiblen Rechenweg für Abwesenheiten und abweichende Arbeitgeber-Tarifregion anhand des datierten Profils. Preview Build 57: Routes affected months and payout years through the calendar calculation on Build 57."
+    },
+    {
+      "path": "src/features/analysis/analysis-card-warning.tsx",
+      "kind": "added",
+      "sha256": "33843ce0bd4c70c24bc02beead8857234ce0913c1a2fa7c5115c7e884d3c72c6",
+      "reason": "Zeigt den auf dem iPhone bestätigten kompakten und antippbaren Warnhinweis im Kartenfuß."
+    },
+    {
+      "path": "src/features/analysis/salary-input-warning.tsx",
+      "kind": "added",
+      "sha256": "00e31673d2462a81c678fb73e133875ab5c1960d5f965a49e2f829b6718aedfd",
+      "reason": "Ordnet offene Zulagen dem konkreten Arbeitsmodell-Feld oder der passenden Zulagenprüfung zu."
     },
     {
       "path": "src/features/salary/earned-service-pay.ts",

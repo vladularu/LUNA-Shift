@@ -1,7 +1,6 @@
 import { ReportExportButton } from "@/features/report-export/report-export-button";
 import { MonthPreparationBoundary, PreparationFailureView } from "./analysis-preparation-failure";
 import type { AnnualSalaryPayment } from "@/domain/annual-salary-payment";
-import { AnalysisNetPayRow } from "./analysis-net-pay-row";
 import { useAnalysisCommit, useAnalysisPerformance } from "./use-analysis-performance";
 import { router, useIsFocused } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
@@ -401,23 +400,18 @@ function AnalysisPage({
                     ? null
                     : (paymentLoadError ?? salaryPayments.error ?? salary.error)
                 }
-                netPay={
-                  <AnalysisNetPayRow
-                    month={month}
-                    model={{
-                      blocked: testMonths.includes(month),
-                      status:
-                        paymentLoadError || salary.error
-                          ? "error"
-                          : !payment.ready
-                            ? "loading"
-                            : salaryPayments.status,
-                      error: paymentLoadError ?? salaryPayments.error ?? salary.error,
-                      forecast: salary.result?.forecast ?? null,
-                      pending: !payment.ready || salary.pending,
-                    }}
-                  />
-                }
+                netPayModel={{
+                  blocked: testMonths.includes(month),
+                  status:
+                    paymentLoadError || salary.error
+                      ? "error"
+                      : !payment.ready
+                        ? "loading"
+                        : salaryPayments.status,
+                  error: paymentLoadError ?? salaryPayments.error ?? salary.error,
+                  forecast: salary.result?.forecast ?? null,
+                  pending: !payment.ready || salary.pending,
+                }}
                 compliance={compliance}
                 checkError={monthlyCompliance.error}
                 showPlanning={checkPreferences.enabled !== false}

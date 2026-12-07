@@ -227,6 +227,16 @@ export function settingsEditorRoute(
   });
 }
 
+export const EMPLOYMENT_MODEL_REVIEW_FIELDS = ["COVERAGE", "ASSIGNMENT"] as const;
+export type EmploymentModelReviewField = (typeof EMPLOYMENT_MODEL_REVIEW_FIELDS)[number];
+
+export function employmentModelReviewRoute(month: string, field: EmploymentModelReviewField) {
+  return Object.freeze({
+    pathname: "/settings-editor" as const,
+    params: Object.freeze({ section: "MODEL" as const, reviewMonth: month, focus: field }),
+  });
+}
+
 export function profileSelectionRoute(requestId: string) {
   return Object.freeze({
     pathname: "/profile-selection" as const,

@@ -11,6 +11,7 @@ import {
   type SalaryPaymentDelays,
 } from "@/domain/salary-payment";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
+import { employmentModelReviewRoute } from "@/navigation/routes";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { newStandbyAgreement } from "@/domain/standby-agreement";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS } from "@/engine/simple-pay";
@@ -19,7 +20,17 @@ import { salaryPaymentInput } from "@/features/salary/salary-payment-input";
 import { calculateMonthlyAnalysis } from "./monthly-analysis";
 import { MonthOverview } from "./month-overview";
 import { formatEuro } from "./salary-summary-card";
-jest.mock("./analysis-net-pay-row", () => ({ AnalysisNetPayRow: () => null }));
+jest.mock("@/features/salary/use-net-pay-profile", () => ({ useNetPayProfile: jest.fn() }));
+jest.mock("@/features/salary/use-automatic-net-pay", () => ({ useAutomaticNetPay: jest.fn() }));
+jest.mock("./analysis-net-pay-row", () => {
+  const netPay =
+    jest.requireActual<typeof import("./analysis-net-pay-row")>("./analysis-net-pay-row");
+  return {
+    ...netPay,
+    AnalysisNetPayRow: (props: Parameters<typeof netPay.AnalysisNetPayRow>[0]) =>
+      props.model ? <netPay.AnalysisNetPayRow {...props} /> : null,
+  };
+});
 jest.mock("expo-router", () => ({ router: { push: () => {} } }));
 
 jest.mock("./dashboard-cards", () => ({
@@ -84,6 +95,78 @@ function view(lag: 0 | 1 | 2, entries = context.entries) {
 }
 
 describe("separate earned and payout salary cards", () => {
+  it("links both blocked payout cards to the exact open work-model setting in the claim month", async () => {
+    const push = jest.spyOn(router, "push").mockImplementation(() => {});
+    const entries = [
+      forecastShift({ id: "sep-night1", date: "2026-09-02" }),
+      forecastShift({
+        id: "sep-early",
+        date: "2026-09-04",
+        type: "EARLY",
+        startTime: "07:00",
+        endTime: "15:00",
+      }),
+      forecastShift({
+        id: "sep-late",
+        date: "2026-09-06",
+        type: "LATE",
+        startTime: "13:00",
+        endTime: "21:00",
+      }),
+      forecastShift({ id: "sep-night2", date: "2026-09-23" }),
+      forecastShift({ id: "sep-night3", date: "2026-09-24" }),
+      ...context.entries.filter((entry) => entry.date.startsWith(month)),
+    ];
+    const workPatternSettings = {
+      workplaceCoverage: "AROUND_THE_CLOCK" as const,
+      assignment: "UNKNOWN" as const,
+      updatedAt: null,
+    };
+    const projection = salaryPaymentInput(
+      month,
+      forecastProfile,
+      { ...context, entries, workPatternSettings },
+      preferences(1),
+      "PAYOUT",
+    );
+    const reason = projection.issues[0]?.message;
+    expect(reason).toContain("Für die Zulage aus 2026-09");
+    const screenshot = await render(
+      <MonthOverview
+        month={month}
+        data={data}
+        profile={forecastProfile}
+        compliance={null}
+        checkError={null}
+        showPlanning={false}
+        projection={projection}
+        netPayModel={{
+          status: "ready",
+          blocked: false,
+          error: null,
+          forecast: {
+            sourceMonth: month,
+            result: { status: "unavailable", stage: "sfn", reason: reason! },
+          },
+        }}
+      />,
+    );
+    const notices = screenshot.getAllByRole("button", {
+      name: "Schichtzuordnung offen · September 2026",
+    });
+    expect(notices).toHaveLength(2);
+    expect(screenshot.queryByText(reason!)).toBeNull();
+    for (const cardName of ["Gehalt", "Netto"]) {
+      const card = within(screenshot.getByTestId("analysis-card-body-" + cardName).parent!);
+      const footer = within(card.getByTestId("card-info-zone"));
+      expect(footer.getAllByRole("button")).toHaveLength(1);
+      expect(footer.queryByTestId("analysis-card-caption")).toBeNull();
+      await fireEvent.press(footer.getByTestId("salary-input-warning"));
+      expect(push).toHaveBeenLastCalledWith(employmentModelReviewRoute("2026-09", "ASSIGNMENT"));
+    }
+    push.mockRestore();
+  });
+
   it.each([0, 1, 2] as const)(
     "keeps readiness cash visible in the earned month at lag %i",
     async (lag) => {

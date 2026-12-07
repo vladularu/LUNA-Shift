@@ -75,7 +75,15 @@ import {
   type IndustryFormValue,
   type SalaryMode,
 } from "@/features/settings/settings-form-values";
-import { parseEnumRouteParam, type RouteParam } from "@/navigation/route-params";
+import {
+  parseEnumRouteParam,
+  parseMonthRouteParam,
+  type RouteParam,
+} from "@/navigation/route-params";
+import {
+  EMPLOYMENT_MODEL_REVIEW_FIELDS,
+  type EmploymentModelReviewField,
+} from "@/navigation/routes";
 import { usePalette } from "@/theme/palette";
 import { SALARY_BASIS_OPTIONS } from "@/features/settings/salary-basis-options";
 import { Field, PrimaryButton, SecondaryButton } from "@/ui/form-controls";
@@ -103,11 +111,17 @@ import { TYPOGRAPHY, TEXT_MAX_SCALE } from "@/theme/typography";
 import type { PropsWithChildren } from "react";
 
 type SettingsSection = "WORK" | "TARIFF" | "PERSONAL" | "EMPLOYER" | "EMPLOYMENT" | "MODEL";
+type ModelReview = { readonly month: string; readonly focus: EmploymentModelReviewField };
 
 export function SettingsEditorScreen({
   sectionOverride,
 }: { readonly sectionOverride?: SettingsSection } = {}) {
-  const params = useLocalSearchParams<{ section?: RouteParam; origin?: RouteParam }>();
+  const params = useLocalSearchParams<{
+    section?: RouteParam;
+    origin?: RouteParam;
+    reviewMonth?: RouteParam;
+    focus?: RouteParam;
+  }>();
   const parsedSection = sectionOverride
     ? { status: "valid" as const, value: sectionOverride }
     : parseEnumRouteParam(params.section, [
@@ -120,6 +134,12 @@ export function SettingsEditorScreen({
       ] as const);
   const section: SettingsSection = parsedSection.status === "valid" ? parsedSection.value : "WORK";
   const origin = parseEnumRouteParam(params.origin, ["settings"] as const);
+  const reviewMonth = parseMonthRouteParam(params.reviewMonth);
+  const focus = parseEnumRouteParam(params.focus, EMPLOYMENT_MODEL_REVIEW_FIELDS);
+  const review =
+    section === "MODEL" && reviewMonth.status === "valid" && focus.status === "valid"
+      ? { month: reviewMonth.value, focus: focus.value }
+      : undefined;
   const { ready, error: dataError, reload } = usePflegeShiftStatus();
   const { profile } = usePflegeShiftProfile();
 
@@ -140,10 +160,11 @@ export function SettingsEditorScreen({
 
   return (
     <SettingsEditorSession
-      key={`${section}-${profile.createdAt}`}
+      key={`${section}-${profile.createdAt}-${review?.month ?? ""}-${review?.focus ?? ""}`}
       profile={profile}
       section={section}
       fromMore={origin.status === "valid"}
+      review={review}
     />
   );
 }
@@ -152,12 +173,14 @@ function SettingsEditorSession({
   profile,
   section,
   fromMore,
+  review,
 }: {
   readonly profile: UserProfile;
   readonly section: SettingsSection;
   readonly fromMore: boolean;
+  readonly review?: ModelReview;
 }) {
-  const flow = useEmploymentSaveFlow(profile);
+  const flow = useEmploymentSaveFlow(profile, review ? review.month + "-01" : undefined);
   return (
     <>
       <SettingsEditorForm
@@ -165,6 +188,7 @@ function SettingsEditorSession({
         profile={flow.base}
         section={section}
         fromMore={fromMore}
+        review={review}
         flow={flow}
       />
       <EmploymentSaveDialog flow={flow} />
@@ -176,12 +200,14 @@ function SettingsEditorForm({
   profile,
   section,
   fromMore,
+  review,
   flow,
 }: {
   readonly profile: UserProfile;
   readonly section: SettingsSection;
   readonly fromMore: boolean;
   readonly flow: EmploymentSaveFlow;
+  readonly review?: ModelReview;
 }) {
   const palette = usePalette();
   const { width, fontScale } = useWindowDimensions();
@@ -1031,7 +1057,9 @@ function SettingsEditorForm({
             )}
           </>
         ) : null}
-        {editModel ? <EmploymentModelFields value={model} onChange={setModel} /> : null}
+        {editModel ? (
+          <EmploymentModelFields value={model} onChange={setModel} review={review} />
+        ) : null}
         {fromMore && !usesToolbarSave ? (
           <PrimaryButton busy={saving} disabled={saving || !dirty} onPress={() => void submit()}>
             Speichern
