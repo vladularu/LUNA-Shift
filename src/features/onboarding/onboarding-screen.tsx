@@ -46,10 +46,11 @@ import { OnboardingHeader } from "./onboarding-header";
 import { MOTION } from "@/theme/motion";
 import { OnboardingCheck } from "./onboarding-check";
 import { OnboardingReveal, useOnboardingReducedMotion } from "./onboarding-motion";
-import { emptyWorkplaceData } from "@/domain/workplace-rules";
-import { useWorkplaceData } from "@/features/workplace/store";
-import type { OnboardingRulePage } from "@/features/workplace/rule-flow";
-import { OnboardingWorkplace, type WorkplaceUpdate } from "./onboarding-workplace";
+import {
+  employmentModelInput,
+  employmentModelQuestions,
+  type EmploymentModelDraft,
+} from "@/features/settings/employment-model-fields";
 import {
   EMPTY_TARIFF_SELECTION,
   onboardingTariffErrors,
@@ -59,7 +60,7 @@ import {
 } from "./onboarding-tariff-values";
 
 type SalaryMode = "MANUAL" | "TARIFF" | "LATER";
-const STEP_ORDER = [4, 3, "workplace", 5] as const;
+const STEP_ORDER = [4, 3, "model", 5] as const;
 type Step = (typeof STEP_ORDER)[number] | "plan" | "welcome" | "start";
 type Errors = Partial<
   Record<
@@ -74,7 +75,8 @@ type Errors = Partial<
     | "tariff"
     | "tariffRegion"
     | "year"
-    | "fulltime",
+    | "fulltime"
+    | "model",
     string
   >
 >;
@@ -102,12 +104,15 @@ export function OnboardingScreen({
   const insets = useSafeAreaInsets();
   const { profile, updateProfile } = usePflegeShiftProfile();
   const testMode = preview || profile != null;
-  const workplace = useWorkplaceData();
-  const workplaceError = testMode ? "" : workplace.error;
-  const workplaceData = testMode ? emptyWorkplaceData : workplaceError ? null : workplace.data;
-  const [workplaceUpdate, setWorkplaceUpdate] = useState<WorkplaceUpdate | null>(null);
-  const workplaceComplete =
-    !!workplaceUpdate || !!(workplaceData?.handled && workplaceData.history.length);
+  const [model, setModel] = useState<Partial<EmploymentModelDraft>>({});
+  const modelQuestions = employmentModelQuestions(model, (changes) => {
+    setModel((previous) => ({ ...previous, ...changes }));
+    clearError("model");
+  });
+  const modelComplete = modelQuestions.every((question) => question.value !== null);
+  const modelUnknownCount = modelQuestions.filter(
+    (question) => question.value === "UNKNOWN",
+  ).length;
   const firstStep = setupPlan ? "welcome" : STEP_ORDER[0];
   const [step, setStep] = useState<Step>(firstStep);
   const [leavingSummary, setLeavingSummary] = useState(false);
@@ -134,7 +139,6 @@ export function OnboardingScreen({
     return () => fade.stop();
   }, [leavingSummary, reduced, summaryOpacity]);
   const [workReady, setWorkReady] = useState(false);
-  const [workplaceDeferred, setWorkplaceDeferred] = useState(false);
   const [salaryMode, setSalaryMode] = useState<SalaryMode | null>(null);
   const [salaryView, setSalaryView] = useState<OnboardingSalaryView>("choice");
   const [gross, setGross] = useState("");
@@ -166,13 +170,14 @@ export function OnboardingScreen({
       percentageBasis,
       federalState,
       holidayRegion,
+      model,
     };
   }
   const editSnapshot = useRef<ReturnType<typeof draft> | null>(null);
   const atStart = step === firstStep && returnPage === null;
   const displayStep = STEP_ORDER.findIndex((item) => item === step) + 1;
   const salaryReady = salaryMode === "MANUAL" || salaryMode === "TARIFF";
-  const completed = Number(workReady) + Number(salaryReady) + Number(workplaceComplete);
+  const completed = Number(workReady) + Number(salaryReady) + Number(modelComplete);
   const progress = setupPlan ? completed : displayStep;
   const progressMax = setupPlan ? 3 : STEP_ORDER.length;
   function moveTo(next: Step) {
@@ -206,7 +211,7 @@ export function OnboardingScreen({
     if (savingRef.current) return;
     setSalaryMode("LATER");
     setSalaryView("choice");
-    const next = returnPage ?? "workplace";
+    const next = returnPage ?? "model";
     setReturnPage(null);
     editSnapshot.current = null;
     moveTo(next);
@@ -234,6 +239,7 @@ export function OnboardingScreen({
         setPercentageBasis(previous.percentageBasis);
         setFederalState(previous.federalState);
         setHolidayRegion(previous.holidayRegion);
+        setModel(previous.model);
       }
       editSnapshot.current = null;
       setReturnPage(null);
@@ -270,6 +276,8 @@ export function OnboardingScreen({
       if (federalState && holidayRegion === "UNKNOWN")
         nextErrors.region = "Bitte die Feiertagsregion am Arbeitsort auswählen.";
     }
+    if (step === "model" && !modelComplete)
+      nextErrors.model = "Bitte wähle für jede Frage eine Antwort.";
     setErrors(nextErrors);
     const firstError = Object.values(nextErrors).find(Boolean);
     if (firstError) {
@@ -292,8 +300,8 @@ export function OnboardingScreen({
     ? ({ target: 4, label: "Arbeitszeit einrichten" } as const)
     : salaryMode === null
       ? ({ target: 3, label: "Weiter zum Gehalt" } as const)
-      : !workplaceComplete && !workplaceDeferred
-        ? ({ target: "workplace", label: "Weiter zu den Sonderregelungen" } as const)
+      : !modelComplete
+        ? ({ target: "model", label: "Weiter zum Arbeitsmodell" } as const)
         : ({ target: 5, label: "Zur Zusammenfassung" } as const);
   function continuePlan() {
     if (nextSection.target !== 5) {
@@ -310,12 +318,6 @@ export function OnboardingScreen({
     }
     moveTo(5);
   }
-  function leaveWorkplace(deferred = false) {
-    if (deferred && !workplaceComplete) setWorkplaceDeferred(true);
-    editSnapshot.current = null;
-    setReturnPage(null);
-    moveTo(returnPage ?? 5);
-  }
   async function finish() {
     if (savingRef.current) return;
     if (testMode) {
@@ -323,7 +325,7 @@ export function OnboardingScreen({
       router.back();
       return;
     }
-    if (!salaryMode || !federalState || holidayRegion === "UNKNOWN") return;
+    if (!salaryMode || !federalState || holidayRegion === "UNKNOWN" || !modelComplete) return;
     if (salaryMode === "TARIFF") {
       const tariffErrors = onboardingTariffErrors(tariffSelection, parseWeeklyHours(weeklyHours));
       if (Object.values(tariffErrors).some(Boolean)) {
@@ -339,11 +341,8 @@ export function OnboardingScreen({
     setSaving(true);
     setSaveError(undefined);
     try {
-      if (workplaceUpdate) {
-        await workplace.save(workplaceUpdate);
-        setWorkplaceUpdate(null);
-      }
       await updateProfile({
+        ...employmentModelInput(null, model),
         industry: "HEALTHCARE",
         federalState,
         holidayRegion,
@@ -391,20 +390,18 @@ export function OnboardingScreen({
     4: "Wie viel arbeitest du?",
     plan: "Dein Einrichtungsplan",
     welcome: "Willkommen bei LUNA Shift",
-    workplace: "Sonderregelungen in deinem Betrieb",
+    model: "Arbeitsmodell",
     5: "Passt alles?",
   };
   const copies: Record<Exclude<Step, "start">, string> = {
     3: salaryView === "choice" ? "Für deine Gehaltsprognose." : "",
     4: "",
     plan:
-      workReady || salaryMode !== null || workplaceComplete || workplaceDeferred
+      workReady || salaryMode !== null || modelComplete
         ? "Du kannst jeden Bereich noch einmal öffnen."
         : "Wähle, womit du anfangen möchtest.",
     welcome: "Dein Dienstplan. Deine Arbeitszeit. Dein Überblick.",
-    workplace: workplaceComplete
-      ? "Deine Angaben sind für den Dienstplan-Check erfasst."
-      : "Wenn bei euch besondere Regeln für Dienste oder Ruhezeiten gelten, kannst du sie hier angeben. Du kannst die Fragen auch später im Dienstplan-Check beantworten.",
+    model: "Für Sollzeit, Zulagen und Dienstplan-Check.",
     5: "Du kannst deine Angaben jederzeit ändern.",
   };
   const grossCents = parseManualMonthlyGrossCents(normalizeOnboardingGross(gross));
@@ -414,31 +411,28 @@ export function OnboardingScreen({
       : salaryMode === "MANUAL"
         ? `${((grossCents ?? 0) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € brutto / Monat`
         : `${SALARY_BASIS_OPTIONS.find((option) => option.value === tariffSelection.mode)?.label ?? "Tarif"} · ${isTrainingTariff(tariffSelection.mode) ? `${tariffSelection.trainingYear}. Ausbildungsjahr` : `${tariffSelection.group} · Stufe ${tariffSelection.level}`}`;
-  const workplaceStatus = workplaceComplete
-    ? "Angaben erfasst"
-    : workplaceDeferred
-      ? "Später im Dienstplan-Check"
-      : "Optional · für den Dienstplan-Check";
-  const workplaceLoading = step === "workplace" && !workplaceData && !workplaceError;
+  const modelStatus = !modelComplete
+    ? "Für Dienstplan-Check und Auswertung"
+    : modelUnknownCount > 0
+      ? modelUnknownCount === 1
+        ? "1 Angabe offen"
+        : `${modelUnknownCount} Angaben offen`
+      : "Angaben erfasst";
   const stepActionLabel =
-    step === "workplace" && workplaceError
-      ? "Erneut laden"
-      : workplaceLoading
-        ? "Fragen starten"
-        : step === 5
-          ? setupPlan
-            ? "Weiter zur Startauswahl"
-            : "Zum Kalender"
-          : step === 3 && salaryView === "choice"
-            ? "Später einrichten"
-            : step === "plan"
-              ? nextSection.label
-              : step === "welcome"
-                ? "Los geht’s"
-                : returnPage !== null
-                  ? "Übernehmen"
-                  : "Weiter";
-  const page = (workplacePage?: OnboardingRulePage) => (
+    step === 5
+      ? setupPlan
+        ? "Weiter zur Startauswahl"
+        : "Zum Kalender"
+      : step === 3 && salaryView === "choice"
+        ? "Später einrichten"
+        : step === "plan"
+          ? nextSection.label
+          : step === "welcome"
+            ? "Los geht’s"
+            : returnPage !== null
+              ? "Übernehmen"
+              : "Weiter";
+  return (
     <View
       style={[
         s.safe,
@@ -454,8 +448,8 @@ export function OnboardingScreen({
         <SoftScrollScope>
           <SoftScrollAnchor>
             <OnboardingHeader
-              onBack={workplacePage?.back ?? back}
-              busy={saving || workplacePage?.busy || leavingSummary}
+              onBack={back}
+              busy={saving || leavingSummary}
               atStart={atStart}
               onClose={testMode ? () => void finish() : undefined}
             >
@@ -501,7 +495,6 @@ export function OnboardingScreen({
             importantForAccessibility={leavingSummary ? "no-hide-descendants" : "auto"}
           >
             <SoftScrollView
-              key={workplacePage?.pageKey}
               testID="onboarding-scroll-content"
               style={s.scrollViewport}
               scrollEnabled={!adjustingPercentage}
@@ -513,12 +506,7 @@ export function OnboardingScreen({
               contentContainerStyle={[s.scroll, step === "welcome" && { justifyContent: "center" }]}
             >
               <View pointerEvents={saving ? "none" : "auto"}>
-                <OnboardingReveal
-                  reduced={reduced}
-                  key={workplacePage?.pageKey ?? step}
-                  variant="page"
-                  style={s.content}
-                >
+                <OnboardingReveal reduced={reduced} key={step} variant="page" style={s.content}>
                   {step === firstStep ? (
                     <OnboardingBrand reduced={reduced} welcome={step === "welcome"} />
                   ) : null}
@@ -545,10 +533,16 @@ export function OnboardingScreen({
                       accessibilityRole="header"
                       style={[s.title, step === "welcome" && s.centered, { color: p.text }]}
                     >
-                      {workplacePage?.heading ?? titles[step]}
+                      {titles[step]}
                     </Text>
-                    {!workplacePage?.heading && copies[step] ? (
-                      <Text style={[s.body, step === "welcome" && s.centered, { color: p.muted }]}>
+                    {copies[step] ? (
+                      <Text
+                        style={[
+                          step === "model" ? s.caption : s.body,
+                          step === "welcome" && s.centered,
+                          { color: p.muted },
+                        ]}
+                      >
                         {copies[step]}
                       </Text>
                     ) : null}
@@ -588,10 +582,10 @@ export function OnboardingScreen({
                                 : salaryLabel,
                           },
                           {
-                            target: "workplace",
+                            target: "model",
                             icon: "shield-outline",
-                            title: "Sonderregelungen in deinem Betrieb",
-                            value: workplaceStatus,
+                            title: "Arbeitsmodell",
+                            value: modelStatus,
                           },
                         ] as const
                       ).map((row) => (
@@ -623,12 +617,17 @@ export function OnboardingScreen({
                       ))}
                     </View>
                   )}
-                  {workplacePage?.children && (
-                    <View
-                      pointerEvents={workplacePage.busy ? "none" : "auto"}
-                      style={{ gap: SPACING.md }}
-                    >
-                      {workplacePage.children}
+                  {step === "model" && (
+                    <View style={s.modelFields}>
+                      {modelQuestions.map((question) => (
+                        <SelectField
+                          key={question.label}
+                          label={question.onboardingLabel ?? question.label}
+                          value={question.value}
+                          options={question.options}
+                          onChange={question.onChange}
+                        />
+                      ))}
                     </View>
                   )}
                   {step === 3 ? (
@@ -736,16 +735,12 @@ export function OnboardingScreen({
                             target: 4,
                           },
                           { label: "Gehalt", value: salaryLabel, target: 3, icon: "database" },
-                          ...(setupPlan
-                            ? [
-                                {
-                                  label: "Sonderregelungen in deinem Betrieb",
-                                  value: workplaceStatus,
-                                  target: "workplace",
-                                  icon: "shield-outline",
-                                },
-                              ]
-                            : []),
+                          {
+                            label: "Arbeitsmodell",
+                            value: modelStatus,
+                            target: "model",
+                            icon: "shield-outline",
+                          },
                         ].map((row) => (
                           <Pressable
                             key={row.label}
@@ -758,11 +753,7 @@ export function OnboardingScreen({
                               s.summaryRow,
                               {
                                 borderBottomColor: p.border,
-                                borderBottomWidth:
-                                  row.label ===
-                                  (setupPlan ? "Sonderregelungen in deinem Betrieb" : "Gehalt")
-                                    ? 0
-                                    : 1,
+                                borderBottomWidth: row.target === "model" ? 0 : 1,
                               },
                             ]}
                           >
@@ -777,6 +768,12 @@ export function OnboardingScreen({
                           </Pressable>
                         ))}
                       </View>
+                      {modelUnknownCount > 0 && (
+                        <Text style={[s.body, { color: p.muted, marginTop: SPACING.md }]}>
+                          Einzelne Prüfungen oder Auswertungen können offenbleiben. Du kannst die
+                          Angaben unter Mehr › Arbeit &amp; Gehalt › Arbeitsmodell ergänzen.
+                        </Text>
+                      )}
                       {!setupPlan && (
                         <Text
                           style={[s.caption, s.centered, { color: p.muted, marginTop: SPACING.xl }]}
@@ -793,31 +790,16 @@ export function OnboardingScreen({
               style={[s.footer, { backgroundColor: p.canvas }]}
               testID="onboarding-fixed-footer"
             >
-              <FieldError
-                message={
-                  workplacePage?.error ||
-                  saveError ||
-                  (step === "workplace" ? workplaceError : undefined)
-                }
-              />
+              <FieldError message={saveError ?? errors.model} />
               {step !== 3 || salaryView !== "tariffs" ? (
                 <GlassActionButton
-                  label={
-                    saving
-                      ? "LUNA Shift wird eingerichtet"
-                      : (workplacePage?.primary.label ?? stepActionLabel)
-                  }
+                  label={saving ? "LUNA Shift wird eingerichtet" : stepActionLabel}
                   backgroundColor={p.accent}
                   foregroundColor={p.onAccent}
                   minHeight={CONTROL_HEIGHT.compact + SPACING.sm}
-                  busy={saving || workplaceLoading || workplacePage?.busy}
-                  disabled={workplacePage?.primary.disabled}
+                  busy={saving}
                   onPress={() => {
-                    if (workplacePage) workplacePage.primary.onPress();
-                    else if (step === "workplace") {
-                      if (workplaceError) workplace.retry();
-                      else leaveWorkplace();
-                    } else if (step === "welcome") moveTo("plan");
+                    if (step === "welcome") moveTo("plan");
                     else if (step === "plan") continuePlan();
                     else if (step === 5 && setupPlan) {
                       if (reduced) moveTo("start");
@@ -828,16 +810,6 @@ export function OnboardingScreen({
                   }}
                   testID="onboarding-primary-action"
                 />
-              ) : null}
-              {step === "workplace" && (workplacePage || !workplaceComplete) ? (
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={workplacePage?.busy}
-                  onPress={() => leaveWorkplace(true)}
-                  style={s.back}
-                >
-                  <Text style={[s.caption, s.centered, { color: p.muted }]}>Überspringen</Text>
-                </Pressable>
               ) : null}
               {step === 3 && salaryView !== "choice" ? (
                 <Pressable
@@ -867,24 +839,5 @@ export function OnboardingScreen({
         </SoftScrollScope>
       </KeyboardAvoidingView>
     </View>
-  );
-  if (step !== "workplace" || !workplaceData || (!setupPlan && workplaceComplete)) return page();
-  return (
-    <OnboardingWorkplace
-      initial={workplaceUpdate ? workplaceUpdate(workplaceData) : workplaceData}
-      complete={(update) => {
-        setWorkplaceUpdate((previous: WorkplaceUpdate | null): WorkplaceUpdate =>
-          previous ? (current) => update(previous(current)) : update,
-        );
-        leaveWorkplace();
-      }}
-      presentation={{
-        back,
-        hasTVoeD:
-          salaryMode === "TARIFF" &&
-          (tariffSelection.mode === "TVOED_P" || tariffSelection.mode === "TVOED_E"),
-        renderPage: page,
-      }}
-    />
   );
 }

@@ -48,7 +48,9 @@ export function createProfilePorts(db: SQLiteDatabase): {
     repository: {
       loadProfile: () => loadProfile(db),
       saveProfile: (input) =>
-        input.validity ? saveEmploymentProfile(db, input) : saveProfile(db, input),
+        input.validity || input.workPattern
+          ? saveEmploymentProfile(db, input)
+          : saveProfile(db, input),
     },
     remuneration: {
       saveDrkEmployeeMonthConfirmation: (input) => saveDrkEmployeeMonthConfirmation(db, input),
