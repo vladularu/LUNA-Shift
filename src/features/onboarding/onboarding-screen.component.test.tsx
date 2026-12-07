@@ -6,11 +6,10 @@ import { AccessibilityInfo, Animated } from "react-native";
 import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import OnboardingRoute from "../../../app/onboarding";
-import { TARIFF_REGION_LABELS, type SaveProfileInput, type ShiftEntry } from "@/domain/types";
-import { emptyWorkplaceData, rulesAt, type WorkplaceData } from "@/domain/workplace-rules";
+import { TARIFF_REGION_LABELS, type SaveProfileInput } from "@/domain/types";
+import { emptyWorkplaceData, type WorkplaceData } from "@/domain/workplace-rules";
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { SALARY_BASIS_OPTIONS } from "@/features/settings/salary-basis-options";
-import { CheckSettingsScreen } from "@/features/settings/check-settings-screen";
 import { WorkplacePanel } from "@/features/workplace/panel";
 import { WorkplaceDatabase } from "@/features/workplace/store";
 import { OnboardingScreen, normalizeOnboardingGross, parseWeeklyHours } from "./onboarding-screen";
@@ -55,7 +54,6 @@ jest.mock("expo-apple-authentication", () => ({
 }));
 let mockProfile: object | null = null;
 let mockPalette = LIGHT_PALETTE;
-let mockEntries: ShiftEntry[] = [];
 let mockDevToolsAvailable = true;
 jest.mock("@/infrastructure/dev-tools-policy", () => ({
   get DEV_TOOLS_AVAILABLE() {
@@ -65,7 +63,7 @@ jest.mock("@/infrastructure/dev-tools-policy", () => ({
 jest.mock("@/theme/palette", () => ({ usePalette: () => mockPalette }));
 jest.mock("@/application/pflegeshift-provider", () => ({
   usePflegeShiftProfile: () => ({ profile: mockProfile, updateProfile: mockUpdateProfile }),
-  usePflegeShiftEntries: () => ({ entries: mockEntries }),
+  usePflegeShiftEntries: () => ({ entries: [] }),
 }));
 jest.mock("expo-router", () => ({
   router: { replace: jest.fn(), back: jest.fn(), push: jest.fn() },
@@ -122,7 +120,7 @@ async function select(screen: Screen, field: string, option: string) {
     await press(screen, option);
     return;
   }
-  await press(screen, new RegExp("^" + field + ":"));
+  await press(screen, new RegExp("^" + field.replaceAll("?", "\\?") + ":"));
   await fireEvent.press(screen.getByRole("radio", { name: option }));
 }
 async function salary(screen: Screen, hours = "38,5") {
@@ -130,16 +128,34 @@ async function salary(screen: Screen, hours = "38,5") {
   await select(screen, "Bundesland deines Arbeitsorts", "Nordrhein-Westfalen");
   await press(screen, "Weiter");
 }
+const workModelFields = [
+  "Sonn- und Feiertagsarbeit erlaubt?",
+  "Regelmäßig nachts oder in Wechselschicht?",
+  "Arbeitsbereich rund um die Uhr",
+  "Zuordnung zum Schichtmodell",
+];
+const knownWorkModelAnswers = ["Nein", "Ja", "Ja, durchgehend 24/7", "Dauerhaft"];
+
+async function answerWorkModel(screen: Screen, answers: readonly string[] = knownWorkModelAnswers) {
+  for (const [index, field] of workModelFields.entries()) {
+    await select(screen, field, answers[index]);
+  }
+  await press(
+    screen,
+    screen.queryByRole("button", { name: "Übernehmen" }) ? "Übernehmen" : "Weiter",
+  );
+}
+
 async function summary(screen: Screen) {
   if (
     !screen.queryByRole("header", { name: "Passt alles?" }) &&
-    !screen.queryByRole("header", { name: "Sonderregelungen in deinem Betrieb" })
+    !screen.queryByRole("header", { name: "Arbeitsmodell" })
   )
     await press(
       screen,
       screen.queryByRole("button", { name: "Übernehmen" }) ? "Übernehmen" : "Weiter",
     );
-  if (screen.queryByRole("button", { name: "Überspringen" })) await press(screen, "Überspringen");
+  if (screen.queryByRole("header", { name: "Arbeitsmodell" })) await answerWorkModel(screen);
   expect(screen.getByText("Passt alles?")).toBeTruthy();
   expect(screen.getByRole("progressbar", { name: "Schritt 4 von 4" })).toHaveAccessibilityValue({
     min: 1,
@@ -158,7 +174,6 @@ async function pTariff(screen: Screen, group = "P8", level = "Stufe 4") {
 beforeEach(() => {
   mockPalette = LIGHT_PALETTE;
   mockProfile = null;
-  mockEntries = [];
   jest.clearAllMocks();
   mockDevToolsAvailable = true;
   jest.mocked(useLocalSearchParams).mockReturnValue({});
@@ -179,125 +194,60 @@ it("offers existing cloud accounts before any local profile is created", async (
   expect(mockUpdateProfile).not.toHaveBeenCalled();
 });
 
-async function startWorkplaceQuestions(screen: Screen) {
-  await salary(screen);
-  await method(screen, "LATER");
-  await press(screen, "Fragen starten");
-  expect(screen.getByText("Hier zählt die Woche von Montag bis Sonntag.")).toBeOnTheScreen();
-}
-
-describe("optional workplace rules", () => {
-  it.each([false, true])(
-    "completes the shared questionnaire and respects preview mode (%s)",
-    async (preview) => {
-      const storage = workplaceDatabase();
-      const screen = await render(onboarding(preview, storage.db));
-      await startWorkplaceQuestions(screen);
-      await fireEvent.press(screen.getByRole("radio", { name: "Feste Höchstzahl für jede Woche" }));
-      await press(screen, "Weiter");
-      await fireEvent.changeText(screen.getByLabelText("Anzahl Tage"), "1");
-      await fireEvent.press(screen.getByRole("radio", { name: "Ja, das ist vereinbart" }));
-      expect(
-        screen.getByRole("radio", { name: "Für den gesamten Zeitraum", checked: true }),
-      ).toBeTruthy();
-      await press(screen, "Weiter");
-      for (let i = 0; i < 6; i++) {
-        await fireEvent.press(screen.getByRole("radio", { name: "Weiß ich nicht" }));
-        await press(screen, "Weiter");
-      }
-      await fireEvent.press(screen.getByRole("radio", { name: "Weiß ich nicht" }));
-      await press(screen, "Übernehmen");
-      expect(screen.getByText("Passt alles?")).toBeOnTheScreen();
-      expect(storage.write).not.toHaveBeenCalled();
-      await press(screen, "Zum Kalender");
-
-      if (preview) {
-        expect(router.back).toHaveBeenCalled();
-        expect(storage.write).not.toHaveBeenCalled();
-        expect(mockUpdateProfile).not.toHaveBeenCalled();
-        return;
-      }
-
-      await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
-      expect(storage.write).toHaveBeenCalledTimes(1);
-      expect(storage.data().handled).toBe(true);
-      expect(rulesAt(storage.data().history, "2026-11-16").week).toMatchObject({
-        mode: "limit",
-        count: 1,
-      });
-      mockEntries = ["2026-11-16", "2026-11-17"].map(
-        (date) =>
-          ({
-            kind: "SHIFT",
-            id: date,
-            date,
-            title: "Frühdienst",
-            type: "EARLY",
-            color: "#336699",
-            symbol: "sun",
-            startTime: "06:00",
-            endTime: "14:00",
-            breakMinutes: 30,
-            revision: 1,
-            deletedAt: null,
-          }) as ShiftEntry,
-      );
-      await screen.rerender(appScreen(<WorkplacePanel period="2026-11" />, storage.db));
-      expect(await screen.findByText(/2 Arbeitstage seit/)).toBeVisible();
-      expect(screen.queryByText("Fragen starten")).toBeNull();
-      await screen.rerender(appScreen(<CheckSettingsScreen />, storage.db));
-      await fireEvent.press(await screen.findByText("Sonderregelungen in deinem Betrieb"));
-      await fireEvent.press(screen.getByText("Arbeitstage pro Woche"));
-      await fireEvent.changeText(screen.getByLabelText("Anzahl Tage"), "2");
-      await press(screen, "Änderung speichern");
-      expect(rulesAt(storage.data().history, "2026-11-16").week).toMatchObject({ count: 2 });
-    },
-  );
-
-  it("discards an unfinished questionnaire and offers it once on opening the check", async () => {
-    const storage = workplaceDatabase();
-    const screen = await render(onboarding(false, storage.db));
-    await startWorkplaceQuestions(screen);
-    await fireEvent.press(screen.getByRole("radio", { name: "Weiß ich nicht" }));
-    await press(screen, "Weiter");
-    await press(screen, "Überspringen");
-    await press(screen, "Zum Kalender");
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
-    expect(storage.write).not.toHaveBeenCalled();
-    expect(storage.data()).toEqual(emptyWorkplaceData);
-
-    await screen.rerender(appScreen(<WorkplacePanel period="2026-11" />, storage.db));
-    await fireEvent.press(await screen.findByText("Direkt zum Dienstplan-Check"));
-    await waitFor(() => expect(storage.data().handled).toBe(true));
-    await screen.rerender(appScreen(<WorkplacePanel key="reopened" period="2026" />, storage.db));
-    await waitFor(() => expect(screen.queryByText("Direkt zum Dienstplan-Check")).toBeNull());
-    expect(storage.write).toHaveBeenCalledTimes(1);
-  });
-
-  it("keeps existing completed rules when going through initial setup", async () => {
-    const seed: WorkplaceData = {
-      handled: true,
-      exceptions: [],
-      history: [
-        {
-          from: "2026-01-01",
-          rules: { week: { mode: "limit", count: 6, source: "agreed", onRequest: false } },
-        },
-      ],
-    };
-    const storage = workplaceDatabase(seed);
-    const screen = await render(onboarding(false, storage.db));
+describe("Arbeitsmodell", () => {
+  it.each([false, true])("saves four answers at the end (preview %s)", async (preview) => {
+    const screen = await render(onboarding(preview));
     await salary(screen);
     await method(screen, "LATER");
-    expect(
-      screen.getByText("Deine Angaben sind für den Dienstplan-Check erfasst."),
-    ).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "Fragen starten" })).toBeNull();
+    expect(screen.getByRole("header", { name: "Arbeitsmodell" })).toBeOnTheScreen();
+    expect(screen.getByText("Für Sollzeit, Zulagen und Dienstplan-Check.")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: /Nebenjob/ })).toBeNull();
     await press(screen, "Weiter");
+    expect(screen.getByRole("alert")).toHaveTextContent("Bitte wähle für jede Frage eine Antwort.");
+    await answerWorkModel(screen);
+    expect(screen.getByText("Angaben erfasst")).toBeOnTheScreen();
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    await press(screen, "Zum Kalender");
+
+    if (preview) {
+      expect(router.back).toHaveBeenCalled();
+      expect(mockUpdateProfile).not.toHaveBeenCalled();
+    } else {
+      await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
+      expect(mockUpdateProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sundayHolidayWorkEligible: false,
+          regularRotatingNightWork: true,
+          allEmploymentWorkRecorded: null,
+          workPattern: { workplaceCoverage: "AROUND_THE_CLOCK", assignment: "PERMANENT" },
+        }),
+      );
+    }
+  });
+
+  it("explains incomplete results and preserves unknown answers instead of using defaults", async () => {
+    const screen = await render(onboarding());
+    await salary(screen);
+    await method(screen, "LATER");
+    await answerWorkModel(screen, ["Weiß ich nicht", "Nein", "Weiß ich nicht", "Gelegentlich"]);
+    expect(screen.getByText("2 Angaben offen")).toBeOnTheScreen();
+    expect(
+      screen.getByText(/Angaben unter Mehr › Arbeit & Gehalt › Arbeitsmodell ergänzen/),
+    ).toBeOnTheScreen();
+    await press(screen, "Arbeitsmodell bearbeiten");
+    await select(screen, workModelFields[0], "Ja");
+    await press(screen, "Zurück");
+    expect(screen.getByText("2 Angaben offen")).toBeOnTheScreen();
     await press(screen, "Zum Kalender");
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
-    expect(storage.write).not.toHaveBeenCalled();
-    expect(storage.data()).toEqual(seed);
+    expect(mockUpdateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sundayHolidayWorkEligible: null,
+        regularRotatingNightWork: false,
+        allEmploymentWorkRecorded: null,
+        workPattern: { workplaceCoverage: "UNKNOWN", assignment: "TEMPORARY" },
+      }),
+    );
   });
 });
 
@@ -335,9 +285,9 @@ describe("short onboarding with contextual salary", () => {
     await press(screen, "Weiter");
     expect(screen.getByText("2 / 4")).toBeTruthy();
     await press(screen, "Später einrichten");
-    expect(screen.getByRole("header", { name: "Sonderregelungen in deinem Betrieb" })).toBeTruthy();
+    expect(screen.getByRole("header", { name: "Arbeitsmodell" })).toBeTruthy();
     expect(screen.getByText("3 / 4")).toBeTruthy();
-    await press(screen, "Überspringen");
+    await answerWorkModel(screen);
     expect(screen.getByRole("header", { name: "Passt alles?" })).toBeTruthy();
     expect(screen.getByText("4 / 4")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Berufsbereich bearbeiten" })).toBeNull();
@@ -370,11 +320,16 @@ describe("short onboarding with contextual salary", () => {
     expect(mockUpdateProfile).not.toHaveBeenCalled();
   });
   it.each(["P5", "P6"])(
-    "saves explicitly selected %s stage 1 without confirming check assumptions",
+    "saves explicitly selected %s stage 1 and leaves unknown check answers open",
     async (group) => {
       const screen = await render(onboarding());
       await salary(screen);
       await pTariff(screen, group, "Stufe 1");
+      await press(screen, "Weiter");
+      await answerWorkModel(
+        screen,
+        workModelFields.map(() => "Weiß ich nicht"),
+      );
       await summary(screen);
       await press(screen, "Zum Kalender");
       await waitFor(() =>
@@ -389,9 +344,9 @@ describe("short onboarding with contextual salary", () => {
         ),
       );
       const input = mockUpdateProfile.mock.calls[0][0];
-      expect(input.allEmploymentWorkRecorded).toBeUndefined();
-      expect(input.regularRotatingNightWork).toBeUndefined();
-      expect(input.sundayHolidayWorkEligible).toBeUndefined();
+      expect(input.allEmploymentWorkRecorded).toBeNull();
+      expect(input.regularRotatingNightWork).toBeNull();
+      expect(input.sundayHolidayWorkEligible).toBeNull();
     },
   );
   it("clears an incompatible stage after changing group and preserves choices on back", async () => {
@@ -854,13 +809,11 @@ describe("Einrichtungsplan", () => {
       expect(screen.getByRole("header", { name: "Willkommen bei LUNA Shift" })).toBeVisible();
       await press(screen, "Los geht’s");
       expect(screen.queryByTestId("onboarding-brand-image")).toBeNull();
-      await press(screen, "Sonderregelungen in deinem Betrieb");
-      await press(screen, "Fragen starten");
-      expect(screen.getByText("Hier zählt die Woche von Montag bis Sonntag.")).toBeOnTheScreen();
-      for (let n = 0; n < 12 && !screen.queryByText("Dein Einrichtungsplan"); n++) {
-        await fireEvent.press(screen.getByRole("radio", { name: "Weiß ich nicht" }));
-        await fireEvent.press(screen.getByTestId("onboarding-primary-action"));
-      }
+      await press(screen, "Arbeitsmodell");
+      await answerWorkModel(
+        screen,
+        workModelFields.map(() => "Weiß ich nicht"),
+      );
       expect(
         screen.getByRole("progressbar", { name: "1 von 3 Bereichen eingerichtet" }),
       ).toBeVisible();
@@ -883,15 +836,20 @@ describe("Einrichtungsplan", () => {
         expect(storage.write).not.toHaveBeenCalled();
       } else {
         await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
-        expect(storage.data().handled).toBe(true);
+        expect(storage.data()).toEqual(emptyWorkplaceData);
         expect(mockUpdateProfile).toHaveBeenCalledWith(
-          expect.objectContaining({ manualMonthlyGrossCents: null, weeklyMinutes: 2310 }),
+          expect.objectContaining({
+            manualMonthlyGrossCents: null,
+            weeklyMinutes: 2310,
+            regularRotatingNightWork: null,
+            workPattern: { workplaceCoverage: "UNKNOWN", assignment: "UNKNOWN" },
+          }),
         );
       }
     },
   );
 
-  it("returns to the plan on cancel and keeps a skipped workplace questionnaire available", async () => {
+  it("returns to the plan on cancel and offers workplace rules in the first Dienstplan-Check", async () => {
     const storage = workplaceDatabase();
     const screen = await render(appScreen(<OnboardingScreen setupPlan />, storage.db));
     await press(screen, "Los geht’s");
@@ -899,9 +857,8 @@ describe("Einrichtungsplan", () => {
     await method(screen, "MANUAL");
     await fireEvent.changeText(screen.getByTestId("onboarding-manual-gross"), "3500");
     await press(screen, "Übernehmen");
-    await press(screen, "Sonderregelungen in deinem Betrieb");
-    await press(screen, "Überspringen");
-    await waitFor(() => expect(screen.getByText("Später im Dienstplan-Check")).toBeVisible());
+    await press(screen, "Arbeitsmodell");
+    await answerWorkModel(screen);
     await press(screen, "Arbeitszeit & Arbeitsort");
     await select(screen, "Bundesland deines Arbeitsorts", "Nordrhein-Westfalen");
     await press(screen, "Übernehmen");
@@ -922,7 +879,7 @@ describe("Einrichtungsplan", () => {
     expect(await screen.findByText("Direkt zum Dienstplan-Check")).toBeVisible();
   });
 
-  it("shows existing rules as set up and keeps them when reviewing or skipping edits", async () => {
+  it("keeps existing workplace rules and the stable frame while reviewing the work model", async () => {
     const seed: WorkplaceData = {
       handled: true,
       exceptions: [],
@@ -936,12 +893,14 @@ describe("Einrichtungsplan", () => {
     const storage = workplaceDatabase(seed);
     const screen = await render(appScreen(<OnboardingScreen setupPlan />, storage.db));
     await press(screen, "Los geht’s");
-    await screen.findByText("Angaben erfasst");
+    expect(screen.queryByText("Sonderregelungen in deinem Betrieb")).toBeNull();
     await press(screen, "Arbeitszeit einrichten");
     await select(screen, "Bundesland deines Arbeitsorts", "Nordrhein-Westfalen");
     await press(screen, "Übernehmen");
     await press(screen, "Weiter zum Gehalt");
     await press(screen, "Später einrichten");
+    await press(screen, "Weiter zum Arbeitsmodell");
+    await answerWorkModel(screen);
     const header = screen.getByTestId("onboarding-header");
     const viewport = screen.getByTestId("onboarding-scroll-content");
     const footer = screen.getByTestId("onboarding-fixed-footer");
@@ -961,14 +920,12 @@ describe("Einrichtungsplan", () => {
       within(screen.getByRole("button", { name: "Zurück" })).getByText("‹").props.style,
     ).toEqual(glyphStyle);
     await press(screen, "Zurück");
-    await press(screen, "Sonderregelungen in deinem Betrieb bearbeiten");
-    await press(screen, "Fragen starten");
+    await press(screen, "Arbeitsmodell bearbeiten");
     expect(
-      screen.getByRole("radio", { name: "Feste Höchstzahl für jede Woche", checked: true }),
+      screen.getByRole("button", { name: "Zuordnung zum Schichtmodell: Dauerhaft" }),
     ).toBeOnTheScreen();
-    await press(screen, "Weiter");
-    expect(screen.getByLabelText("Anzahl Tage").props.value).toBe("6");
-    await press(screen, "Überspringen");
+    await select(screen, "Zuordnung zum Schichtmodell", "Gelegentlich");
+    await press(screen, "Übernehmen");
     await press(screen, "Weiter zur Startauswahl");
     await press(screen, "Als Gast starten");
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
@@ -995,8 +952,8 @@ describe("Einrichtungsplan", () => {
       await press(screen, "Übernehmen");
       await press(screen, "Weiter zum Gehalt");
       await press(screen, "Später einrichten");
-      await press(screen, "Weiter zu den Sonderregelungen");
-      await press(screen, "Überspringen");
+      await press(screen, "Weiter zum Arbeitsmodell");
+      await answerWorkModel(screen);
       await press(screen, "Zur Zusammenfassung");
       await press(screen, "Weiter zur Startauswahl");
       await press(screen, "Zurück");

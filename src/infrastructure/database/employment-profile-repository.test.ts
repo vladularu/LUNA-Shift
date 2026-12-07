@@ -1,4 +1,5 @@
 import { payrollEmploymentPeriods } from "@/engine/payroll-employment-periods";
+import { createSimpleProfilePorts } from "@/composition/create-simple-profile-ports";
 import { decemberTargetContext } from "@/domain/working-time-target-test-fixtures";
 import {
   saveTvoedWorkPatternSettings,
@@ -108,6 +109,29 @@ const target = (p: UserProfile, month: string) =>
     month,
     createWorkingTimeCalculationProfile(p, null, p.employmentTimeline ?? []),
   ).targetMinutes;
+
+it("persists onboarding answers through the app profile port and keeps them after reloading", async () => {
+  await memory.db.runAsync("DELETE FROM user_profile");
+  const { repository } = createSimpleProfilePorts(memory.db);
+  const answers = {
+    regularRotatingNightWork: true,
+    sundayHolidayWorkEligible: null,
+    allEmploymentWorkRecorded: false,
+    workPattern: { workplaceCoverage: "AROUND_THE_CLOCK", assignment: "UNKNOWN" },
+  } as const;
+  const saved = await repository.saveProfile({ ...input, ...answers });
+  expect(saved).toMatchObject(answers);
+  const reloaded = (await createSimpleProfilePorts(memory.db).repository.loadProfile())!;
+  expect(reloaded).toMatchObject(answers);
+  const fallback = await loadTvoedWorkPatternSettings(memory.db);
+  expect(employmentWorkPatternAt(reloaded, fallback, "2026-09-01")).toMatchObject(
+    answers.workPattern,
+  );
+  expect(employmentProfileAt(reloaded, "2026-09-01")).toMatchObject(answers);
+  expect(pay(reloaded, "2026-10").personalBaseAmount).toBe(
+    pay(saved, "2026-10").personalBaseAmount,
+  );
+});
 
 describe("existing profile settings with validity", () => {
   it("preserves all older salary and target inputs when hours change in July", async () => {

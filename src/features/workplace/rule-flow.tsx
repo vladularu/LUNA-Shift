@@ -72,41 +72,34 @@ const dutyChoices = {
 export type Save = (update: (current: WorkplaceData) => WorkplaceData) => Promise<void>;
 type Screen = "intro" | "overview" | "answer" | "details";
 
-export type OnboardingRulePage = {
-  pageKey: string;
-  heading?: string;
-  children: ReactNode;
-  back: () => void;
-  primary: { label: string; disabled: boolean; onPress: () => void };
-  busy: boolean;
-  error: string;
-};
-
 function RuleFlowFrame({
-  renderPage,
+  pageKey,
+  children,
+  back,
+  busy,
   title,
   aside,
   footer,
-  ...page
-}: OnboardingRulePage & {
-  renderPage?: (page: OnboardingRulePage) => ReactNode;
+}: {
+  pageKey: string;
+  children: ReactNode;
+  back: () => void;
+  busy: boolean;
   title: string;
   aside?: ReactNode;
   footer: ReactNode;
 }) {
-  if (renderPage) return renderPage(page);
-
   return (
-    <Modal visible presentationStyle="fullScreen" animationType="slide" onRequestClose={page.back}>
+    <Modal visible presentationStyle="fullScreen" animationType="slide" onRequestClose={back}>
       <FlowPage
-        pageKey={page.pageKey}
-        busy={page.busy}
+        pageKey={pageKey}
+        busy={busy}
         title={title}
-        onBack={page.back}
+        onBack={back}
         aside={aside}
         footer={footer}
       >
-        {page.children}
+        {children}
       </FlowPage>
     </Modal>
   );
@@ -118,18 +111,12 @@ export function RuleFlow({
   entry,
   save,
   onClose,
-  onboarding,
 }: {
   data: WorkplaceData;
   today: string;
   entry: "intro" | "overview";
   save: Save;
   onClose: () => void;
-  onboarding?: {
-    back: () => void;
-    hasTVoeD: boolean;
-    renderPage: (page: OnboardingRulePage) => ReactNode;
-  };
 }) {
   const p = usePalette();
   const { profile } = usePflegeShiftProfile();
@@ -233,10 +220,6 @@ export function RuleFlow({
       return;
     }
     if (screen === "intro") {
-      if (onboarding) {
-        onboarding.back();
-        return;
-      }
       if (entry === "overview") {
         setScreen("overview");
         return;
@@ -289,9 +272,7 @@ export function RuleFlow({
       : !guided
         ? "Änderung speichern"
         : id === "duration" && (screen === "details" || !known)
-          ? onboarding
-            ? "Übernehmen"
-            : "Zum Dienstplan-Check"
+          ? "Zum Dienstplan-Check"
           : "Weiter";
   function advance() {
     if (screen === "intro") {
@@ -310,7 +291,7 @@ export function RuleFlow({
     disabled: busy || (screen === "answer" && !mode),
     onPress: advance,
   };
-  const hasTVoeD = onboarding?.hasTVoeD ?? !!(profile?.tariff || profile?.vkaETariff);
+  const hasTVoeD = !!(profile?.tariff || profile?.vkaETariff);
   const help = (
     <>
       <InfoDisclosure
@@ -347,12 +328,8 @@ export function RuleFlow({
   return (
     <RuleFlowFrame
       pageKey={screen + id}
-      heading={isQuestion ? heading : undefined}
       back={back}
-      primary={primaryAction}
       busy={busy}
-      error={error}
-      renderPage={onboarding?.renderPage}
       title={
         screen === "intro" || screen === "overview"
           ? "Dienstplan-Check"
@@ -392,9 +369,7 @@ export function RuleFlow({
     >
       <>
         {screen === "intro" ? (
-          onboarding ? null : (
-            <Welcome />
-          )
+          <Welcome />
         ) : screen === "overview" ? (
           <>
             <RuleOverview
@@ -416,7 +391,7 @@ export function RuleFlow({
         ) : (
           <>
             {guided && <Progress step={topicStep[id]} label={topic.title} />}
-            {!onboarding && <Headline>{heading}</Headline>}
+            <Headline>{heading}</Headline>
             {screen === "answer" && id === "week" && (
               <Text style={{ ...TYPOGRAPHY.small, color: p.textMuted }}>
                 Hier zählt die Woche von Montag bis Sonntag.

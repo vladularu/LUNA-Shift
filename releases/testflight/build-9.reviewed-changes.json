@@ -8643,6 +8643,12 @@
       "reason": "Integrate the user-approved annual-payment status and incomplete special-duty recovery on current master. Preserve known gross, strict full net and annual-reference requirements, direct existing-screen correction, selected atomic transfers and unrelated master UI behavior. User-authorized Cloud crash prerequisite: extract the generation-scoped notification adapter to preserve the existing composition size budget; bind queued jobs to the captured database generation, while future jobs after rollback remain usable. No native binary or TestFlight release change; iPhone acceptance pending."
     },
     {
+      "path": "src/composition/create-profile-ports.ts",
+      "kind": "modified",
+      "sha256": "8ac531d199b09200340d0e4e3becb9c6df1c5e09346d3624f35332c1d4c74450",
+      "reason": "Leitet neue Arbeitsprofile mit Schichtmodell an die transaktionale Speicherung weiter."
+    },
+    {
       "path": "src/composition/private-cloud-provider.tsx",
       "kind": "modified",
       "sha256": "37ca3d1abe567457c28faae7c3e46d6b25f482f7abb92e74abf06c2824383d5f",
@@ -10025,14 +10031,14 @@
     {
       "path": "src/features/onboarding/onboarding-screen.styles.ts",
       "kind": "modified",
-      "sha256": "228b0e5e4ab736a148fe5b73a18790a35fefb3288f67135d983fb0cf193f97fe",
-      "reason": "Entfernt den bisherigen Stil des primären Knopfs, weil die Glasfläche die Gestaltung übernimmt."
+      "sha256": "b5afdb80a1dc5f69f324884af43c4fdef9b814afd468433089971956a2d0832b",
+      "reason": "Entfernt den bisherigen Stil des primären Knopfs, weil die Glasfläche die Gestaltung übernimmt. Gibt den vier Auswahlfeldern des Arbeitsmodells den am iPhone abgenommenen Zeilenabstand von 24 Punkten."
     },
     {
       "path": "src/features/onboarding/onboarding-screen.tsx",
       "kind": "modified",
-      "sha256": "143b45e89fb250b2c518fa9e827b2e098a65f02480a8749c85e0faeca92c9211",
-      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding und in eingebetteten Betriebsfragen mit den vorhandenen Farben und Sperrzuständen."
+      "sha256": "9cc2e46700dab80acca77ae8494bf5063c88fe47de8c6c429722d077920153b8",
+      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding mit den vorhandenen Farben und Sperrzuständen. Führt vier kurze Fragen zum Arbeitsmodell im am iPhone abgenommenen Onboarding ein. Zeigt offene Antworten in der Zusammenfassung und speichert sie unverfälscht."
     },
     {
       "path": "src/features/onboarding/onboarding-start-art.tsx",
@@ -10045,12 +10051,6 @@
       "kind": "added",
       "sha256": "8730a7ac14e806464fb2d8f449578d2c7fa119ab5fb21c129d6a1e15a8581323",
       "reason": "Show direct Apple and Google sign-in and the guest action on the iOS Preview final page. Preserve the draft on cancellation and avoid repeat sign-in for an existing session. Reveal the sync illustration first, then lift the sign-in sheet, reserving the iOS Apple button height to avoid a layout jump. Use the shared navigation header and the same already measured modal insets on the sign-in page. Show the test disclosure only in the explicit onboarding preview and preserve the standard sign-in copy and account actions. Rundet den nativen Apple-Knopf und verwendet die passende Glasfläche mit den bestehenden Onboarding-Farben für Google."
-    },
-    {
-      "path": "src/features/onboarding/onboarding-workplace.tsx",
-      "kind": "added",
-      "sha256": "3dcce7ceb8fc91ec294af1e58c73aeaa002225b926c4345ae2f0c6261371b79c",
-      "reason": "Hält Antworten bis zum Abschluss als Entwurf und übernimmt beantwortete Regeln über den bestehenden Speicher."
     },
     {
       "path": "src/features/onboarding/percentage-slider.tsx",
@@ -10367,8 +10367,8 @@
     {
       "path": "src/features/settings/employment-model-fields.tsx",
       "kind": "modified",
-      "sha256": "b93acd88c72917bb3621b310488f098feb3d7ce50db2206f6673825d199fc93a",
-      "reason": "Requested correction for the two Work and Salary selection pages. Use short navigation titles and display the complete questions above the options. Include the regular night or rotating shift selection using a short header and the full question above the existing answers."
+      "sha256": "4183700a3b28e3a40b1f71f236032efba6eb3d4f25c1f97d4fe0de72c68627ec",
+      "reason": "Requested correction for the two Work and Salary selection pages. Use short navigation titles and display the complete questions above the options. Include the regular night or rotating shift selection using a short header and the full question above the existing answers. Teilt die vier Fragen zum Arbeitsmodell mit dem Onboarding und bietet die Vollständigkeit der Arbeitszeiten im Arbeitsprofil an."
     },
     {
       "path": "src/features/settings/profile-date-field.tsx",
@@ -10559,8 +10559,8 @@
     {
       "path": "src/features/workplace/rule-flow.tsx",
       "kind": "added",
-      "sha256": "a34b8a5d8ad8f92014072913d46b30242a8a07cc91ce7603d5580044c7016a6b",
-      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Zeigt denselben Fragebogen im Onboarding-Rahmen und weiterhin im Dialog von Dienstplan-Check und Einstellungen. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus."
+      "sha256": "4c79d9cbce1f8d7efe986dcd23ceeca24cdeef52bcc16336d17ee395e94fafab",
+      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen."
     },
     {
       "path": "src/features/workplace/store.tsx",
@@ -10591,6 +10591,12 @@
       "kind": "modified",
       "sha256": "fc13655318efec3a51561ab31abba3c6d2aa8b07aea191017bee526fc4dbe023",
       "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. VKA-Preview § 21: Speichert Abwesenheitsnachweise beim Anlegen und Ändern eines Dienstes revisionsgebunden. Preview-Sammelstand. Liest und speichert das Terminweckerfeld im SQLite-Repository unter Beibehaltung der Revisionsprüfung."
+    },
+    {
+      "path": "src/infrastructure/database/employment-profile-repository.ts",
+      "kind": "modified",
+      "sha256": "9a4c7e16b31fe1ae463f4bc349320fe2fc1769f0c3b0ebe724e63e8e597390ec",
+      "reason": "Speichert das im Onboarding beantwortete Schichtmodell beim ersten Anlegen des Arbeitsprofils in derselben Transaktion als Grundlage des Arbeitsprofil-Verlaufs."
     },
     {
       "path": "src/infrastructure/database/local-backup-restore.ts",

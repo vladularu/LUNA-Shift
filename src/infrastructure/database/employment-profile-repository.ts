@@ -138,8 +138,17 @@ export async function saveEmploymentProfile(
   return withImmediateTransaction(db, async (tx) => {
     const stored = await loadProfile(tx);
     if (!raw.validity) {
-      // Onboarding and identity-only edits retain their original contract.
       const saved = await saveProfileInTransaction(tx, raw);
+      if (!stored && raw.workPattern) {
+        await write(tx, {
+          effectiveFrom: null,
+          employment: employmentDataFromProfile({ ...saved, workPattern: raw.workPattern }),
+          data: remunerationDataFromLegacy(saved),
+          revision: 1,
+          createdAt: saved.createdAt,
+          updatedAt: saved.updatedAt,
+        });
+      }
       return (await projectStoredSimpleProfile(tx, saved))!;
     }
     if (!stored) throw new ValidationError("Bitte zuerst dein Arbeitsprofil anlegen.");

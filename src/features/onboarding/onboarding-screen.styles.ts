@@ -69,6 +69,7 @@ export const s = StyleSheet.create({
   },
   list: { gap: SPACING.md },
   fields: { gap: SPACING.lg },
+  modelFields: { gap: SPACING.xl },
   summaryRow: {
     paddingVertical: 18,
     borderBottomWidth: 1,
