@@ -97,7 +97,8 @@ export function GlassToolbarSeparator() {
     <View
       accessible={false}
       pointerEvents="none"
-      style={[styles.separator, { backgroundColor: palette.separator }]}
+      style={[styles.separator, { backgroundColor: palette.border }]}
+      testID="glass-toolbar-divider"
     />
   );
 }

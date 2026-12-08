@@ -12,6 +12,7 @@ export function GlassActionButton({
   children,
   icon,
   iconOnly = false,
+  compactLabel = false,
   disabled = false,
   busy = false,
   selected,
@@ -31,6 +32,7 @@ export function GlassActionButton({
   readonly children?: ReactNode;
   readonly icon?: ReactNode;
   readonly iconOnly?: boolean;
+  readonly compactLabel?: boolean;
   readonly disabled?: boolean;
   readonly busy?: boolean;
   readonly selected?: boolean;
@@ -49,6 +51,7 @@ export function GlassActionButton({
   const palette = usePalette();
   const blocked = disabled || busy;
   const color = foregroundColor ?? palette.text;
+  const labelPadding = compactLabel ? SPACING.sm : ACTION_METRICS.paddingHorizontal;
 
   return (
     <GlassSurface
@@ -77,7 +80,7 @@ export function GlassActionButton({
           minWidth: MINIMUM_TOUCH_TARGET,
           minHeight: iconOnly ? ACTION_METRICS.size : Math.max(ACTION_METRICS.size, minHeight),
           ...(iconOnly ? { width: ACTION_METRICS.size, height: ACTION_METRICS.size } : {}),
-          paddingHorizontal: iconOnly ? 0 : ACTION_METRICS.paddingHorizontal,
+          paddingHorizontal: iconOnly ? 0 : labelPadding,
           paddingVertical: iconOnly ? 0 : SPACING.sm,
           flexDirection: "row",
           alignItems: "center",
@@ -92,7 +95,10 @@ export function GlassActionButton({
         {busy ? <ActivityIndicator size="small" color={color} accessibilityElementsHidden /> : icon}
         {!iconOnly && (children != null || label != null) ? (
           <Text
+            adjustsFontSizeToFit={compactLabel}
             dynamicTypeRamp="headline"
+            minimumFontScale={compactLabel ? 0.75 : undefined}
+            numberOfLines={compactLabel ? 1 : undefined}
             maxFontSizeMultiplier={TEXT_MAX_SCALE}
             style={{ ...TYPOGRAPHY.button, color, flexShrink: 1, textAlign: "center" }}
           >

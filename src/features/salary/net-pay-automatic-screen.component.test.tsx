@@ -1613,16 +1613,19 @@ describe("integrated salary-to-net workflow", () => {
       profile: { ...prior.profile, taxClass: 2, birthDate: "1990-01-15" },
     });
   });
-  it("keeps the neutral compact save action in the right header", async () => {
+  it("fits the full blue save action in the right header", async () => {
     const screen = await edit();
     expect(mockNativeToolbar.placement).toBe("right");
     expect(mockNativeToolbar.hidesSharedBackground).toBe(true);
     const save = within(screen.getByTestId("net-pay-native-header-right")).getByRole("button", {
       name: "Speichern und schließen",
     });
-    expect(save).toHaveStyle({ width: 48, height: 48 });
-    expect(save.parent).toHaveStyle({ backgroundColor: LIGHT_PALETTE.surface });
-    expect(within(save).queryByText("Speichern")).toBeNull();
+    expect(save).toHaveStyle({ minHeight: 48, paddingHorizontal: 8 });
+    expect(save.parent).toHaveStyle({ backgroundColor: LIGHT_PALETTE.primaryAction });
+    const label = within(save).getByText("Speichern");
+    expect(label).toHaveStyle({ color: LIGHT_PALETTE.onPrimaryAction });
+    expect(label).toHaveProp("numberOfLines", 1);
+    expect(label).toHaveProp("adjustsFontSizeToFit", true);
     expect(screen.getAllByRole("button", { name: "Speichern und schließen" })).toHaveLength(1);
     expect(
       within(screen.getByTestId("net-pay-settings-screen")).queryByRole("button", {

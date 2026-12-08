@@ -190,6 +190,7 @@ describe("analysis overview cards", () => {
     });
     const headerActions = screen.getByTestId("analysis-header-actions");
     expect(headerActions).toHaveStyle({ borderRadius: 999, flexDirection: "row" });
+    expect(within(headerActions).getByTestId("glass-toolbar-divider")).toHaveStyle({ height: 18 });
     const actions = within(headerActions).getAllByRole("button");
     expect(actions.map((button) => button.props.accessibilityLabel)).toEqual([
       "Jahresauswertung öffnen",

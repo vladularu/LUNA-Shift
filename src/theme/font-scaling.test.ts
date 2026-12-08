@@ -16,6 +16,8 @@ const TEXT_SHRINK_ALLOWLIST = new Set([
   "features/settings/appearance-calendar-preview.tsx",
   // Opt-in stable calendar title only: full accessible label and font-scaled height.
   "ui/screen-layout.tsx",
+  // Opt-in fitting for narrow native header actions with a full accessibility label.
+  "ui/glass-action-button.tsx",
   "features/calendar/month-card.tsx",
   "ui/shift-symbol.tsx",
 ]);

@@ -4,18 +4,10 @@ import { View, type ScrollViewProps } from "react-native";
 
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import {
-  ACTION_METRICS,
-  CORNER_CURVE,
-  CONTROL_HEIGHT,
-  RADII,
-  SCREEN_LAYOUT,
-  SPACING,
-} from "@/theme/tokens";
+import { CORNER_CURVE, CONTROL_HEIGHT, RADII, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { SectionHeader, SurfaceCard } from "@/ui/design-system";
 import { ScreenScrollView } from "@/ui/screen-layout";
 import { GlassActionButton } from "@/ui/glass-action-button";
-import Icon from "@/ui/icon";
 
 export function FormScreen({
   children,
@@ -65,14 +57,14 @@ export function HeaderSaveAction({
   onPress,
   label = "Sichern",
   closes = true,
-  iconOnly = false,
+  compact = false,
 }: {
   readonly busy: boolean;
   readonly disabled?: boolean;
   readonly onPress: () => void;
   readonly label?: string;
   readonly closes?: boolean;
-  readonly iconOnly?: boolean;
+  readonly compact?: boolean;
 }) {
   const palette = usePalette();
   return (
@@ -81,19 +73,9 @@ export function HeaderSaveAction({
       busy={busy}
       disabled={disabled}
       onPress={onPress}
-      iconOnly={iconOnly}
-      backgroundColor={iconOnly ? undefined : palette.primaryAction}
-      foregroundColor={iconOnly ? palette.text : palette.onPrimaryAction}
-      icon={
-        iconOnly ? (
-          <Icon
-            name="checkmark"
-            size={ACTION_METRICS.iconSize}
-            color={palette.text}
-            accessibilityElementsHidden
-          />
-        ) : undefined
-      }
+      compactLabel={compact}
+      backgroundColor={palette.primaryAction}
+      foregroundColor={palette.onPrimaryAction}
     >
       {busy ? "" : label}
     </GlassActionButton>

@@ -163,6 +163,11 @@ describe("CalendarHeader", () => {
       backgroundColor: "transparent",
     });
     expect(screen.getByTestId("calendar-header-glass")).toHaveProp("pointerEvents", "none");
+    expect(screen.getByTestId("glass-toolbar-divider")).toHaveStyle({
+      width: StyleSheet.hairlineWidth,
+      height: 18,
+      backgroundColor: (dark ? DARK_PALETTE : LIGHT_PALETTE).border,
+    });
   });
 
   it.each([false, true])(
