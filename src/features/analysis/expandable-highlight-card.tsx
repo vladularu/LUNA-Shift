@@ -46,7 +46,7 @@ export function ExpandableHighlightCard({
           accessibilityState={{ expanded }}
           onPress={onToggle}
           style={({ pressed }) => ({
-            ...cardHeaderFrame(palette.dark, SPACING.xl),
+            ...cardHeaderFrame(palette.dark, SPACING.lg),
             minHeight: 100,
             gap: SPACING.sm,
             backgroundColor: "transparent",

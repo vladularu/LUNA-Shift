@@ -15,7 +15,6 @@ export function GlassBackButton({
     <GlassIconButton
       label={label}
       iconName="chevron-back"
-      iconSize={24}
       onPress={onPress}
       disabled={disabled}
       testID={testID}

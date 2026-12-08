@@ -339,7 +339,7 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                     maxFontSizeMultiplier={TEXT_MAX_SCALE}
                     style={{
                       flex: 1,
-                      color: palette.warning,
+                      color: palette.warningText,
                       fontFamily: INTER_FONTS.semibold,
                       fontSize: TYPOGRAPHY.overline.fontSize,
                     }}

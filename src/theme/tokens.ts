@@ -26,12 +26,22 @@ export const CONTROL_CORNERS = {
 
 export const MINIMUM_TOUCH_TARGET = 44;
 
+export const ACTION_METRICS = {
+  size: 48,
+  iconSize: 24,
+  rowIconSize: 20,
+  paddingHorizontal: SPACING.lg,
+  gap: SPACING.sm,
+  pressedOpacity: 0.72,
+  disabledOpacity: 0.5,
+} as const;
+
 export const SELECTION_METRICS = {
   trackRadius: RADII.pill,
   stackedTrackRadius: RADII.sheet,
   optionRadius: RADII.pill,
   trackInset: SPACING.xxs,
-  optionHeight: MINIMUM_TOUCH_TARGET,
+  optionHeight: ACTION_METRICS.size,
   iconSize: 18,
   stackFontScale: 1.2,
   narrowWidth: 360,
@@ -60,7 +70,7 @@ export const SCREEN_LAYOUT = {
   horizontalPadding: SPACING.lg + SPACING.xxs,
   contentTopPadding: SPACING.md,
   contentBottomPadding: 48,
-  contentGap: SPACING.xxl,
+  contentGap: SPACING.xl,
   sectionGap: SPACING.xl,
   headerMinHeight: 84,
   headerTopPadding: SPACING.sm,
@@ -68,7 +78,7 @@ export const SCREEN_LAYOUT = {
   headerAccessoryStackFontScale: 1.6,
 } as const;
 
-export const REPORT_CARD_GAP = 28;
+export const REPORT_CARD_GAP = SCREEN_LAYOUT.sectionGap;
 
 export const CARD_HEADER_INSET = 0;
 
@@ -80,7 +90,7 @@ export const SHADOWS = {
 } as const;
 
 export const CALENDAR_METRICS = {
-  headerActionHeight: 48,
+  headerActionHeight: ACTION_METRICS.size,
   chipRadius: 2,
   dayRadius: 3,
   dayNumberRadius: 12,

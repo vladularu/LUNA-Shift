@@ -157,7 +157,7 @@ describe("TemplatesManagerScreen", () => {
 
     expect(screen.queryByRole("button", { name: "Nach unten" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Vorlagen sortieren" }));
-    expect(screen.getByTestId("template-manager-sort-button")).toHaveStyle({
+    expect(screen.getByTestId("template-manager-sort-button").parent).toHaveStyle({
       backgroundColor: LIGHT_PALETTE.sortAction,
     });
     expect(screen.queryByTestId("template-manager-add-row")).toBeNull();

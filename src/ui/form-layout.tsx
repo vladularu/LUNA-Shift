@@ -1,12 +1,13 @@
 import { Text } from "@/ui/text";
 import type { PropsWithChildren, ReactNode } from "react";
-import { ActivityIndicator, Pressable, View, type ScrollViewProps } from "react-native";
+import { View, type ScrollViewProps } from "react-native";
 
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { CORNER_CURVE, CONTROL_HEIGHT, RADII, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { SectionHeader, SurfaceCard } from "@/ui/design-system";
 import { ScreenScrollView } from "@/ui/screen-layout";
+import { GlassActionButton } from "@/ui/glass-action-button";
 
 export function FormScreen({
   children,
@@ -65,45 +66,16 @@ export function HeaderSaveAction({
 }) {
   const palette = usePalette();
   return (
-    <Pressable
-      accessibilityLabel={
-        busy ? "Änderungen werden gespeichert" : closes ? `${label} und schließen` : label
-      }
-      accessibilityRole="button"
-      accessibilityState={{ busy, disabled: busy || disabled }}
-      disabled={busy || disabled}
-      hitSlop={8}
+    <GlassActionButton
+      label={busy ? "Änderungen werden gespeichert" : closes ? `${label} und schließen` : label}
+      busy={busy}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => ({
-        minWidth: 58,
-        minHeight: 44,
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: RADII.pill,
-        borderCurve: CORNER_CURVE,
-        backgroundColor: palette.primaryAction,
-        opacity: busy || disabled ? 0.55 : pressed ? 0.65 : 1,
-        paddingHorizontal: SPACING.md,
-      })}
+      backgroundColor={palette.primaryAction}
+      foregroundColor={palette.onPrimaryAction}
     >
-      {busy ? (
-        <ActivityIndicator
-          accessibilityElementsHidden
-          color={palette.onPrimaryAction}
-          size="small"
-        />
-      ) : (
-        <Text
-          maxFontSizeMultiplier={TEXT_MAX_SCALE}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.75}
-          style={{ color: palette.onPrimaryAction, ...TYPOGRAPHY.button }}
-        >
-          {label}
-        </Text>
-      )}
-    </Pressable>
+      {busy ? "" : label}
+    </GlassActionButton>
   );
 }
 
@@ -156,29 +128,12 @@ export function DestructiveFormAction({
 }) {
   const palette = usePalette();
   return (
-    <Pressable
-      hitSlop={2}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+    <GlassActionButton
+      label={label}
       onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: CONTROL_HEIGHT.regular,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: 0,
-        borderRadius: RADII.control,
-        borderCurve: CORNER_CURVE,
-        backgroundColor: palette.dangerAction,
-        opacity: disabled ? 0.45 : pressed ? 0.82 : 1,
-      })}
-    >
-      <Text
-        maxFontSizeMultiplier={TEXT_MAX_SCALE}
-        style={{ color: palette.onDanger, ...TYPOGRAPHY.button }}
-      >
-        {label}
-      </Text>
-    </Pressable>
+      disabled={disabled}
+      backgroundColor={palette.dangerAction}
+      foregroundColor={palette.onDanger}
+    />
   );
 }

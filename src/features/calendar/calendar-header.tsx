@@ -1,19 +1,7 @@
 import Ionicons from "@/ui/icon";
-import {
-  GlassView,
-  isGlassEffectAPIAvailable,
-  isLiquidGlassAvailable,
-  type GlassViewProps,
-} from "expo-glass-effect";
-import { memo, useContext, useEffect, useState } from "react";
-import {
-  AccessibilityInfo,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  type LayoutChangeEvent,
-} from "react-native";
+import { GlassView, type GlassViewProps } from "expo-glass-effect";
+import { memo, useContext, useState } from "react";
+import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Animated, {
   Extrapolation,
@@ -37,6 +25,7 @@ import { usePalette } from "@/theme/palette";
 import { useCalendarBackground } from "@/features/settings/calendar-background-context";
 import { MOTION } from "@/theme/motion";
 import {
+  ACTION_METRICS,
   CALENDAR_METRICS,
   CORNER_CURVE,
   SHADOWS,
@@ -46,6 +35,7 @@ import {
 } from "@/theme/tokens";
 import { nativeScrollEdge } from "@/ui/native-scroll-edge";
 import { TabScreenHeader } from "@/ui/screen-layout";
+import { useGlassAppearance } from "@/ui/glass-appearance";
 
 const AnimatedGlassView = Animated.createAnimatedComponent(GlassView);
 
@@ -88,7 +78,12 @@ function HeaderIconButton({
         pressed && { backgroundColor: palette.overlaySubtle },
       ]}
     >
-      <Ionicons accessible={false} color={palette.text} name={name} size={24} />
+      <Ionicons
+        accessible={false}
+        color={palette.text}
+        name={name}
+        size={ACTION_METRICS.iconSize}
+      />
     </Pressable>
   );
 }
@@ -126,25 +121,7 @@ export const CalendarHeader = memo(function CalendarHeader({
 }) {
   const palette = usePalette();
   const background = useCalendarBackground();
-  const glassAvailable =
-    Platform.OS === "ios" && isGlassEffectAPIAvailable() && isLiquidGlassAvailable();
-  const [reduceTransparency, setReduceTransparency] = useState(true);
-  useEffect(() => {
-    if (!glassAvailable) return;
-    let active = true;
-    const update = (enabled: boolean) => {
-      if (active) setReduceTransparency(enabled);
-    };
-    const subscription = AccessibilityInfo.addEventListener("reduceTransparencyChanged", update);
-    void AccessibilityInfo.isReduceTransparencyEnabled()
-      .then(update)
-      .catch(() => update(true));
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, [glassAvailable]);
-  const nativeGlass = glassAvailable && !reduceTransparency;
+  const { nativeGlass } = useGlassAppearance();
   const year = month.slice(0, 4);
   const monthName = formatMonthTitle(month).replace(/\s+\d{4}$/, "");
   const title =
@@ -185,7 +162,7 @@ export const CalendarHeader = memo(function CalendarHeader({
   }));
 
   return (
-    <View pointerEvents="box-none" style={styles.headerPosition} testID="calendar-header-position">
+    <View pointerEvents="box-none" testID="calendar-header-position">
       <TabScreenHeader
         testID="calendar-header"
         transparent={pageTitle || Boolean(background.uri)}
@@ -300,10 +277,6 @@ export const CalendarHeader = memo(function CalendarHeader({
 });
 
 const styles = StyleSheet.create({
-  headerPosition: {
-    // Expand the header layout so controls reach the narrow gutter without moving outside hit bounds.
-    marginRight: SPACING.xs - SCREEN_LAYOUT.horizontalPadding,
-  },
   actionGroup: {
     minHeight: CALENDAR_METRICS.headerActionHeight,
     flexDirection: "row",
@@ -316,8 +289,8 @@ const styles = StyleSheet.create({
     borderCurve: CORNER_CURVE,
   },
   action: {
-    width: 48,
-    height: 44,
+    width: ACTION_METRICS.size,
+    height: ACTION_METRICS.size,
     borderRadius: RADII.pill,
     alignItems: "center",
     justifyContent: "center",

@@ -2,21 +2,18 @@ import { Text, TextInput } from "@/ui/text";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Children, useId, type PropsWithChildren, type Ref } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   View,
   useWindowDimensions,
   type StyleProp,
-  type PressableStateCallbackType,
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
-import Animated from "react-native-reanimated";
 
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { CORNER_CURVE, CONTROL_HEIGHT, RADII, SPACING } from "@/theme/tokens";
-import { usePressMotion } from "@/ui/press-motion";
+import { GlassActionButton } from "@/ui/glass-action-button";
 
 export { SegmentedButton } from "@/ui/segmented-button";
 export { ColorPicker } from "@/ui/color-picker";
@@ -232,63 +229,32 @@ function FormActionButton({
   onPress,
   disabled = false,
   tone,
-  shape = "rounded",
 }: FormActionButtonProps) {
   const palette = usePalette();
-  const pressMotion = usePressMotion();
-  const secondary = tone === "secondary";
-  const blocked = disabled || busy;
-  const backgroundColor = tone === "danger" ? palette.dangerAction : palette.primaryAction;
-  const foregroundColor = tone === "danger" ? palette.onDanger : palette.onPrimaryAction;
+  const backgroundColor =
+    tone === "danger"
+      ? palette.dangerAction
+      : tone === "primary"
+        ? palette.primaryAction
+        : undefined;
+  const foregroundColor =
+    tone === "danger"
+      ? palette.onDanger
+      : tone === "primary"
+        ? palette.onPrimaryAction
+        : palette.text;
 
   return (
-    <Animated.View style={[{ width: "100%" }, pressMotion.animatedStyle]}>
-      <Pressable
-        accessibilityLabel={busy ? busyLabel : undefined}
-        accessibilityRole="button"
-        accessibilityState={{ busy, disabled: blocked }}
-        disabled={blocked}
-        onPressIn={pressMotion.onPressIn}
-        onPressOut={pressMotion.onPressOut}
-        onPress={onPress}
-        hitSlop={2}
-        style={({ pressed }: PressableStateCallbackType) => ({
-          width: "100%",
-          minHeight:
-            shape === "pill" ? 48 : secondary ? CONTROL_HEIGHT.regular : CONTROL_HEIGHT.large,
-          alignItems: "center",
-          justifyContent: "center",
-          borderWidth: secondary ? 1 : 0,
-          borderColor: secondary ? palette.border : "transparent",
-          borderRadius: shape === "pill" ? RADII.pill : RADII.control,
-          borderCurve: CORNER_CURVE,
-          backgroundColor: secondary
-            ? pressed
-              ? palette.surfaceMuted
-              : palette.surfaceRaised
-            : backgroundColor,
-          opacity: blocked ? 0.5 : pressed ? 0.86 : 1,
-          paddingHorizontal: SPACING.lg,
-          paddingVertical: SPACING.sm,
-        })}
-      >
-        {busy ? (
-          <ActivityIndicator
-            accessibilityElementsHidden
-            color={secondary ? palette.primary : foregroundColor}
-            size="small"
-          />
-        ) : (
-          <Text
-            dynamicTypeRamp="headline"
-            maxFontSizeMultiplier={TEXT_MAX_SCALE}
-            style={{ color: secondary ? palette.primary : foregroundColor, ...TYPOGRAPHY.button }}
-          >
-            {children}
-          </Text>
-        )}
-      </Pressable>
-    </Animated.View>
+    <GlassActionButton
+      label={busy ? busyLabel : undefined}
+      busy={busy}
+      disabled={disabled}
+      backgroundColor={backgroundColor}
+      foregroundColor={foregroundColor}
+      onPress={onPress}
+    >
+      {busy ? "" : children}
+    </GlassActionButton>
   );
 }
 

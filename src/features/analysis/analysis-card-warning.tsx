@@ -43,7 +43,7 @@ export function AnalysisCardWarning({
     >
       <Ionicons
         name="alert-circle-outline"
-        color={palette.danger}
+        color={palette.warning}
         size={16}
         accessibilityElementsHidden
       />

@@ -30,11 +30,11 @@ describe("form controls", () => {
         backgroundColor: palette.surfaceRaised,
       });
       expect(screen.getByLabelText("Notiz")).toHaveProp("placeholderTextColor", palette.textMuted);
-      expect(screen.getByRole("button", { name: "Speichern" })).toHaveStyle({
+      expect(screen.getByRole("button", { name: "Speichern" }).parent).toHaveStyle({
         backgroundColor: palette.primaryAction,
       });
       expect(screen.getByText("Speichern")).toHaveStyle({ color: palette.onPrimaryAction });
-      expect(screen.getByRole("button", { name: "Löschen" })).toHaveStyle({
+      expect(screen.getByRole("button", { name: "Löschen" }).parent).toHaveStyle({
         backgroundColor: palette.dangerAction,
       });
       expect(screen.getByText("Löschen")).toHaveStyle({ color: palette.onDanger });
@@ -97,18 +97,13 @@ describe("form controls", () => {
       </>,
     );
 
-    expect(screen.getByRole("button", { name: "Speichern" })).toHaveStyle({
-      width: "100%",
-      minHeight: 40,
-      borderWidth: 0,
-      backgroundColor: LIGHT_PALETTE.primaryAction,
-      opacity: 1,
-    });
-    expect(screen.getByRole("button", { name: "Abbrechen" })).toHaveStyle({
-      width: "100%",
-      minHeight: 40,
-      borderWidth: 1,
-    });
+    const primary = screen.getByRole("button", { name: "Speichern" });
+    const secondary = screen.getByRole("button", { name: "Abbrechen" });
+    for (const button of [primary, secondary]) {
+      expect(button).toHaveStyle({ minHeight: 48, borderRadius: 999 });
+    }
+    expect(primary.parent).toHaveStyle({ backgroundColor: LIGHT_PALETTE.primaryAction });
+    expect(secondary.parent).toHaveStyle({ backgroundColor: LIGHT_PALETTE.surface });
     expect(screen.getByText("Abbrechen")).toHaveProp("dynamicTypeRamp", "headline");
     expect(screen.getByText("Abbrechen")).toHaveStyle({ color: LIGHT_PALETTE.primary });
     expect(screen.getByText("Speichern")).toHaveStyle({ color: LIGHT_PALETTE.onPrimaryAction });

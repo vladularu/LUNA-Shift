@@ -46,7 +46,9 @@ export interface Palette {
   readonly info: string;
   readonly success: string;
   readonly positiveBalance: string;
+  /** Shared warning hue. Use warningText on untinted surfaces. */
   readonly warning: string;
+  readonly warningText: string;
   readonly danger: string;
   readonly weekend: string;
   readonly outsideMonth: string;
@@ -64,6 +66,8 @@ export interface Palette {
 }
 
 export const LUNA_LIGHT_BLUE = SHADCN_COLORS.slate900;
+
+const WARNING_RED = "#B91C1C";
 
 export const LIGHT_PALETTE: Palette = {
   dark: false,
@@ -92,7 +96,7 @@ export const LIGHT_PALETTE: Palette = {
   onAccent: "#FAFAFA",
   primaryAction: "#2F6FED",
   onPrimaryAction: "#FFFFFF",
-  dangerAction: "#B91C1C",
+  dangerAction: WARNING_RED,
   primary: "#18181B",
   primarySoft: "#EDEDEF",
   secondarySoft: "#F4F4F5",
@@ -108,7 +112,8 @@ export const LIGHT_PALETTE: Palette = {
   info: "#3F3F46",
   success: "#3F3F46",
   positiveBalance: "#15803D",
-  warning: "#B91C1C",
+  warning: WARNING_RED,
+  warningText: WARNING_RED,
   danger: "#B91C1C",
   weekend: "#EDEDEF",
   outsideMonth: "#F4F4F5",
@@ -126,12 +131,12 @@ export const LIGHT_PALETTE: Palette = {
 };
 
 // Dark surfaces retain the same quiet Wallet hierarchy.
-const DARK_SCREEN_BACKGROUND = "#030303";
+const DARK_SCREEN_BACKGROUND = "#000000";
 const DARK_CARD_SURFACE = "#19191C";
 
 export const DARK_PALETTE: Palette = {
   dark: true,
-  calendarBackground: "#09090B",
+  calendarBackground: DARK_SCREEN_BACKGROUND,
   background: DARK_SCREEN_BACKGROUND,
   onboardingBackground: DARK_SCREEN_BACKGROUND,
   groupedBackground: DARK_SCREEN_BACKGROUND,
@@ -156,7 +161,7 @@ export const DARK_PALETTE: Palette = {
   onAccent: "#18181B",
   primaryAction: "#2F6FED",
   onPrimaryAction: "#FFFFFF",
-  dangerAction: "#B91C1C",
+  dangerAction: WARNING_RED,
   primary: "#FAFAFA",
   primarySoft: "#27272A",
   secondarySoft: "#202023",
@@ -172,11 +177,12 @@ export const DARK_PALETTE: Palette = {
   info: "#D4D4D8",
   success: "#D4D4D8",
   positiveBalance: "#4ADE80",
-  warning: "#FCA5A5",
+  warning: WARNING_RED,
+  warningText: "#FAFAFA",
   danger: "#FCA5A5",
   weekend: "#141416",
   outsideMonth: "#111113",
-  tabBar: "#141416",
+  tabBar: DARK_SCREEN_BACKGROUND,
   calendarToday: "#FAFAFA",
   calendarYearAccent: "#EF4444",
   onCalendarToday: "#18181B",

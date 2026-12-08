@@ -262,11 +262,13 @@ describe("QuickEntryPopup", () => {
       const screen = await renderCompact([existingShift], { onDeleteEntry: remove });
       await fireEvent(screen.getByTestId("swipe-entry-SHIFT:shift-night"), "swipeableWillOpen");
       const swipeDelete = screen.getByRole("button", { name: "Nacht löschen" });
-      expect(swipeDelete).toHaveStyle({ backgroundColor: palette.dangerAction });
+      expect(within(swipeDelete).getByTestId("glass-action-surface")).toHaveStyle({
+        backgroundColor: palette.dangerAction,
+      });
       expect(within(swipeDelete).getByText("Löschen")).toHaveStyle({ color: palette.onDanger });
       await fireEvent.press(swipeDelete);
       const confirm = screen.getByRole("button", { name: "Nacht endgültig löschen" });
-      expect(confirm).toHaveStyle({ backgroundColor: palette.dangerAction });
+      expect(confirm.parent).toHaveStyle({ backgroundColor: palette.dangerAction });
       expect(within(confirm).getByText("Löschen")).toHaveStyle({ color: palette.onDanger });
       expect(remove).not.toHaveBeenCalled();
     },

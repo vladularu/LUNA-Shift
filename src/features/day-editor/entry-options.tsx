@@ -1,3 +1,4 @@
+import { GlassPillPressable } from "@/ui/glass-surface";
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
 import { SelectionControl } from "@/ui/selection-control";
 import { SelectionChip, SelectionRow } from "@/ui/selection-option";
@@ -224,7 +225,7 @@ export function NotificationSheet({
             setReference(candidate);
           }}
         />
-        <Pressable
+        <GlassPillPressable
           accessibilityLabel="Erinnerung übernehmen"
           accessibilityRole="button"
           onPress={() => {
@@ -259,7 +260,7 @@ export function NotificationSheet({
           >
             Fertig
           </Text>
-        </Pressable>
+        </GlassPillPressable>
       </View>
     </SheetShell>
   );
@@ -305,7 +306,7 @@ export function PauseSheet({
           value={selected}
         />
       </View>
-      <Pressable
+      <GlassPillPressable
         accessibilityLabel={`Pause übernehmen: ${minutes} Minuten`}
         accessibilityRole="button"
         onPress={() => {
@@ -331,7 +332,7 @@ export function PauseSheet({
         >
           Fertig
         </Text>
-      </Pressable>
+      </GlassPillPressable>
     </SheetShell>
   );
 }

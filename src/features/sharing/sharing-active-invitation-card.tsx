@@ -1,3 +1,4 @@
+import { GlassPillPressable } from "@/ui/glass-surface";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Copy } from "lucide-react-native";
 import { Text } from "@/ui/text";
@@ -53,7 +54,7 @@ export function SharingActiveInvitationCard({
           ) : null}
         </Pressable>
         {onCopy ? (
-          <Pressable
+          <GlassPillPressable
             accessibilityRole="button"
             accessibilityLabel={copyLabel}
             disabled={busy}
@@ -61,7 +62,7 @@ export function SharingActiveInvitationCard({
             style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
           >
             <Copy size={22} color={palette.primary} accessible={false} />
-          </Pressable>
+          </GlassPillPressable>
         ) : null}
       </View>
       <CardSeparator />
@@ -73,7 +74,7 @@ export function SharingActiveInvitationCard({
         <Text style={{ ...TYPOGRAPHY.caption, color: palette.text }}>{name}</Text>
         <View style={styles.footer}>
           <Text style={{ ...TYPOGRAPHY.caption, color: palette.textMuted, flex: 1 }}>{joined}</Text>
-          <Pressable
+          <GlassPillPressable
             accessibilityRole="button"
             accessibilityLabel="Einladung stoppen"
             disabled={busy}
@@ -81,7 +82,7 @@ export function SharingActiveInvitationCard({
             style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
           >
             <Text style={{ ...TYPOGRAPHY.caption, color: palette.danger }}>Stop</Text>
-          </Pressable>
+          </GlassPillPressable>
         </View>
       </View>
     </SurfaceCard>

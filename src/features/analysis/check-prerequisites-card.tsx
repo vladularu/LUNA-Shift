@@ -135,7 +135,10 @@ export function CheckPrerequisitesCard({
         ) : null}
         <View style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}>
           <Text
-            style={{ color: accented ? palette.warning : palette.text, ...TYPOGRAPHY.bodyStrong }}
+            style={{
+              color: accented ? palette.warningText : palette.text,
+              ...TYPOGRAPHY.bodyStrong,
+            }}
           >
             {accented ? CHECK_NOT_ASSESSABLE : CHECK_STATUS_TITLE}
           </Text>

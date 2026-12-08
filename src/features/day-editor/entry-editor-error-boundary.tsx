@@ -1,5 +1,6 @@
+import { GlassPillPressable } from "@/ui/glass-surface";
 import { router, Stack, type ErrorBoundaryProps } from "expo-router";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { usePalette } from "@/theme/palette";
@@ -43,7 +44,7 @@ export function EntryEditorErrorBoundary({ error, retry }: ErrorBoundaryProps) {
             {error.message}
           </Text>
         </SurfaceCard>
-        <Pressable
+        <GlassPillPressable
           accessibilityRole="button"
           onPress={() => void retry()}
           style={({ pressed }) => ({
@@ -58,7 +59,7 @@ export function EntryEditorErrorBoundary({ error, retry }: ErrorBoundaryProps) {
           })}
         >
           <Text style={{ color: palette.text, ...TYPOGRAPHY.body }}>Erneut versuchen</Text>
-        </Pressable>
+        </GlassPillPressable>
       </ScrollView>
       <View
         style={{

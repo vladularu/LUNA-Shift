@@ -79,11 +79,11 @@ describe("shared selection family", () => {
     );
     expect(screen.getByTestId("large-selection")).toHaveStyle({
       flexDirection: "column",
-      borderRadius: 16,
+      borderRadius: 24,
     });
     for (const item of items) {
       const option = screen.getByRole("radio", { name: item.label });
-      expect(option).toHaveStyle({ minHeight: 44, borderRadius: 12 });
+      expect(option).toHaveStyle({ minHeight: 48, borderRadius: 999 });
       expect(option.props.hitSlop).toBeUndefined();
       const text = screen.getByText(item.label);
       expect(text.props.numberOfLines).toBeUndefined();
@@ -104,13 +104,13 @@ describe("shared selection family", () => {
           testID="mode-selection"
         />,
       );
-      expect(screen.getByTestId("mode-selection")).toHaveStyle({
+      expect(screen.getByTestId("mode-selection:track")).toHaveStyle({
         backgroundColor: palette.selectionTrack,
-        borderRadius: 16,
+        borderRadius: 999,
         borderCurve: "continuous",
       });
       expect(screen.getByTestId("mode-selection:active-surface")).toHaveStyle({
-        borderRadius: 12,
+        borderRadius: 999,
         borderCurve: "continuous",
       });
       expect(screen.getByText("Nach Tarif")).toHaveStyle({ color: palette.text });

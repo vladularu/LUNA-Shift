@@ -125,7 +125,7 @@ export function SpecialDutyOverview({
         <Text
           style={{
             ...TYPOGRAPHY.screenTitle,
-            color: amount === null ? palette.warning : palette.text,
+            color: amount === null ? palette.warningText : palette.text,
             textAlign: "center",
             fontVariant: ["tabular-nums"],
           }}
@@ -187,7 +187,7 @@ export function SpecialDutyOverview({
             size={17}
             color={palette.warning}
           />
-          <Text style={{ ...TYPOGRAPHY.small, color: palette.warning, flex: 1 }}>{note}</Text>
+          <Text style={{ ...TYPOGRAPHY.small, color: palette.warningText, flex: 1 }}>{note}</Text>
           <Ionicons accessible={false} name="chevron-forward" size={15} color={palette.warning} />
         </Pressable>
       ) : note ? (

@@ -77,7 +77,7 @@ export function ComplianceDayList({
           />
           <Text
             accessibilityRole="header"
-            style={{ color: palette.warning, ...TYPOGRAPHY.sectionTitle }}
+            style={{ color: palette.warningText, ...TYPOGRAPHY.sectionTitle }}
           >
             {CHECK_NOT_ASSESSABLE}
           </Text>

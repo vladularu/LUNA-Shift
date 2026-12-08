@@ -98,7 +98,8 @@ describe("native MapKit location search", () => {
     )?.[1];
     expect(textSheetOptions).toContain('presentation: "formSheet"');
     expect(textSheetOptions).toContain("sheetAllowedDetents: [1]");
-    expect(textSheetOptions).toContain("sheetCornerRadius: 28");
+    expect(textSheetOptions).toContain("sheetCornerRadius: RADII.sheet");
+    expect(textSheetOptions).toContain("backgroundColor: palette.sheetBackground");
     expect(textSheetOptions).toContain("sheetExpandsWhenScrolledToEdge: false");
     expect(textSheetOptions).toContain("sheetGrabberVisible: false");
     expect(rootLayout).toContain('name="location-picker" options={textEditorSheetOptions}');

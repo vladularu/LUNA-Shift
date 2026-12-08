@@ -3,6 +3,8 @@ import { CARD_HEADER_INSET, CORNER_CURVE, MINIMUM_TOUCH_TARGET, RADII, SPACING }
 export const CARD_METRICS = {
   contentInset: SPACING.lg,
   contentTopPadding: SPACING.lg,
+  headingMinHeight: 48,
+  headingPaddingVertical: SPACING.md,
   rowMinHeight: 48,
   rowPaddingVertical: 10,
   iconSize: 20,

@@ -58,8 +58,8 @@ export function AnalysisCardHeader({
   );
   const headerStyle = {
     ...cardHeaderFrame(p.dark, SPACING.lg),
-    minHeight: p.dark ? 56 : 50,
-    paddingVertical: accessory ? SPACING.xxs : p.dark ? SPACING.sm : SPACING.xs,
+    minHeight: CARD_METRICS.headingMinHeight,
+    paddingVertical: CARD_METRICS.headingPaddingVertical,
     gap: SPACING.sm,
     flexDirection: "row" as const,
     alignItems: "center" as const,

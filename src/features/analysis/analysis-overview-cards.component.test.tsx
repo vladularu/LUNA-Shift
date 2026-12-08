@@ -189,14 +189,14 @@ describe("analysis overview cards", () => {
       height: 44,
     });
     const yearButton = screen.getByRole("button", { name: "Jahresauswertung öffnen" });
-    expect(yearButton).toHaveStyle({ width: 44, height: 44, borderRadius: 999 });
+    expect(yearButton).toHaveStyle({ width: 48, height: 48, borderRadius: 999 });
     await fireEvent.press(yearButton);
     expect(screen.queryByText("Grundentgelt")).toBeNull();
     const salaryButton = screen.getByRole("button", { name: /Gehalt/ });
     expect(salaryButton).toHaveStyle({
       minHeight: 100,
       gap: 8,
-      paddingHorizontal: 24,
+      paddingHorizontal: 16,
       marginHorizontal: 0,
       paddingVertical: 12,
     });

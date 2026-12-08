@@ -1,3 +1,4 @@
+import { GlassPillPressable } from "@/ui/glass-surface";
 import { SelectionRow } from "@/ui/selection-option";
 import { Text } from "@/ui/text";
 import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
@@ -300,7 +301,7 @@ function CustomNotificationView({
       <CustomNotificationFields draft={draft} onChange={onChange} />
 
       <View style={styles.customFooter}>
-        <Pressable
+        <GlassPillPressable
           accessibilityRole="button"
           onPress={onCancel}
           style={({ pressed }) => [
@@ -313,8 +314,8 @@ function CustomNotificationView({
           ]}
         >
           <Text style={[styles.footerLabel, { color: palette.text }]}>Abbrechen</Text>
-        </Pressable>
-        <Pressable
+        </GlassPillPressable>
+        <GlassPillPressable
           accessibilityRole="button"
           onPress={onDone}
           style={({ pressed }) => [
@@ -323,7 +324,7 @@ function CustomNotificationView({
           ]}
         >
           <Text style={[styles.footerLabel, { color: palette.onPrimaryAction }]}>Fertig</Text>
-        </Pressable>
+        </GlassPillPressable>
       </View>
     </Animated.View>
   );

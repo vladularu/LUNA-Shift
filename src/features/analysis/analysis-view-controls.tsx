@@ -10,11 +10,13 @@ import { moveListItem } from "@/domain/reorder";
 import { ReorderableList } from "@/ui/reorderable-list";
 import { useReorderScroll } from "@/ui/use-reorder-scroll";
 import { usePalette } from "@/theme/palette";
-import { SHADCN_METRICS, SPACING, RADII } from "@/theme/tokens";
+import { ACTION_METRICS, SCREEN_LAYOUT, SHADCN_METRICS, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { SurfaceCard } from "@/ui/design-system";
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
+import { GlassActionButton } from "@/ui/glass-action-button";
+import { GlassIconButton } from "@/ui/glass-icon-button";
 import { selectionFeedback } from "@/ui/haptics";
 import { useAnalysisView } from "./analysis-view-preferences";
 
@@ -128,36 +130,24 @@ export function AnalysisViewControls({ compact = false }: { readonly compact?: b
   return (
     <View style={{ gap: SPACING.sm }}>
       {compact ? null : error}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Ansicht anpassen"
-        disabled={!state.ready}
-        accessibilityState={{ disabled: !state.ready, busy: !state.ready }}
+      <GlassActionButton
+        label="Ansicht anpassen"
+        iconOnly={compact}
+        busy={!state.ready}
         onPress={() => {
           selectionFeedback();
           setSorting(false);
           setOpen(true);
         }}
-        style={({ pressed }) => ({
-          minHeight: 44,
-          minWidth: 44,
-          width: compact ? 44 : undefined,
-          borderRadius: compact ? RADII.pill : undefined,
-          borderWidth: compact ? 1 : 0,
-          borderColor: p.separator,
-          backgroundColor: compact ? p.surface : undefined,
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: SPACING.sm,
-          opacity: pressed ? 0.6 : 1,
-        })}
-      >
-        <Ionicons name="options-outline" color={p.textMuted} size={19} />
-        {compact ? null : (
-          <Text style={{ color: p.textMuted, ...TYPOGRAPHY.body }}>Ansicht anpassen</Text>
-        )}
-      </Pressable>
+        icon={
+          <Ionicons
+            accessibilityElementsHidden
+            name="options-outline"
+            color={p.text}
+            size={ACTION_METRICS.iconSize}
+          />
+        }
+      />
       <Modal
         visible={open}
         presentationStyle="fullScreen"
@@ -181,62 +171,43 @@ export function AnalysisViewControls({ compact = false }: { readonly compact?: b
                       edges={["top"]}
                       testID="analysis-customization-header"
                       style={{
-                        padding: SPACING.lg,
+                        paddingVertical: SPACING.lg,
+                        paddingHorizontal: SCREEN_LAYOUT.horizontalPadding,
                         flexDirection: "row",
                         alignItems: "center",
                         gap: SPACING.md,
                       }}
                     >
+                      <GlassIconButton
+                        label="Ansicht schließen"
+                        iconName="close"
+                        onPress={() => setOpen(false)}
+                      />
                       <Text
                         accessibilityRole="header"
                         style={{ flex: 1, color: p.text, ...TYPOGRAPHY.screenTitle }}
                       >
                         Ansicht anpassen
                       </Text>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={sorting ? "Auswahl anzeigen" : "Reihenfolge ändern"}
-                        accessibilityState={{ selected: sorting }}
+                      <GlassActionButton
+                        iconOnly
+                        label={sorting ? "Auswahl anzeigen" : "Reihenfolge ändern"}
+                        selected={sorting}
                         onPress={() => {
                           selectionFeedback();
                           setSorting((value) => !value);
                         }}
                         testID="analysis-sort-button"
-                        style={({ pressed }) => ({
-                          width: 48,
-                          height: 48,
-                          borderRadius: RADII.pill,
-                          alignItems: "center",
-                          justifyContent: "center",
-                          backgroundColor: sorting ? p.sortAction : p.surface,
-                          borderWidth: sorting ? 0 : 1,
-                          borderColor: p.separator,
-                          opacity: pressed ? 0.65 : 1,
-                        })}
-                      >
-                        <Ionicons
-                          accessibilityElementsHidden
-                          name="swap-vertical"
-                          size={23}
-                          color={sorting ? p.onSortAction : p.text}
-                        />
-                      </Pressable>
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Ansicht schließen"
-                        onPress={() => setOpen(false)}
-                        style={({ pressed }) => ({
-                          minHeight: 44,
-                          minWidth: 44,
-                          borderRadius: RADII.pill,
-                          backgroundColor: p.surfaceMuted,
-                          alignItems: "center",
-                          justifyContent: "center",
-                          opacity: pressed ? 0.6 : 1,
-                        })}
-                      >
-                        <Ionicons name="close" size={22} color={p.text} />
-                      </Pressable>
+                        backgroundColor={sorting ? p.sortAction : undefined}
+                        icon={
+                          <Ionicons
+                            accessibilityElementsHidden
+                            name="swap-vertical"
+                            size={ACTION_METRICS.iconSize}
+                            color={sorting ? p.onSortAction : p.text}
+                          />
+                        }
+                      />
                     </SafeAreaView>
                   </SoftScrollAnchor>
                   <SoftScrollView

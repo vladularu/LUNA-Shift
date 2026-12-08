@@ -912,13 +912,11 @@ describe("Einrichtungsplan", () => {
     await press(screen, "Zurück");
     expect(screen.getByTestId("onboarding-header")).toBe(header);
     await press(screen, "Zur Zusammenfassung");
-    const backGlyph = within(screen.getByRole("button", { name: "Zurück" })).getByText("‹");
-    const glyphStyle = backGlyph.props.style;
+    const backStyle = screen.getByRole("button", { name: "Zurück" }).props.style;
+    expect(screen.getByRole("button", { name: "Zurück" })).toHaveStyle({ width: 48, height: 48 });
     await press(screen, "Weiter zur Startauswahl");
     expect(screen.getByTestId("onboarding-header")).toHaveStyle({ paddingTop: metrics.insets.top });
-    expect(
-      within(screen.getByRole("button", { name: "Zurück" })).getByText("‹").props.style,
-    ).toEqual(glyphStyle);
+    expect(screen.getByRole("button", { name: "Zurück" }).props.style).toEqual(backStyle);
     await press(screen, "Zurück");
     await press(screen, "Arbeitsmodell bearbeiten");
     expect(

@@ -27,19 +27,12 @@ import {
   SafeAreaListener,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import Ionicons from "@/ui/icon";
 
 import { MOTION } from "@/theme/motion";
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
 import { usePalette } from "@/theme/palette";
-import {
-  CORNER_CURVE,
-  SHADOWS,
-  CONTROL_HEIGHT,
-  MINIMUM_TOUCH_TARGET,
-  RADII,
-  SPACING,
-} from "@/theme/tokens";
+import { GlassIconButton } from "@/ui/glass-icon-button";
+import { CORNER_CURVE, SHADOWS, CONTROL_HEIGHT, RADII, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { scheduleAccessibilityFocus } from "@/ui/accessibility-focus";
 import { GlassBackButton } from "@/ui/glass-back-button";
@@ -85,7 +78,6 @@ export function SelectionSheet({
   const lunaSheet = luna && Platform.OS === "ios";
   const alwaysCloseInHeader = closeInHeader === "always";
   const headerClose = alwaysCloseInHeader || (closeInHeader && !lunaSheet);
-  const headerCloseSize = alwaysCloseInHeader ? MINIMUM_TOUCH_TARGET : CONTROL_HEIGHT.regular;
   const insets = useSafeAreaInsets();
   const [modalBottom, setModalBottom] = useState(initialWindowMetrics?.insets.bottom);
   const bottomInset = useModalBottomInset ? (modalBottom ?? insets.bottom) : insets.bottom;
@@ -349,32 +341,13 @@ export function SelectionSheet({
                         </Text>
                       </View>
                       {headerClose ? (
-                        <Pressable
+                        <GlassIconButton
                           testID="selection-sheet-header-close"
-                          accessibilityLabel={cancelLabel}
-                          accessibilityRole="button"
-                          accessibilityState={{ disabled: closing || disabled }}
+                          label={cancelLabel}
+                          iconName="close"
                           onPress={requestClose}
                           disabled={closing || disabled}
-                          style={({ pressed }) => ({
-                            width: headerCloseSize,
-                            height: headerCloseSize,
-                            alignItems: "center",
-                            justifyContent: "center",
-                            borderRadius: RADII.pill,
-                            borderWidth: lunaSheet ? 0 : 1,
-                            borderColor: palette.primary,
-                            backgroundColor: lunaSheet ? palette.selectionTrack : "transparent",
-                            opacity: pressed || disabled ? 0.65 : 1,
-                          })}
-                        >
-                          <Ionicons
-                            accessibilityElementsHidden
-                            name="close"
-                            size={TYPOGRAPHY.value.fontSize}
-                            color={palette.text}
-                          />
-                        </Pressable>
+                        />
                       ) : null}
                     </View>
                   </View>

@@ -21,6 +21,7 @@ import { horizontalBackGestureOptions } from "@/navigation/horizontal-back-gestu
 import { analysisSheetOptions } from "@/navigation/analysis-sheet-options";
 import { MOTION } from "@/theme/motion";
 import { usePalette } from "@/theme/palette";
+import { RADII } from "@/theme/tokens";
 import { PAGE_HEADER_OPTIONS, nativePageHeaderStyle } from "@/theme/page-header";
 import { nativeSheetScrollEdgeOptions } from "@/ui/native-sheet-scroll-edge";
 import { pageBackButtonOptions } from "@/ui/native-page-header";
@@ -102,9 +103,9 @@ function ThemedApp() {
   const textEditorSheetOptions = {
     headerShown: false,
     presentation: "formSheet" as const,
-    contentStyle: { backgroundColor: palette.surface },
+    contentStyle: { backgroundColor: palette.sheetBackground },
     sheetAllowedDetents: [1],
-    sheetCornerRadius: 28,
+    sheetCornerRadius: RADII.sheet,
     sheetExpandsWhenScrolledToEdge: false,
     sheetGrabberVisible: false,
     sheetInitialDetentIndex: 0,
@@ -133,7 +134,7 @@ function ThemedApp() {
                       card: palette.surface,
                       text: palette.text,
                       border: palette.separator,
-                      notification: palette.danger,
+                      notification: palette.warning,
                     },
                   }}
                 >

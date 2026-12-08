@@ -1,20 +1,8 @@
-import { Text } from "@/ui/text";
-import Ionicons from "@/ui/icon";
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
-import { useEffect, useState } from "react";
-import {
-  AccessibilityInfo,
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  type ViewProps,
-} from "react-native";
-
 import { usePalette } from "@/theme/palette";
-import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
+import { ACTION_METRICS } from "@/theme/tokens";
+import { GlassActionButton } from "@/ui/glass-action-button";
+import Ionicons from "@/ui/icon";
+import type { ViewProps } from "react-native";
 
 export function SheetBackFooter({
   accessibilityLabel,
@@ -37,94 +25,27 @@ export function SheetBackFooter({
 }) {
   const palette = usePalette();
   const primary = tone === "primary";
-  const contentColor = primary ? palette.onPrimaryAction : palette.text;
-  const blocked = disabled || busy;
-  const contentOpacity = blocked && !primary ? 0.45 : 1;
-  const [reduceTransparency, setReduceTransparency] = useState(false);
-  useEffect(() => {
-    let active = true;
-    const update = (enabled: boolean) => {
-      if (active) setReduceTransparency(enabled);
-    };
-    const subscription = AccessibilityInfo.addEventListener("reduceTransparencyChanged", update);
-    void AccessibilityInfo.isReduceTransparencyEnabled()
-      .then(update)
-      .catch(() => update(true));
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
-  const nativeGlass =
-    !primary &&
-    Platform.OS === "ios" &&
-    isGlassEffectAPIAvailable() &&
-    isLiquidGlassAvailable() &&
-    !reduceTransparency;
-  const Surface = nativeGlass ? GlassView : View;
+  const color = primary ? palette.onPrimaryAction : palette.text;
   return (
-    <Surface
+    <GlassActionButton
+      label={accessibilityLabel ?? label}
+      busy={busy}
+      disabled={disabled}
+      backgroundColor={primary ? palette.primaryAction : undefined}
+      foregroundColor={color}
       onLayout={onLayout}
-      testID="back-footer-surface"
-      {...(nativeGlass
-        ? {
-            colorScheme: palette.dark ? ("dark" as const) : ("light" as const),
-            isInteractive: !blocked,
-          }
-        : {})}
-      style={{
-        borderCurve: CORNER_CURVE,
-        borderRadius: RADII.pill,
-        borderWidth: primary || nativeGlass ? 0 : StyleSheet.hairlineWidth,
-        borderColor: palette.separator,
-        backgroundColor: primary
-          ? palette.primaryAction
-          : nativeGlass
-            ? "transparent"
-            : reduceTransparency
-              ? palette.surface
-              : `${palette.surface}ed`,
-        opacity: primary && blocked ? 0.5 : 1,
-      }}
+      onPress={onPress}
+      surfaceTestID="back-footer-surface"
+      icon={
+        <Ionicons
+          accessibilityElementsHidden
+          name={icon}
+          size={ACTION_METRICS.iconSize}
+          color={color}
+        />
+      }
     >
-      <Pressable
-        accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: blocked, busy }}
-        disabled={blocked}
-        onPress={onPress}
-        style={({ pressed }) => ({
-          minHeight: 48,
-          justifyContent: "center",
-          paddingHorizontal: SPACING.xl * 2,
-          paddingVertical: SPACING.sm,
-          borderCurve: CORNER_CURVE,
-          borderRadius: RADII.pill,
-          backgroundColor: pressed ? `${contentColor}0a` : "transparent",
-        })}
-      >
-        <View
-          pointerEvents="none"
-          style={{ position: "absolute", left: SPACING.lg, opacity: contentOpacity }}
-        >
-          {busy ? (
-            <ActivityIndicator color={contentColor} size="small" />
-          ) : (
-            <Ionicons accessibilityElementsHidden name={icon} size={20} color={contentColor} />
-          )}
-        </View>
-        <Text
-          maxFontSizeMultiplier={TEXT_MAX_SCALE}
-          style={{
-            color: contentColor,
-            ...TYPOGRAPHY.body,
-            textAlign: "center",
-            opacity: contentOpacity,
-          }}
-        >
-          {label}
-        </Text>
-      </Pressable>
-    </Surface>
+      {label}
+    </GlassActionButton>
   );
 }

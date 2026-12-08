@@ -124,17 +124,10 @@ describe("CalendarHeader", () => {
     );
     const actions = screen.getAllByRole("button");
     expect(actions).toHaveLength(3);
-    expect(screen.getByTestId("calendar-header-position")).toHaveStyle({
-      marginRight: -14,
-    });
     expect(screen.getByTestId("calendar-header-position")).toHaveProp("pointerEvents", "box-none");
     expect(screen.getByTestId("calendar-header")).toHaveStyle({ paddingHorizontal: 20 });
     const headerStyle = StyleSheet.flatten(screen.getByTestId("calendar-header").props.style);
-    const positionStyle = StyleSheet.flatten(
-      screen.getByTestId("calendar-header-position").props.style,
-    );
-    expect(Number(headerStyle.paddingHorizontal) + Number(positionStyle.marginRight)).toBe(6);
-    expect(positionStyle.transform).toBeUndefined();
+    expect(headerStyle.paddingHorizontal).toBe(20);
     expect(screen.getByTestId("calendar-header-title-area")).toHaveStyle({ minHeight: 44 });
     expect(screen.getByTestId("calendar-header-actions")).toHaveStyle({
       minHeight: 48,
@@ -142,7 +135,7 @@ describe("CalendarHeader", () => {
       paddingVertical: 2 - StyleSheet.hairlineWidth,
     });
     for (const action of actions) {
-      expect(action).toHaveStyle({ width: 48, height: 44 });
+      expect(action).toHaveStyle({ width: 48, height: 48 });
     }
     await fireEvent.press(screen.getByRole("button", { name: "Kalender teilen" }));
     await fireEvent.press(screen.getByRole("button", { name: "2026, Jahresansicht öffnen" }));
@@ -308,7 +301,7 @@ describe("CalendarHeader", () => {
         name: "2026, Jahresansicht öffnen",
         includeHiddenElements: true,
       }),
-    ).toHaveStyle({ width: 48, height: 44 });
+    ).toHaveStyle({ width: 48, height: 48 });
   });
 
   it("uses complete eight-point title swaps in both time directions", async () => {

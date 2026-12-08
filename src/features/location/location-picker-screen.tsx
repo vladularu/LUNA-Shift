@@ -170,7 +170,7 @@ export function LocationPickerScreen() {
 
   return (
     <View
-      style={[TEXT_EDITOR_STYLES.sheet, { backgroundColor: palette.surface }]}
+      style={[TEXT_EDITOR_STYLES.sheet, { backgroundColor: palette.sheetBackground }]}
       testID="location-picker"
     >
       <SoftScrollScope>

@@ -183,7 +183,7 @@ describe("AppointmentEditOverlay", () => {
     expect(screen.getByTestId("appointment-recurrence-preset-card")).toHaveStyle({
       borderRadius: RADII.card,
     });
-    expect(screen.getByTestId("appointment-recurrence-custom-row")).toHaveStyle({ minHeight: 44 });
+    expect(screen.getByTestId("appointment-recurrence-custom-row")).toHaveStyle({ minHeight: 48 });
     expect(screen.getByRole("radio", { name: "Nie", checked: true })).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Benutzerdefiniert" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Wiederholung schließen" }));
@@ -201,7 +201,7 @@ describe("AppointmentEditOverlay", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ort: Kein Ort" }));
     expect(props.onLocationPress).toHaveBeenCalledTimes(1);
     const deleteAction = screen.getByRole("button", { name: "Termin löschen" });
-    expect(deleteAction).toHaveStyle({ minHeight: 44 });
+    expect(deleteAction).toHaveStyle({ minHeight: 48 });
     await fireEvent.press(deleteAction);
     expect(props.onDelete).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByRole("button", { name: "Schließen und speichern" }));

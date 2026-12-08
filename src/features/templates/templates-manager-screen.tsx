@@ -1,7 +1,8 @@
 import Ionicons from "@/ui/icon";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { GlassActionButton } from "@/ui/glass-action-button";
 
 import { usePflegeShiftStatus, usePflegeShiftTemplates } from "@/application/pflegeshift-provider";
 import { userFacingErrorMessage } from "@/domain/errors";
@@ -14,7 +15,7 @@ import {
 } from "@/features/templates/shift-template-list";
 import { usePalette } from "@/theme/palette";
 import { templateEditorRoute } from "@/navigation/routes";
-import { RADII, SPACING } from "@/theme/tokens";
+import { ACTION_METRICS, SPACING } from "@/theme/tokens";
 import { ReorderableList } from "@/ui/reorderable-list";
 import { useReorderScroll } from "@/ui/use-reorder-scroll";
 import { EmptyState } from "@/ui/design-system";
@@ -46,34 +47,25 @@ export function TemplatesManagerScreen() {
       <SoftScrollScope>
         <TabRootHeader
           accessory={
-            <Pressable
-              accessibilityLabel={sorting ? "Sortieren beenden" : "Vorlagen sortieren"}
-              accessibilityRole="button"
-              accessibilityState={{ selected: sorting }}
+            <GlassActionButton
+              iconOnly
+              label={sorting ? "Sortieren beenden" : "Vorlagen sortieren"}
+              selected={sorting}
               onPress={() => {
                 selectionFeedback();
                 setSorting((current) => !current);
               }}
               testID="template-manager-sort-button"
-              style={({ pressed }) => ({
-                width: 48,
-                height: 48,
-                borderRadius: RADII.pill,
-                alignItems: "center",
-                justifyContent: "center",
-                backgroundColor: sorting ? palette.sortAction : palette.surface,
-                borderWidth: sorting ? 0 : 1,
-                borderColor: palette.separator,
-                opacity: pressed ? 0.65 : 1,
-              })}
-            >
-              <Ionicons
-                accessibilityElementsHidden
-                name="swap-vertical"
-                size={23}
-                color={sorting ? palette.onSortAction : palette.text}
-              />
-            </Pressable>
+              backgroundColor={sorting ? palette.sortAction : undefined}
+              icon={
+                <Ionicons
+                  accessibilityElementsHidden
+                  name="swap-vertical"
+                  size={ACTION_METRICS.iconSize}
+                  color={sorting ? palette.onSortAction : palette.text}
+                />
+              }
+            />
           }
           surface="groupedBackground"
           title="Dienstvorlagen"

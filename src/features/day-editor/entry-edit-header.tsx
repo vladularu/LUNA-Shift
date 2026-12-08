@@ -6,9 +6,10 @@ import {
   entryEditShortDate,
 } from "@/features/day-editor/entry-edit-overlay-pattern";
 import { usePalette } from "@/theme/palette";
-import { CORNER_CURVE, RADII, SPACING, MINIMUM_TOUCH_TARGET } from "@/theme/tokens";
+import { ACTION_METRICS, CORNER_CURVE, RADII, SPACING, MINIMUM_TOUCH_TARGET } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import Ionicons from "@/ui/icon";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import { Text } from "@/ui/text";
 
 export interface EntryEditHeaderProps {
@@ -98,20 +99,20 @@ export function EntryEditHeader({
         ) : null}
       </View>
       {onDelete ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={deleteLabel}
+        <GlassActionButton
+          iconOnly
+          label={deleteLabel}
           disabled={busy}
           onPress={onDelete}
-          style={({ pressed }) => [styles.deleteButton, pressed && styles.pressed]}
-        >
-          <Ionicons
-            accessibilityElementsHidden
-            name="trash-outline"
-            color={palette.danger}
-            size={22}
-          />
-        </Pressable>
+          icon={
+            <Ionicons
+              accessibilityElementsHidden
+              name="trash-outline"
+              color={palette.danger}
+              size={ACTION_METRICS.iconSize}
+            />
+          }
+        />
       ) : null}
     </View>
   );
@@ -149,11 +150,4 @@ const styles = StyleSheet.create({
   identity: { flex: 1, minWidth: 0 },
   subtitle: { flexDirection: "row", alignItems: "center", gap: SPACING.xxs },
   duration: { alignItems: "flex-end" },
-  deleteButton: {
-    minWidth: MINIMUM_TOUCH_TARGET,
-    minHeight: MINIMUM_TOUCH_TARGET,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  pressed: { opacity: 0.7 },
 });
