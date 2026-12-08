@@ -3,7 +3,7 @@ import { AnalysisViewControls } from "./analysis-view-controls";
 import { View, useWindowDimensions } from "react-native";
 
 import { usePalette } from "@/theme/palette";
-import { GlassIconButton } from "@/ui/glass-icon-button";
+import { GlassToolbar, GlassToolbarButton, GlassToolbarSeparator } from "@/ui/glass-toolbar";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { MINIMUM_TOUCH_TARGET, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { TabScreenHeader } from "@/ui/screen-layout";
@@ -126,14 +126,15 @@ function AnalysisPeriodHeader({
         bottomPadding={largeText ? SCREEN_LAYOUT.headerBottomPadding : 0}
         testID={`${testID}-header`}
         accessory={
-          <View style={{ flexDirection: "row", gap: SPACING.sm }}>
-            <AnalysisViewControls compact />
-            <GlassIconButton
+          <GlassToolbar testID="analysis-header-actions" materialTestID="analysis-header-glass">
+            <GlassToolbarButton
               label={toggleAccessibilityLabel}
-              iconName="calendar-number-outline"
+              name="calendar-number-outline"
               onPress={onToggle}
             />
-          </View>
+            <GlassToolbarSeparator />
+            <AnalysisViewControls inToolbar />
+          </GlassToolbar>
         }
         surface="groupedBackground"
         title="Auswertung"

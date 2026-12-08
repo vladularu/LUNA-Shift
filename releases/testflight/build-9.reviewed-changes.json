@@ -9065,8 +9065,8 @@
     {
       "path": "src/features/analysis/analysis-period-header.tsx",
       "kind": "modified",
-      "sha256": "109c9e5ded2a0701c09af04dcca29d6a6e6ebbb2cb8a0c7dc5af8ee2d2866ac7",
-      "reason": "User-requested analysis header correction 2026-11-17: Keep the period label at its intrinsic width so both unchanged 44-point arrow targets sit equally close to it. Remove only the compact monthly header extra 16-point bottom padding; preserve large-text and annual header spacing. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No accepted TestFlight baseline change. User-clarified annual header correction, 2026-11-17: Show the selected year and active-month count as one period text between the arrows, e.g. 2026 7 Monate mit Eintraegen. Remove the separate subtitle and its compact padding; use the same body typography and single-line compact period layout as the month view. Preserve large-text navigation, the accepted fixed header, monthly date text, calculations, cache identity and native configuration. Preview OTA explicitly authorized by Danach OTA; iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Jahres- und Monatswechsel verwendet den gemeinsamen 48-pt-Glasbutton und behält seine Aktionsbeschriftung. iPhone-Abnahme ausstehend."
+      "sha256": "959d18871acab072d41072cd8a67f9ebbc2e95b23a25baf8390c58ca31a29f17",
+      "reason": "User-requested analysis header correction 2026-11-17: Keep the period label at its intrinsic width so both unchanged 44-point arrow targets sit equally close to it. Remove only the compact monthly header extra 16-point bottom padding; preserve large-text and annual header spacing. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No accepted TestFlight baseline change. User-clarified annual header correction, 2026-11-17: Show the selected year and active-month count as one period text between the arrows, e.g. 2026 7 Monate mit Eintraegen. Remove the separate subtitle and its compact padding; use the same body typography and single-line compact period layout as the month view. Preserve large-text navigation, the accepted fixed header, monthly date text, calculations, cache identity and native configuration. Preview OTA explicitly authorized by Danach OTA; iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Jahres- und Monatswechsel verwendet den gemeinsamen 48-pt-Glasbutton und behält seine Aktionsbeschriftung. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die Jahres- bzw. Monatsaktion steht links vom Regler in derselben Glasleiste wie im Kalender. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/features/analysis/analysis-persistent-results.tsx",
@@ -9101,8 +9101,8 @@
     {
       "path": "src/features/analysis/analysis-view-controls.tsx",
       "kind": "modified",
-      "sha256": "8dc86cc0a3f9f086b655650fa4e5f7c955dd4ffe862a67b696321c28f3882081",
-      "reason": "Paket 4 correction: the independent NET card participates in existing visibility and sorting controls, using the already mapped calculator icon. No other control or Luftig styling change. Sorting visual follow-up requested on 2026-11-07: reuse normal row content and card surfaces in sorting mode, preserve text, colors and spacing, and show edit chevrons for templates. Preserve existing reorder persistence/gesture behavior and Luftig. Regression coverage includes style parity, large text and edit affordance. Candidate awaiting iPhone acceptance; no TestFlight release approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the status-bar safe inset in the fixed customization header, so the existing soft scroll edge can extend into that area. Preview device acceptance pending. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Anpassen, Sortieren und Schließen verwenden die zentralen Glasaktionen und die gemeinsame Kopfgeometrie. iPhone-Abnahme ausstehend."
+      "sha256": "a2b13347bf0bb8176d108f90db5cc39159985dfaadbe87d2f33fe52a1d3be7ea",
+      "reason": "Paket 4 correction: the independent NET card participates in existing visibility and sorting controls, using the already mapped calculator icon. No other control or Luftig styling change. Sorting visual follow-up requested on 2026-11-07: reuse normal row content and card surfaces in sorting mode, preserve text, colors and spacing, and show edit chevrons for templates. Preserve existing reorder persistence/gesture behavior and Luftig. Regression coverage includes style parity, large text and edit affordance. Candidate awaiting iPhone acceptance; no TestFlight release approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the status-bar safe inset in the fixed customization header, so the existing soft scroll edge can extend into that area. Preview device acceptance pending. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Anpassen, Sortieren und Schließen verwenden die zentralen Glasaktionen und die gemeinsame Kopfgeometrie. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Ansicht anpassen verwendet in der Kopfleiste ein eigenes Segment der gemeinsamen Glasfläche. Bedienung und Vollbilddialog bleiben erhalten. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/features/analysis/analysis-warmup-runtime.ts",
@@ -9719,8 +9719,8 @@
     {
       "path": "src/features/calendar/calendar-header.tsx",
       "kind": "modified",
-      "sha256": "127634200a769a5fab7332e5fcb456b163ec56ba4fa225d9983b27e6ef8907ca",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the live calendar button group with the other root headers using their title-area height. Let the measured header height give the saved space to the month grid and retain the native touch sizes. Preview-Kandidat für Build 64. Die Kalendergruppe nutzt gemeinsame Abstände und Symbolmaße sowie die zentrale Transparenzprüfung. Der Schnellplanungsübergang verwendet weiterhin den animierten Glaszustand. iPhone-Abnahme ausstehend."
+      "sha256": "3638434b8cf4396619629202a505c6784d4f56dc87571f1c3e8cff7f474d0a0a",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the live calendar button group with the other root headers using their title-area height. Let the measured header height give the saved space to the month grid and retain the native touch sizes. Preview-Kandidat für Build 64. Die Kalendergruppe nutzt gemeinsame Abstände und Symbolmaße sowie die zentrale Transparenzprüfung. Der Schnellplanungsübergang verwendet weiterhin den animierten Glaszustand. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die bisherige Gruppengeometrie und die animierte Sichtbarkeit der Schnellplanung werden in der wiederverwendbaren Glasleiste gerendert. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/features/calendar/calendar-layout.ts",
@@ -10193,8 +10193,8 @@
     {
       "path": "src/features/salary/net-pay-automatic-screen.component.test.tsx",
       "kind": "modified",
-      "sha256": "7a37372a545a3c06b41bfdc70e97f3da113373fd4e245068e4838d265d983986",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken."
+      "sha256": "2e8b085e13705467e89d9da489efe1a239b4a938330f14894f5771fa836e6a9e",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Korrektur für Build 64. Sichert die neutrale 48-pt-Speicheraktion im rechten Netto-Toolbarplatz und den vollständigen Speichervorgang ab. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/features/salary/net-pay-automatic-screen.tsx",
@@ -10853,8 +10853,8 @@
     {
       "path": "src/ui/form-layout.tsx",
       "kind": "modified",
-      "sha256": "223ef97c27845e07f5d092d9355324e5744bbe5f177cd59be15cb42641356e1a",
-      "reason": "Paket 1: add optional disabled=false to HeaderSaveAction, including its accessibility state and visual state. Existing callers retain their default behavior; no storage, calculation or native change. Preview R2 accepted by the user on 2026-11-06, group 2acd4c71-ef83-4b8a-b036-ccae4e438be6. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Kopfbestätigung und destruktive Formularaktion verwenden die gemeinsamen Glasrollen, Farben und Touchmaße. iPhone-Abnahme ausstehend."
+      "sha256": "3aca2771c7e39c4e675b05b1e84ae3bb9d5b80f53a666e6725d37da904d7967f",
+      "reason": "Paket 1: add optional disabled=false to HeaderSaveAction, including its accessibility state and visual state. Existing callers retain their default behavior; no storage, calculation or native change. Preview R2 accepted by the user on 2026-11-06, group 2acd4c71-ef83-4b8a-b036-ccae4e438be6. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Kopfbestätigung und destruktive Formularaktion verwenden die gemeinsamen Glasrollen, Farben und Touchmaße. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die gemeinsame Speicheraktion bietet die neutrale Symbolform für begrenzte Kopfbereiche an. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/ui/glass-action-button.tsx",
@@ -11081,8 +11081,8 @@
     {
       "path": "src/features/salary/net-pay-setup-form.tsx",
       "kind": "modified",
-      "sha256": "d040c8c29bcdf7b190e3484c3e71d8e8abc022b812935c383d89e4b24d049055",
-      "reason": "Net-pay setup offers the two calculated monthly amounts. Previously stored payroll cases can be corrected individually. Supported training is determined by the existing tariff profile. The user accepted the net-pay form on iPhone Preview Build 57 with update 01a22474-ec40-7d95-a399-56b6b3b68230."
+      "sha256": "5be63b3cc031e83f5005decce3d1d29687a1d8e06a5c9fbf917ee2fc9592686f",
+      "reason": "Net-pay setup offers the two calculated monthly amounts. Previously stored payroll cases can be corrected individually. Supported training is determined by the existing tariff profile. The user accepted the net-pay form on iPhone Preview Build 57 with update 01a22474-ec40-7d95-a399-56b6b3b68230. Preview-Korrektur für Build 64. Speichern im schmalen Netto-Kopfbereich verwendet einen vollständig sichtbaren neutralen Glas-Haken mit zugänglicher Beschriftung. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/features/salary/net-pay-validity.tsx",
@@ -11419,6 +11419,12 @@
       "kind": "modified",
       "sha256": "ead977e27dcd99c6fadef52ee17d9761f03e6240730215464667b3494dcf280d",
       "reason": "Preview-Kandidat für Build 64. Gruppiert Auswahlsegmente auf einer gemeinsamen Glasfläche und bezieht Radien und Höhen aus den Auswahl-Tokens. iPhone-Abnahme ausstehend."
+    },
+    {
+      "path": "src/ui/glass-toolbar.tsx",
+      "kind": "added",
+      "sha256": "4670de5bede6435fb7beb8af64b4acd8864b78215ebc84962ac351ad6b5e7d8e",
+      "reason": "Preview-Korrektur für Build 64. Teilt Glasmaterial, Trennlinie, 24-pt-Symbol und 48-pt-Ziel zwischen Kalender und Auswertung. iPhone-Nachprüfung ausstehend."
     }
   ]
 }

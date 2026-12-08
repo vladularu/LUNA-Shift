@@ -17,6 +17,7 @@ import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scr
 import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { GlassActionButton } from "@/ui/glass-action-button";
 import { GlassIconButton } from "@/ui/glass-icon-button";
+import { GlassToolbarButton } from "@/ui/glass-toolbar";
 import { selectionFeedback } from "@/ui/haptics";
 import { useAnalysisView } from "./analysis-view-preferences";
 
@@ -29,7 +30,7 @@ const CARD_ICONS: Record<AnalysisCardId, ComponentProps<typeof Ionicons>["name"]
   SHIFTS: "calendar-outline",
 };
 
-export function AnalysisViewControls({ compact = false }: { readonly compact?: boolean }) {
+export function AnalysisViewControls({ inToolbar = false }: { readonly inToolbar?: boolean }) {
   const p = usePalette();
   const state = useAnalysisView();
   const [open, setOpen] = useState(false);
@@ -127,27 +128,39 @@ export function AnalysisViewControls({ compact = false }: { readonly compact?: b
       </View>
     );
   };
+  function openPreferences() {
+    selectionFeedback();
+    setSorting(false);
+    setOpen(true);
+  }
+
   return (
     <View style={{ gap: SPACING.sm }}>
-      {compact ? null : error}
-      <GlassActionButton
-        label="Ansicht anpassen"
-        iconOnly={compact}
-        busy={!state.ready}
-        onPress={() => {
-          selectionFeedback();
-          setSorting(false);
-          setOpen(true);
-        }}
-        icon={
-          <Ionicons
-            accessibilityElementsHidden
-            name="options-outline"
-            color={p.text}
-            size={ACTION_METRICS.iconSize}
+      {inToolbar ? (
+        <GlassToolbarButton
+          label="Ansicht anpassen"
+          name="options-outline"
+          busy={!state.ready}
+          onPress={openPreferences}
+        />
+      ) : (
+        <>
+          {error}
+          <GlassActionButton
+            label="Ansicht anpassen"
+            busy={!state.ready}
+            onPress={openPreferences}
+            icon={
+              <Ionicons
+                accessibilityElementsHidden
+                name="options-outline"
+                color={p.text}
+                size={ACTION_METRICS.iconSize}
+              />
+            }
           />
-        }
-      />
+        </>
+      )}
       <Modal
         visible={open}
         presentationStyle="fullScreen"

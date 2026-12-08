@@ -806,7 +806,7 @@ export function NetPaySetupForm({
           : undefined,
       headerAction:
         guideStep === null ? (
-          <HeaderSaveAction busy={locked} label="Speichern" onPress={() => void save()} />
+          <HeaderSaveAction busy={locked} iconOnly label="Speichern" onPress={() => void save()} />
         ) : null,
     })
   ) : (

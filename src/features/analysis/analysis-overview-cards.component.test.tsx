@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 
 import type { MonthlyPayEstimate } from "@/domain/types";
@@ -188,8 +188,17 @@ describe("analysis overview cards", () => {
       width: 44,
       height: 44,
     });
-    const yearButton = screen.getByRole("button", { name: "Jahresauswertung öffnen" });
-    expect(yearButton).toHaveStyle({ width: 48, height: 48, borderRadius: 999 });
+    const headerActions = screen.getByTestId("analysis-header-actions");
+    expect(headerActions).toHaveStyle({ borderRadius: 999, flexDirection: "row" });
+    const actions = within(headerActions).getAllByRole("button");
+    expect(actions.map((button) => button.props.accessibilityLabel)).toEqual([
+      "Jahresauswertung öffnen",
+      "Ansicht anpassen",
+    ]);
+    for (const action of actions) {
+      expect(action).toHaveStyle({ width: 48, height: 48 });
+    }
+    const yearButton = actions[0];
     await fireEvent.press(yearButton);
     expect(screen.queryByText("Grundentgelt")).toBeNull();
     const salaryButton = screen.getByRole("button", { name: /Gehalt/ });

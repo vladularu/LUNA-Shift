@@ -1,7 +1,6 @@
-import Ionicons from "@/ui/icon";
-import { GlassView, type GlassViewProps } from "expo-glass-effect";
+import type { GlassViewProps } from "expo-glass-effect";
 import { memo, useContext, useState } from "react";
-import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Animated, {
   Extrapolation,
@@ -24,20 +23,10 @@ import {
 import { usePalette } from "@/theme/palette";
 import { useCalendarBackground } from "@/features/settings/calendar-background-context";
 import { MOTION } from "@/theme/motion";
-import {
-  ACTION_METRICS,
-  CALENDAR_METRICS,
-  CORNER_CURVE,
-  SHADOWS,
-  RADII,
-  SCREEN_LAYOUT,
-  SPACING,
-} from "@/theme/tokens";
+import { RADII, SCREEN_LAYOUT } from "@/theme/tokens";
 import { nativeScrollEdge } from "@/ui/native-scroll-edge";
 import { TabScreenHeader } from "@/ui/screen-layout";
-import { useGlassAppearance } from "@/ui/glass-appearance";
-
-const AnimatedGlassView = Animated.createAnimatedComponent(GlassView);
+import { GlassToolbar, GlassToolbarButton, GlassToolbarSeparator } from "@/ui/glass-toolbar";
 
 /** Measure the full overlap when iOS draws the edge behind the status bar. */
 export function useCalendarHeaderOverlap() {
@@ -50,42 +39,6 @@ export function useCalendarHeaderOverlap() {
     headerOverlap: Math.max(0, height - top),
     measureHeader: (event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height),
   };
-}
-
-function HeaderIconButton({
-  label,
-  name,
-  onPress,
-}: {
-  readonly label: string;
-  readonly name:
-    | "account-multiple"
-    | "calendar-number-outline"
-    | "options-outline"
-    | "chevron-back"
-    | "chevron-forward"
-    | "alert-circle-outline";
-  readonly onPress: () => void;
-}) {
-  const palette = usePalette();
-  return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.action,
-        pressed && { backgroundColor: palette.overlaySubtle },
-      ]}
-    >
-      <Ionicons
-        accessible={false}
-        color={palette.text}
-        name={name}
-        size={ACTION_METRICS.iconSize}
-      />
-    </Pressable>
-  );
 }
 
 export const CalendarHeader = memo(function CalendarHeader({
@@ -121,7 +74,6 @@ export const CalendarHeader = memo(function CalendarHeader({
 }) {
   const palette = usePalette();
   const background = useCalendarBackground();
-  const { nativeGlass } = useGlassAppearance();
   const year = month.slice(0, 4);
   const monthName = formatMonthTitle(month).replace(/\s+\d{4}$/, "");
   const title =
@@ -170,32 +122,13 @@ export const CalendarHeader = memo(function CalendarHeader({
         titleHidden={pageTitle && viewMode === "MONTH"}
         surface="calendarBackground"
         accessory={
-          <Animated.View
-            accessibilityElementsHidden={plannerActive}
-            accessibilityRole="toolbar"
-            importantForAccessibility={plannerActive ? "no-hide-descendants" : "auto"}
-            pointerEvents={plannerActive ? "none" : "auto"}
-            style={[
-              styles.actionGroup,
-              {
-                borderColor: nativeGlass ? "transparent" : palette.separator,
-                backgroundColor: nativeGlass ? "transparent" : palette.surfaceRaised,
-                boxShadow: SHADOWS.overlay,
-              },
-              actionGroupMotionStyle,
-            ]}
+          <GlassToolbar
+            hidden={plannerActive}
+            style={actionGroupMotionStyle}
+            glassAnimatedProps={glassProps}
             testID="calendar-header-actions"
+            materialTestID="calendar-header-glass"
           >
-            {nativeGlass ? (
-              <AnimatedGlassView
-                accessible={false}
-                animatedProps={glassProps}
-                colorScheme={palette.dark ? "dark" : "light"}
-                pointerEvents="none"
-                style={styles.glassSurface}
-                testID="calendar-header-glass"
-              />
-            ) : null}
             <Animated.View
               key={synchronized ? "calendar-controls" : viewMode}
               entering={synchronized ? undefined : calendarHeaderFadeIn()}
@@ -207,21 +140,21 @@ export const CalendarHeader = memo(function CalendarHeader({
                 <>
                   {onOpenSharing ? (
                     <>
-                      <HeaderIconButton
+                      <GlassToolbarButton
                         label="Kalender teilen"
                         name="account-multiple"
                         onPress={onOpenSharing}
                       />
-                      <View style={[styles.separator, { backgroundColor: palette.separator }]} />
+                      <GlassToolbarSeparator />
                     </>
                   ) : null}
-                  <HeaderIconButton
+                  <GlassToolbarButton
                     label={`${year}, Jahresansicht öffnen`}
                     name="calendar-number-outline"
                     onPress={onOpenYear}
                   />
-                  <View style={[styles.separator, { backgroundColor: palette.separator }]} />
-                  <HeaderIconButton
+                  <GlassToolbarSeparator />
+                  <GlassToolbarButton
                     label={
                       notice
                         ? `Kalender gestalten öffnen. Hinweis: ${notice}`
@@ -233,13 +166,13 @@ export const CalendarHeader = memo(function CalendarHeader({
                 </>
               ) : (
                 <>
-                  <HeaderIconButton
+                  <GlassToolbarButton
                     label="Vorheriges Jahr"
                     name="chevron-back"
                     onPress={() => onMoveYear(-1)}
                   />
-                  <View style={[styles.separator, { backgroundColor: palette.separator }]} />
-                  <HeaderIconButton
+                  <GlassToolbarSeparator />
+                  <GlassToolbarButton
                     label="Nächstes Jahr"
                     name="chevron-forward"
                     onPress={() => onMoveYear(1)}
@@ -263,7 +196,7 @@ export const CalendarHeader = memo(function CalendarHeader({
                 }}
               />
             ) : null}
-          </Animated.View>
+          </GlassToolbar>
         }
         title={title}
         stableTitle={synchronized}
@@ -277,36 +210,9 @@ export const CalendarHeader = memo(function CalendarHeader({
 });
 
 const styles = StyleSheet.create({
-  actionGroup: {
-    minHeight: CALENDAR_METRICS.headerActionHeight,
-    flexDirection: "row",
-    alignItems: "center",
-    overflow: "hidden",
-    paddingHorizontal: SPACING.xxs / 2,
-    paddingVertical: SPACING.xxs / 2 - StyleSheet.hairlineWidth,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: RADII.pill,
-    borderCurve: CORNER_CURVE,
-  },
-  action: {
-    width: ACTION_METRICS.size,
-    height: ACTION_METRICS.size,
-    borderRadius: RADII.pill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   modeActions: {
     flexDirection: "row",
     alignItems: "center",
     gap: 0,
-  },
-  glassSurface: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: RADII.pill,
-    borderCurve: CORNER_CURVE,
-  },
-  separator: {
-    width: StyleSheet.hairlineWidth,
-    height: 18,
   },
 });
