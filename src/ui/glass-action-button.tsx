@@ -48,7 +48,7 @@ export function GlassActionButton({
   readonly colorScheme?: "dark" | "light";
   readonly accessibilityHint?: string;
 }) {
-  const palette = usePalette();
+  const palette = usePalette(colorScheme);
   const blocked = disabled || busy;
   const color = foregroundColor ?? palette.text;
   const labelPadding = compactLabel ? SPACING.sm : ACTION_METRICS.paddingHorizontal;

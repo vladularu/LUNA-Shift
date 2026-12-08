@@ -25,6 +25,25 @@ it("blocks presses and glass interaction while an action is busy", async () => {
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
+it.each([LIGHT_PALETTE, DARK_PALETTE])(
+  "uses the requested palette for both native glass and its label ($dark)",
+  async (palette) => {
+    const colorScheme = palette.dark ? "dark" : "light";
+    const scheme = jest
+      .spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useColorScheme")
+      .mockReturnValue(palette.dark ? "light" : "dark");
+    try {
+      const screen = await render(
+        <GlassActionButton colorScheme={colorScheme} label="Abbrechen" onPress={jest.fn()} />,
+      );
+      expect(screen.getByTestId("native-material")).toHaveProp("colorScheme", colorScheme);
+      expect(screen.getByText("Abbrechen")).toHaveStyle({ color: palette.text });
+    } finally {
+      scheme.mockRestore();
+    }
+  },
+);
+
 it("keeps the action available when the user reduces transparency", async () => {
   const preference = jest
     .spyOn(AccessibilityInfo, "isReduceTransparencyEnabled")

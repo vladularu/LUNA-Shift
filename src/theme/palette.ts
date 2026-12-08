@@ -15,18 +15,18 @@ export {
 } from "@/theme/shift-colors";
 export { DARK_PALETTE, LIGHT_PALETTE, type Palette } from "@/theme/palette-values";
 
-export function usePalette(): Palette {
-  return useResolvedPalette(false);
+export function usePalette(colorScheme?: "dark" | "light"): Palette {
+  return useResolvedPalette(false, colorScheme);
 }
 
 export function useInversePalette(): Palette {
   return useResolvedPalette(true);
 }
 
-function useResolvedPalette(inverse: boolean): Palette {
+function useResolvedPalette(inverse: boolean, colorScheme?: "dark" | "light"): Palette {
   const appearance = useContext(AppearanceContext);
   const system = useColorScheme();
-  const mode = appearance?.mode ?? "system";
+  const mode = colorScheme ?? appearance?.mode ?? "system";
   const dark = (mode === "system" ? system : mode) === "dark";
   return resolvePalette(appearance?.themeId ?? "standard", inverse ? !dark : dark);
 }

@@ -10859,8 +10859,8 @@
     {
       "path": "src/ui/glass-action-button.tsx",
       "kind": "added",
-      "sha256": "8c0605ba256c5fc83eb8da1167c9833e4294f6bd0c0639070aa1c882fdd1fa1d",
-      "reason": "Native iOS-Glasfläche mit den Farben der jeweiligen Aktion für Hintergrund, Text und Ladeanzeige, auch bei reduzierter Transparenz. Unterstützt die vorhandene Mindesthöhe und Testkennung der Onboarding-Aktionen. Preview-Kandidat für Build 64. Gemeinsame Umsetzung für runde und lange Aktionen mit transparentem Material, deckendem Fallback und eindeutigen Accessibility-Zuständen. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Begrenzt die kompakte Anordnung mit angepasstem Innenabstand und einzeiliger Beschriftung auf explizit gewählte Aktionen. iPhone-Nachprüfung ausstehend."
+      "sha256": "8c2d8aaacf6d09b7e138aa7b3f533bc28aaddb25bf1fadc0cd92611cc458bf60",
+      "reason": "Native iOS-Glasfläche mit den Farben der jeweiligen Aktion für Hintergrund, Text und Ladeanzeige, auch bei reduzierter Transparenz. Unterstützt die vorhandene Mindesthöhe und Testkennung der Onboarding-Aktionen. Preview-Kandidat für Build 64. Gemeinsame Umsetzung für runde und lange Aktionen mit transparentem Material, deckendem Fallback und eindeutigen Accessibility-Zuständen. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Begrenzt die kompakte Anordnung mit angepasstem Innenabstand und einzeiliger Beschriftung auf explizit gewählte Aktionen. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Leitet Text und gedrückten Zustand aus demselben Farbschema wie das Glasmaterial ab, damit Abbrechen im Kalender-Popup sichtbar bleibt. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/ui/icon.tsx",
@@ -11411,8 +11411,8 @@
     {
       "path": "src/ui/glass-surface.tsx",
       "kind": "added",
-      "sha256": "9fa6fa4729ae6d6e47ed6fee08b1b8ebc6ee052e974e59feb7ae860c4709b13d",
-      "reason": "Preview-Kandidat für Build 64. Definiert gemeinsames natives Glas, deckenden Fallback und die Pillenfläche für bestehende Bedienelemente. iPhone-Abnahme ausstehend."
+      "sha256": "bf8b419f5d34deac8e0217db9bc13e418c532723bcc02d2aca0a91fca3d74126",
+      "reason": "Preview-Kandidat für Build 64. Definiert gemeinsames natives Glas, deckenden Fallback und die Pillenfläche für bestehende Bedienelemente. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Wendet das gewählte Schema auch auf deckende Ersatzfläche und Rahmen an. iPhone-Nachprüfung ausstehend."
     },
     {
       "path": "src/ui/selection-control.tsx",
@@ -11425,6 +11425,12 @@
       "kind": "added",
       "sha256": "0026c57c4ca97098397ab91c05f9ae551df458c54fdc8d287f57a71fd17574ca",
       "reason": "Preview-Korrektur für Build 64. Teilt Glasmaterial, Trennlinie, 24-pt-Symbol und 48-pt-Ziel zwischen Kalender und Auswertung. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Verbessert den Kontrast der gemeinsamen Trennlinie in Kalender und Auswertung bei identischer Geometrie. iPhone-Nachprüfung ausstehend."
+    },
+    {
+      "path": "src/theme/palette.ts",
+      "kind": "modified",
+      "sha256": "a0a634bbf3ff849c612e7a6e17697db250ad298e938dfd50c94bb9e3c6a6508f",
+      "reason": "Preview-Korrektur für Build 64. Ermöglicht eine explizite Hell-/Dunkel-Auswahl für Bedienelemente in kontrastierenden Kalender-Popups. iPhone-Nachprüfung ausstehend."
     }
   ]
 }

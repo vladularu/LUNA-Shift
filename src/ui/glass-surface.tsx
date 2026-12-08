@@ -32,7 +32,7 @@ export function GlassSurface({
     readonly colorScheme?: "dark" | "light";
   }
 >) {
-  const palette = usePalette();
+  const palette = usePalette(colorScheme);
   const { nativeGlass } = useGlassAppearance();
   const Surface = nativeGlass ? GlassView : View;
   return (
@@ -42,7 +42,7 @@ export function GlassSurface({
         ? {
             glassEffectStyle: "regular" as const,
             tintColor: tint,
-            colorScheme: colorScheme ?? (palette.dark ? "dark" : "light"),
+            colorScheme: palette.dark ? "dark" : "light",
             isInteractive: interactive,
           }
         : {})}

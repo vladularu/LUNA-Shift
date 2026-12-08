@@ -252,7 +252,7 @@ describe("QuickEntryPopup", () => {
   });
 
   it.each([false, true])(
-    "keeps swipe and confirmation actions filled red against the inverse popup in dark=%s",
+    "keeps both confirmation actions legible against the inverse popup in dark=%s",
     async (dark) => {
       jest
         .spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useColorScheme")
@@ -267,6 +267,12 @@ describe("QuickEntryPopup", () => {
       });
       expect(within(swipeDelete).getByText("Löschen")).toHaveStyle({ color: palette.onDanger });
       await fireEvent.press(swipeDelete);
+      const cancel = screen.getByRole("button", { name: "Löschen abbrechen" });
+      expect(cancel.parent).toHaveStyle({
+        backgroundColor: palette.surface,
+        borderColor: palette.border,
+      });
+      expect(within(cancel).getByText("Abbrechen")).toHaveStyle({ color: palette.text });
       const confirm = screen.getByRole("button", { name: "Nacht endgültig löschen" });
       expect(confirm.parent).toHaveStyle({ backgroundColor: palette.dangerAction });
       expect(within(confirm).getByText("Löschen")).toHaveStyle({ color: palette.onDanger });
