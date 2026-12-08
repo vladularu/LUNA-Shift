@@ -33,8 +33,11 @@ describe("entry editor presentation", () => {
     const saved = { mode: "SHIFT", entryId: "shift-1" };
     expect(entryEditorScreenOptions("ios", "#151517", saved).presentation).toBe("transparentModal");
     expect(
-      entryEditorScreenOptions("ios", "#151517", { ...saved, focus: "BILLING" }).presentation,
-    ).toBe("formSheet");
+      entryEditorScreenOptions("ios", "#151517", { ...saved, focus: "BILLING" }),
+    ).toMatchObject({
+      presentation: "formSheet",
+      sheetInitialDetentIndex: 1,
+    });
     expect(
       entryEditorScreenOptions("ios", "#151517", { ...saved, sharedCalendarId: "calendar-1" })
         .presentation,

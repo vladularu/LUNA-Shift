@@ -78,9 +78,7 @@ function ComplianceDetailsContent({ bottomPadding }: { readonly bottomPadding: n
   });
   const sourceCompliance = monthlyCompliance.result;
   const compliance =
-    sourceCompliance === null
-      ? null
-      : selectVisibleCompliance(sourceCompliance, preferences.enabled !== false);
+    sourceCompliance === null ? null : selectVisibleCompliance(sourceCompliance, false);
 
   if (parsedMonth.status !== "valid") {
     return (
@@ -99,17 +97,13 @@ function ComplianceDetailsContent({ bottomPadding }: { readonly bottomPadding: n
 
   const { start, end } = monthRange(month);
   const area = params.area;
-  const legalOrPlanning = area === "legal" || area === "planning" ? area : undefined;
   const windowFailure = window?.ok === false ? window : null;
   const calculationFailed = windowFailure !== null || monthlyCompliance.error !== null;
   const selectedArea =
-    legalOrPlanning &&
+    area === "legal" &&
     !calculationFailed &&
-    (compliance === null ||
-      checkDisplayProjection(compliance).issues.some(
-        (issue) => (issue.kind === "PLANNING" ? "planning" : "legal") === legalOrPlanning,
-      ))
-      ? legalOrPlanning
+    (compliance === null || checkDisplayProjection(compliance).issues.length > 0)
+      ? "legal"
       : undefined;
   const renderCheck = (workplaceCount: number) => {
     if (windowFailure)
@@ -145,7 +139,7 @@ function ComplianceDetailsContent({ bottomPadding }: { readonly bottomPadding: n
         area={selectedArea}
         hasWorkplaceFindings={workplaceCount > 0}
         compliance={sourceCompliance}
-        showPlanning={preferences.enabled !== false}
+        showPlanning={false}
         shifts={window?.ok ? window.value : EMPTY_SHIFTS}
         timeZone={profile.timeZone}
       />
@@ -160,7 +154,7 @@ function ComplianceDetailsContent({ bottomPadding }: { readonly bottomPadding: n
       contentContainerStyle={{ flexGrow: 1 }}
     >
       {preferences.error ? <AnalysisCoverageNote message={preferences.error} /> : null}
-      {preferences.enabled === null && !preferences.error ? (
+      {preferences.youthEnabled === null && !preferences.error ? (
         <AnalysisCoverageNote message="Prüfung wird geladen …" />
       ) : null}
       <View style={{ gap: SPACING.sm }}>

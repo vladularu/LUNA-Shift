@@ -7,7 +7,7 @@ import { RADII, SPACING } from "@/theme/tokens";
 import { CardFooterLine, CardSeparator, RowButton, SurfaceCard } from "@/ui/design-system";
 import Icon from "@/ui/icon";
 import { AnalysisCardHeader, AnalysisValueRow } from "./analysis-list-card";
-import { CHECK_TITLE, LEGAL_TARIFF_TITLE } from "./check-copy";
+import { CHECK_NOT_ASSESSABLE, CHECK_TITLE, LEGAL_TARIFF_TITLE } from "./check-copy";
 import { checkDisplayProjection } from "./check-display-groups";
 import { checkCategory, PLANNING_TITLE } from "./check-presentation";
 import { isCheckLimited } from "./check-visibility";
@@ -91,13 +91,39 @@ export function MonthlyCheckCard({
   }[];
   const activeRows = rows.filter(({ count }) => count > 0);
   const total = activeRows.reduce((sum, row) => sum + row.count, 0);
-  const summary = status ?? (findings?.limited ? "Prüfung eingeschränkt" : undefined);
+  const summary = status ?? (findings?.limited ? CHECK_NOT_ASSESSABLE : undefined);
   const statusLabel = summary ?? "Keine Auffälligkeiten";
   const allLabel = total === 1 ? "1 Hinweis ansehen" : `Alle ${hintCount(total)}`;
 
+  const limited = summary === CHECK_NOT_ASSESSABLE;
+  const statusRow =
+    summary || total === 0 ? (
+      <RowButton
+        title={statusLabel}
+        titleColor={limited ? p.warning : undefined}
+        accessibilityLabel={`${CHECK_TITLE}, ${statusLabel}`}
+        accessibilityState={{ busy: loading }}
+        leading={
+          <Icon
+            name={
+              limited
+                ? "alert-circle-outline"
+                : summary
+                  ? "information-circle-outline"
+                  : "checkmark-circle-outline"
+            }
+            size={18}
+            color={limited ? p.warning : p.textMuted}
+            accessibilityElementsHidden
+          />
+        }
+        onPress={() => onOpen()}
+      />
+    ) : null;
   return (
     <SurfaceCard>
       <AnalysisCardHeader title={CHECK_TITLE} />
+      {limited ? statusRow : null}
       {activeRows.length ? (
         <View style={{ paddingHorizontal: SPACING.lg }}>
           {activeRows.map(({ area, title, count, colors, value }) => (
@@ -131,22 +157,7 @@ export function MonthlyCheckCard({
           ))}
         </View>
       ) : null}
-      {summary || total === 0 ? (
-        <RowButton
-          title={statusLabel}
-          accessibilityLabel={`${CHECK_TITLE}, ${statusLabel}`}
-          accessibilityState={{ busy: loading }}
-          leading={
-            <Icon
-              name={summary ? "information-circle-outline" : "checkmark-circle-outline"}
-              size={18}
-              color={p.textMuted}
-              accessibilityElementsHidden
-            />
-          }
-          onPress={() => onOpen()}
-        />
-      ) : null}
+      {!limited ? statusRow : null}
       {total > 0 ? (
         <RowButton
           title={allLabel}

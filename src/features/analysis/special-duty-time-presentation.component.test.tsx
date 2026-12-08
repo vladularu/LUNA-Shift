@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
 import { MonthOverview } from "./month-overview";
@@ -14,6 +14,7 @@ import type { ShiftEntry, MonthlyPayEstimate } from "@/domain/types";
 import { buildAnnualReport } from "./annual-report";
 import { buildMonthlyShiftTypeAnalysis } from "./analysis-metrics";
 import { formatEuro } from "./salary-summary-card";
+import { dayEditorRoute } from "@/navigation/routes";
 
 let mockCardOrder = ["WORK"];
 
@@ -156,6 +157,36 @@ describe("special-duty time account guidance", () => {
     expect(view.queryByRole("button", { name: /Dienst bearbeiten/ })).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
   });
+  it("shows only the open issue in the footer while preserving known premiums", async () => {
+    mockCardOrder = ["WORK", "PREMIUM", "PAY"];
+    const entry = standby();
+    const open = {
+      ...entry,
+      specialDuty: {
+        ...entry.specialDuty!,
+        standbyAgreement: newStandbyAgreement("TVOED_K"),
+      },
+    };
+    const view = await render(overview([...ordinary, open], { timePremiumAmount: 74.4 }));
+    expect(view.getByLabelText("Zeitkonto: Noch offen")).toBeTruthy();
+    const footers = view.getAllByTestId("card-info-zone");
+    expect(view.queryByText("Erfasste Zeit")).toBeNull();
+    expect(within(footers[0]).getAllByRole("button")).toHaveLength(1);
+    expect(view.queryByHintText("Angaben prüfen")).toBeNull();
+    expect(
+      footers.some((footer) => within(footer).queryByText("Bewertung laut Arbeitgeber fehlt.")),
+    ).toBe(true);
+    const premium = within(view.getByTestId("analysis-card-body-Zuschläge erarbeitet"));
+    expect(premium.getByText(formatEuro(74.4))).toBeTruthy();
+    await fireEvent.press(
+      within(footers[1]).getByRole("button", { name: /Bewertung laut Arbeitgeber fehlt/ }),
+    );
+    expect(router.push).toHaveBeenCalledWith(
+      dayEditorRoute(entry.date, "SHIFT", entry.id, "BILLING"),
+    );
+    expect(view.getByText("Bekanntes Brutto")).toBeTruthy();
+  });
+
   it("retains the existing Ist display for ordinary shifts", async () => {
     const view = await render(overview(ordinary));
     expect(view.getByLabelText("Ist: 63:36 h")).toBeTruthy();

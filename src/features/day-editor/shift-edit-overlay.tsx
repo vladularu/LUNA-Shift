@@ -85,6 +85,7 @@ export function ShiftEditOverlay({
   specialDutyKind,
   specialDuty,
   overview,
+  onOpenBilling,
   children,
   alarmEnabled,
   breakMinutes,
@@ -154,6 +155,10 @@ export function ShiftEditOverlay({
         showingOverview ? (
           <ShiftEditOverview
             durationMinutes={durationMinutes}
+            onOpenBilling={() => {
+              onOpenBilling?.();
+              overviewStage?.onExpand();
+            }}
             shift={{
               ...overview,
               allDay: !shiftIsTimed,

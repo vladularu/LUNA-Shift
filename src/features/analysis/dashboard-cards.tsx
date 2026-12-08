@@ -52,6 +52,8 @@ export function WorkListCard({
   caption,
   actualLabel,
   action,
+  children,
+  footer,
 }: {
   readonly actual: string;
   readonly target: string;
@@ -60,6 +62,8 @@ export function WorkListCard({
   readonly caption?: string;
   readonly actualLabel?: string;
   readonly action?: { readonly label: string; readonly onPress: () => void };
+  readonly children?: ReactNode;
+  readonly footer?: ReactNode;
 }) {
   const p = usePalette();
   const withoutUnit = (value: string) => value.replace(/ h$/u, "");
@@ -81,7 +85,10 @@ export function WorkListCard({
       caption={caption}
       actualLabel={actualLabel}
       action={action}
-    />
+      footer={footer}
+    >
+      {children}
+    </WorktimeCard>
   );
 }
 
@@ -276,7 +283,7 @@ export function NetListCard({
       title="Netto"
       label="Netto"
       onPress={onPress}
-      caption={caption}
+      caption={inputWarning ? undefined : caption}
       footer={inputWarning}
     >
       {netPay}
@@ -356,8 +363,11 @@ export function PayListCard({
       title="Gehalt"
       label={"Gehalt, " + (status ?? (loading ? "Wird berechnet …" : formatEuro(gross ?? null)))}
       onPress={onPress}
-      caption={caption}
-      footer={inputWarning}
+      caption={inputWarning || duties.length ? undefined : caption}
+      footer={
+        inputWarning ??
+        (duties.length ? <SpecialDutyReviewRow duties={duties} footer /> : undefined)
+      }
       busy={loading}
       bodyMinHeight={
         !reserveLoadingSpace || status || fontScale > 1.2
@@ -378,7 +388,6 @@ export function PayListCard({
             />
           ) : null}
           {annualRow}
-          <SpecialDutyReviewRow duties={duties} analysis />
           <AnalysisValueRow
             reserveDisclosure
             first
@@ -422,7 +431,6 @@ export function PayListCard({
             />
           ) : null}
           {annualRow}
-          <SpecialDutyReviewRow duties={duties} analysis />
           <AnalysisValueRow
             reserveDisclosure
             first={base == null && premiums == null}

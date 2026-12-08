@@ -44,16 +44,48 @@ export function ComplianceDayList({
   }, [display.issues, shifts, timeZone]);
   const limited =
     isCheckLimited(visible) ||
-    weekendAssessmentOpen(compliance.weekendAssessment) ||
+    weekendAssessmentOpen(visible.weekendAssessment) ||
     display.unavailable;
   const selectedSection = sections.find((section) => section.area === area);
   const shownSections = selectedSection ? [selectedSection] : sections;
   const showScope = selectedSection?.area !== "planning";
+  const hasScopeDetails = showScope && Boolean(display.prerequisites.length || visible.scopeCount);
 
   return (
     <View
       style={{ gap: SPACING.lg, flexGrow: sections.length || hasWorkplaceFindings ? undefined : 1 }}
     >
+      {hasScopeDetails ? (
+        <View testID={!sections.length && limited ? "check-limited" : undefined}>
+          <CheckPrerequisitesCard
+            compact
+            issues={display.prerequisites}
+            scopeIssues={visible.scopeNotes}
+            shifts={shifts}
+          />
+        </View>
+      ) : showScope && limited ? (
+        <SurfaceCard
+          testID="check-limited"
+          style={{ padding: SPACING.lg, gap: SPACING.sm, backgroundColor: palette.warning + "0D" }}
+        >
+          <Ionicons
+            name="alert-circle-outline"
+            color={palette.warning}
+            size={24}
+            accessibilityElementsHidden
+          />
+          <Text
+            accessibilityRole="header"
+            style={{ color: palette.warning, ...TYPOGRAPHY.sectionTitle }}
+          >
+            {CHECK_NOT_ASSESSABLE}
+          </Text>
+          <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.body }}>
+            Angaben oder Prüfumfang sind noch offen.
+          </Text>
+        </SurfaceCard>
+      ) : null}
       {shownSections.map(({ title, id, rows }) => (
         <View key={id} testID={id} style={{ gap: SPACING.xs }}>
           <Text
@@ -79,29 +111,6 @@ export function ComplianceDayList({
           </SurfaceCard>
         </View>
       ))}
-      {!sections.length && limited ? (
-        <SurfaceCard testID="check-limited" style={{ padding: SPACING.lg, gap: SPACING.sm }}>
-          <Ionicons
-            name="information-circle-outline"
-            color={palette.info}
-            size={24}
-            accessibilityElementsHidden
-          />
-          <Text
-            accessibilityRole="header"
-            style={{ color: palette.text, ...TYPOGRAPHY.sectionTitle }}
-          >
-            {display.prerequisites.length
-              ? "Angabe fehlt"
-              : visible.scopeCount
-                ? "Angaben zum Prüfumfang"
-                : CHECK_NOT_ASSESSABLE}
-          </Text>
-          <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.body }}>
-            Angaben oder Prüfumfang sind noch offen.
-          </Text>
-        </SurfaceCard>
-      ) : null}
       {!sections.length && !limited && !hasWorkplaceFindings ? (
         <View
           testID="check-complete"
@@ -109,14 +118,6 @@ export function ComplianceDayList({
         >
           <CheckRunnerEgg />
         </View>
-      ) : null}
-      {showScope && (display.prerequisites.length || visible.scopeCount) ? (
-        <CheckPrerequisitesCard
-          compact
-          issues={display.prerequisites}
-          scopeIssues={visible.scopeNotes}
-          shifts={shifts}
-        />
       ) : null}
     </View>
   );

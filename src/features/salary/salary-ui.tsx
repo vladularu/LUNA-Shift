@@ -256,6 +256,7 @@ export function SalaryAmountRow({
   expanded,
   quiet = false,
   emphasizeValue = false,
+  attention = false,
   chevronPlacement = "value",
 }: {
   readonly label: string;
@@ -265,6 +266,7 @@ export function SalaryAmountRow({
   readonly expanded?: boolean;
   readonly quiet?: boolean;
   readonly emphasizeValue?: boolean;
+  readonly attention?: boolean;
   readonly chevronPlacement?: "value" | "label";
 }) {
   const palette = usePalette();
@@ -334,6 +336,14 @@ export function SalaryAmountRow({
         >
           {value}
         </Text>
+        {attention ? (
+          <Ionicons
+            name="alert-circle-outline"
+            size={17}
+            color={palette.danger}
+            accessibilityElementsHidden
+          />
+        ) : null}
         {chevronPlacement === "value" ? chevron : null}
       </View>
     </View>

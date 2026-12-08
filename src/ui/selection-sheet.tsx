@@ -99,12 +99,13 @@ export function SelectionSheet({
   const translateY = useSharedValue(height + insets.bottom);
   const backdropProgress = useSharedValue(0);
   const scrollOffset = useSharedValue(0);
-  const dragAllowed = useSharedValue(false);
+  const activeDrag = useSharedValue<"header" | "list" | null>(null);
   const dragOrigin = useSharedValue(0);
 
   const requestClose = useCallback(() => {
     if (disabled || closeStarted.get()) return;
     closeStarted.set(true);
+    activeDrag.set(null);
     setClosing(true);
     cancelAnimation(translateY);
     cancelAnimation(backdropProgress);
@@ -129,6 +130,7 @@ export function SelectionSheet({
       ),
     );
   }, [
+    activeDrag,
     backdropProgress,
     closeStarted,
     disabled,
@@ -143,7 +145,7 @@ export function SelectionSheet({
     closeStarted.set(false);
     setClosing(false);
     scrollOffset.set(0);
-    dragAllowed.set(false);
+    activeDrag.set(null);
     // Opening must never wait for an optional native layout event.
     translateY.set((sheetHeight.get() || maxHeight) + SPACING.md);
     translateY.set(
@@ -171,30 +173,37 @@ export function SelectionSheet({
   }
 
   const nativeScroll = Gesture.Native();
-  function dismissGesture(fromHeader: boolean) {
+  function dismissGesture(source: "header" | "list") {
     return Gesture.Pan()
-      .withTestId(fromHeader ? "selection-sheet-header-drag" : "selection-sheet-list-drag")
+      .withTestId(`selection-sheet-${source}-drag`)
       .enabled(!closing && !disabled)
       .activeOffsetY([-6, 6])
       .failOffsetX([-28, 28])
       .onStart((event) => {
-        dragAllowed.set(fromHeader || (scrollOffset.get() <= 0 && event.translationY > 0));
-        if (!dragAllowed.get()) return;
+        if (closeStarted.get() || activeDrag.get() !== null) return;
+        if (source === "list" && (scrollOffset.get() > 0 || event.translationY <= 0)) return;
+        activeDrag.set(source);
         cancelAnimation(translateY);
         cancelAnimation(backdropProgress);
         dragOrigin.set(translateY.get());
       })
       .onUpdate((event) => {
-        if (!dragAllowed.get()) return;
+        if (closeStarted.get() || activeDrag.get() !== source) return;
         const offset = Math.max(0, dragOrigin.get() + event.translationY);
         translateY.set(offset);
         backdropProgress.set(
           Math.max(0, 1 - offset / Math.max((sheetHeight.get() || maxHeight) * 0.7, 1)),
         );
       })
-      .onEnd((event, success) => {
-        if (!success || !dragAllowed.get()) return;
-        if (event.translationY >= 88 || (event.translationY >= 12 && event.velocityY >= 900)) {
+      .onFinalize((event, success) => {
+        // A tap can fail a pan without ever activating it. Only the active pan may settle the sheet.
+        if (activeDrag.get() !== source) return;
+        activeDrag.set(null);
+        if (closeStarted.get()) return;
+        if (
+          success &&
+          (event.translationY >= 88 || (event.translationY >= 12 && event.velocityY >= 900))
+        ) {
           runOnJS(requestClose)();
           return;
         }
@@ -210,25 +219,10 @@ export function SelectionSheet({
             reduceMotion: MOTION.reduceMotion,
           }),
         );
-      })
-      .onFinalize((_event, success) => {
-        if (success || !dragAllowed.get()) return;
-        translateY.set(
-          withSpring(0, {
-            ...MOTION.spring.settle,
-            reduceMotion: MOTION.reduceMotion,
-          }),
-        );
-        backdropProgress.set(
-          withTiming(1, {
-            duration: MOTION.duration.fast,
-            reduceMotion: MOTION.reduceMotion,
-          }),
-        );
       });
   }
-  const headerDrag = dismissGesture(true);
-  const listDrag = dismissGesture(false).simultaneousWithExternalGesture(nativeScroll);
+  const headerDrag = dismissGesture("header");
+  const listDrag = dismissGesture("list").simultaneousWithExternalGesture(nativeScroll);
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.get() }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropProgress.get() }));
 

@@ -36,7 +36,7 @@ export function calculateStandbyPay(
   const duty = shift.specialDuty;
   const agreement = duty?.standbyAgreement;
   if (duty?.kind !== "STANDBY" || !agreement || agreement.rule === "UNKNOWN")
-    return unknown("Ergänze die Abrechnungsgrundlage für deinen Bereitschaftsdienst.");
+    return unknown("Bewertung laut Arbeitgeber fehlt.");
   const work = employmentProfileAt(profile, shift.date);
   const family = dutyTariffFamily(work);
   if (!family || family !== agreement.tariff)

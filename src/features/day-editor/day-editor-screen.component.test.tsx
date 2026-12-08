@@ -16,6 +16,8 @@ import type {
   UserProfile,
 } from "@/domain/types";
 import { EMPTY_ABSENCE_PAY } from "@/domain/absence-pay";
+import { newSpecialDuty } from "@/domain/special-duty";
+import { newStandbyAgreement } from "@/domain/standby-agreement";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS as mockWorkPattern } from "@/engine/simple-pay";
 import { DayEditorScreen } from "@/features/day-editor/day-editor-screen";
@@ -359,6 +361,63 @@ describe("DayEditorScreen", () => {
     expect(card.getByText(/Juli 2026/)).toBeTruthy();
     expect(card.queryByText(/0,00.*€/)).toBeNull();
     expect(card.queryByText(/Auszahlung/)).toBeNull();
+  });
+
+  it("opens the employer assessment directly from the pending standby amount", async () => {
+    mockProfile = forecastProfile;
+    const entry = forecastShift({
+      id: "standby-open",
+      date: "2026-12-19",
+      type: "CUSTOM",
+      startTime: "08:00",
+      endTime: "16:00",
+      breakMinutes: 30,
+      specialDuty: {
+        ...newSpecialDuty("STANDBY", "08:00", "16:00", "Europe/Berlin"),
+        standbyLevel: "II",
+        settlement: "PAY",
+      },
+    });
+    mockEntries = [entry];
+    mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+    const screen = await render(deletionScreen());
+    const card = within(screen.getByTestId("shift-edit-overview"));
+    expect(card.getByText("7 h 30 min")).toBeTruthy();
+    expect(card.queryByText(/0,00.*€/)).toBeNull();
+    await fireEvent.press(card.getByRole("button", { name: "Bereitschaftsvergütung, Noch offen" }));
+    const marked = within(screen.getByTestId("duty-review-highlight"));
+    expect(marked.getByRole("button", { name: /Bewertung laut Arbeitgeber/ })).toBeTruthy();
+    expect(marked.queryByText("Stundenentgelt")).toBeNull();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("expands the standby night and holiday amounts on the same shift sheet", async () => {
+    mockProfile = forecastProfile;
+    const entry = forecastShift({
+      id: "standby-holiday",
+      date: "2026-12-25",
+      type: "CUSTOM",
+      startTime: "22:00",
+      endTime: "23:00",
+      breakMinutes: 0,
+      specialDuty: {
+        ...newSpecialDuty("STANDBY", "22:00", "23:00", "Europe/Berlin"),
+        version: 2,
+        standbyLevel: "II",
+        settlement: "PAY",
+        standbyAgreement: { ...newStandbyAgreement("TVOED_K"), rule: "STANDARD" },
+      },
+    });
+    mockEntries = [entry];
+    mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+    const screen = await render(deletionScreen());
+    const card = within(screen.getByTestId("shift-edit-overview"));
+    expect(card.queryByText("Feiertagszuschlag")).toBeNull();
+    await fireEvent.press(card.getByRole("button", { name: /^Vergütung · brutto,/ }));
+    expect(card.getByText("Bereitschaftsentgelt")).toBeTruthy();
+    expect(card.getByText("Feiertagszuschlag")).toBeTruthy();
+    expect(card.getByText("Nachtzuschlag")).toBeTruthy();
+    expect(router.push).not.toHaveBeenCalled();
   });
 
   it("opens the full editor by button or swipe and keeps the draft when returning to the overview", async () => {

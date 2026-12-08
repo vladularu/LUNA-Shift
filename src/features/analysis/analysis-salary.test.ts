@@ -7,6 +7,8 @@ import { annualSalaryForecast } from "@/features/salary/annual-salary-forecast";
 import { prepareAutomaticNetPay } from "@/features/salary/automatic-net-pay-preparation";
 import { SALARY_PAYMENT_GROUPS, type SalaryPaymentDelays } from "@/domain/salary-payment";
 import { salaryMonthInput } from "@/features/salary/salary-month-input";
+import { newSpecialDuty } from "@/domain/special-duty";
+import { needsCalendarSalaryInMonth } from "./calendar-salary-projection";
 import {
   analysisSalaryKey,
   prepareAnalysisSalarySteps,
@@ -121,6 +123,45 @@ describe("complete prepared analysis salary", () => {
     )?.amountCents;
     expect(rate).toBeGreaterThan(0);
     expect(next.value.forecast?.result.status).toBe("available");
+  });
+
+  it("preserves the known flat rate through the installed engine's monthly and payout adapters", async () => {
+    const template = paymentRequest();
+    const duty = forecastShift({
+      id: "open-oncall",
+      date: "2026-10-10",
+      type: "CUSTOM",
+      startTime: "08:00",
+      endTime: "20:00",
+      breakMinutes: 0,
+      specialDuty: newSpecialDuty("ON_CALL", "08:00", "20:00", "Europe/Berlin"),
+    });
+    const entries = [...template.context.entries, duty];
+    const input = { ...template, context: { ...template.context, entries } };
+    expect(needsCalendarSalaryInMonth(input.month, template.context.entries, input.profile)).toBe(
+      false,
+    );
+    expect(needsCalendarSalaryInMonth(input.month, entries, input.profile)).toBe(true);
+    const native = async (): Promise<never> => {
+      throw new Error("Native engine omits the known flat rate");
+    };
+    const calculator = Object.assign(native, { cacheIdentity: "build64", prepare: native });
+    const steps = prepareAnalysisSalarySteps(
+      input,
+      analysisSalaryKey(input),
+      undefined,
+      calculator,
+    );
+    let next = steps.next();
+    while (!next.done) {
+      await next.value;
+      next = steps.next();
+    }
+    const pay = next.value.projection?.pay;
+    expect(pay?.specialDutyAmount).toBeGreaterThan(0);
+    expect(pay?.knownGrossAmount).toBeGreaterThan(pay!.specialDutyAmount!);
+    expect(pay?.estimatedGrossAmount).toBeNull();
+    expect(next.value.forecast?.result.status).toBe("unavailable");
   });
 
   it("prepares payout from original claim months while annual reference amounts stay earned", () => {

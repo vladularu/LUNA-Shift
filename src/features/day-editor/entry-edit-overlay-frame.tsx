@@ -38,6 +38,7 @@ import {
 import { usesEntryOverviewSheet } from "@/features/day-editor/entry-edit-presentation";
 import { MOTION } from "@/theme/motion";
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
+import { DutyReviewScrollContext } from "./duty-review-field";
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { FloatingGlassBackground } from "@/ui/floating-glass-background";
@@ -155,6 +156,25 @@ export function EntryEditOverlayFrame({
   const fieldsRef = useRef<ScrollView>(null);
   const focusedField = useRef<ReturnType<typeof TextInput.State.currentlyFocusedInput>>(null);
   const scrollOffset = useRef(0);
+  const revealReviewField = useCallback((field: View) => {
+    const scroll = fieldsRef.current;
+    const viewport = scroll?.getNativeScrollRef();
+    if (!viewport || !scroll) return;
+    viewport.measureInWindow((_x, top, _width, height) => {
+      field.measureInWindow((_left, fieldTop, _fieldWidth, fieldHeight) => {
+        if (height <= 0 || fieldHeight <= 0) return;
+        const inset = 16;
+        const beyondTop = fieldTop < top + inset;
+        const beyondBottom = fieldTop + fieldHeight > top + height - inset;
+        if (beyondTop || beyondBottom) {
+          scroll.scrollTo({
+            y: Math.max(0, scrollOffset.current + fieldTop - top - inset),
+            animated: true,
+          });
+        }
+      });
+    });
+  }, []);
   const revealFocusedField = useCallback(() => {
     const input = focusedField.current;
     const scroll = fieldsRef.current;
@@ -540,36 +560,38 @@ export function EntryEditOverlayFrame({
                       editorHeader
                     )}
                   </SoftScrollAnchor>
-                  <SoftScrollView
-                    key={contentKey}
-                    ref={fieldsRef}
-                    testID={`${testIDPrefix}-fields`}
-                    style={[
-                      styles.fields,
-                      (nativePresentation || stagedSheet) && styles.fillFields,
-                    ]}
-                    contentContainerStyle={
-                      keyboardVisible ? styles.typingContent : fieldsContentContainerStyle
-                    }
-                    automaticallyAdjustKeyboardInsets={false}
-                    contentInsetAdjustmentBehavior="never"
-                    keyboardDismissMode="interactive"
-                    keyboardShouldPersistTaps="handled"
-                    onBlur={() => {
-                      focusedField.current = null;
-                    }}
-                    onFocus={() => {
-                      focusedField.current = TextInput.State.currentlyFocusedInput();
-                      revealFocusedField();
-                    }}
-                    onLayout={revealFocusedField}
-                    onScroll={({ nativeEvent }) => {
-                      scrollOffset.current = nativeEvent.contentOffset.y;
-                    }}
-                    scrollEventThrottle={16}
-                  >
-                    {cardContent}
-                  </SoftScrollView>
+                  <DutyReviewScrollContext value={revealReviewField}>
+                    <SoftScrollView
+                      key={contentKey}
+                      ref={fieldsRef}
+                      testID={`${testIDPrefix}-fields`}
+                      style={[
+                        styles.fields,
+                        (nativePresentation || stagedSheet) && styles.fillFields,
+                      ]}
+                      contentContainerStyle={
+                        keyboardVisible ? styles.typingContent : fieldsContentContainerStyle
+                      }
+                      automaticallyAdjustKeyboardInsets={false}
+                      contentInsetAdjustmentBehavior="never"
+                      keyboardDismissMode="interactive"
+                      keyboardShouldPersistTaps="handled"
+                      onBlur={() => {
+                        focusedField.current = null;
+                      }}
+                      onFocus={() => {
+                        focusedField.current = TextInput.State.currentlyFocusedInput();
+                        revealFocusedField();
+                      }}
+                      onLayout={revealFocusedField}
+                      onScroll={({ nativeEvent }) => {
+                        scrollOffset.current = nativeEvent.contentOffset.y;
+                      }}
+                      scrollEventThrottle={16}
+                    >
+                      {cardContent}
+                    </SoftScrollView>
+                  </DutyReviewScrollContext>
                 </SoftScrollScope>
                 {keyboardVisible && !closing ? (
                   <View

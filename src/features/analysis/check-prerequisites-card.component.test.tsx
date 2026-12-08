@@ -3,6 +3,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
 import type { ComplianceIssue } from "@/domain/types";
 import { TARIFF_SCOPE_SOURCE } from "@/domain/tariff-time-policy";
+import { LIGHT_PALETTE } from "@/theme/palette-values";
 import { CheckPrerequisitesCard } from "./check-prerequisites-card";
 import { tariffCheckPresentation } from "./tariff-check-presentation";
 
@@ -71,7 +72,11 @@ describe("compact check status", () => {
     );
     await fireEvent.press(screen.getByRole("button", { name: "Prüfstatus: 1 Angabe offen" }));
     expect(screen.getAllByText(work.description)).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Angaben ergänzen" })).toBeVisible();
+    const action = screen.getByRole("button", { name: "Angaben ergänzen" });
+    expect(action).toBeVisible();
+    expect(within(action).getByText("Angaben ergänzen")).toHaveStyle({
+      color: LIGHT_PALETTE.onPrimaryAction,
+    });
   });
   it("keeps unfamiliar prerequisites reachable without a generic nonfunctional profile action", async () => {
     const unfamiliar = { ...work, rule: "UNKNOWN_PREREQUISITE" };

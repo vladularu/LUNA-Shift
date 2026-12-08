@@ -7,7 +7,7 @@ import { usePalette } from "@/theme/palette";
 import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { SurfaceCard } from "@/ui/design-system";
-import { SecondaryButton } from "@/ui/form-controls";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import Ionicons from "@/ui/icon";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { Text } from "@/ui/text";
@@ -69,6 +69,8 @@ export function CheckPrerequisitesCard({
       : generalIssues.length;
   const unavailableTariff = tariffIssues.some((issue) => issue.tariff.status === "UNAVAILABLE");
   const pendingTariff = tariffIssues.some((issue) => issue.tariff.status === "PENDING");
+  const limited = Boolean(missingCount || unavailableTariff || scopeCount);
+  const accented = compact && limited;
   const aggregateTariff = issues === undefined && aggregateTariffCount > 0;
   const showGeneralSetup = !!questions;
   const selected = tariffIssues.find((issue) => issue.id === selectedTariffId);
@@ -96,10 +98,10 @@ export function CheckPrerequisitesCard({
       style={
         compact
           ? {
-              borderStyle: "dashed",
+              borderStyle: accented ? "solid" : "dashed",
               borderWidth: 1,
-              borderColor: palette.border,
-              backgroundColor: palette.groupedBackground,
+              borderColor: accented ? palette.warning + "38" : palette.border,
+              backgroundColor: accented ? palette.warning + "0D" : palette.groupedBackground,
             }
           : undefined
       }
@@ -124,18 +126,18 @@ export function CheckPrerequisitesCard({
       >
         {compact ? (
           <Ionicons
-            name="information-circle-outline"
+            name={accented ? "alert-circle-outline" : "information-circle-outline"}
             size={18}
-            color={palette.textMuted}
+            color={accented ? palette.warning : palette.textMuted}
             accessibilityElementsHidden
             importantForAccessibility="no"
           />
         ) : null}
         <View style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}>
-          <Text style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}>
-            {compact && (missingCount || unavailableTariff || scopeCount)
-              ? CHECK_NOT_ASSESSABLE
-              : CHECK_STATUS_TITLE}
+          <Text
+            style={{ color: accented ? palette.warning : palette.text, ...TYPOGRAPHY.bodyStrong }}
+          >
+            {accented ? CHECK_NOT_ASSESSABLE : CHECK_STATUS_TITLE}
           </Text>
           <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>{summary}</Text>
         </View>
@@ -214,7 +216,10 @@ export function CheckPrerequisitesCard({
                   </View>
                 ))}
                 {showGeneralSetup ? (
-                  <SecondaryButton
+                  <GlassActionButton
+                    label="Angaben ergänzen"
+                    backgroundColor={palette.primaryAction}
+                    foregroundColor={palette.onPrimaryAction}
                     onPress={() => {
                       setShowDetails(false);
                       setSelectedTariffId(null);
@@ -223,9 +228,7 @@ export function CheckPrerequisitesCard({
                         params: questions ? { questions } : {},
                       });
                     }}
-                  >
-                    Angaben ergänzen
-                  </SecondaryButton>
+                  />
                 ) : null}
                 {scopeCount ? (
                   <CheckScopeDisclosure

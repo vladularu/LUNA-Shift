@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { Platform, Text } from "react-native";
+import { DeviceEventEmitter, Platform, Text } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { getAnimatedStyle } from "react-native-reanimated";
@@ -317,6 +317,33 @@ describe("shared dismissible selection sheet", () => {
         expect(onChange).not.toHaveBeenCalled();
       },
     );
+
+    it("closes after tapping the second option when a drag settled and the new pan fails", async () => {
+      const onChange = jest.fn<(value: string) => void>();
+      const screen = await render(picker(onChange));
+      await open(screen);
+      await advance(300);
+      await drag("header", 24);
+      await advance(300);
+      const listPan = getByGestureTestId("selection-sheet-list-drag");
+
+      await fireEvent.press(screen.getByRole("button", { name: "Baden-Württemberg" }));
+      // A tap can fail the scroll recognizer before that recognizer ever activates.
+      await act(async () => {
+        DeviceEventEmitter.emit("onGestureHandlerStateChange", {
+          handlerTag: listPan.handlerTag,
+          oldState: State.BEGAN,
+          state: State.FAILED,
+          translationY: 0,
+          velocityY: 0,
+        });
+      });
+      await advance(400);
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith("BW");
+      expect(screen.queryByTestId("dropdown-modal-content")).toBeNull();
+    });
 
     it("does not restart opening when layout arrives after the sheet is already visible", async () => {
       const screen = await render(picker(jest.fn()));

@@ -25,7 +25,7 @@ export function entryEditorScreenOptions(
       headerShown: false,
       presentation: "formSheet" as const,
       sheetAllowedDetents: [0.68, 1],
-      sheetInitialDetentIndex: 0,
+      sheetInitialDetentIndex: params && "focus" in params && params.focus === "BILLING" ? 1 : 0,
       sheetGrabberVisible: true,
       // Scroll the fields without expanding the sheet; use the grabber to expand it.
       sheetExpandsWhenScrolledToEdge: false,

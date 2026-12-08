@@ -8,6 +8,7 @@ export interface ShiftEditOverlayProps {
   readonly specialDutyFields?: ReactNode;
   readonly specialDutyKind?: SpecialDuty["kind"];
   readonly overview?: ShiftEntry | undefined;
+  readonly onOpenBilling?: () => void;
   readonly specialDuty?: SpecialDuty | null;
   readonly children?: ReactNode;
   readonly alarmEnabled: boolean;

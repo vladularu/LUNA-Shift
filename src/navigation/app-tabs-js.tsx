@@ -9,10 +9,12 @@ import { useCalendarTabDate } from "@/navigation/calendar-tab-date";
 import { CalendarTabIcon } from "@/navigation/calendar-tab-icon";
 import { usePalette } from "@/theme/palette";
 import { TYPOGRAPHY } from "@/theme/typography";
+import { useSpecialDutyTabNotice } from "./use-special-duty-tab-notice";
 
 export function AppTabs() {
   const palette = usePalette();
   const today = useCalendarTabDate();
+  const dutyNotice = useSpecialDutyTabNotice();
   const activeMonthCoordinator = useActiveMonthCoordinator();
   const reduceMotion = useReducedMotion();
 
@@ -24,6 +26,7 @@ export function AppTabs() {
         headerShown: false,
         lazy: true,
         tabBarActiveTintColor: palette.primary,
+        tabBarBadgeStyle: { backgroundColor: palette.dangerAction, color: palette.onDanger },
         tabBarHideOnKeyboard: true,
         tabBarInactiveTintColor: palette.textMuted,
         tabBarLabelStyle: TYPOGRAPHY.overline,
@@ -40,7 +43,10 @@ export function AppTabs() {
         name="(calendar)"
         options={{
           title: "Kalender",
-          tabBarAccessibilityLabel: today.accessibilityLabel,
+          tabBarAccessibilityLabel: dutyNotice
+            ? today.accessibilityLabel + ", offene Dienstangaben"
+            : today.accessibilityLabel,
+          tabBarBadge: dutyNotice ? "!" : undefined,
           // Keep external month changes positioned before this tab is revealed.
           freezeOnBlur: false,
           tabBarIcon: ({ color, size, focused }) => (
@@ -56,6 +62,8 @@ export function AppTabs() {
         })}
         options={{
           title: "Auswertung",
+          tabBarAccessibilityLabel: dutyNotice ? "Auswertung, offene Dienstangaben" : undefined,
+          tabBarBadge: dutyNotice ? "!" : undefined,
           tabBarIcon: ({ color, size, focused }) => (
             <Ionicons
               accessible={false}

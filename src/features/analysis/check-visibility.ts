@@ -107,6 +107,7 @@ export function selectVisibleCompliance(
       (showPlanning || issue.kind !== "PLANNING"),
   );
   const {
+    weekendAssessment,
     scopeNotes: _scopeNotes,
     scopeCount: _scopeCount,
     prerequisites: _prerequisites,
@@ -119,6 +120,7 @@ export function selectVisibleCompliance(
   ).length;
   return {
     ...base,
+    ...(showPlanning && weekendAssessment ? { weekendAssessment } : {}),
     issues,
     ...countChecks(issues),
     ...(prerequisites.length ? { prerequisites, prerequisiteCount: prerequisites.length } : {}),

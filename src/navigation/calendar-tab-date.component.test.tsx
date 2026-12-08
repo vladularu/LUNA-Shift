@@ -16,6 +16,10 @@ jest.mock("./analysis-period-navigation", () => ({
   requestAnalysisCurrentPeriodOnReselect: jest.fn(),
 }));
 let mockDark = false;
+let mockDutyNotice = false;
+jest.mock("./use-special-duty-tab-notice", () => ({
+  useSpecialDutyTabNotice: () => mockDutyNotice,
+}));
 jest.mock("@/theme/palette", () => ({
   usePalette: () => ({
     dark: mockDark,
@@ -42,7 +46,7 @@ jest.mock("expo-router/unstable-native-tabs", () => {
   const Label = ({ children }: { children?: import("react").ReactNode }) =>
     React.createElement(Text, null, children);
   const NativeTabs = Object.assign(Root, {
-    Trigger: Object.assign(Trigger, { Label, Icon, VectorIcon: () => null }),
+    Trigger: Object.assign(Trigger, { Label, Icon, Badge: Label, VectorIcon: () => null }),
   });
   return { NativeTabs };
 });
@@ -62,6 +66,7 @@ const removeListener = jest.fn();
 
 beforeEach(() => {
   mockDark = false;
+  mockDutyNotice = false;
   startupPresentation.complete();
   startupPresentation.finishSplash();
   jest.clearAllMocks();
@@ -82,6 +87,17 @@ afterEach(() => {
 });
 
 describe("current calendar day in the tab bar", () => {
+  it("badges only Calendar and Analysis while there are open duties", async () => {
+    mockDutyNotice = true;
+    const screen = await render(<NativeAppTabs />);
+    expect(screen.getAllByText("!")).toHaveLength(2);
+    expect(screen.getByTestId("tab-(analysis)").props.accessibilityLabel).toContain(
+      "offene Dienstangaben",
+    );
+    mockDutyNotice = false;
+    await screen.rerender(<NativeAppTabs />);
+    expect(screen.queryByText("!")).toBeNull();
+  });
   it.each([false, true])(
     "uses LUNA dark=%s before the splash ends, even with the opposite system mode",
     async (dark) => {

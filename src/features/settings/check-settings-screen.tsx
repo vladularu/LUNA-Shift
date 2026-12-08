@@ -13,12 +13,11 @@ import { LoadFailureView, LoadingView } from "@/ui/loading-view";
 import { ScreenScrollView } from "@/ui/screen-layout";
 import { InfoDisclosure } from "@/ui/info-disclosure";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
-import { PLANNING_SUBTITLE, PLANNING_TITLE } from "@/features/analysis/check-presentation";
 import { LEGAL_TARIFF_TITLE } from "@/features/analysis/check-copy";
 
 export function CheckSettingsScreen() {
   const palette = usePalette();
-  const { enabled, youthEnabled, error, saving, save, saveYouth, retry } = useCheckPreferences();
+  const { youthEnabled, error, saving, saveYouth, retry } = useCheckPreferences();
 
   return (
     <BackFooterLayout
@@ -27,7 +26,7 @@ export function CheckSettingsScreen() {
       style={{ backgroundColor: palette.groupedBackground }}
     >
       {(bottomPadding) =>
-        enabled === null || youthEnabled === null ? (
+        youthEnabled === null ? (
           error ? (
             <LoadFailureView message={error} onRetry={retry} />
           ) : (
@@ -65,37 +64,6 @@ export function CheckSettingsScreen() {
                   summary="Für 15–17-Jährige ohne Vollzeitschulpflicht."
                   details="Prüft die erfassten Dienstzeiten nach dem Jugendarbeitsschutzgesetz."
                   label="Über die Prüfung für Jugendliche"
-                />
-              </View>
-            </SurfaceCard>
-            <SectionHeader title={PLANNING_TITLE} />
-            <SurfaceCard testID="planning-settings-card">
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: SPACING.md,
-                  padding: SPACING.md,
-                }}
-              >
-                <Text
-                  maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                  style={{ ...TYPOGRAPHY.body, color: palette.text, flex: 1 }}
-                >
-                  {PLANNING_TITLE}
-                </Text>
-                <LabeledSwitch
-                  label={PLANNING_TITLE}
-                  value={enabled}
-                  disabled={saving}
-                  onValueChange={(value) => void save(value)}
-                />
-              </View>
-              <View style={{ padding: SPACING.md, paddingTop: 0 }}>
-                <InfoDisclosure
-                  summary={PLANNING_SUBTITLE}
-                  details="Arbeitswissenschaftliche Empfehlungen zur Schichtgestaltung. Gesetzliche und tarifliche Regeln bleiben unabhängig von diesem Schalter sichtbar."
-                  label="Über Hinweise & Empfehlungen"
                 />
               </View>
             </SurfaceCard>

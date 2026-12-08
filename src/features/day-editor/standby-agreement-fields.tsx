@@ -9,6 +9,7 @@ import {
 import type { DutyTariffFamily } from "@/engine/special-duty-tariff";
 import { standbyGroupOptions } from "@/engine/standby-hourly-rate";
 import { DutyValueRow } from "./special-duty-controls";
+import { DutyIssueField, type DutyReviewField } from "./duty-review-field";
 import { DutyChoice } from "./special-duty-choice";
 import { Field } from "@/ui/form-controls";
 import { Text } from "@/ui/text";
@@ -29,12 +30,14 @@ export function StandbyAgreementFields({
   template,
   onChange,
   initiallyOpen = false,
+  reviewField,
 }: {
   readonly value: SpecialDuty;
   readonly tariffFamily: DutyTariffFamily | null;
   readonly template: boolean;
   readonly onChange: (next: SpecialDuty) => void;
   readonly initiallyOpen?: boolean;
+  readonly reviewField?: DutyReviewField;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
   const [rateText, setRateText] = useState(
@@ -46,6 +49,10 @@ export function StandbyAgreementFields({
   const tariff = tariffFamily ?? value.standbyAgreement?.tariff ?? null;
   const agreement = value.standbyAgreement ?? (tariff ? newStandbyAgreement(tariff) : null);
   const ownRate = agreement?.rateMode === "AGREED";
+  const mark = (field: DutyReviewField) => ({
+    attention: reviewField === field,
+    highlight: initiallyOpen,
+  });
   const update = (next: StandbyAgreement) =>
     onChange({ ...value, version: value.version === 3 ? 3 : 2, standbyAgreement: next });
   const monthlySequence = tariff === "TVOED_B" || tariff === "TVL_43" || tariff === "TVH_43";
@@ -62,6 +69,10 @@ export function StandbyAgreementFields({
         }
         onPress={() => setOpen(!open)}
         expanded={open}
+        attention={
+          reviewField !== undefined &&
+          ["ASSESSMENT", "TARIFF", "SEQUENCE", "GROUP", "RATE"].includes(reviewField)
+        }
       />
       {open ? (
         <View style={{ gap: 8, padding: 12 }}>
@@ -73,6 +84,7 @@ export function StandbyAgreementFields({
           {!tariffFamily ? (
             <DutyChoice
               label="Tarifbereich der Bereitschaft"
+              {...mark("TARIFF")}
               value={tariff ?? "UNKNOWN"}
               options={[
                 { value: "UNKNOWN", label: "Bitte wählen" },
@@ -96,6 +108,7 @@ export function StandbyAgreementFields({
               ) : null}
               <DutyChoice
                 label="Bewertung laut Arbeitgeber"
+                {...mark("ASSESSMENT")}
                 value={agreement.tariff === tariff ? agreement.rule : "UNKNOWN"}
                 options={[
                   { value: "UNKNOWN", label: "Weiß ich noch nicht" },
@@ -113,15 +126,17 @@ export function StandbyAgreementFields({
                 }
               />
               {monthlySequence && !template ? (
-                <Field
-                  label="Nummer der Bereitschaft im Monat"
-                  keyboardType="number-pad"
-                  value={agreement.sequence === null ? "" : String(agreement.sequence)}
-                  onChangeText={(text) => {
-                    if (text === "" || (/^[1-9]\d{0,2}$/.test(text) && Number(text) <= 100))
-                      update({ ...agreement, sequence: text === "" ? null : Number(text) });
-                  }}
-                />
+                <DutyIssueField {...mark("SEQUENCE")} showIcon>
+                  <Field
+                    label="Nummer der Bereitschaft im Monat"
+                    keyboardType="number-pad"
+                    value={agreement.sequence === null ? "" : String(agreement.sequence)}
+                    onChangeText={(text) => {
+                      if (text === "" || (/^[1-9]\d{0,2}$/.test(text) && Number(text) <= 100))
+                        update({ ...agreement, sequence: text === "" ? null : Number(text) });
+                    }}
+                  />
+                </DutyIssueField>
               ) : null}
               {monthlySequence && template ? (
                 <Text style={[TYPOGRAPHY.caption, { color: palette.textMuted }]}>
@@ -131,6 +146,7 @@ export function StandbyAgreementFields({
               {standbyGroupOptions(tariff).length && !ownRate ? (
                 <DutyChoice
                   label="Bereitschaftsgruppe laut Arbeitgeber"
+                  {...mark("GROUP")}
                   value={agreement.payGroup ?? "AUTO"}
                   options={[
                     {
@@ -152,6 +168,7 @@ export function StandbyAgreementFields({
               <DutyValueRow
                 stacked
                 label="Stundenentgelt"
+                {...(!ownRate ? mark("RATE") : {})}
                 value={ownRate ? "Laut Arbeitgeber" : "Aus Tariftabelle"}
                 onPress={() => {
                   setRateText("");
@@ -164,20 +181,22 @@ export function StandbyAgreementFields({
               />
               {ownRate ? (
                 <>
-                  <Field
-                    label="Stundenentgelt vor Bewertung (€)"
-                    keyboardType="decimal-pad"
-                    value={rateText}
-                    onChangeText={(text) => {
-                      if (!/^\d{0,4}([,.]\d{0,2})?$/.test(text)) return;
-                      setRateText(text);
-                      const cents = Math.round(Number(text.replace(",", ".")) * 100);
-                      update({
-                        ...agreement,
-                        hourlyCents: text !== "" && cents >= 1 && cents <= 100000 ? cents : null,
-                      });
-                    }}
-                  />
+                  <DutyIssueField {...mark("RATE")} showIcon>
+                    <Field
+                      label="Stundenentgelt vor Bewertung (€)"
+                      keyboardType="decimal-pad"
+                      value={rateText}
+                      onChangeText={(text) => {
+                        if (!/^\d{0,4}([,.]\d{0,2})?$/.test(text)) return;
+                        setRateText(text);
+                        const cents = Math.round(Number(text.replace(",", ".")) * 100);
+                        update({
+                          ...agreement,
+                          hourlyCents: text !== "" && cents >= 1 && cents <= 100000 ? cents : null,
+                        });
+                      }}
+                    />
+                  </DutyIssueField>
                   <Text style={[TYPOGRAPHY.caption, { color: palette.textMuted }]}>
                     Für individuelle Zuordnungen und Ausbildung: den bestätigten Stundensatz vor der
                     Bereitschaftsbewertung eintragen.

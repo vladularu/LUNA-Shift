@@ -73,7 +73,7 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
       ],
     });
     const s = await render(panel());
-    await fireEvent.press(await s.findByText("Sonderregelungen in deinem Betrieb"));
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     expect(await s.findByText("Mindestens 9 Stunden · Ausgleich offen")).toBeVisible();
     await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
     expect(s.queryByText(/Erlaubt eure Betriebs- oder Dienstvereinbarung/)).toBeNull();
@@ -136,9 +136,65 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
       mockEntries = [];
     }
   });
+  it("persists Aus, keeps editing available and reapplies saved rules after Ein", async () => {
+    mockEntries = ["2026-11-14", "2026-11-21"].map(
+      (date) =>
+        ({
+          kind: "SHIFT",
+          id: date,
+          date,
+          title: "Frühdienst",
+          type: "EARLY",
+          color: "#336699",
+          symbol: "sun",
+          startTime: "06:00",
+          endTime: "14:00",
+          breakMinutes: 30,
+          revision: 1,
+          deletedAt: null,
+        }) as ShiftEntry,
+    );
+    try {
+      const panel = setup({
+        handled: true,
+        exceptions: [],
+        history: [
+          {
+            from: "2026-01-01",
+            rules: {
+              weekend: { mode: "alternate", anchor: null, onRequest: false, source: "agreed" },
+            },
+          },
+        ],
+      });
+      const label = "Betriebliche Regeln anwenden";
+      const first = await render(panel());
+      expect((await first.findByLabelText(label)).props.accessibilityState.checked).toBe(true);
+      await fireEvent(first.getByLabelText(label), "valueChange", false);
+      expect(first.getByLabelText(label).props.accessibilityState.checked).toBe(false);
+      await first.unmount();
+
+      const second = await render(panel());
+      expect((await second.findByLabelText(label)).props.accessibilityState.checked).toBe(false);
+      await fireEvent.press(second.getByText("Regeln bearbeiten"));
+      expect(await second.findByText("Sonderregelungen in deinem Betrieb")).toBeVisible();
+      expect(second.getByText(/Jedes zweite Wochenende/)).toBeVisible();
+      await second.unmount();
+
+      const check = await render(panel("2026-11"));
+      expect(check.queryByText("Zwei Wochenenden hintereinander mit Dienst")).toBeNull();
+      await check.rerender(panel());
+      await fireEvent(await check.findByLabelText(label), "valueChange", true);
+      expect(check.getByLabelText(label).props.accessibilityState.checked).toBe(true);
+      await check.rerender(panel("2026-11"));
+      expect(await check.findByText("Zwei Wochenenden hintereinander mit Dienst")).toBeVisible();
+    } finally {
+      mockEntries = [];
+    }
+  });
   it("adjusts a weekly limit in whole days and disables the buttons at the bounds", async () => {
     const s = await render(setup()());
-    await fireEvent.press(await s.findByText("Sonderregelungen in deinem Betrieb"));
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     await fireEvent.press(s.getByText("Arbeitstage pro Woche"));
     expect(
       s.getByText("Gibt es bei euch eine Obergrenze für Arbeitstage pro Woche?"),
@@ -168,7 +224,7 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     await first.unmount();
     const s = await render(panel("2026"));
     await s.rerender(panel());
-    await fireEvent.press(await s.findByText("Sonderregelungen in deinem Betrieb"));
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     for (const group of ["Dienstplanung", "Nachtarbeit", "Arbeits- und Ruhezeit"])
       expect(s.getByText(group)).toBeVisible();
     await fireEvent.press(s.getByText("Arbeitstage pro Woche"));
@@ -187,7 +243,7 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
   });
   it("offers short rest as an ordinary answer and requires no legal details", async () => {
     const s = await render(setup()());
-    await fireEvent.press(await s.findByText("Sonderregelungen in deinem Betrieb"));
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
     await fireEvent.press(
       s.getByText("Krankenhaus oder Pflegeeinrichtung · verkürzt auf 10 Stunden mit Ausgleich"),
@@ -229,7 +285,7 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
         ],
       })(),
     );
-    await fireEvent.press(await s.findByText("Sonderregelungen in deinem Betrieb"));
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     await fireEvent.press(s.getAllByText("Arbeitstage pro Woche")[0]);
     expect(s.getByRole("radio", { name: "Ab Datum", checked: true })).toBeTruthy();
     await fireEvent.press(s.getByText("Änderung speichern"));

@@ -3,7 +3,7 @@ import { restFindingKeys } from "@/engine/workplace-resolution";
 import { incompleteSpecialDuties } from "@/domain/special-duty-review";
 import { router } from "expo-router";
 import type { MonthlyComplianceResult, UserProfile } from "@/domain/types";
-import { formatMinutes } from "@/engine/working-time";
+import { formatMinutes, formatPreciseMinutes } from "@/engine/working-time";
 import { salaryTariffCaption } from "@/features/salary/provisional-tariff-caption";
 import { selectVisibleCompliance } from "./check-visibility";
 import type { MonthlyAnalysisCalculation } from "./monthly-analysis";
@@ -15,12 +15,22 @@ import { ShiftAnalysisCard } from "./shift-analysis-card";
 import { AnalysisNetPayRow, type AnalysisNetPayModel } from "./analysis-net-pay-row";
 import { annualSalaryGrossCents, type AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import { useMemo, type ReactNode } from "react";
-import { timeAccountActual, timeAccountBalance } from "./special-duty-time-presentation";
+import {
+  pendingTimeAccountDuties,
+  timeAccountActual,
+  timeAccountBalance,
+} from "./special-duty-time-presentation";
 import type { SalaryPaymentProjection } from "@/domain/salary-payment";
 import { salaryPaymentHint } from "@/features/salary/salary-composition";
 import { allowanceInputNotice, SalaryInputWarning } from "./salary-input-warning";
 import { annualPayoutMonths, salaryAnnualFamily } from "@/domain/salary-annual-schedule";
 import type { AnnualSalaryIssue } from "@/features/salary/annual-salary-issue";
+import { SpecialDutyReviewRow } from "@/features/salary/special-duty-review-row";
+import { View } from "react-native";
+import { Text } from "@/ui/text";
+import { usePalette } from "@/theme/palette";
+import { TYPOGRAPHY } from "@/theme/typography";
+import { SPACING } from "@/theme/tokens";
 
 export function MonthOverview({
   month,
@@ -55,6 +65,7 @@ export function MonthOverview({
   readonly projectionPending?: boolean;
   readonly additionalRecurringGrossCents?: number;
 }) {
+  const palette = usePalette();
   const { summary, pay, shiftTypeAnalysis } = data;
   const visible = useMemo(
     () => (compliance ? selectVisibleCompliance(compliance, showPlanning) : null),
@@ -123,13 +134,26 @@ export function MonthOverview({
   const monthlyGross = estimate?.estimatedGrossAmount ?? estimate?.knownGrossAmount ?? null;
   const annualGross = annualSalaryGrossCents(month, annualPayments) / 100;
   const earned = pay.ok ? pay.value : null;
+  const earnedDuties = earned ? incompleteSpecialDuties(earned) : [];
+  const projectedDuties = projection ? incompleteSpecialDuties(projection.pay) : earnedDuties;
   const absencePending =
     !!earned &&
     !earned.available &&
     earned.knownGrossAmount != null &&
     !!earned.absencePayNotes?.length;
-  const earnedKnown = earned?.available || absencePending;
+  const earnedKnown =
+    earned?.available ||
+    absencePending ||
+    (earned?.knownGrossAmount != null && earnedDuties.length > 0);
   const hasAccount = summary.ok && summary.value.timeAccountMinutes !== undefined;
+  const timeDuties = summary.ok
+    ? pendingTimeAccountDuties(summary.value).map((line) => ({
+        shiftId: line.shiftId,
+        date: line.date,
+        title: line.title,
+        message: line.notes[0] ?? "Zeitgutschrift für diesen Dienst prüfen.",
+      }))
+    : [];
   return (
     <AnalysisDashboard
       cards={{
@@ -151,6 +175,32 @@ export function MonthOverview({
                   ? "Noch offen"
                   : timeAccountBalance(summary.value) + " h"
                 : "Nicht verfügbar"
+            }
+            footer={
+              timeDuties.length > 0 ? (
+                <SpecialDutyReviewRow duties={timeDuties} footer />
+              ) : hasAccount && summary.ok ? (
+                <View
+                  style={{
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    gap: SPACING.sm,
+                  }}
+                >
+                  <Text style={{ ...TYPOGRAPHY.footnote, color: palette.textMuted }}>
+                    Erfasste Zeit
+                  </Text>
+                  <Text
+                    style={{
+                      ...TYPOGRAPHY.footnote,
+                      fontVariant: ["tabular-nums"],
+                      color: palette.text,
+                    }}
+                  >
+                    {formatPreciseMinutes(summary.value.actualMinutes)} h
+                  </Text>
+                </View>
+              ) : null
             }
           />
         ),
@@ -187,7 +237,8 @@ export function MonthOverview({
               pay.ok && pay.value.absencePayDays?.length ? pay.value.absencePayAmount : undefined
             }
             absencePending={absencePending}
-            specialDutyAmount={earned && earnedKnown ? earned.specialDutyAmount : 0}
+            specialDutyAmount={earned?.specialDutyAmount}
+            duties={earnedDuties}
             status={
               !salaryReady ? "Tarif hinterlegen" : !earnedKnown ? "Nicht verfügbar" : undefined
             }
@@ -226,7 +277,7 @@ export function MonthOverview({
             }
             partial={estimate?.knownGrossAmount !== undefined}
             provisional={!!estimate?.provisionalTariffMonths?.length}
-            duties={estimate ? incompleteSpecialDuties(estimate) : []}
+            duties={projectedDuties}
             inputWarning={paymentNotice ? <SalaryInputWarning notice={paymentNotice} /> : undefined}
             gross={
               monthlyGross === null
@@ -258,16 +309,23 @@ export function MonthOverview({
             }
           />
         ),
-        NET: (
+        NET: netPay ? (
           <NetListCard
             onPress={() => router.push(netPayForecastRoute(month))}
-            netPay={
-              netPay ?? (
-                <AnalysisNetPayRow month={month} model={netPayModel} hideNotice={!!netNotice} />
-              )
-            }
+            netPay={netPay}
             inputWarning={netNotice ? <SalaryInputWarning notice={netNotice} /> : undefined}
             caption={tariffCaption}
+          />
+        ) : (
+          <AnalysisNetPayRow
+            month={month}
+            duties={netPayModel ? projectedDuties : earnedDuties}
+            model={netPayModel}
+            card={{
+              onPress: () => router.push(netPayForecastRoute(month)),
+              caption: tariffCaption,
+              inputWarning: netNotice ? <SalaryInputWarning notice={netNotice} /> : undefined,
+            }}
           />
         ),
         SHIFTS: (

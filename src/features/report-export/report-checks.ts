@@ -6,15 +6,13 @@ import { workplaceFindings } from "@/engine/workplace-check";
 import { groupWorkplaceFindings } from "@/features/workplace/finding-groups";
 import { restFindingKeys } from "@/engine/workplace-resolution";
 import { checkDisplayProjection } from "@/features/analysis/check-display-groups";
-import {
-  checkSections,
-  weekendAssessmentOpen,
-} from "@/features/dienstplan-check/check-occurrences";
+import { checkSections } from "@/features/dienstplan-check/check-occurrences";
+import { selectVisibleCompliance } from "@/features/analysis/check-visibility";
 import { checkCategoryLabel } from "@/features/analysis/check-presentation";
 import { complianceIssueSummary } from "@/features/analysis/compliance-issue-summary";
 
 export interface ReportFinding {
-  area: "legal" | "planning" | "workplace";
+  area: "legal" | "workplace";
   category: string;
   from: string;
   until: string;
@@ -25,7 +23,7 @@ export interface ReportCheckMonth {
   month: string;
   status: string;
   findings: ReportFinding[];
-  counts: { legal: number; planning: number; workplace: number };
+  counts: { legal: number; workplace: number };
 }
 
 export function reportCheckMonth(
@@ -35,36 +33,32 @@ export function reportCheckMonth(
   zone: string,
   workplace?: WorkplaceData,
   annual?: AnnualMonthReport,
-  showPlanning = true,
 ): ReportCheckMonth {
   const findings: ReportFinding[] = [];
   let status = "Prüfung eingeschränkt. Berechnungsdaten fehlen.";
   if (visible) {
-    const display = checkDisplayProjection(visible);
+    const display = checkDisplayProjection(selectVisibleCompliance(visible, false));
     status =
       display.prerequisites.length || visible.prerequisiteCount
         ? "Prüfung eingeschränkt. Prüfgrundlagen unvollständig."
         : visible.scopeCount
           ? "Prüfumfang bei Bereitschaften eingeschränkt."
-          : weekendAssessmentOpen(visible.weekendAssessment) || visible.trainingComplete === false
+          : visible.trainingComplete === false
             ? "Prüfung eingeschränkt."
             : "";
-    for (const section of checkSections(display.issues, shifts, zone)) {
-      for (const { issue, period, weekend, title } of section.rows) {
-        findings.push({
-          area: section.area,
-          category: checkCategoryLabel(issue),
-          from: period.from,
-          until: period.until,
-          title,
-          description: weekend
-            ? `${weekend.freeCount} von 4 Wochenenden vollständig frei.`
-            : complianceIssueSummary(issue),
-        });
-      }
+    const legal = checkSections(display.issues, shifts, zone).find(({ area }) => area === "legal");
+    for (const { issue, period, title } of legal?.rows ?? []) {
+      findings.push({
+        area: "legal",
+        category: checkCategoryLabel(issue),
+        from: period.from,
+        until: period.until,
+        title,
+        description: complianceIssueSummary(issue),
+      });
     }
   }
-  if (workplace?.history.length) {
+  if (workplace?.enabled !== false && workplace?.history.length) {
     const groups = groupWorkplaceFindings(
       workplaceFindings(workplace, shifts, month, zone),
       restFindingKeys(visible?.issues ?? []),
@@ -87,14 +81,11 @@ export function reportCheckMonth(
       });
     }
   }
-  const counts = { legal: 0, planning: 0, workplace: 0 };
+  const counts = { legal: 0, workplace: 0 };
   for (const item of findings) counts[item.area]++;
   if (annual?.checkCounts) {
-    const { legal, planning } = annual.checkCounts;
+    const { legal } = annual.checkCounts;
     counts.legal = legal.criticalCount + legal.warningCount + legal.infoCount;
-    counts.planning = showPlanning
-      ? planning.criticalCount + planning.warningCount + planning.infoCount
-      : 0;
     status =
       annual.complianceComplete === false
         ? "Prüfung eingeschränkt. Berechnungsdaten fehlen."

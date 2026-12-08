@@ -131,9 +131,7 @@ describe("correction of the photographed November checks", () => {
     expect(
       selectVisibleCompliance(result, false).issues.some((issue) => issue.kind === "PLANNING"),
     ).toBe(false);
-    expect(selectVisibleCompliance(result, false).weekendAssessment).toEqual(
-      result.weekendAssessment,
-    );
+    expect(selectVisibleCompliance(result, false).weekendAssessment).toBeUndefined();
     expect(selectVisibleCompliance(result, false).issues).toEqual(
       result.issues.filter((issue) => issue.kind !== "PLANNING"),
     );
@@ -169,7 +167,7 @@ describe("correction of the photographed November checks", () => {
     expect(november[0].id).not.toBe(december[0].id);
   });
 
-  it("exports the four-week evidence with readable labels and without the retired rule", () => {
+  it("omits voluntary weekend evidence from the monthly export", () => {
     const steps = buildReportSteps({
       period: "2026-11",
       entries: screenshotPlan(),
@@ -185,15 +183,10 @@ describe("correction of the photographed November checks", () => {
     let next = steps.next();
     while (!next.done) next = steps.next();
     const rows = next.value.rows.map((row) => row.value);
-    expect(rows).toContain("PLANNING_WEEKEND_RECOVERY");
+    expect(rows).not.toContain("PLANNING_WEEKEND_RECOVERY");
     expect(rows).not.toContain("PLANNING_WEEKENDS");
     expect(rows).not.toContain("TARIFF_WEEK_DAYS");
-    const periodLabel = next.value.rows.find((row) =>
-      row.field.endsWith("assessment.windows.0.assessmentComplete"),
-    )?.label;
-    expect(periodLabel).toContain("Wochenendprüfung");
-    expect(periodLabel).toContain("Vier-Wochen-Zeiträume");
-    expect(periodLabel).toContain("Vollständig prüfbar");
+    expect(next.value.rows.some((row) => row.field.startsWith("weekendAssessment."))).toBe(false);
   });
 
   it("retains the distinct November and December observations in the actual annual report", () => {

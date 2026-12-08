@@ -116,7 +116,12 @@ export function validateRule(id: QuestionId, value: unknown): WorkplaceRule {
 }
 const change = z.object({ from: isoDate, rules: z.record(z.enum(questionIds), ruleSchema) });
 export const dataSchema = z
-  .object({ handled: z.boolean(), history: z.array(change), exceptions: z.array(z.string()) })
+  .object({
+    enabled: z.boolean().optional(),
+    handled: z.boolean(),
+    history: z.array(change),
+    exceptions: z.array(z.string()),
+  })
   .superRefine((data, ctx) => {
     let last = "";
     for (const item of data.history) {

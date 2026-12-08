@@ -38,7 +38,7 @@ type SummaryProps = {
 
 export function WorkplaceCheckSummary({ period, restKeys, children }: SummaryProps) {
   const data = useContext(WorkplaceDataContext);
-  if (!data?.history.length) return children();
+  if (data?.enabled === false || !data?.history.length) return children();
   const start = period + (period.length === 4 ? "-01-01" : "-01");
   const rules = [
     rulesAt(data.history, start),

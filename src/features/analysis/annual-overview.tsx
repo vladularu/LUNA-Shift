@@ -8,7 +8,6 @@ import {
 import { WorkplaceCheckSummary } from "@/features/workplace/check-summary";
 import { annualDetailsRoute } from "@/navigation/routes";
 import type { AnnualReport } from "./annual-report";
-import { useCheckPreferences } from "@/features/settings/check-preferences";
 import { addCheckCounts, type CheckCounts } from "./check-visibility";
 import { AnalysisDashboard, CheckListCard, PayListCard, WorkListCard } from "./dashboard-cards";
 import { ShiftAnalysisCard } from "./shift-analysis-card";
@@ -30,7 +29,6 @@ export function AnnualOverview({
   readonly salaryError?: string | null;
   readonly net?: AnnualNetPayState;
 }) {
-  const checkPreferences = useCheckPreferences();
   const empty: CheckCounts = { criticalCount: 0, warningCount: 0, infoCount: 0 };
   const categories =
     report.months.length > 0 && report.months.every((m) => m.checkCounts)
@@ -114,7 +112,7 @@ export function AnnualOverview({
                   scopeCount: report.scopeCount,
                 }}
                 categories={categories}
-                showPlanning={checkPreferences.enabled !== false}
+                showPlanning={false}
                 status={checkStatus}
                 onPress={() => router.push(annualDetailsRoute(report.year, "CHECK"))}
                 caption={

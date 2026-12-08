@@ -198,6 +198,7 @@ export function NetPayServiceDetails({
                   {index ? <CardSeparator /> : null}
                   <SalaryAmountRow
                     quiet
+                    attention={row.specialDuty?.complete === false}
                     label={row.date ? salaryServiceDate(row.date, true) : "Dienst"}
                     value={row.amountCents === null ? "Noch offen" : netPayEuro(row.amountCents)}
                     subtitle={
@@ -230,9 +231,17 @@ export function NetPayServiceDetails({
             selected?.absence ? (
               <AbsenceAmountRow day={selected.absence} />
             ) : selected?.specialDuty ? (
-              <View style={{ padding: SPACING.lg, gap: SPACING.md }}>
-                <SpecialDutyPayCard lines={[selected.specialDuty]} />
+              <View style={{ padding: SPACING.lg, gap: SPACING.lg }} testID="premium-duty-detail">
+                <Text
+                  accessibilityRole="header"
+                  style={{ ...TYPOGRAPHY.sectionTitle, color: palette.text }}
+                >
+                  Berechnung dieses Dienstes
+                </Text>
+                <SpecialDutyPayCard plain lines={[selected.specialDuty]} />
+                <CardSeparator inset={0} />
                 <SalaryAmountRow
+                  quiet
                   label="Gesamt"
                   value={
                     selected.amountCents === null ? "Noch offen" : netPayEuro(selected.amountCents)

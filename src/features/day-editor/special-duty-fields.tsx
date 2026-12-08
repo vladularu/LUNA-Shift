@@ -1,3 +1,4 @@
+import { DutyIssueField, type DutyReviewField } from "./duty-review-field";
 import { StandbyBreakFields } from "./standby-break-fields";
 import { StandbyTimeOffFields } from "./standby-time-off-fields";
 import { StandbyAgreementFields } from "./standby-agreement-fields";
@@ -55,6 +56,7 @@ export function SpecialDutyFields({
   tariffFamily = null,
   billingFocus = false,
   billingMessage,
+  reviewField,
   billingActions,
 }: {
   readonly value: SpecialDuty | null;
@@ -71,6 +73,7 @@ export function SpecialDutyFields({
   readonly tariffFamily?: DutyTariffFamily | null;
   readonly billingFocus?: boolean;
   readonly billingMessage?: string;
+  readonly reviewField?: DutyReviewField;
   readonly billingActions?: import("react").ReactNode;
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -78,6 +81,16 @@ export function SpecialDutyFields({
   const drafts = useRef<Partial<Record<DutyKind, DutyDraft>>>({});
   const parent = dutyParentPart(startTime, endTime, value?.endDay ?? 0, breakMinutes);
   const feedback = value ? dutyFormFeedback(value, parent, date) : null;
+  const mark = (field: DutyReviewField) => ({
+    attention: field === reviewField,
+    highlight: billingFocus,
+  });
+  const [billingFirst] = useState(
+    billingFocus &&
+      reviewField !== "LEVEL" &&
+      reviewField !== "SETTLEMENT" &&
+      reviewField !== "TIME_OFF",
+  );
 
   function rememberDraft() {
     drafts.current[value?.kind ?? "REGULAR"] = { duty: value, startTime, endTime, breakMinutes };
@@ -140,69 +153,98 @@ export function SpecialDutyFields({
       : value?.kind === "ON_CALL"
         ? "Rufbereitschaftszeitraum"
         : "Bereitschaftszeitraum";
-  const standbyFields = value ? (
-    <>
-      {value.kind === "STANDBY" ? (
-        <EntryEditGroup>
-          <DutyHeading>Vereinbarung</DutyHeading>
-          <DutyChoice
-            label="Bereitschaftsstufe"
-            value={
-              standbyLevels(tariffFamily ?? value.standbyAgreement?.tariff ?? null).includes(
-                value.standbyLevel,
-              )
-                ? value.standbyLevel
-                : "UNKNOWN"
-            }
-            options={[
-              { value: "UNKNOWN", label: "Weiß ich noch nicht" },
-              ...standbyLevels(tariffFamily ?? value.standbyAgreement?.tariff ?? null).map(
-                (level) => ({
-                  value: level,
-                  label: `Stufe ${level}`,
-                }),
-              ),
-            ]}
-            onChange={(level) =>
-              onChange({ ...value, standbyLevel: level as SpecialDuty["standbyLevel"] })
-            }
-          />
-          <DutyHint>Laut deiner Vereinbarung.</DutyHint>
-          <DutyDivider />
-          <DutyChoice
-            label="Ausgleich"
-            value={value.settlement}
-            options={[
-              { value: "UNKNOWN", label: "Weiß ich noch nicht" },
-              { value: "PAY", label: "Auszahlung" },
-              { value: "TIME_OFF", label: "Freizeitausgleich" },
-            ]}
-            onChange={(settlement) =>
-              onChange({ ...value, settlement: settlement as SpecialDuty["settlement"] })
-            }
-          />
-          <StandbyTimeOffFields value={value} tariffFamily={tariffFamily} onChange={onChange} />
-        </EntryEditGroup>
-      ) : null}
+  const calloutStatus =
+    value?.kind === "ON_CALL" ? (
+      <DutyChoice
+        label="Erfassung"
+        {...mark("CALLOUTS")}
+        value={value.calloutsComplete ? "COMPLETE" : "OPEN"}
+        options={[
+          { value: "OPEN", label: "Noch offen" },
+          {
+            value: "COMPLETE",
+            label: value.callouts.length ? "Alle Einsätze erfasst" : "Kein Einsatz",
+          },
+        ]}
+        onChange={(status) => onChange({ ...value, calloutsComplete: status === "COMPLETE" })}
+      />
+    ) : null;
+  const agreementFields =
+    value?.kind === "STANDBY" ? (
+      <EntryEditGroup>
+        <DutyHeading>Vereinbarung</DutyHeading>
+        <DutyChoice
+          label="Bereitschaftsstufe"
+          {...mark("LEVEL")}
+          value={
+            standbyLevels(tariffFamily ?? value.standbyAgreement?.tariff ?? null).includes(
+              value.standbyLevel,
+            )
+              ? value.standbyLevel
+              : "UNKNOWN"
+          }
+          options={[
+            { value: "UNKNOWN", label: "Weiß ich noch nicht" },
+            ...standbyLevels(tariffFamily ?? value.standbyAgreement?.tariff ?? null).map(
+              (level) => ({
+                value: level,
+                label: `Stufe ${level}`,
+              }),
+            ),
+          ]}
+          onChange={(level) =>
+            onChange({ ...value, standbyLevel: level as SpecialDuty["standbyLevel"] })
+          }
+        />
+        <DutyHint>Laut deiner Vereinbarung.</DutyHint>
+        <DutyDivider />
+        <DutyChoice
+          label="Ausgleich"
+          {...mark("SETTLEMENT")}
+          value={value.settlement}
+          options={[
+            { value: "UNKNOWN", label: "Weiß ich noch nicht" },
+            { value: "PAY", label: "Auszahlung" },
+            { value: "TIME_OFF", label: "Freizeitausgleich" },
+          ]}
+          onChange={(settlement) =>
+            onChange({ ...value, settlement: settlement as SpecialDuty["settlement"] })
+          }
+        />
+        <StandbyTimeOffFields
+          value={value}
+          tariffFamily={tariffFamily}
+          onChange={onChange}
+          {...mark("TIME_OFF")}
+        />
+      </EntryEditGroup>
+    ) : null;
 
-      {value.kind === "STANDBY" ? (
-        <EntryEditGroup>
-          <StandbyAgreementFields
-            value={value}
-            initiallyOpen={billingFocus}
-            tariffFamily={tariffFamily}
-            template={template}
-            onChange={onChange}
-          />
-          {billingActions}
-        </EntryEditGroup>
-      ) : null}
+  const billingFields =
+    value?.kind === "STANDBY" ? (
+      <EntryEditGroup>
+        <StandbyAgreementFields
+          value={value}
+          initiallyOpen={billingFocus}
+          reviewField={reviewField}
+          tariffFamily={tariffFamily}
+          template={template}
+          onChange={onChange}
+        />
+        {billingActions}
+      </EntryEditGroup>
+    ) : null;
+  const standbyFields = (
+    <>
+      {billingFirst ? billingFields : agreementFields}
+      {billingFirst ? agreementFields : billingFields}
     </>
-  ) : null;
+  );
   return (
     <View testID="special-duty-fields" style={{ gap: SPACING.md }}>
       {billingMessage ? <DutyHint>{billingMessage}</DutyHint> : null}
       {billingFocus ? standbyFields : null}
+      {billingFocus && calloutStatus ? <EntryEditGroup>{calloutStatus}</EntryEditGroup> : null}
       <EntryEditGroup>
         <DutyChoice
           label="Dienstform"
@@ -231,30 +273,33 @@ export function SpecialDutyFields({
                 werden von Dienstzeit und Vergütung abgezogen.
               </DutyHint>
             ) : null}
-            <DutyTimeBlock
-              title={parentTitle}
-              value={parent}
-              fixedStartDay
-              hidePause={value.kind === "ON_CALL"}
-              maxDay={value.kind === "ON_CALL" ? 14 : 1}
-              error={feedback?.parentError}
-              parentFields={{
-                startTime,
-                endTime,
-                breakMinutes,
-                onStartChange: (time) => changeParentClock("start", time),
-                onEndChange: (time) => changeParentClock("end", time),
-                onPauseChange: onBreakMinutesChange,
-              }}
-              onChange={(part) =>
-                onChange({
-                  ...value,
-                  endDay: Math.floor(part.end / 1440),
-                  ...(value.kind === "ON_CALL" ? { calloutsComplete: false } : {}),
-                })
-              }
-            />
+            <DutyIssueField {...mark("PERIOD")} showIcon>
+              <DutyTimeBlock
+                title={parentTitle}
+                value={parent}
+                fixedStartDay
+                hidePause={value.kind === "ON_CALL"}
+                maxDay={value.kind === "ON_CALL" ? 14 : 1}
+                error={feedback?.parentError}
+                parentFields={{
+                  startTime,
+                  endTime,
+                  breakMinutes,
+                  onStartChange: (time) => changeParentClock("start", time),
+                  onEndChange: (time) => changeParentClock("end", time),
+                  onPauseChange: onBreakMinutesChange,
+                }}
+                onChange={(part) =>
+                  onChange({
+                    ...value,
+                    endDay: Math.floor(part.end / 1440),
+                    ...(value.kind === "ON_CALL" ? { calloutsComplete: false } : {}),
+                  })
+                }
+              />
+            </DutyIssueField>
             <StandbyBreakFields
+              {...mark("BREAK")}
               value={value}
               startTime={startTime}
               endTime={endTime}
@@ -310,6 +355,7 @@ export function SpecialDutyFields({
             <EntryEditGroup>
               <DutyChoice
                 label="Abgeltung der Einsätze"
+                {...mark("SETTLEMENT")}
                 value={value.settlement}
                 options={[
                   { value: "UNKNOWN", label: "Weiß ich noch nicht" },
@@ -422,20 +468,7 @@ export function SpecialDutyFields({
                   }}
                 />
               ) : null}
-              <DutyChoice
-                label="Erfassung"
-                value={value.calloutsComplete ? "COMPLETE" : "OPEN"}
-                options={[
-                  { value: "OPEN", label: "Noch offen" },
-                  {
-                    value: "COMPLETE",
-                    label: value.callouts.length ? "Alle Einsätze erfasst" : "Kein Einsatz",
-                  },
-                ]}
-                onChange={(status) =>
-                  onChange({ ...value, calloutsComplete: status === "COMPLETE" })
-                }
-              />
+              {!billingFocus ? calloutStatus : null}
             </EntryEditGroup>
           ) : null}
 

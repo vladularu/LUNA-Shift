@@ -1,5 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useRef, useState } from "react";
 import Icon from "@/ui/icon";
 import { Text } from "@/ui/text";
 import { usePalette } from "@/theme/palette";
@@ -22,6 +22,8 @@ import {
   SurfaceCard,
 } from "@/ui/design-system";
 import { SecondaryButton } from "@/ui/form-controls";
+import { LabeledSwitch } from "@/ui/labeled-switch";
+import { InfoDisclosure } from "@/ui/info-disclosure";
 import { SPACING } from "@/theme/tokens";
 import { useWorkplaceData } from "./store";
 import { RuleFlow, type Save } from "./rule-flow";
@@ -44,7 +46,7 @@ export function WorkplacePanel({
         <SecondaryButton onPress={retry}>Erneut laden</SecondaryButton>
       </>
     );
-  if (!data) return children?.(0) ?? null;
+  if (!data || (period && data.enabled === false)) return children?.(0) ?? null;
   return (
     <WorkplaceContent period={period} data={data} save={save} restKeys={restKeys}>
       {children}
@@ -69,8 +71,27 @@ function WorkplaceContent({
   const zone = profile?.timeZone ?? "Europe/Berlin";
   const [overview, setOverview] = useState(false);
   const [take, setTake] = useState(10);
+  const [toggleSaving, setToggleSaving] = useState(false);
+  const [toggleError, setToggleError] = useState(false);
+  const toggleBusy = useRef(false);
   const grouped = useWorkplaceGroups(data, period, restKeys);
   const localDate = (s: string) => s.replace(/(\d{4})-(\d{2})-(\d{2})/g, "$3.$2.$1");
+
+  async function saveEnabled(enabled: boolean) {
+    if (toggleBusy.current) return;
+    toggleBusy.current = true;
+    setToggleSaving(true);
+    setToggleError(false);
+    try {
+      await save((previous) => ({ ...previous, enabled }));
+    } catch {
+      setToggleError(true);
+    } finally {
+      toggleBusy.current = false;
+      setToggleSaving(false);
+    }
+  }
+
   if (period && data.handled && !overview && !data.history.length) return children?.(0) ?? null;
   return (
     <>
@@ -79,15 +100,47 @@ function WorkplaceContent({
         {!period && (
           <>
             <SectionHeader title="Betriebliche Regeln" />
+            <SurfaceCard testID="workplace-check-settings-card">
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: SPACING.md,
+                  padding: SPACING.md,
+                }}
+              >
+                <Text
+                  maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                  style={{ ...TYPOGRAPHY.body, color: p.text, flex: 1 }}
+                >
+                  Betriebliche Regeln anwenden
+                </Text>
+                <LabeledSwitch
+                  label="Betriebliche Regeln anwenden"
+                  value={data.enabled !== false}
+                  disabled={toggleSaving}
+                  onValueChange={(enabled) => void saveEnabled(enabled)}
+                />
+              </View>
+              <View style={{ padding: SPACING.md, paddingTop: 0 }}>
+                <InfoDisclosure
+                  summary="Dienstplanung, Nachtarbeit und Ruhezeiten"
+                  details="Bei Aus setzt LUNA die Anwendung deiner betrieblichen Regeln aus. Deine gespeicherten Angaben kannst du weiter bearbeiten."
+                  label="Über die betrieblichen Regeln"
+                />
+              </View>
+            </SurfaceCard>
             <SurfaceCard>
               <RowButton
                 leading={<Icon name="options-outline" size={20} />}
-                title="Sonderregelungen in deinem Betrieb"
-                subtitle="Dienstplanung, Nachtarbeit und Ruhezeiten"
+                title="Regeln bearbeiten"
                 titleColor={p.text}
                 onPress={() => setOverview(true)}
               />
             </SurfaceCard>
+            {toggleError ? (
+              <InlineNotice message="Nicht gespeichert. Bitte betätige den Schalter erneut." />
+            ) : null}
           </>
         )}
         {(overview || (period && !data.handled)) && (

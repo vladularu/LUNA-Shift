@@ -24,13 +24,12 @@ const mockCompliance: MonthlyComplianceResult = {
     relatedShiftIds: [],
   })),
 };
-let mockPlanning = true;
 let mockResult: MonthlyComplianceResult | null = mockCompliance;
 let mockArea: string | undefined;
 let mockWorkplaceCount = 0;
 const mockWorkplaceMount = jest.fn();
 jest.mock("@/features/settings/check-preferences", () => ({
-  useCheckPreferences: () => ({ enabled: mockPlanning, error: null }),
+  useCheckPreferences: () => ({ youthEnabled: false, error: null }),
 }));
 
 jest.mock("expo-router", () => ({
@@ -91,7 +90,6 @@ jest.mock("@/features/analysis/use-monthly-compliance", () => ({
 
 describe("ComplianceDetailsScreen", () => {
   beforeEach(() => {
-    mockPlanning = true;
     mockResult = mockCompliance;
     mockArea = undefined;
     mockWorkplaceCount = 0;
@@ -107,44 +105,43 @@ describe("ComplianceDetailsScreen", () => {
   });
 
   it.each([
-    ["legal", true, false, false],
-    ["planning", false, true, false],
-    ["workplace", false, false, true],
-    ["unknown", true, true, true],
-  ])("limits the detail list to %s when available", async (area, legal, planning, workplace) => {
-    mockArea = area;
-    mockWorkplaceCount = 1;
-    const screen = await render(<ComplianceDetailsScreen />);
-    expect(Boolean(screen.queryByRole("header", { name: "Gesetz & Tarif" }))).toBe(legal);
-    expect(Boolean(screen.queryByRole("header", { name: "Hinweise & Empfehlungen" }))).toBe(
-      planning,
-    );
-    expect(Boolean(screen.queryByText("Betrieblicher Testhinweis"))).toBe(workplace);
-    expect(screen.queryByRole("button", { name: "Prüfungs-Dino" })).toBeNull();
-  });
+    ["legal", true, false],
+    ["planning", true, true],
+    ["workplace", false, true],
+    ["unknown", true, true],
+  ])(
+    "resolves detail area %s and omits the retired planning section",
+    async (area, legal, workplace) => {
+      mockArea = area;
+      mockWorkplaceCount = 1;
+      const screen = await render(<ComplianceDetailsScreen />);
+      expect(Boolean(screen.queryByRole("header", { name: "Gesetz & Tarif" }))).toBe(legal);
+      expect(screen.queryByRole("header", { name: "Hinweise & Empfehlungen" })).toBeNull();
+      expect(Boolean(screen.queryByText("Betrieblicher Testhinweis"))).toBe(workplace);
+      expect(screen.queryByRole("button", { name: "Prüfungs-Dino" })).toBeNull();
+    },
+  );
 
-  it("falls back to the available findings when the selected area is hidden", async () => {
+  it("falls back to the available findings for a legacy planning link", async () => {
     mockArea = "planning";
-    mockPlanning = false;
     const screen = await render(<ComplianceDetailsScreen />);
     expect(screen.getByRole("header", { name: "Gesetz & Tarif" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Prüfungs-Dino" })).toBeNull();
   });
   it("filters the detail summary but keeps legal critical findings", async () => {
-    mockPlanning = false;
     const screen = await render(<ComplianceDetailsScreen />);
     expect(screen.queryByRole("header", { name: /Meldungen/ })).toBeNull();
     expect(screen.queryByText("Hinweise & Empfehlungen")).toBeNull();
     expect(screen.queryByText(/Planungshinweise ausgeblendet/)).toBeNull();
   });
-  it("shows the exact month and two inbox sections", async () => {
+  it("shows the exact month and the legal and tariff section", async () => {
     const screen = await render(<ComplianceDetailsScreen />);
 
     expect(screen.queryByRole("header", { name: /Meldungen/ })).toBeNull();
     expect(screen.queryByText("0 Hinweise")).toBeNull();
     expect(screen.getByRole("header", { name: "Gesetz & Tarif" })).toBeVisible();
     expect(screen.getByText(/1\.?.*31\. August 2026/)).toBeVisible();
-    expect(screen.getByRole("header", { name: "Hinweise & Empfehlungen" })).toBeVisible();
+    expect(screen.queryByRole("header", { name: "Hinweise & Empfehlungen" })).toBeNull();
   });
 
   it("shows a single quiet legal status for a planning-only result", async () => {
@@ -155,7 +152,8 @@ describe("ComplianceDetailsScreen", () => {
     const screen = await render(<ComplianceDetailsScreen />);
     expect(screen.queryByRole("header", { name: "1 Meldung" })).toBeNull();
     expect(screen.queryByRole("header", { name: "Gesetz & Tarif" })).toBeNull();
-    expect(screen.getByRole("header", { name: "Hinweise & Empfehlungen" })).toBeVisible();
+    expect(screen.queryByRole("header", { name: "Hinweise & Empfehlungen" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Prüfungs-Dino" })).toBeVisible();
   });
 
   it("keeps explanations behind one details action without a general info section", async () => {
@@ -163,8 +161,8 @@ describe("ComplianceDetailsScreen", () => {
     expect(screen.queryByText("Über die Prüfung")).toBeNull();
     expect(screen.queryByText(/keine Rechtsberatung/)).toBeNull();
     expect(screen.queryByText("Warum dieser Hinweis?")).toBeNull();
-    expect(screen.getAllByRole("button", { name: /^Details ansehen:/ })).toHaveLength(3);
-    expect(screen.getAllByRole("button")).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: /^Details ansehen:/ })).toHaveLength(2);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "Zurück zur Auswertung" })).toBeVisible();
   });
 

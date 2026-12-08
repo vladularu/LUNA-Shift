@@ -7,6 +7,7 @@ import { SPACING } from "@/theme/tokens";
 import { CARD_METRICS } from "@/theme/card-layout";
 import { CardFooterLine, SurfaceCard } from "@/ui/design-system";
 import { AnalysisCardHeader, AnalysisValueRow } from "./analysis-list-card";
+import type { ReactNode } from "react";
 
 export function WorktimeCard({
   target,
@@ -17,6 +18,8 @@ export function WorktimeCard({
   caption,
   actualLabel = "Ist",
   action,
+  children,
+  footer,
 }: {
   readonly target: string;
   readonly actual: string;
@@ -26,6 +29,8 @@ export function WorktimeCard({
   readonly caption?: string;
   readonly actualLabel?: string;
   readonly action?: { readonly label: string; readonly onPress: () => void };
+  readonly children?: ReactNode;
+  readonly footer?: ReactNode;
 }) {
   const palette = usePalette();
   const { fontScale } = useWindowDimensions();
@@ -91,7 +96,10 @@ export function WorktimeCard({
       {action ? (
         <AnalysisValueRow first label={action.label} value="" onPress={action.onPress} />
       ) : null}
-      <CardFooterLine caption={caption} />
+      {children ? (
+        <View style={{ paddingHorizontal: CARD_METRICS.contentInset }}>{children}</View>
+      ) : null}
+      <CardFooterLine caption={caption}>{footer}</CardFooterLine>
     </SurfaceCard>
   );
 }

@@ -64,15 +64,16 @@ export function DayEditorForm({
   const draftState = useEntryEditorDraft(initialShift, initialAppointment, mode);
   const [absencePay] = draftState.absencePay;
   const [specialDuty] = draftState.specialDuty;
+  const [openedBilling, setOpenedBilling] = useState(false);
   const billingReview = useStandbyBillingReview({
     original: initialShift,
     draft: draftState,
     date,
     save: { upsertShift, upsertShifts },
     entries,
-    profile,
+    profile: calculationProfile ?? profile,
     resolver: ruleResolver,
-    focused: billingFocus,
+    focused: billingFocus || openedBilling,
   });
   const [shiftType] = draftState.shiftType;
   const [shiftAllDay] = draftState.shiftAllDay;
@@ -331,6 +332,7 @@ export function DayEditorForm({
         <Stack.Screen options={{ headerShown: false }} />
         <ShiftEditOverlay
           overview={shiftOverviewEntry(initialShift, billingFocus)}
+          onOpenBilling={() => setOpenedBilling(true)}
           specialDuty={specialDuty}
           specialDutyKind={specialDuty?.kind}
           specialDutyFields={

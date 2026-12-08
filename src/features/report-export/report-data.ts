@@ -55,7 +55,6 @@ import type { WorkplaceData } from "@/domain/workplace-rules";
 
 export interface ReportInput {
   readonly training?: TrainingComplianceData;
-  readonly showPlanning?: boolean;
   readonly workplace?: WorkplaceData;
   readonly period: string;
   readonly entries: readonly CalendarEntry[];
@@ -119,7 +118,12 @@ export function* buildReportSteps(
   const checkMonths: ReportCheckMonth[] = [];
   const annualCheckMonths = new Map<string, AnnualMonthReport>();
   const shifts = input.entries.filter((entry) => entry.kind === "SHIFT");
-  const showPlanning = input.showPlanning ?? true;
+  const checkProfile = input.workplace
+    ? {
+        ...input.profile,
+        workplaceHistory: input.workplace.enabled === false ? undefined : input.workplace.history,
+      }
+    : input.profile;
   const workingTimeTargets: MonthlyWorkingTimeTarget[] = [];
   const readableEntries: NonNullable<ReportDocument["entries"]>[number][] = [];
   const annualNetMonths: AnnualNetPayMonth[] = [];
@@ -148,7 +152,7 @@ export function* buildReportSteps(
     workingTimeTarget: _calculationInput,
     employmentTimeline: _history,
     ...savedProfile
-  } = employmentProfileAt(input.profile, months[0] + "-01");
+  } = employmentProfileAt(checkProfile, months[0] + "-01");
   add("Profil", input.period, "Berechnungsgrundlagen", savedProfile);
   add("Profil", input.period, "Arbeitsmuster", input.workPatternSettings);
   if (input.profile.employmentTimeline?.some((item) => item.employment))
@@ -167,7 +171,7 @@ export function* buildReportSteps(
     const steps = buildAnnualAvailableReportSteps(
       Number(input.period),
       input.entries,
-      input.profile,
+      checkProfile,
       input.tariffDecisions,
       input.workPatternSettings,
       input.referenceDate,
@@ -183,7 +187,7 @@ export function* buildReportSteps(
       step = steps.next();
     }
     const annual = withAnnualSalaryPayments(
-      selectAnnualCheckDisplay(step.value, showPlanning),
+      selectAnnualCheckDisplay(step.value, false),
       input.netPayTimeline ?? [],
       annualPayments,
     );
@@ -198,8 +202,9 @@ export function* buildReportSteps(
       infoCount: annual.complianceCoverageComplete ? annual.infoCount : null,
       prerequisiteCount: annual.complianceCoverageComplete ? (annual.prerequisiteCount ?? 0) : null,
       scopeCount: annual.complianceCoverageComplete ? (annual.scopeCount ?? 0) : null,
-      months: annual.months.map((item) => ({
+      months: annual.months.map(({ checkCounts, ...item }) => ({
         ...item,
+        ...(checkCounts ? { checkCounts: { legal: checkCounts.legal } } : {}),
         premiumAmount: item.estimatedGrossAmount === null ? null : item.premiumAmount,
         criticalCount: item.complianceComplete === false ? null : item.criticalCount,
         warningCount: item.complianceComplete === false ? null : item.warningCount,
@@ -380,7 +385,7 @@ export function* buildReportSteps(
           selected.value,
           input.profile.timeZone,
           {
-            employmentProfile: input.profile,
+            employmentProfile: checkProfile,
             federalState: input.profile.federalState,
             holidayRegion: input.profile.holidayRegion,
             weeklyMinutes: input.profile.weeklyMinutes,
@@ -404,14 +409,14 @@ export function* buildReportSteps(
                 adult: step.value,
                 training: input.training,
                 shifts,
-                profile: input.profile,
+                profile: checkProfile,
                 ruleResolver: input.ruleResolver,
               })
             : step.value;
         if (!assessed) throw new Error("Ausbildungsdaten werden geladen.");
-        const compliance = selectVisibleCompliance(assessed, showPlanning);
+        const compliance = selectVisibleCompliance(assessed, false);
         checkResult = compliance;
-        add("Auswertung", month, "Arbeitszeitrecht und Hinweise & Empfehlungen", {
+        add("Auswertung", month, "Arbeitszeitprüfung", {
           ...compliance,
           prerequisiteCount: compliance.prerequisiteCount ?? 0,
         });
@@ -431,7 +436,6 @@ export function* buildReportSteps(
         input.profile.timeZone,
         input.workplace,
         annualCheckMonths.get(month),
-        showPlanning,
       ),
     );
     yield;
