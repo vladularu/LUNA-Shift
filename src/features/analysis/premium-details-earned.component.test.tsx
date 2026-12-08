@@ -263,7 +263,9 @@ describe("earned premium service workflow", () => {
       expect(list.getAllByRole("button")).toHaveLength(1);
       await fireEvent.press(list.getByRole("button", { name: `Di. 07.07.: ${amount}` }));
       expect(screen.getByTestId("dropdown-modal-content")).toBeTruthy();
-      expect(screen.getByText(`Auszahlung Bereitschaftsdienst: ${amount}`)).toBeTruthy();
+      const details = within(screen.getByTestId("premium-duty-detail"));
+      expect(details.getByLabelText(`Auszahlung Bereitschaftsdienst: ${amount}`)).toBeTruthy();
+      expect(details.queryByText("Bereitschaften")).toBeNull();
       expect(screen.getByText(/Grundbetrag:/)).toBeTruthy();
       expect(mockPaymentAccess).not.toHaveBeenCalled();
     },

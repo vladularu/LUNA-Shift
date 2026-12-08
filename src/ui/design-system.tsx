@@ -378,18 +378,19 @@ export function CardFooterLine({
         style={{
           minHeight: infoHeight,
           justifyContent: "center",
-          paddingVertical: CARD_METRICS.infoPaddingVertical,
+          paddingVertical: children ? 0 : CARD_METRICS.infoPaddingVertical,
         }}
       >
-        {children ??
-          (caption ? (
-            <Text
-              testID="analysis-card-caption"
-              style={{ ...TYPOGRAPHY.footnote, ...cardTextStyle(palette, "note") }}
-            >
-              {caption}
-            </Text>
-          ) : null)}
+        {children}
+        {caption ? (
+          <Text
+            testID="analysis-card-caption"
+            numberOfLines={children && fontScale < 1.3 ? 1 : undefined}
+            style={{ ...TYPOGRAPHY.footnote, ...cardTextStyle(palette, "note") }}
+          >
+            {caption}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

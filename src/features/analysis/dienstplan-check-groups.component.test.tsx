@@ -213,8 +213,8 @@ describe("Dienstplan check display integration", () => {
 
   it("does not show an all-clear when required inputs are missing", async () => {
     const screen = await render(list([prerequisite]));
-    expect(screen.getByTestId("status-card")).toBeTruthy();
-    expect(screen.getByText("Angabe fehlt")).toBeTruthy();
+    expect(screen.getAllByTestId("status-card")).toHaveLength(1);
+    expect(screen.queryByText("Angabe fehlt")).toBeNull();
     expect(screen.queryByText("Prüfung abgeschlossen")).toBeNull();
   });
 

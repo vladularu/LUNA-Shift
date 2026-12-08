@@ -44,7 +44,7 @@ export function ReportExportButton({
   const { tariffDecisions, workPatternSettings } = usePflegeShiftTariff();
   const { testMonths } = usePflegeShiftTestData();
   const { resolver } = useRuleCatalogRuntime();
-  const { enabled: showPlanning, youthEnabled = false } = useCheckPreferences();
+  const { youthEnabled = false } = useCheckPreferences();
   const [busy, setBusy] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [format, setFormat] = useState<ReportFormat>("PDF");
@@ -60,23 +60,10 @@ export function ReportExportButton({
       cancellation.current?.();
     };
   }, []);
-  const disabled =
-    busy ||
-    !ready ||
-    error !== null ||
-    profile === null ||
-    youthEnabled === null ||
-    showPlanning === null;
+  const disabled = busy || !ready || error !== null || profile === null || youthEnabled === null;
 
   async function exportFormat(format: ReportFormat, selectedOptions: ReportOptions) {
-    if (
-      locked.current ||
-      !ready ||
-      error !== null ||
-      profile === null ||
-      youthEnabled === null ||
-      showPlanning === null
-    )
+    if (locked.current || !ready || error !== null || profile === null || youthEnabled === null)
       return;
     locked.current = true;
     setBusy(true);
@@ -118,7 +105,6 @@ export function ReportExportButton({
           createdAt: createdAt.toString(),
           referenceDate: createdAt.toPlainDate().toString(),
           youthProtection: youthEnabled,
-          showPlanning: showPlanning !== false,
           workplace,
           training: training ? { ...training, status: "ready", error: null } : undefined,
           testMonths,

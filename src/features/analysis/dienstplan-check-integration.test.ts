@@ -88,7 +88,7 @@ describe("Dienstplan-Check display integration", () => {
     ).toBe(2);
   });
 
-  it("preserves both underlying observations in the actual monthly export", () => {
+  it("omits both voluntary observations from the monthly export", () => {
     const steps = buildReportSteps({
       period: "2026-11",
       entries: nights,
@@ -104,7 +104,7 @@ describe("Dienstplan-Check display integration", () => {
     let next = steps.next();
     while (!next.done) next = steps.next();
     const values = next.value.rows.map((row) => row.value);
-    expect(values).toContain("PLANNING_7_DAYS");
-    expect(values).toContain("PLANNING_NIGHT_SERIES");
+    expect(values).not.toContain("PLANNING_7_DAYS");
+    expect(values).not.toContain("PLANNING_NIGHT_SERIES");
   });
 });

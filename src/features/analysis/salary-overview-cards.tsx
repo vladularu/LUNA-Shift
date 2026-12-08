@@ -2,6 +2,8 @@ import { router } from "expo-router";
 import { premiumDetailsRoute } from "@/navigation/routes";
 import { AnalysisListCard, AnalysisValueRow } from "./analysis-list-card";
 import { formatEuro } from "./salary-summary-card";
+import type { SpecialDutyReview } from "@/domain/special-duty-review";
+import { SpecialDutyReviewRow } from "@/features/salary/special-duty-review-row";
 
 export function EarnedPremiumsCard({
   month,
@@ -10,6 +12,7 @@ export function EarnedPremiumsCard({
   absenceAmount,
   absencePending = false,
   status,
+  duties = [],
 }: {
   readonly month: string;
   readonly amount: number | null;
@@ -17,6 +20,7 @@ export function EarnedPremiumsCard({
   readonly absenceAmount?: number;
   readonly absencePending?: boolean;
   readonly status?: string;
+  readonly duties?: readonly SpecialDutyReview[];
 }) {
   const absenceValue = absencePending
     ? absenceAmount
@@ -26,8 +30,9 @@ export function EarnedPremiumsCard({
   return (
     <AnalysisListCard
       title="Zuschläge erarbeitet"
-      label={`Zuschläge erarbeitet, ${status ?? formatEuro(amount === null ? null : amount + specialDutyAmount + (absenceAmount ?? 0))}${absencePending ? ", U/K-Aufschlag noch offen" : ""}`}
+      label={`Zuschläge erarbeitet, ${status ?? formatEuro(amount === null ? null : amount + specialDutyAmount + (absenceAmount ?? 0))}${absencePending ? ", U/K-Aufschlag noch offen" : ""}${duties.length ? ", Bereitschaft teilweise offen" : ""}`}
       onPress={() => router.push(premiumDetailsRoute(month))}
+      footer={duties.length ? <SpecialDutyReviewRow duties={duties} footer /> : undefined}
     >
       <AnalysisValueRow
         first
@@ -37,10 +42,13 @@ export function EarnedPremiumsCard({
       {(absenceAmount !== undefined || absencePending) && (
         <AnalysisValueRow label="U/K-Aufschlag · brutto" value={absenceValue} />
       )}
-      {!status && specialDutyAmount > 0 ? (
+      {specialDutyAmount > 0 ? (
         <AnalysisValueRow
-          total
-          label="Bereitschaftsvergütung · brutto"
+          label={
+            duties.length
+              ? "Bekannte Bereitschaftsvergütung · brutto"
+              : "Bereitschaftsvergütung · brutto"
+          }
           value={formatEuro(specialDutyAmount)}
         />
       ) : null}

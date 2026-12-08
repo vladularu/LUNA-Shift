@@ -101,17 +101,15 @@ function notice(view: View, report: ReportDocument, findingLimit: number): strin
   const findings = months.flatMap((item) => item.findings);
   const categories = [
     ["legal", "Gesetz & Tarif"],
-    ["planning", "Hinweise & Empfehlungen"],
     ["workplace", "Betriebsregeln"],
   ] as const;
   const counts = categories.map(
     ([key, label]) => `${label}: ${months.reduce((sum, item) => sum + item.counts[key], 0)}`,
   );
   const statuses = [...new Set(months.map((item) => item.status).filter(Boolean))];
-  const summary = `<p>${html(counts.join(" · "))}${statuses.length ? "<br>" + html(statuses.join(" ")) : !months.some((item) => item.counts.legal || item.counts.planning || item.counts.workplace) ? "<br>Keine Auffälligkeiten in den unterstützten Prüfungen." : ""}</p>`;
+  const summary = `<p>${html(counts.join(" · "))}${statuses.length ? "<br>" + html(statuses.join(" ")) : !months.some((item) => item.counts.legal || item.counts.workplace) ? "<br>Keine Auffälligkeiten in den unterstützten Prüfungen." : ""}</p>`;
   if (view.annual) {
-    const total = (m: (typeof months)[number]) =>
-      m.counts.legal + m.counts.planning + m.counts.workplace;
+    const total = (m: (typeof months)[number]) => m.counts.legal + m.counts.workplace;
     const affected = months.filter((item) => item.status || total(item));
     const labels = affected.map((item) => {
       const name = REPORT_MONTH_NAMES[Number(item.month.slice(5)) - 1].slice(0, 3);

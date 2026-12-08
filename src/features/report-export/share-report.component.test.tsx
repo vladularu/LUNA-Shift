@@ -223,7 +223,7 @@ describe("lokaler Berichtsexport", () => {
       {
         month: report.period,
         status: "",
-        counts: { legal: 2, planning: 0, workplace: 3 },
+        counts: { legal: 2, workplace: 3 },
         findings: ["Tarif A", "Tarif B", "Betrieb A", "Betrieb B", "Betrieb C"].map(
           (title, index) => ({
             area: index < 2 ? "legal" : "workplace",

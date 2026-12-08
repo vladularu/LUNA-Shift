@@ -1953,14 +1953,14 @@ describe("integrated salary-to-net workflow", () => {
     });
     mockEntries = [onCall, standby];
     const screen = await render(<SalaryScreen />);
-    expect(statement(screen).getByLabelText(/^Bekanntes Brutto: 4\.242,40/)).toBeTruthy();
+    expect(statement(screen).getByLabelText(/^Bekanntes Brutto: 4\.248,41/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bereitschaft · 2 Dienste prüfen" })).toBeTruthy();
     expect(screen.queryByText("Bereitschaften")).toBeNull();
     expect(screen.queryByText(/Rufbereitschaftspauschale:/)).toBeNull();
     expect(screen.queryByRole("button", { name: /^Dienst öffnen:/ })).toBeNull();
-    expect(totals(screen).getByLabelText(/^Bekanntes Brutto: 4\.242,40/)).toBeTruthy();
+    expect(totals(screen).getByLabelText(/^Bekanntes Brutto: 4\.248,41/)).toBeTruthy();
     const { router } = jest.requireMock<typeof import("expo-router")>("expo-router");
-    expect(statement(screen).getByLabelText("Bereitschaftsvergütung: Noch offen")).toBeTruthy();
+    expect(statement(screen).getByLabelText(/^Bereitschaftsvergütung: 6,01/)).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
     await screen.unmount();
     const components = await details("components", "2026-12");

@@ -35,6 +35,18 @@ export interface SpecialDutyPayLine {
   readonly notes: readonly string[];
 }
 
+/** An open Rufbereitschaft can already have a confirmed flat-rate amount. */
+export function knownSpecialDutyCashCents(line: SpecialDutyPayLine): number | null {
+  if (line.baseAmountCents === null || (!line.complete && line.standbyPay)) return null;
+  if (!line.complete) return line.baseAmountCents;
+  return (
+    line.baseAmountCents +
+    (line.calloutPay?.baseAmountCents ?? 0) +
+    (line.calloutPay?.overtimePremiumCents ?? 0) +
+    (line.calloutPay?.timePremiumCents ?? 0)
+  );
+}
+
 export interface StandbyPay {
   readonly actualMinutes: number;
   readonly weightedMinutes: number | null;

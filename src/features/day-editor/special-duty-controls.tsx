@@ -14,6 +14,7 @@ import { TYPOGRAPHY } from "@/theme/typography";
 import { Text, TextInput } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
+import { DutyIssueField, DutyIssueIcon } from "./duty-review-field";
 
 export function DutyValueRow({
   label,
@@ -21,6 +22,8 @@ export function DutyValueRow({
   onPress,
   accessibilityLabel,
   expanded,
+  attention = false,
+  highlight = false,
   stacked: forceStacked = false,
 }: {
   readonly label: string;
@@ -28,6 +31,8 @@ export function DutyValueRow({
   readonly onPress?: () => void;
   readonly accessibilityLabel?: string;
   readonly expanded?: boolean;
+  readonly attention?: boolean;
+  readonly highlight?: boolean;
   readonly stacked?: boolean;
 }) {
   const palette = usePalette();
@@ -69,6 +74,7 @@ export function DutyValueRow({
           </Text>
         ) : null}
       </View>
+      {attention ? <DutyIssueIcon /> : null}
       {onPress ? (
         <Ionicons
           name={expanded ? "chevron-up" : "chevron-forward"}
@@ -87,11 +93,12 @@ export function DutyValueRow({
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.lg,
   };
-  return onPress ? (
+  const row = onPress ? (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? `${label}: ${value}`}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
+      accessibilityHint={attention ? "Angaben prüfen" : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         style,
@@ -103,6 +110,11 @@ export function DutyValueRow({
   ) : (
     <View style={style}>{content}</View>
   );
+  return (
+    <DutyIssueField attention={attention && expanded === undefined} highlight={highlight}>
+      {row}
+    </DutyIssueField>
+  );
 }
 
 export function DutyChoice({
@@ -113,6 +125,8 @@ export function DutyChoice({
   accessibilityLabel,
   nativeMenu = false,
   stacked = false,
+  attention,
+  highlight,
 }: {
   readonly label: string;
   readonly value: string;
@@ -120,6 +134,8 @@ export function DutyChoice({
   readonly onChange: (value: string) => void;
   readonly accessibilityLabel?: string;
   readonly nativeMenu?: boolean;
+  readonly attention?: boolean;
+  readonly highlight?: boolean;
   readonly stacked?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -145,6 +161,8 @@ export function DutyChoice({
         label={label}
         value={selected}
         stacked={stacked}
+        attention={attention}
+        highlight={highlight}
         accessibilityLabel={accessibilityLabel ? `${accessibilityLabel}: ${selected}` : undefined}
         onPress={() => {
           if (Platform.OS !== "ios") {

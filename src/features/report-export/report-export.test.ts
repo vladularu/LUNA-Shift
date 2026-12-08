@@ -997,12 +997,14 @@ describe("PDF und App mit gleicher Bedeutung", () => {
   );
 
   it.each([
-    ["06:30", 540, 0],
-    ["09:00", 720, 1],
+    ["06:30", 540, true, 0],
+    ["09:00", 720, true, 1],
+    ["09:00", 720, false, 0],
   ] as const)(
     "gleicht die betriebliche Ruhezeit bei Folgedienst um %s Uhr ab",
-    (startTime, minutes, expected) => {
+    (startTime, minutes, enabled, expected) => {
       const workplace: WorkplaceData = {
+        enabled,
         handled: true,
         exceptions: [],
         history: [
@@ -1036,32 +1038,27 @@ describe("PDF und App mit gleicher Bedeutung", () => {
       expect(csv.split("\r\n").filter((line) => line.includes('"Betriebsregeln"'))).toHaveLength(
         expected,
       );
-      if (!expected) expect(csv).toContain("Ruhezeit");
+      if (startTime === "06:30") expect(csv).toContain("Ruhezeit");
       expect(reportToCsv(report)).not.toContain("Betriebsregeln");
     },
   );
 
-  it("zeigt dieselben Empfehlungen im Monatsbericht und in der Befund-CSV wie in der App", () => {
+  it.each(["2026-08", "2026"])("filtert Empfehlungen in allen Exporten für %s", (period) => {
     const report = build({
+      period,
       entries: Array.from({ length: 7 }, (_, i) =>
-        shift(`day-${i}`, `2026-08-${String(i + 3).padStart(2, "0")}`),
+        shift("day-" + i, "2026-08-" + String(i + 3).padStart(2, "0")),
       ),
     });
+    expect(report.rows.some((row) => row.value === "PLANNING_7_DAYS")).toBe(false);
     expect(
-      report.rows.some(
-        (row) => /^issues\.\d+\.rule$/.test(row.field) && row.value === "PLANNING_7_DAYS",
-      ),
-    ).toBe(true);
-    const csv = reportChecksToCsv(report);
-    expect(csv).toContain("Hinweise & Empfehlungen");
-    expect(reportToHtml(report)).toContain("Dienstplan-Check");
-    const hidden = build({
-      showPlanning: false,
-      entries: Array.from({ length: 7 }, (_, i) =>
-        shift(`day-${i}`, `2026-08-${String(i + 3).padStart(2, "0")}`),
-      ),
-    });
-    expect(reportChecksToCsv(hidden)).not.toContain("Hinweise & Empfehlungen");
-    expect(reportToHtml(hidden)).toContain("Hinweise &amp; Empfehlungen: 0");
+      report.rows.some((row) => /checkCounts\.planning|weekendAssessment/.test(row.field)),
+    ).toBe(false);
+    expect(reportChecksToCsv(report)).not.toContain("Hinweise & Empfehlungen");
+    for (const layout of ["standard", "compact"] as const) {
+      const output = reportToHtml(report, { layout, includeSalary: true });
+      expect(output).toContain("Dienstplan-Check");
+      expect(output).not.toContain("Hinweise &amp; Empfehlungen");
+    }
   });
 });

@@ -63,7 +63,7 @@ export function workplaceFindings(
   period: string,
   zone: string,
 ): WorkplaceFinding[] {
-  if (!data.history.length) return [];
+  if (data.enabled === false || !data.history.length) return [];
   const end = (
     period.length === 4
       ? Temporal.PlainDate.from(period + "-12-31")

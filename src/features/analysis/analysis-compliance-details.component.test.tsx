@@ -115,7 +115,7 @@ const compliance: MonthlyComplianceResult = {
 };
 
 describe("analysis compliance details", () => {
-  it("retains the limited status without a permanent weekend overview when empty legal sections are hidden", async () => {
+  it("omits voluntary weekend coverage when there are no supported findings", async () => {
     const screen = await render(
       <ComplianceDetails
         compliance={{
@@ -139,8 +139,8 @@ describe("analysis compliance details", () => {
     );
     expect(screen.queryByTestId("weekend-assessment-summary")).toBeNull();
     expect(screen.queryByRole("button", { name: "Wochenendübersicht ansehen" })).toBeNull();
-    expect(screen.getByText("Prüfung eingeschränkt")).toBeVisible();
-    expect(screen.getByText("Dienstplan-Check")).toBeVisible();
+    expect(screen.queryByText("Prüfung eingeschränkt")).toBeNull();
+    expect(screen.queryByText("Dienstplan-Check")).toBeNull();
     expect(screen.queryByText("Gesetz & Tarif")).toBeNull();
   });
   it("presents grouped planning findings as neutral hints", async () => {

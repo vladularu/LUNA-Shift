@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { clockMinute, dutyClock, type SpecialDuty } from "@/domain/special-duty";
 import { EntryEditTimeRow, EntryEditValueRow } from "./entry-edit-fields";
+import { DutyValueRow } from "./special-duty-controls";
 import { Text } from "@/ui/text";
 import { usePalette } from "@/theme/palette";
 import { TYPOGRAPHY } from "@/theme/typography";
@@ -13,12 +14,16 @@ export function StandbyBreakFields({
   endTime,
   breakMinutes,
   onChange,
+  attention,
+  highlight,
 }: {
   readonly value: SpecialDuty;
   readonly startTime: string;
   readonly endTime: string;
   readonly breakMinutes: number;
   readonly onChange: (value: SpecialDuty) => void;
+  readonly attention?: boolean;
+  readonly highlight?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(dutyClock(value.breakStart ?? clockMinute(startTime)));
@@ -41,8 +46,10 @@ export function StandbyBreakFields({
     });
   return (
     <View>
-      <EntryEditValueRow
+      <DutyValueRow
         label="Pausenbeginn"
+        attention={attention}
+        highlight={highlight}
         value={
           value.breakStart == null
             ? "Noch offen"

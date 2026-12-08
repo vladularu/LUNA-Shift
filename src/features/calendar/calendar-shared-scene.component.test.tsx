@@ -7,6 +7,9 @@ import type { CalendarEntry, CalendarViewMode, UserProfile } from "@/domain/type
 import { createWorkingTimeCalculationProfile } from "@/engine/working-time-calculation-profile";
 import { work } from "@/engine/remuneration-test-fixtures";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
+import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
+import { newSpecialDuty } from "@/domain/special-duty";
+import { newStandbyAgreement } from "@/domain/standby-agreement";
 import { SharedCalendarMonth, SharedCalendarScene } from "./calendar-shared-scene";
 import { useCalendarMonthRenderer } from "./use-calendar-month-renderer";
 
@@ -96,6 +99,51 @@ function Tree({
     </SharedCalendarScene>
   );
 }
+it("marks only the calendar day with incomplete billing and clears it after correction", async () => {
+  const agreement = newStandbyAgreement("TVOED_K");
+  const pending = {
+    ...newSpecialDuty("STANDBY", "08:00", "16:00", "Europe/Berlin"),
+    version: 2 as const,
+    standbyLevel: "II" as const,
+    settlement: "PAY" as const,
+    standbyAgreement: agreement,
+  };
+  const entry = forecastShift({
+    id: "standby-notice",
+    date: appointment.date,
+    type: "CUSTOM",
+    startTime: "08:00",
+    endTime: "16:00",
+    breakMinutes: 0,
+    specialDuty: pending,
+  });
+  const screen = await render(
+    <Tree userProfile={forecastProfile} entries={[appointment, entry]} />,
+  );
+  const day = screen.getByTestId("calendar-day-2026-01-08");
+  expect(day.props.accessibilityLabel).toContain("offene Dienstangaben");
+  const badges = screen.getAllByTestId(/^calendar-duty-notice-/, { includeHiddenElements: true });
+  expect(badges.map((badge) => badge.props.testID)).toEqual(["calendar-duty-notice-2026-01-08"]);
+  await screen.rerender(
+    <Tree
+      userProfile={forecastProfile}
+      entries={[
+        appointment,
+        {
+          ...entry,
+          specialDuty: { ...pending, standbyAgreement: { ...agreement, rule: "STANDARD" } },
+        },
+      ]}
+    />,
+  );
+  expect(
+    screen.queryByTestId(/^calendar-duty-notice-/, { includeHiddenElements: true }),
+  ).toBeNull();
+  expect(screen.getByTestId("calendar-day-2026-01-08").props.accessibilityLabel).not.toContain(
+    "offene Dienstangaben",
+  );
+});
+
 it("waits for a measured page width before fitting the month title", async () => {
   const screen = await render(<Tree headerOverlap={96} />);
   expect(screen.queryByTestId("calendar-month-title-2026-01")).toBeNull();

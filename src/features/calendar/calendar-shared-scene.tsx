@@ -23,7 +23,9 @@ import type { RuleResolver } from "@/rules/rule-resolver";
 import { calendarPerformance } from "@/application/calendar-performance";
 import { today } from "@/engine/calendar";
 import { usePalette } from "@/theme/palette";
-import { CALENDAR_METRICS, CORNER_CURVE } from "@/theme/tokens";
+import { CALENDAR_METRICS, CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
+import { TYPOGRAPHY } from "@/theme/typography";
+import { openSpecialDutyDates } from "@/application/open-special-duty-dates";
 import type { CalendarAnchorRect } from "./calendar-layout";
 import { calendarPrototypeLayout } from "./calendar-prototype-layout";
 import { PrototypeDates, PrototypeMonthContent, PrototypeYear } from "./calendar-prototype-canvas";
@@ -258,6 +260,10 @@ export function SharedCalendarMonth({
   }, [internalStampProgress, reduced, stampMode, stampTransitionProgress]);
   const holidays = useCalendarHolidayResolution(month, profile, ruleResolver, showHolidays);
   const ownRows = useMonthRows(entriesByDate, month);
+  const reviewDates = useMemo(
+    () => openSpecialDutyDates(month, Array.from(ownRows.values()).flat(), profile, ruleResolver),
+    [month, ownRows, profile, ruleResolver],
+  );
   const sharedRows = useMonthRows(sharedEntriesByDate, month);
   const selected = scene?.month === month;
   const { progress, mode, busy, width, height, headerOverlap = 0, referenceMonth } = scene ?? {};
@@ -283,6 +289,7 @@ export function SharedCalendarMonth({
       month={month}
       pageHeight={pageHeight}
       entriesByDate={ownRows}
+      reviewDates={reviewDates}
       sharedEntriesByDate={sharedRows}
       display={display}
       profile={profile}
@@ -317,6 +324,7 @@ const SharedMonthBody = memo(function SharedMonthBody({
   accessibilityVisible,
   testData,
   scene,
+  reviewDates,
   still,
   holidays,
   specialDays,
@@ -327,6 +335,7 @@ const SharedMonthBody = memo(function SharedMonthBody({
   stampToolLabel,
 }: Omit<Parameters<typeof SharedCalendarMonth>[0], "ruleResolver" | "showHolidays"> & {
   scene: SceneValue;
+  reviewDates: ReadonlySet<string>;
   still: SharedValue<number>;
   holidays: ReadonlyMap<string, { name: string }>;
   specialDays: ReadonlyMap<string, { readonly label: string }>;
@@ -337,7 +346,9 @@ const SharedMonthBody = memo(function SharedMonthBody({
     () => calendarPrototypeLayout(month, scene.width, scene.height, scene.headerOverlap),
     [month, scene.width, scene.height, scene.headerOverlap],
   );
+  const palette = usePalette();
   const selected = month === scene.month;
+  const noticeSize = layout.cellWidth < 50 ? 12 : 14;
   const currentDate = today(profile.timeZone);
   const detailed = display.showShiftTimes || display.showShiftDuration;
   const slot = combinedCalendarPreview([], [], layout.weekHeight, detailed);
@@ -393,7 +404,7 @@ const SharedMonthBody = memo(function SharedMonthBody({
             accessibilityHint={
               stampMode ? stampDayAccessibilityHint(stampToolLabel ?? null) : "Tagesfenster öffnen"
             }
-            accessibilityLabel={`${day.date}, ${holidays.get(day.date)?.name ?? specialDays.get(day.date)?.label ?? ""} ${[...(entriesByDate.get(day.date) ?? []).map((entry) => entry.title), ...(sharedEntriesByDate?.get(day.date) ?? []).map((row) => `${row.calendarName}: ${row.entry.title}`)].join(", ")}`}
+            accessibilityLabel={`${day.date}, ${holidays.get(day.date)?.name ?? specialDays.get(day.date)?.label ?? ""} ${[...(entriesByDate.get(day.date) ?? []).map((entry) => entry.title), ...(sharedEntriesByDate?.get(day.date) ?? []).map((row) => `${row.calendarName}: ${row.entry.title}`)].join(", ")}${reviewDates.has(day.date) ? ", offene Dienstangaben" : ""}`}
             accessibilityState={{ selected: selectedDate === day.date }}
             onTouchStart={
               stampMode
@@ -430,6 +441,32 @@ const SharedMonthBody = memo(function SharedMonthBody({
               borderRadius: CALENDAR_METRICS.dayRadius,
             }}
           >
+            {reviewDates.has(day.date) ? (
+              <View
+                testID={`calendar-duty-notice-${day.date}`}
+                pointerEvents="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  position: "absolute",
+                  right: SPACING.xxs / 2,
+                  top: SPACING.xxs / 2,
+                  width: noticeSize,
+                  height: noticeSize,
+                  borderRadius: RADII.pill,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: palette.dangerAction,
+                }}
+              >
+                <Text
+                  allowFontScaling={false}
+                  style={{ ...TYPOGRAPHY.overline, color: palette.onDanger }}
+                >
+                  !
+                </Text>
+              </View>
+            ) : null}
             {!entriesByDate.get(day.date)?.length &&
             !sharedEntriesByDate?.get(day.date)?.length &&
             day.date !== currentDate &&

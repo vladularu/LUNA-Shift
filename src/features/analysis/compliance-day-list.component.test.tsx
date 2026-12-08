@@ -94,7 +94,7 @@ const list = (
 );
 
 describe("visible check timelines", () => {
-  it("keeps open four-week status without a permanent weekend overview", async () => {
+  it("does not apply an unfinished voluntary weekend assessment to the supported checks", async () => {
     const screen = await render(
       <ComplianceDayList
         compliance={{
@@ -117,8 +117,8 @@ describe("visible check timelines", () => {
     );
     expect(screen.queryByTestId("weekend-assessment-summary")).toBeNull();
     expect(screen.queryByRole("button", { name: "Wochenendübersicht ansehen" })).toBeNull();
-    expect(screen.queryByTestId("check-complete")).toBeNull();
-    expect(screen.getByText("Prüfung eingeschränkt")).toBeVisible();
+    expect(screen.getByTestId("check-complete")).toBeVisible();
+    expect(screen.queryByText("Prüfung eingeschränkt")).toBeNull();
   });
   it.each([LIGHT_PALETTE, DARK_PALETTE])(
     "keeps new recovery cards neutral and makes sources accessible",
@@ -595,7 +595,11 @@ describe("visible check timelines", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Schließen" }));
     await screen.rerender(list([open, issue()]));
     expect(screen.getByText("Kurze Ruhezeit")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Prüfstatus:/ })).toBeTruthy();
+    const status = screen.getByRole("button", { name: /^Prüfstatus:/ });
+    expect(screen.getAllByRole("button")[0]).toBe(status);
+    expect(within(status).getByText("Prüfung eingeschränkt")).toHaveStyle({
+      color: LIGHT_PALETTE.warning,
+    });
   });
   it.each([
     [390, 1],

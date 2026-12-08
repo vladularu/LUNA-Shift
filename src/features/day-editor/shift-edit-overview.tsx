@@ -15,6 +15,7 @@ import { SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { ResponsiveFieldRow } from "@/ui/form-controls";
 import { Text } from "@/ui/text";
+import { SpecialDutyOverview } from "./special-duty-overview";
 
 const nextDayFormatter = new Intl.DateTimeFormat("de-DE", { weekday: "short", timeZone: "UTC" });
 
@@ -43,9 +44,11 @@ export function shiftOverviewPremium(
 export function ShiftEditOverview({
   shift,
   durationMinutes,
+  onOpenBilling,
 }: {
   readonly shift: ShiftEntry;
   readonly durationMinutes: number | null;
+  readonly onOpenBilling?: () => void;
 }) {
   const palette = usePalette();
   const { profile, calculationProfile } = usePflegeShiftProfile();
@@ -81,9 +84,18 @@ export function ShiftEditOverview({
           {shift.breakMinutes} Min. Pause
         </Text>
       ) : null}
-      {effectiveProfile &&
-      (shift.type === "VACATION" || shift.type === "SICK") &&
-      absencePayTariffAt(effectiveProfile, shift.date) ? (
+      {specialDuty && specialDuty.kind !== "SPLIT" ? (
+        <SpecialDutyOverview
+          key={shift.id}
+          shift={shift}
+          duration={duration}
+          profile={effectiveProfile}
+          resolver={resolver}
+          onOpenBilling={onOpenBilling}
+        />
+      ) : effectiveProfile &&
+        (shift.type === "VACATION" || shift.type === "SICK") &&
+        absencePayTariffAt(effectiveProfile, shift.date) ? (
         <AbsenceOverviewMetrics
           shift={shift}
           type={shift.type}

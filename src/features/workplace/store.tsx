@@ -44,7 +44,7 @@ export const WorkplaceDataContext = createContext<WorkplaceData | null>(null);
 export function WorkplaceCalculationSettings({ children }: PropsWithChildren) {
   const { data } = useWorkplaceData();
   return (
-    <WorkplaceHistoryContext.Provider value={data?.history}>
+    <WorkplaceHistoryContext.Provider value={data?.enabled === false ? undefined : data?.history}>
       <WorkplaceDataContext.Provider value={data}>{children}</WorkplaceDataContext.Provider>
     </WorkplaceHistoryContext.Provider>
   );

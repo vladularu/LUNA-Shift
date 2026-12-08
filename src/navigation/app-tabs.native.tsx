@@ -8,15 +8,19 @@ import { useCalendarTabDate } from "@/navigation/calendar-tab-date";
 import { calendarTabIconSource } from "@/navigation/calendar-tab-icon";
 import { usePalette } from "@/theme/palette";
 import { TYPOGRAPHY } from "@/theme/typography";
+import { useSpecialDutyTabNotice } from "./use-special-duty-tab-notice";
 
 export function AppTabs() {
   const palette = usePalette();
   const today = useCalendarTabDate();
+  const dutyNotice = useSpecialDutyTabNotice();
   const activeMonthCoordinator = useActiveMonthCoordinator();
   return (
     <NativeTabs
       unstable_nativeProps={{ colorScheme: palette.dark ? "dark" : "light" }}
       backgroundColor={palette.tabBar}
+      badgeBackgroundColor={palette.dangerAction}
+      badgeTextColor={palette.onDanger}
       iconColor={{ default: palette.textMuted, selected: palette.accent }}
       labelStyle={{
         default: {
@@ -43,13 +47,19 @@ export function AppTabs() {
           },
         })}
         name="(calendar)"
-        accessibilityLabel={today.accessibilityLabel}
+        accessibilityLabel={
+          dutyNotice
+            ? today.accessibilityLabel + ", offene Dienstangaben"
+            : today.accessibilityLabel
+        }
       >
         <NativeTabs.Trigger.Label>Kalender</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon src={calendarTabIconSource(today.day)} renderingMode="template" />
+        {dutyNotice ? <NativeTabs.Trigger.Badge>!</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
         name="(analysis)"
+        accessibilityLabel={dutyNotice ? "Auswertung, offene Dienstangaben" : undefined}
         disableScrollToTop
         listeners={({ navigation }) => ({
           tabPress: () =>
@@ -61,6 +71,7 @@ export function AppTabs() {
           renderingMode="template"
           src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="bar-chart-outline" />}
         />
+        {dutyNotice ? <NativeTabs.Trigger.Badge>!</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(templates)">
         <NativeTabs.Trigger.Label>Vorlagen</NativeTabs.Trigger.Label>

@@ -1,6 +1,7 @@
 import type { DutyTariffFamily } from "@/engine/special-duty-tariff";
 import { changeEditorDuty } from "./special-duty-editor-state";
 import { SpecialDutyFields } from "./special-duty-fields";
+import type { DutyReviewField } from "./duty-review-field";
 import type { useEntryEditorDraft } from "./use-entry-editor-draft";
 
 /** Connect the shared form to a dated entry without coupling templates to its draft. */
@@ -11,6 +12,7 @@ export function DayEditorSpecialDutyFields({
   tariffFamily,
   billingFocus = false,
   billingMessage,
+  reviewField,
   billingActions,
 }: {
   readonly draft: ReturnType<typeof useEntryEditorDraft>;
@@ -19,6 +21,7 @@ export function DayEditorSpecialDutyFields({
   readonly tariffFamily: DutyTariffFamily | null;
   readonly billingFocus?: boolean;
   readonly billingMessage?: string;
+  readonly reviewField?: DutyReviewField;
   readonly billingActions?: import("react").ReactNode;
 }) {
   return (
@@ -36,6 +39,7 @@ export function DayEditorSpecialDutyFields({
       tariffFamily={tariffFamily}
       billingFocus={billingFocus}
       billingMessage={billingMessage}
+      reviewField={reviewField}
       billingActions={billingActions}
     />
   );

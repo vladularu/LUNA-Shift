@@ -128,6 +128,7 @@ export function ComplianceDetails({
   const rawLegal = selectVisibleCompliance(compliance, false);
   const display = checkDisplayProjection(rawLegal);
   const legal = { ...rawLegal, issues: display.issues };
+  const weekendLimited = showPlanning && weekendAssessmentOpen(compliance.weekendAssessment);
   const planning = selectVisibleCompliance(
     { ...compliance, issues: compliance.issues.filter((issue) => issue.kind === "PLANNING") },
     true,
@@ -137,9 +138,8 @@ export function ComplianceDetails({
     legal.issues.length === 0 &&
     !isCheckLimited(legal) &&
     !display.unavailable &&
-    !weekendAssessmentOpen(compliance.weekendAssessment) &&
-    showPlanning &&
-    planning.issues.length === 0
+    !weekendLimited &&
+    (!showPlanning || planning.issues.length === 0)
   )
     return null;
   return (
@@ -151,19 +151,14 @@ export function ComplianceDetails({
           shifts={shifts}
         />
       ) : null}
-      {legal.issues.length > 0 ||
-      !hideEmptyLegal ||
-      weekendAssessmentOpen(compliance.weekendAssessment) ||
-      display.unavailable ? (
+      {legal.issues.length > 0 || !hideEmptyLegal || weekendLimited || display.unavailable ? (
         <ComplianceIssueList
           compliance={legal}
           heading={LEGAL_TARIFF_TITLE}
           shifts={shifts}
           embedded={embedded}
           timeZone={timeZone}
-          weekendLimited={
-            weekendAssessmentOpen(compliance.weekendAssessment) || display.unavailable
-          }
+          weekendLimited={weekendLimited || display.unavailable}
         />
       ) : null}
       {showPlanning && planning.issues.length > 0 ? (

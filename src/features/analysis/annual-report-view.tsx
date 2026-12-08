@@ -71,9 +71,8 @@ export function AnnualReportScreen({
 }) {
   const palette = usePalette();
   const preferences = useCheckPreferences();
-  const showPlanning = preferences.enabled !== false;
   const salaryData = useAnnualSalaryPayments(sourceReport, pending, testMonths);
-  const report = selectAnnualCheckDisplay(salaryData.report, showPlanning);
+  const report = selectAnnualCheckDisplay(salaryData.report, false);
   const testMonthCount = report.months.filter((item) => testMonths.includes(item.month)).length;
 
   return (
@@ -91,7 +90,7 @@ export function AnnualReportScreen({
         <ReportPeriodContent>
           {testMonthCount > 0 ? <AnnualTestBadge count={testMonthCount} /> : null}
           {preferences.error ? <AnalysisCoverageNote message={preferences.error} /> : null}
-          {preferences.enabled === null && !preferences.error ? (
+          {preferences.youthEnabled === null && !preferences.error ? (
             <AnalysisCoverageNote message="Prüfung wird geladen …" />
           ) : null}
 
@@ -127,12 +126,11 @@ export function AnnualReportDetails({
 }) {
   const palette = usePalette();
   const preferences = useCheckPreferences();
-  const showPlanning = preferences.enabled !== false;
   const salaryData = useAnnualSalaryPayments(sourceReport, pending, testMonths, {
     salary: section === "PAY",
     net: section === "NET",
   });
-  const report = selectAnnualCheckDisplay(salaryData.report, showPlanning);
+  const report = selectAnnualCheckDisplay(salaryData.report, false);
   const testMonthCount = report.months.filter((item) => testMonths.includes(item.month)).length;
   if (section === "NET")
     return (
@@ -217,7 +215,7 @@ export function AnnualReportDetails({
         {section === "CHECK" ? (
           <>
             {preferences.error ? <AnalysisCoverageNote message={preferences.error} /> : null}
-            {preferences.enabled === null && !preferences.error ? (
+            {preferences.youthEnabled === null && !preferences.error ? (
               <AnalysisCoverageNote message="Prüfung wird geladen …" />
             ) : null}
             {!pending && report.complianceCoverageComplete ? (

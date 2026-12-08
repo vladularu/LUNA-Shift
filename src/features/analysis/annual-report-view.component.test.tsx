@@ -71,9 +71,8 @@ jest.mock("@/application/pflegeshift-provider", () => ({
   usePflegeShiftEntries: () => ({ entries: mockEntries }),
   usePflegeShiftProfile: () => ({ profile: { timeZone: "Europe/Berlin" } }),
 }));
-let mockPlanning = true;
 jest.mock("@/features/settings/check-preferences", () => ({
-  useCheckPreferences: () => ({ enabled: mockPlanning, error: null }),
+  useCheckPreferences: () => ({ youthEnabled: false, error: null }),
 }));
 
 const props = { report, testMonths: [], onBackToMonth: jest.fn(), onMoveYear: jest.fn() };
@@ -162,7 +161,6 @@ describe("annual report view", () => {
   it.each([0, 1])(
     "separates annual tariff prerequisites from %s general prerequisites",
     async (generalCount) => {
-      mockPlanning = false;
       const limited: AnnualReport = {
         ...report,
         months: report.months.map((month, index) => ({
@@ -212,7 +210,6 @@ describe("annual report view", () => {
     },
   );
   beforeEach(() => {
-    mockPlanning = true;
     mockEntries = [];
     mockAnnualNet = { report: null, loading: true, error: null };
   });
@@ -443,7 +440,7 @@ describe("annual report view", () => {
     expect(onSelectMonth).toHaveBeenCalledWith("2026-08");
   });
 
-  it("keeps legal and optional planning counts consistent in the compact summary", async () => {
+  it("omits old planning counts from the compact annual summary", async () => {
     const classified: AnnualReport = {
       ...report,
       months: report.months.map((month) => ({
@@ -463,16 +460,7 @@ describe("annual report view", () => {
       />
     );
     const screen = await render(details);
-    expect(screen.getByRole("button", { name: /^August 2026, 3 Meldungen/ })).toBeVisible();
-    mockPlanning = false;
-    await screen.rerender(
-      <AnnualReportDetails
-        report={classified}
-        testMonths={[]}
-        section="CHECK"
-        onSelectMonth={jest.fn()}
-      />,
-    );
+    expect(screen.queryByRole("button", { name: /^August 2026, 3 Meldungen/ })).toBeNull();
     expect(screen.queryByRole("header", { name: "1 Meldung" })).toBeNull();
     expect(screen.queryByText("Planungshinweise: 2")).toBeNull();
     expect(screen.queryByText("2 Warnungen")).toBeNull();

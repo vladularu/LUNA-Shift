@@ -7,8 +7,11 @@ import { usePalette } from "@/theme/palette";
 import { SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { Text } from "@/ui/text";
+import type { ReactNode } from "react";
 import type { AutomaticNetPayForecast } from "@/engine/net-pay-automatic-forecast";
-import { AnalysisValueRow } from "./analysis-list-card";
+import { AnalysisListCard, AnalysisValueRow } from "./analysis-list-card";
+import type { SpecialDutyReview } from "@/domain/special-duty-review";
+import { SpecialDutyReviewRow } from "@/features/salary/special-duty-review-row";
 
 export interface AnalysisNetPayModel {
   readonly blocked: boolean;
@@ -16,25 +19,42 @@ export interface AnalysisNetPayModel {
   readonly error: string | null;
   readonly forecast: AutomaticNetPayForecast | null;
   readonly pending?: boolean;
+  readonly dutyPaymentIssue?: string;
 }
+
+type NetCardOptions = {
+  readonly onPress: () => void;
+  readonly caption?: string;
+  readonly inputWarning?: ReactNode;
+};
 
 export function AnalysisNetPayRow({
   month,
   model,
-  hideNotice = false,
+  duties = [],
+  card,
 }: {
   readonly month: string;
   readonly model?: AnalysisNetPayModel;
-  readonly hideNotice?: boolean;
+  readonly duties?: readonly SpecialDutyReview[];
+  readonly card?: NetCardOptions;
 }) {
   return model ? (
-    <NetPayContent model={model} hideNotice={hideNotice} />
+    <NetPayContent model={model} duties={duties} card={card} />
   ) : (
-    <StandaloneNetPayRow month={month} />
+    <StandaloneNetPayRow month={month} duties={duties} card={card} />
   );
 }
 
-function StandaloneNetPayRow({ month }: { readonly month: string }) {
+function StandaloneNetPayRow({
+  month,
+  duties,
+  card,
+}: {
+  readonly month: string;
+  readonly duties: readonly SpecialDutyReview[];
+  readonly card?: NetCardOptions;
+}) {
   const { testMonths } = usePflegeShiftTestData();
   const blocked = testMonths.includes(month);
   const data = useNetPayProfile(month, !blocked);
@@ -46,19 +66,35 @@ function StandaloneNetPayRow({ month }: { readonly month: string }) {
     testMonths,
     data.timeline,
   );
-  return <NetPayContent model={{ blocked, status: data.status, error: data.error, forecast }} />;
+  return (
+    <NetPayContent
+      model={{ blocked, status: data.status, error: data.error, forecast }}
+      duties={duties}
+      card={card}
+    />
+  );
 }
 
 function NetPayContent({
   model,
-  hideNotice = false,
+  duties,
+  card,
 }: {
   readonly model: AnalysisNetPayModel;
-  readonly hideNotice?: boolean;
+  readonly duties: readonly SpecialDutyReview[];
+  readonly card?: NetCardOptions;
 }) {
   const palette = usePalette();
   const { blocked, forecast } = model;
   const available = forecast?.result.status === "available" ? forecast.result : null;
+  const incompleteDutyGross =
+    !blocked &&
+    !model.pending &&
+    model.status === "ready" &&
+    duties.length > 0 &&
+    forecast?.result.status === "unavailable" &&
+    (forecast.result.reason === "Die vollständige Brutto-Gehaltsprognose fehlt." ||
+      forecast.result.reason === model.dutyPaymentIssue);
   const label =
     forecast?.annualPayment && !forecast.annualPayment.netIncluded
       ? "Netto ohne Sonderzahlung"
@@ -73,26 +109,31 @@ function NetPayContent({
       ? netPayForecastEuro(available.pay)
       : model.status === "loading" || model.pending
         ? "—"
-        : model.status === "error" || forecast?.result.status === "unavailable"
-          ? "Nicht verfügbar"
-          : "Noch nicht eingerichtet";
-  const notice = blocked
-    ? null
-    : available
-      ? netPayForecastLabel(available.pay)
-      : model.status === "error"
-        ? model.error
-        : forecast?.result.status === "unavailable"
-          ? forecast.result.reason
-          : null;
-  return (
+        : incompleteDutyGross
+          ? "Noch offen"
+          : model.status === "error" || forecast?.result.status === "unavailable"
+            ? "Nicht verfügbar"
+            : "Noch nicht eingerichtet";
+  const notice = incompleteDutyGross
+    ? "Das Brutto ist wegen offener Bereitschaftsabrechnung unvollständig."
+    : blocked
+      ? null
+      : available
+        ? netPayForecastLabel(available.pay)
+        : model.status === "error"
+          ? model.error
+          : forecast?.result.status === "unavailable"
+            ? forecast.result.reason
+            : null;
+  const content = (
     <View testID="analysis-net-pay-row">
       <AnalysisValueRow first label={label} value={value} total reserveDisclosure />
-      {notice && !hideNotice ? (
+      {notice && !card ? (
         <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted, paddingBottom: SPACING.md }}>
           {notice}
         </Text>
       ) : null}
+      {incompleteDutyGross && !card ? <SpecialDutyReviewRow duties={duties} inline /> : null}
       {forecast?.annualPayment ? (
         <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted, paddingBottom: SPACING.md }}>
           {forecast.annualPayment.netIncluded
@@ -101,5 +142,25 @@ function NetPayContent({
         </Text>
       ) : null}
     </View>
+  );
+  return card ? (
+    <AnalysisListCard
+      title="Netto"
+      label="Netto"
+      onPress={card.onPress}
+      caption={
+        incompleteDutyGross || card.inputWarning
+          ? undefined
+          : (notice ?? card.caption ?? "Unverbindliche Netto-Schätzung")
+      }
+      footer={
+        card.inputWarning ??
+        (incompleteDutyGross ? <SpecialDutyReviewRow duties={duties} footer /> : undefined)
+      }
+    >
+      {content}
+    </AnalysisListCard>
+  ) : (
+    content
   );
 }

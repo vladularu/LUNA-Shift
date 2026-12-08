@@ -1,4 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
+import Ionicons from "@/ui/icon";
+import { usePalette } from "@/theme/palette";
 import { useMemo, useState, type ReactNode } from "react";
 import { provisionalTariffCaption } from "@/features/salary/provisional-tariff-caption";
 
@@ -28,8 +30,11 @@ import { parseMonthRouteParam, type RouteParam } from "@/navigation/route-params
 import { LoadFailureView, LoadingView } from "@/ui/loading-view";
 import { useReportMonth } from "@/navigation/use-report-month";
 import { EmptyState } from "@/ui/design-system";
+import { incompleteSpecialDuties } from "@/domain/special-duty-review";
+import { SpecialDutyReviewRow } from "@/features/salary/special-duty-review-row";
 
 export function PremiumDetailsScreen() {
+  const palette = usePalette();
   const params = useLocalSearchParams<{ month?: RouteParam }>();
   const { error, ready, reload } = usePflegeShiftStatus();
   const { profile: savedProfile, calculationProfile } = usePflegeShiftProfile();
@@ -92,11 +97,23 @@ export function PremiumDetailsScreen() {
         : prepareAutomaticNetPay(month, settings, profile, context);
     return forecast?.result.status === "available" ? forecast.result.classification : null;
   }, [calculation, context, data.status, enabled, month, profile, settings, nativeForecast]);
-  const page = (content: ReactNode) => (
+  const page = (content: ReactNode, attention = false) => (
     <SalaryPage
       title="Zuschläge je Dienst"
       month={valid ? formatMonthTitle(month) : undefined}
       backLabel="Zurück zur Auswertung"
+      action={
+        attention ? (
+          <Ionicons
+            accessible
+            accessibilityLabel="Offene Dienstangaben"
+            name="alert-circle-outline"
+            size={20}
+            color={palette.danger}
+            style={{ alignSelf: "center" }}
+          />
+        ) : undefined
+      }
     >
       {content}
     </SalaryPage>
@@ -144,17 +161,27 @@ export function PremiumDetailsScreen() {
     );
   const pendingAbsence =
     !pay.available && pay.knownGrossAmount != null && !!pay.absencePayNotes?.length;
-  if (!pay.available && !pendingAbsence) {
+  const duties = incompleteSpecialDuties(pay);
+  if (!pay.available && !pendingAbsence && !(duties.length && pay.knownGrossAmount != null)) {
     return page(
-      <EmptyState
-        message="Für diesen Zeitraum fehlen geprüfte Tarifdaten."
-        title="Nicht verfügbar"
-      />,
+      <>
+        <EmptyState
+          message={
+            duties.length
+              ? "Die Bereitschaftsabrechnung ist noch offen."
+              : "Für diesen Zeitraum fehlen geprüfte Tarifdaten."
+          }
+          title="Nicht verfügbar"
+        />
+        <SpecialDutyReviewRow duties={duties} inline />
+      </>,
+      duties.length > 0,
     );
   }
   const provisional = provisionalTariffCaption(pay.provisionalTariffMonths);
   return page(
     <>
+      <SpecialDutyReviewRow duties={duties} inline />
       {pendingAbsence ? (
         <NetPayText>
           Der Aufschlag für Urlaub oder Krankheit ist noch offen. Hier siehst du die Zuschläge der
@@ -187,5 +214,6 @@ export function PremiumDetailsScreen() {
         </NetPayText>
       ) : null}
     </>,
+    duties.length > 0,
   );
 }

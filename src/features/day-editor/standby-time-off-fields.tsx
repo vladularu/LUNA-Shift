@@ -8,10 +8,14 @@ export function StandbyTimeOffFields({
   value,
   tariffFamily,
   onChange,
+  attention,
+  highlight,
 }: {
   readonly value: SpecialDuty;
   readonly tariffFamily: DutyTariffFamily | null;
   readonly onChange: (next: SpecialDuty) => void;
+  readonly attention?: boolean;
+  readonly highlight?: boolean;
 }) {
   if (value.kind !== "STANDBY" || value.settlement !== "TIME_OFF") return null;
   const tariff = tariffFamily ?? value.standbyAgreement?.tariff;
@@ -25,6 +29,8 @@ export function StandbyTimeOffFields({
     <>
       <DutyChoice
         label="Berechnung der Zeitgutschrift"
+        attention={attention}
+        highlight={highlight}
         value={agreement.timeOffMode}
         options={[
           { value: "UNKNOWN", label: "Bitte wählen" },

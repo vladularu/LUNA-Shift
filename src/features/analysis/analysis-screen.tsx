@@ -218,7 +218,7 @@ function AnalysisPage({
       (compliance !== null || monthlyCompliance.error !== null ? 4 : 0) |
       (salaryPayments.status !== "loading" ? 8 : 0) |
       (!salary.pending && salaryRequest !== null ? 16 : 0) |
-      (checkPreferences.enabled !== null || checkPreferences.error ? 32 : 0),
+      (checkPreferences.youthEnabled !== null || checkPreferences.error ? 32 : 0),
     isFocused && period === "MONTH",
   );
   const annualInputs = useAnnualReportInputs(
@@ -369,7 +369,7 @@ function AnalysisPage({
               {checkPreferences.error ? (
                 <AnalysisCoverageNote message={checkPreferences.error} />
               ) : null}
-              {checkPreferences.enabled === null && !checkPreferences.error ? (
+              {checkPreferences.youthEnabled === null && !checkPreferences.error ? (
                 <AnalysisCoverageNote message="Prüfung wird geladen …" />
               ) : null}
 
@@ -410,11 +410,14 @@ function AnalysisPage({
                         : salaryPayments.status,
                   error: paymentLoadError ?? salaryPayments.error ?? salary.error,
                   forecast: salary.result?.forecast ?? null,
+                  dutyPaymentIssue: salary.result?.projection?.issues.find(
+                    (issue) => issue.kind === "UNAVAILABLE" && issue.group === "SPECIAL_DUTY",
+                  )?.message,
                   pending: !payment.ready || salary.pending,
                 }}
                 compliance={compliance}
                 checkError={monthlyCompliance.error}
-                showPlanning={checkPreferences.enabled !== false}
+                showPlanning={false}
               />
 
               <AnalysisViewControls />
@@ -429,7 +432,7 @@ function AnalysisPage({
 
 export function AssessmentSummaryCard({
   compliance: sourceCompliance,
-  showPlanning = true,
+  showPlanning = false,
   shifts,
   timeZone = "Europe/Berlin",
   expanded,

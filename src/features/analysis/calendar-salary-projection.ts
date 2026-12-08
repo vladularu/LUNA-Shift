@@ -1,6 +1,7 @@
 import { hasTariffAbsenceInMonth, hasTariffAbsenceInPayrollYear } from "@/domain/absence-pay";
 import { employmentProfileAt } from "@/domain/employment-history";
 import type { CalendarEntry, UserProfile } from "@/domain/types";
+import { dutyCalendarDates } from "@/engine/special-duty";
 
 // Build 57 can read older P catalogs whose fixed allowance is selected by state.
 function needsEmployerRegion(profile: UserProfile, from: string, to: string) {
@@ -20,6 +21,22 @@ function needsEmployerRegion(profile: UserProfile, from: string, to: string) {
     );
   });
 }
+
+// The installed engine omits the known flat rate whenever an on-call line is incomplete.
+function needsSpecialDutyBilling(entries: readonly CalendarEntry[], from: string, to: string) {
+  return entries.some((entry) => {
+    if (entry.kind !== "SHIFT" || entry.deletedAt != null || entry.date > to) return false;
+    const duty = entry.specialDuty;
+    const needsBilling =
+      (duty?.kind === "ON_CALL" && (!duty.calloutsComplete || duty.callouts.length > 0)) ||
+      (duty?.kind === "STANDBY" &&
+        (!duty.standbyAgreement || duty.standbyAgreement.rule === "UNKNOWN"));
+    return (
+      needsBilling &&
+      (entry.date >= from || dutyCalendarDates(entry).some((day) => day >= from && day <= to))
+    );
+  });
+}
 export function needsCalendarSalaryInMonth(
   month: string,
   entries: readonly CalendarEntry[],
@@ -27,7 +44,8 @@ export function needsCalendarSalaryInMonth(
 ) {
   return (
     hasTariffAbsenceInMonth(month, entries, profile) ||
-    needsEmployerRegion(profile, month + "-01", month + "-31")
+    needsEmployerRegion(profile, month + "-01", month + "-31") ||
+    needsSpecialDutyBilling(entries, month + "-01", month + "-31")
   );
 }
 export function needsCalendarSalaryInYear(
@@ -37,6 +55,7 @@ export function needsCalendarSalaryInYear(
 ) {
   return (
     hasTariffAbsenceInPayrollYear(year, entries, profile) ||
-    needsEmployerRegion(profile, year - 1 + "-11-01", year + "-12-31")
+    needsEmployerRegion(profile, year - 1 + "-11-01", year + "-12-31") ||
+    needsSpecialDutyBilling(entries, year - 1 + "-11-01", year + "-12-31")
   );
 }

@@ -108,7 +108,7 @@ describe("recoverable special-duty billing", () => {
     expect(net.result.status).toBe("unavailable");
   });
 
-  it("counts complete other duties once, while an unconfirmed on-call duty remains open", () => {
+  it("counts the confirmed on-call flat rate once and keeps the remaining amount open", () => {
     const complete = forecastShift({ ...standby, id: "complete", specialDuty: fixedDuty });
     const open = forecastShift({
       ...standby,
@@ -119,8 +119,13 @@ describe("recoverable special-duty billing", () => {
     const known = calculateMonthlyPayEstimate("2026-07", [complete], tvl, null);
     expect(known.available).toBe(true);
     const partial = calculateMonthlyPayEstimate("2026-07", [standby, complete, open], tvl, null);
-    expect(partial.specialDutyAmount).toBe(known.specialDutyAmount);
-    expect(partial.knownGrossAmount).toBe(known.estimatedGrossAmount);
+    const flatRate = partial.specialDutyBreakdowns?.find(
+      (line) => line.shiftId === open.id,
+    )?.baseAmountCents;
+    expect(flatRate).toBeGreaterThan(0);
+    expect(partial.specialDutyAmount).toBeCloseTo(known.specialDutyAmount! + flatRate! / 100);
+    expect(partial.knownGrossAmount).toBeCloseTo(known.estimatedGrossAmount! + flatRate! / 100);
+    expect(partial.estimatedGrossAmount).toBeNull();
     expect(partial.knownGrossAmount).toBeGreaterThan(regular.estimatedGrossAmount!);
     expect(incompleteSpecialDuties(partial)).toHaveLength(2);
   });

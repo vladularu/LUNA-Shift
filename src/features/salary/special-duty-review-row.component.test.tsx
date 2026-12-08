@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
 import type { SpecialDutyReview } from "@/domain/special-duty-review";
@@ -17,17 +17,37 @@ import { StandbyBillingTransferFields } from "@/features/day-editor/standby-bill
 import { SpecialDutyReviewRow } from "./special-duty-review-row";
 
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
-jest.mock("@/ui/selection-sheet", () => ({
-  SelectionSheet: ({
-    visible,
-    children,
-    onClose,
-  }: {
-    visible: boolean;
-    children: (close: () => void) => React.ReactNode;
-    onClose: () => void;
-  }) => (visible ? children(onClose) : null),
-}));
+jest.mock("@/ui/selection-sheet", () => {
+  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  return {
+    SelectionSheet: ({
+      visible,
+      children,
+      onClose,
+      luna,
+      useModalBottomInset,
+      cancelLabel,
+    }: {
+      visible: boolean;
+      children: (close: () => void) => React.ReactNode;
+      onClose: () => void;
+      luna?: boolean;
+      useModalBottomInset?: boolean;
+      cancelLabel?: string;
+    }) =>
+      visible ? (
+        <View
+          testID={
+            luna && useModalBottomInset && cancelLabel === "Schließen"
+              ? "luna-review-sheet"
+              : undefined
+          }
+        >
+          {children(onClose)}
+        </View>
+      ) : null,
+  };
+});
 
 const first: SpecialDutyReview = {
   shiftId: "first",
@@ -162,7 +182,12 @@ describe("compact LUNA special-duty recovery", () => {
     expect(screen.getByText("Bekanntes Brutto")).toBeTruthy();
     expect(screen.getByText("Grundgehalt")).toBeTruthy();
     expect(screen.queryByText("Nicht verfügbar")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Bereitschaft: 1 Dienst prüfen" }));
+    expect(screen.queryByText("Unverbindliche Schätzung")).toBeNull();
+    await fireEvent.press(
+      within(screen.getByTestId("card-info-zone")).getByRole("button", {
+        name: "Abrechnung prüfen",
+      }),
+    );
     expect(router.push).toHaveBeenLastCalledWith({
       pathname: "/shift-editor",
       params: { date: first.date, mode: "SHIFT", entryId: first.shiftId, focus: "BILLING" },
@@ -172,7 +197,11 @@ describe("compact LUNA special-duty recovery", () => {
   it("opens the selected entry from a compact sheet when several duties need review", async () => {
     const screen = await render(<SpecialDutyReviewRow duties={[first, second]} />);
     await fireEvent.press(screen.getByText("Bereitschaft · 2 Dienste prüfen"));
-    await fireEvent.press(screen.getByRole("button", { name: /Zweiter Dienst/ }));
+    await fireEvent.press(
+      within(screen.getByTestId("luna-review-sheet")).getByRole("button", {
+        name: /Zweiter Dienst/,
+      }),
+    );
     expect(router.push).toHaveBeenLastCalledWith({
       pathname: "/shift-editor",
       params: { date: second.date, mode: "SHIFT", entryId: second.shiftId, focus: "BILLING" },

@@ -1,5 +1,6 @@
 import { projectRegularPayShifts } from "./special-duty";
 import { calculateSpecialDutyPay } from "./special-duty-pay";
+import { knownSpecialDutyCashCents } from "@/domain/special-duty-pay";
 import { payrollEmploymentPeriods } from "./payroll-employment-periods";
 import {
   isContinuedPayrollPackage,
@@ -715,17 +716,8 @@ function calculateMonthlyPay(
   );
   if (!specialDutyBreakdowns.length) return estimate;
   const specialDutyAmount =
-    specialDutyBreakdowns
-      .filter((line) => line.complete)
-      .reduce(
-        (sum, line) =>
-          sum +
-          (line.baseAmountCents ?? 0) +
-          (line.calloutPay?.baseAmountCents ?? 0) +
-          (line.calloutPay?.overtimePremiumCents ?? 0) +
-          (line.calloutPay?.timePremiumCents ?? 0),
-        0,
-      ) / 100;
+    specialDutyBreakdowns.reduce((sum, line) => sum + (knownSpecialDutyCashCents(line) ?? 0), 0) /
+    100;
   const result = { ...estimate, specialDutyBreakdowns, specialDutyAmount };
   return specialDutyBreakdowns.some((line) => !line.complete)
     ? {
