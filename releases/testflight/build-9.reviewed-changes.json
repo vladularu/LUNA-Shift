@@ -9311,8 +9311,8 @@
     {
       "path": "src/features/analysis/check-scope-disclosure.tsx",
       "kind": "modified",
-      "sha256": "48a7e8362ece9b9d424ee135a8b612ea7662269eb8ec1da71bba2916ed00c910",
-      "reason": "Dienstplan-Check local implementation: Allow the existing scope explanation to be embedded in the unified status without changing its content. Local validation only; new iPhone acceptance and OTA approval remain separate. Simple end-user check: Keep check coverage and limitations accessible in concise existing disclosure UI without pretending complete verification."
+      "sha256": "e9cf35403ca0be82d032657255d9c4e13647ad45736e1814f8863a3c011fb2f3",
+      "reason": "Dienstplan-Check local implementation: Allow the existing scope explanation to be embedded in the unified status without changing its content. Local validation only; new iPhone acceptance and OTA approval remain separate. Simple end-user check: Keep check coverage and limitations accessible in concise existing disclosure UI without pretending complete verification. Im Prüfstatus-Popup sind die Hinweise zur Prüfgrenze direkt sichtbar. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a252df-1529-712b-9277-e00789b2313b)."
     },
     {
       "path": "src/features/analysis/check-summary-card.tsx",

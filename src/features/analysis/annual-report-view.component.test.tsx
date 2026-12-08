@@ -113,9 +113,7 @@ describe("annual report view", () => {
     await fireEvent.press(
       screen.getByRole("button", { name: "Prüfstatus: Prüfumfang eingeschränkt" }),
     );
-    expect(screen.queryByTestId("check-scope-details")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Prüfgrenzen", expanded: false }));
-    expect(screen.getByTestId("check-scope-details")).toBeTruthy();
+    expect(screen.getByTestId("check-scope-details")).toBeVisible();
     await fireEvent.press(screen.getByRole("button", { name: "Schließen" }));
     await fireEvent.press(
       screen.getByRole("button", { name: /^August 2026, Prüfung eingeschränkt/ }),
