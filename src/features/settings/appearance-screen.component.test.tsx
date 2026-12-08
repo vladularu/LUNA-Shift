@@ -274,7 +274,7 @@ describe("appearance controls", () => {
       flexDirection: "row",
     });
     for (const name of ["Hell", "Dunkel", "System"]) {
-      expect(screen.getByRole("radio", { name })).toHaveStyle({ minHeight: 44 });
+      expect(screen.getByRole("radio", { name })).toHaveStyle({ minHeight: 48 });
     }
   });
 
@@ -297,8 +297,8 @@ describe("appearance controls", () => {
         nativeEvent: { layout: { width: 308, height: 52, x: 0, y: 0 } },
       });
       const palette = resolvePalette("mint", mode === "dark");
-      expect(screen.getByTestId("appearance-mode-track")).toHaveStyle({
-        backgroundColor: palette.surface,
+      expect(screen.getByTestId("appearance-mode-track").children[0]).toHaveStyle({
+        backgroundColor: palette.selectionTrack,
       });
       expect(screen.getAllByTestId("appearance-mode-active-surface")).toHaveLength(1);
       expect(screen.getByTestId("appearance-mode-active-surface")).toHaveStyle({
@@ -599,7 +599,7 @@ describe("appearance controls", () => {
       .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 3 });
     const screen = await render(pictureScreen());
     for (const name of ["Hell", "Dunkel", "System"])
-      expect(screen.getByRole("radio", { name })).toHaveStyle({ minHeight: 44 });
+      expect(screen.getByRole("radio", { name })).toHaveStyle({ minHeight: 48 });
     expect(screen.getByRole("adjustable")).toHaveStyle({ minHeight: 44 });
     for (const name of ["Foto ändern", "Foto entfernen"])
       expect(screen.getByRole("button", { name })).toHaveStyle({ minHeight: 56 });

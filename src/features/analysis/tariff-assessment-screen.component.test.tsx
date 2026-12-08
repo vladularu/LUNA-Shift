@@ -3,7 +3,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { View } from "react-native";
 
 import { TariffQuestion } from "@/features/analysis/tariff-question";
-import { CONTROL_HEIGHT } from "@/theme/tokens";
+import { SELECTION_METRICS } from "@/theme/tokens";
 
 describe("tariff assessment questions", () => {
   it("gives repeated radio labels their question context", async () => {
@@ -42,8 +42,8 @@ describe("tariff assessment questions", () => {
     expect(
       screen.getByRole("radio", { name: "Erste Frage?: Unsicher", checked: true }),
     ).toHaveStyle({
-      minHeight: CONTROL_HEIGHT.compact,
-      borderRadius: 12,
+      minHeight: SELECTION_METRICS.optionHeight,
+      borderRadius: SELECTION_METRICS.optionRadius,
     });
   });
 });
