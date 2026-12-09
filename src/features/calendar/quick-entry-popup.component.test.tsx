@@ -1,42 +1,18 @@
 import { act, fireEvent, render, renderHook, waitFor, within } from "@testing-library/react-native";
-import { afterEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { Alert } from "react-native";
+import { State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { getAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { CalendarEntry, ShiftEntry } from "@/domain/types";
 import { QuickEntryPopup } from "@/features/calendar/quick-entry-popup";
 import { usePopupEntryDeletion } from "@/features/calendar/use-popup-entry-deletion";
-import { deletionFeedback } from "@/ui/haptics";
+import { deletionFeedback, selectionFeedback } from "@/ui/haptics";
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 
-jest.mock("@/ui/haptics", () => ({ deletionFeedback: jest.fn() }));
-
-// Native pan recognition is covered by the device acceptance, while this adapter
-// delivers Swipeable's open/close events to the real popup and deletion flow.
-jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => {
-  const React = jest.requireActual<typeof import("react")>("react");
-  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
-  return {
-    __esModule: true,
-    default: React.forwardRef(function SwipeableMock(
-      props: {
-        children: React.ReactNode;
-        testID: string;
-        onSwipeableWillOpen: () => void;
-        onSwipeableClose: () => void;
-        renderRightActions: () => React.ReactNode;
-      },
-      ref,
-    ) {
-      React.useImperativeHandle(ref, () => ({ close: props.onSwipeableClose }));
-      return React.createElement(
-        View,
-        { testID: props.testID, ...{ onSwipeableWillOpen: props.onSwipeableWillOpen } },
-        props.renderRightActions(),
-        props.children,
-      );
-    }),
-  };
-});
+jest.mock("@/ui/haptics", () => ({ deletionFeedback: jest.fn(), selectionFeedback: jest.fn() }));
 
 const earlyTemplateAction = {
   kind: "TEMPLATE" as const,
@@ -82,6 +58,28 @@ const existingShift: ShiftEntry = {
   deletedAt: null,
 };
 
+async function swipeEntry(
+  screen: Awaited<ReturnType<typeof renderCompact>>,
+  entryKey = "SHIFT:shift-night",
+  translationX = -68,
+  end: State = State.END,
+  releaseX = translationX,
+) {
+  const testID = `swipe-entry-${entryKey}`;
+  await fireEvent(screen.getByTestId(testID), "layout", {
+    nativeEvent: { layout: { x: 0, y: 0, width: 374, height: 60 } },
+  });
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(testID), [
+      { state: State.BEGAN, translationX: 0 },
+      { state: State.ACTIVE, translationX: translationX / 2 },
+      { state: State.ACTIVE, translationX },
+      { state: State.ACTIVE, translationX: releaseX },
+      { state: end, translationX: releaseX },
+    ]);
+  });
+}
+
 async function renderCompact(
   entries: readonly CalendarEntry[],
   props: Partial<React.ComponentProps<typeof QuickEntryPopup>> = {},
@@ -123,7 +121,28 @@ async function renderCompact(
   };
 }
 
+async function pressAlertButton(label: "Abbrechen" | "Löschen") {
+  const button = jest.mocked(Alert.alert).mock.lastCall?.[2]?.find(({ text }) => text === label);
+  expect(button?.onPress).toBeDefined();
+  await act(async () => button?.onPress?.());
+}
+
+async function waitForNightRowOffset(
+  screen: Awaited<ReturnType<typeof renderCompact>>,
+  offset: number,
+) {
+  const row = screen.getByRole("button", { name: "Nacht bearbeiten" }).parent;
+  if (!row) throw new Error("Missing animated calendar row");
+  await waitFor(() => expect(getAnimatedStyle(row).transform).toEqual([{ translateX: -offset }]), {
+    timeout: 1500,
+  });
+}
+
 describe("QuickEntryPopup", () => {
+  beforeEach(() => {
+    jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  });
+
   it("grows to contain six services without a further-entries route", async () => {
     const entries = Array.from({ length: 6 }, (_, index) => ({
       ...existingShift,
@@ -226,7 +245,7 @@ describe("QuickEntryPopup", () => {
     expect(onDeleteEntry).not.toHaveBeenCalled();
   });
 
-  it("deletes a later row from a long list with confirmation and keeps the popup open", async () => {
+  it("confirms deletion of a later row from a long list and keeps the popup open", async () => {
     const entries = Array.from({ length: 8 }, (_, index) => ({
       ...existingShift,
       id: `service-${index}`,
@@ -235,230 +254,173 @@ describe("QuickEntryPopup", () => {
     const onDeleteEntry = jest.fn(async (_entry: CalendarEntry) => {});
     const onClose = jest.fn();
     const screen = await renderCompact(entries, { onDeleteEntry, onClose });
-    const swipe = screen.getByTestId("swipe-entry-SHIFT:service-7");
-    await fireEvent(swipe, "swipeableWillOpen");
-    expect(screen.getByRole("button", { name: "Dienst 8 löschen" })).toBeTruthy();
+    await swipeEntry(screen, "SHIFT:service-7");
+    expect(screen.getByRole("button", { name: "Dienst 8 löschen" })).toBeEnabled();
     await fireEvent(screen.getByTestId("quick-entry-scroll"), "scrollBeginDrag");
     expect(screen.queryByRole("button", { name: "Dienst 8 löschen" })).toBeNull();
-    await fireEvent(screen.getByRole("button", { name: "Dienst 8 bearbeiten" }), "longPress");
-    await fireEvent.press(screen.getByRole("button", { name: "Dienst 8 endgültig löschen" }));
+
+    await swipeEntry(screen, "SHIFT:service-7", -330);
+    expect(onDeleteEntry).not.toHaveBeenCalled();
+    await pressAlertButton("Löschen");
     expect(onDeleteEntry).toHaveBeenCalledTimes(1);
     expect(onDeleteEntry).toHaveBeenCalledWith(entries[7]);
     await screen.updateEntries(entries.slice(0, 7));
     expect(screen.queryByRole("button", { name: "Dienst 8 bearbeiten" })).toBeNull();
     expect(screen.getByRole("button", { name: "Dienst 7 bearbeiten" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Termin hinzufügen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Termin hinzufügen" })).toBeEnabled();
     expect(onClose).not.toHaveBeenCalled();
   });
 
   it.each([false, true])(
-    "keeps both confirmation actions legible against the inverse popup in dark=%s",
+    "uses a solid text action against the inverse popup in dark=%s",
     async (dark) => {
       jest
         .spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useColorScheme")
         .mockReturnValue(dark ? "dark" : "light");
       const palette = dark ? LIGHT_PALETTE : DARK_PALETTE;
-      const remove = jest.fn(async () => {});
-      const screen = await renderCompact([existingShift], { onDeleteEntry: remove });
-      await fireEvent(screen.getByTestId("swipe-entry-SHIFT:shift-night"), "swipeableWillOpen");
+      const onDeleteEntry = jest.fn(async () => {});
+      const screen = await renderCompact([existingShift], { onDeleteEntry });
+      await swipeEntry(screen);
+
       const swipeDelete = screen.getByRole("button", { name: "Nacht löschen" });
-      expect(within(swipeDelete).getByTestId("glass-action-surface")).toHaveStyle({
+      expect(swipeDelete.parent).toHaveStyle({
         backgroundColor: palette.dangerAction,
+        top: 0,
+        bottom: 0,
+        right: 0,
       });
       expect(within(swipeDelete).getByText("Löschen")).toHaveStyle({ color: palette.onDanger });
-      await fireEvent.press(swipeDelete);
-      const cancel = screen.getByRole("button", { name: "Löschen abbrechen" });
-      expect(cancel.parent).toHaveStyle({
-        backgroundColor: palette.surface,
-        borderColor: palette.border,
-      });
-      expect(within(cancel).getByText("Abbrechen")).toHaveStyle({ color: palette.text });
-      const confirm = screen.getByRole("button", { name: "Nacht endgültig löschen" });
-      expect(confirm.parent).toHaveStyle({ backgroundColor: palette.dangerAction });
-      expect(within(confirm).getByText("Löschen")).toHaveStyle({ color: palette.onDanger });
-      expect(remove).not.toHaveBeenCalled();
+      expect(Alert.alert).not.toHaveBeenCalled();
     },
   );
 
-  it("replaces the fixed footer with accessible confirmation without moving the day card", async () => {
-    const screen = await renderCompact([existingShift], {
-      onDeleteEntry: jest.fn(async () => {}),
-    });
-    const popup = screen.getByTestId("quick-entry-popup");
-    expect(popup).toHaveStyle({ height: 118 });
-    await fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "longPress");
-
-    const footer = screen.getByTestId("quick-entry-footer");
-    expect(within(footer).getByRole("button", { name: "Nacht endgültig löschen" })).toBeEnabled();
-    expect(within(footer).getByRole("button", { name: "Löschen abbrechen" })).toBeEnabled();
-    expect(screen.queryByRole("button", { name: "Dienst hinzufügen" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Termin hinzufügen" })).toBeNull();
-    expect(popup).toHaveStyle({ height: 118 });
-    expect(popup).toHaveProp("pointerEvents", "auto");
-    expect(screen.getByTestId("quick-entry-scroll", { includeHiddenElements: true })).toHaveProp(
-      "accessibilityElementsHidden",
-      true,
-    );
-    expect(
-      within(
-        screen.getByTestId("quick-entry-scroll", { includeHiddenElements: true }),
-      ).queryByTestId("quick-entry-delete-confirmation", { includeHiddenElements: true }),
-    ).toBeNull();
-
-    await fireEvent.press(within(footer).getByRole("button", { name: "Löschen abbrechen" }));
-    expect(within(footer).getByRole("button", { name: "Dienst hinzufügen" })).toBeEnabled();
-    expect(within(footer).getByRole("button", { name: "Termin hinzufügen" })).toBeEnabled();
+  it("uses the title-only native prompt and the swipe haptic when the delete action is tapped", async () => {
+    const onDeleteEntry = jest.fn(async () => {});
+    const screen = await renderCompact([existingShift], { onDeleteEntry });
+    await swipeEntry(screen);
+    await fireEvent.press(screen.getByRole("button", { name: "Nacht löschen" }));
+    expect(Alert.alert).toHaveBeenCalledWith("Dienst löschen?", undefined, [
+      expect.objectContaining({ text: "Abbrechen", style: "cancel" }),
+      expect.objectContaining({ text: "Löschen", style: "destructive" }),
+    ]);
+    expect(selectionFeedback).toHaveBeenCalledTimes(1);
+    expect(onDeleteEntry).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("quick-entry-deletion-notice")).toBeNull();
+    await pressAlertButton("Abbrechen");
     expect(screen.getByRole("button", { name: "Nacht bearbeiten" })).toBeEnabled();
-    expect(popup).toHaveStyle({ height: 118 });
-  });
-
-  it("reveals delete on swipe, cancels locally and keeps the popup open after confirmed deletion", async () => {
-    const onDeleteEntry = jest.fn<(entry: CalendarEntry) => Promise<void>>().mockResolvedValue();
-    const onClose = jest.fn();
-    const onOpenEntry = jest.fn();
-    const screen = await renderCompact([existingShift], { onDeleteEntry, onClose, onOpenEntry });
-    const swipe = () =>
-      fireEvent(screen.getByTestId("swipe-entry-SHIFT:shift-night"), "swipeableWillOpen");
-    await swipe();
-    expect(onDeleteEntry).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole("button", { name: "Nacht löschen" }));
-    expect(onDeleteEntry).not.toHaveBeenCalled();
-    expect(screen.getByTestId("quick-entry-delete-confirmation")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Löschen abbrechen" }));
-    expect(screen.queryByTestId("quick-entry-delete-confirmation")).toBeNull();
-    expect(screen.getByRole("button", { name: "Nacht bearbeiten" })).toBeTruthy();
     expect(onDeleteEntry).not.toHaveBeenCalled();
 
-    await swipe();
+    await swipeEntry(screen);
     await fireEvent.press(screen.getByRole("button", { name: "Nacht löschen" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Nacht endgültig löschen" }));
-    await waitFor(() => expect(screen.queryByTestId("quick-entry-delete-confirmation")).toBeNull());
+    await pressAlertButton("Löschen");
     expect(onDeleteEntry).toHaveBeenCalledTimes(1);
     expect(onDeleteEntry).toHaveBeenCalledWith(existingShift);
     expect(deletionFeedback).toHaveBeenCalledTimes(1);
-    expect(onClose).not.toHaveBeenCalled();
-    expect(onOpenEntry).not.toHaveBeenCalled();
     await screen.updateEntries([]);
-    expect(screen.queryByRole("button", { name: "Nacht bearbeiten" })).toBeNull();
-    expect(screen.getByTestId("quick-entry-popup")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Dienst hinzufügen" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Termin hinzufügen" })).toBeEnabled();
+    expect(screen.queryByTestId("quick-entry-deletion-notice")).toBeNull();
+    expect(screen.queryByText("Rückgängig")).toBeNull();
   });
 
-  it("invalidates confirmation when the selected entry was changed or removed elsewhere", async () => {
-    const onDeleteEntry = jest.fn<(entry: CalendarEntry) => Promise<void>>().mockResolvedValue();
+  it("acknowledges the threshold once and only opens a prompt when released past it", async () => {
+    const onDeleteEntry = jest.fn(async () => {});
     const screen = await renderCompact([existingShift], { onDeleteEntry });
+
+    await swipeEntry(screen, "SHIFT:shift-night", -25);
     await fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "longPress");
-    await screen.updateEntries([{ ...existingShift, revision: 2 }]);
-    expect(screen.queryByTestId("quick-entry-delete-confirmation")).toBeNull();
-    expect(onDeleteEntry).not.toHaveBeenCalled();
-    await fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "longPress");
-    await screen.updateEntries([]);
-    expect(screen.queryByTestId("quick-entry-delete-confirmation")).toBeNull();
+    await swipeEntry(screen, "SHIFT:shift-night", -330, State.CANCELLED);
+    expect(selectionFeedback).toHaveBeenCalledTimes(1);
+    expect(Alert.alert).not.toHaveBeenCalled();
+    await waitForNightRowOffset(screen, 0);
+
+    await swipeEntry(screen, "SHIFT:shift-night", -230, State.END, -186);
+    expect(selectionFeedback).toHaveBeenCalledTimes(2);
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Nacht löschen" })).toBeEnabled();
+    await waitForNightRowOffset(screen, 88);
+    await swipeEntry(screen, "SHIFT:shift-night", 70);
+    expect(screen.queryByRole("button", { name: "Nacht löschen" })).toBeNull();
     expect(onDeleteEntry).not.toHaveBeenCalled();
   });
 
-  it("does not reuse the taller error footer when a deletion is cancelled and requested again", async () => {
-    const onDeleteEntry = jest
-      .fn<(entry: CalendarEntry) => Promise<void>>()
-      .mockRejectedValue(new Error("offline"));
+  it.each([false, true])(
+    "releasing at half the row opens the native prompt from open=%s",
+    async (startOpen) => {
+      const onDeleteEntry = jest.fn(async () => {});
+      const screen = await renderCompact([existingShift], { onDeleteEntry });
+      if (startOpen) {
+        await swipeEntry(screen);
+        await waitForNightRowOffset(screen, 88);
+      }
+      await swipeEntry(screen, "SHIFT:shift-night", startOpen ? -99 : -187);
+
+      expect(Alert.alert).toHaveBeenCalledTimes(1);
+      expect(selectionFeedback).toHaveBeenCalledTimes(1);
+      expect(onDeleteEntry).not.toHaveBeenCalled();
+      await pressAlertButton("Löschen");
+      expect(onDeleteEntry).toHaveBeenCalledTimes(1);
+      expect(onDeleteEntry).toHaveBeenCalledWith(existingShift);
+    },
+  );
+
+  it("discards the pending deletion when the revision changes while the system dialog is open", async () => {
+    const onDeleteEntry = jest.fn(async () => {});
+    const updated = { ...existingShift, revision: 2 };
     const screen = await renderCompact([existingShift], { onDeleteEntry });
-    await fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "longPress");
-    await fireEvent.press(screen.getByRole("button", { name: "Nacht endgültig löschen" }));
-    await waitFor(() => expect(screen.getByRole("alert")).toBeTruthy());
-    await fireEvent(screen.getByTestId("quick-entry-delete-confirmation"), "layout", {
-      nativeEvent: { layout: { x: 0, y: 0, width: 374, height: 96 } },
-    });
-    expect(screen.getByTestId("quick-entry-popup")).toHaveStyle({ height: 158 });
-    await fireEvent.press(screen.getByRole("button", { name: "Löschen abbrechen" }));
-    await fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "longPress");
-    expect(screen.getByTestId("quick-entry-popup")).toHaveStyle({ height: 118 });
-    expect(screen.queryByRole("alert")).toBeNull();
+    await swipeEntry(screen, "SHIFT:shift-night", -330);
+    await screen.updateEntries([updated]);
+    await pressAlertButton("Löschen");
+    expect(onDeleteEntry).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Nacht bearbeiten" })).toBeEnabled();
   });
 
-  it("guards two confirmations in the same frame and clears selection when leaving the day", async () => {
-    let resolveDelete!: () => void;
-    const removeEntry = jest.fn<(entry: CalendarEntry) => Promise<void>>().mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          resolveDelete = resolve;
-        }),
-    );
+  it("rejects duplicate requests and ignores confirmation after leaving the popup", async () => {
+    const removeEntry = jest.fn(async () => {});
     const hook = await renderHook(
-      ({ active }: { active: boolean }) =>
+      (active: boolean) =>
         usePopupEntryDeletion({
           entries: [existingShift],
-          date: existingShift.date,
           active,
+          date: existingShift.date,
           removeEntry,
         }),
-      { initialProps: { active: true } },
+      { initialProps: true },
     );
-    await act(() => hook.result.current.request(existingShift));
-    let first!: Promise<boolean>;
     await act(async () => {
-      first = hook.result.current.confirm();
-      await hook.result.current.confirm();
+      hook.result.current.request({ ...existingShift, revision: 0 });
+      hook.result.current.request(existingShift);
+      hook.result.current.request(existingShift);
     });
-    expect(removeEntry).toHaveBeenCalledTimes(1);
-    await act(async () => {
-      resolveDelete();
-      await first;
-    });
-    await act(() => hook.result.current.request(existingShift));
-    await hook.rerender({ active: false });
-    expect(hook.result.current.pending).toBeNull();
-    await act(async () => {
-      await hook.result.current.confirm();
-    });
-    expect(removeEntry).toHaveBeenCalledTimes(1);
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    await hook.rerender(false);
+    await pressAlertButton("Löschen");
+    await hook.rerender(true);
+    expect(removeEntry).not.toHaveBeenCalled();
+    expect(hook.result.current.busy).toBe(false);
   });
 
-  it("keeps a failed deletion visible, prevents duplicate writes and allows a retry", async () => {
-    let rejectDelete!: (reason: Error) => void;
+  it("shows a deletion failure and allows retry through the accessibility action", async () => {
     const onDeleteEntry = jest
       .fn<(entry: CalendarEntry) => Promise<void>>()
-      .mockImplementationOnce(
-        () =>
-          new Promise((_resolve, reject) => {
-            rejectDelete = reject;
-          }),
-      )
+      .mockRejectedValueOnce(new Error("offline"))
       .mockResolvedValue(undefined);
-    const onClose = jest.fn();
-    const screen = await renderCompact([existingShift], { onDeleteEntry, onClose });
-    await fireEvent(
-      screen.getByRole("button", { name: "Nacht bearbeiten" }),
-      "accessibilityAction",
-      {
+    const screen = await renderCompact([existingShift], { onDeleteEntry });
+    const requestWithVoiceOver = () =>
+      fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "accessibilityAction", {
         nativeEvent: { actionName: "delete" },
-      },
-    );
-    await fireEvent.press(screen.getByRole("button", { name: "Nacht endgültig löschen" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Nacht endgültig löschen" }));
-    await fireEvent.press(
-      screen.getByTestId("quick-entry-backdrop", { includeHiddenElements: true }),
-    );
-    expect(onDeleteEntry).toHaveBeenCalledTimes(1);
-    expect(onClose).not.toHaveBeenCalled();
-    await act(async () => {
-      rejectDelete(new Error("offline"));
-    });
+      });
+
+    await requestWithVoiceOver();
+    await pressAlertButton("Löschen");
     expect(screen.getByRole("alert")).toBeTruthy();
-    expect(screen.getByTestId("quick-entry-delete-confirmation")).toBeTruthy();
-    const footer = screen.getByTestId("quick-entry-footer");
-    expect(within(footer).getByRole("alert")).toBeTruthy();
-    await fireEvent(screen.getByTestId("quick-entry-delete-confirmation"), "layout", {
-      nativeEvent: { layout: { x: 0, y: 0, width: 374, height: 96 } },
-    });
-    expect(screen.getByTestId("quick-entry-popup")).toHaveStyle({ height: 158 });
-    expect(within(footer).getByRole("button", { name: "Nacht endgültig löschen" })).toBeEnabled();
     expect(deletionFeedback).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole("button", { name: "Nacht endgültig löschen" }));
+    await requestWithVoiceOver();
+    await pressAlertButton("Löschen");
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(onDeleteEntry).toHaveBeenCalledTimes(2);
-    expect(deletionFeedback).toHaveBeenCalledTimes(1);
   });
 
-  it("supports appointments and cancels confirmation on a backdrop tap", async () => {
+  it("uses appointment-specific copy and deletes only after native confirmation", async () => {
     const appointment: CalendarEntry = {
       kind: "APPOINTMENT",
       id: "appointment",
@@ -474,18 +436,15 @@ describe("QuickEntryPopup", () => {
       updatedAt: existingShift.updatedAt,
       deletedAt: null,
     };
-    const onDeleteEntry = jest.fn<(entry: CalendarEntry) => Promise<void>>().mockResolvedValue();
-    const onClose = jest.fn();
-    const screen = await renderCompact([appointment], { onDeleteEntry, onClose });
-    await fireEvent(screen.getByRole("button", { name: "Zahnarzt bearbeiten" }), "longPress");
-    await fireEvent.press(
-      screen.getByTestId("quick-entry-backdrop", { includeHiddenElements: true }),
-    );
-    expect(screen.queryByTestId("quick-entry-delete-confirmation")).toBeNull();
-    expect(onClose).not.toHaveBeenCalled();
+    const onDeleteEntry = jest.fn(async () => {});
+    const screen = await renderCompact([appointment], { onDeleteEntry });
+    await swipeEntry(screen, "APPOINTMENT:appointment", -330);
+    expect(jest.mocked(Alert.alert).mock.lastCall?.slice(0, 2)).toEqual([
+      "Termin löschen?",
+      undefined,
+    ]);
     expect(onDeleteEntry).not.toHaveBeenCalled();
-    await fireEvent(screen.getByRole("button", { name: "Zahnarzt bearbeiten" }), "longPress");
-    await fireEvent.press(screen.getByRole("button", { name: "Zahnarzt endgültig löschen" }));
+    await pressAlertButton("Löschen");
     expect(onDeleteEntry).toHaveBeenCalledWith(appointment);
   });
 
@@ -498,8 +457,8 @@ describe("QuickEntryPopup", () => {
         onOpenEntry,
       },
     );
-    await fireEvent(screen.getByTestId("swipe-entry-SHIFT:shift-night"), "swipeableWillOpen");
-    await fireEvent(screen.getByTestId("swipe-entry-SHIFT:second"), "swipeableWillOpen");
+    await swipeEntry(screen);
+    await swipeEntry(screen, "SHIFT:second");
     expect(screen.queryByRole("button", { name: "Nacht löschen" })).toBeNull();
     expect(screen.getByRole("button", { name: "Spät löschen" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Spät bearbeiten" }));

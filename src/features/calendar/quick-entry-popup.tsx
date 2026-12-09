@@ -28,7 +28,6 @@ import { ShiftSymbol } from "@/ui/shift-symbol";
 import { SharedShiftSymbol } from "@/ui/shared-shift-symbol";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QuickEntrySwipeRow } from "./quick-entry-swipe-row";
-import { QuickEntryDeleteConfirmation } from "./quick-entry-delete-confirmation";
 import { usePopupEntryDeletion } from "./use-popup-entry-deletion";
 
 const HOLIDAY_HEADER_HEIGHT = 28;
@@ -120,21 +119,14 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
   const popupWidth = Math.min(420, width - 24);
   const [contentSize, setContentSize] = useState<{ key: string; height: number } | null>(null);
   const [swipedEntry, setSwipedEntry] = useState<string | null>(null);
-  const [confirmationHeight, setConfirmationHeight] = useState(0);
-  const deletion = usePopupEntryDeletion({ entries, active, date, removeEntry: onDeleteEntry });
-  const interactionBlocked = busy || deletion.busy || deletion.pending !== null;
-  const requestDeletion = (entry: CalendarEntry) => {
-    if (interactionBlocked) return;
-    setConfirmationHeight(0);
-    setSwipedEntry(null);
-    deletion.request(entry);
-  };
-  const cancelDeletion = () => {
-    if (deletion.busy) return;
-    deletion.cancel();
-    setSwipedEntry(null);
-    scheduleAccessibilityFocus(findNodeHandle(dialogFocusRef.current));
-  };
+  const deletion = usePopupEntryDeletion({
+    entries,
+    active,
+    date,
+    removeEntry: onDeleteEntry,
+  });
+  const { error: deletionError } = deletion;
+  const interactionBlocked = busy || deletion.busy;
   useEffect(() => {
     setSwipedEntry(null);
   }, [active, date]);
@@ -173,9 +165,7 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
   );
   const holidayHeaderHeight = Math.ceil((holidayName ? HOLIDAY_HEADER_HEIGHT : 0) * layoutScale);
   const headerHeight = holidayHeaderHeight;
-  const footerHeight = deletion.pending
-    ? Math.max(actionRowHeight, confirmationHeight)
-    : actionRowHeight;
+  const footerHeight = actionRowHeight;
   const desiredPopupHeight = headerHeight + listHeight + footerHeight + 2;
   const maxPopupHeight = Math.max(0, height - insets.top - Math.max(insets.bottom + 68, 82) - 24);
   const popupHeight = Math.min(desiredPopupHeight, maxPopupHeight);
@@ -210,14 +200,21 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
     highlightOpacity,
   });
 
+  const requestDeletion = (entry: CalendarEntry) => {
+    if (!active || closing || interactionBlocked) return;
+    setSwipedEntry(null);
+    deletion.request(entry);
+  };
+
   useEffect(() => {
-    if (active) scheduleAccessibilityFocus(findNodeHandle(dialogFocusRef.current));
-  }, [active]);
+    if (active && !deletion.busy) {
+      scheduleAccessibilityFocus(findNodeHandle(dialogFocusRef.current));
+    }
+  }, [active, deletion.busy]);
 
   const dismiss = () => {
     if (deletion.busy) return;
-    if (deletion.pending) cancelDeletion();
-    else if (swipedEntry) setSwipedEntry(null);
+    if (swipedEntry) setSwipedEntry(null);
     else closePopup();
   };
   const content = (
@@ -316,8 +313,6 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
               <SoftScrollAnchor>
                 <View
                   accessibilityLabel={holidayName}
-                  accessibilityElementsHidden={deletion.pending !== null}
-                  importantForAccessibility={deletion.pending ? "no-hide-descendants" : "auto"}
                   style={{
                     height: holidayHeaderHeight,
                     flexShrink: 0,
@@ -364,8 +359,6 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                 );
               }}
               pointerEvents={interactionBlocked ? "none" : "auto"}
-              accessibilityElementsHidden={deletion.pending !== null}
-              importantForAccessibility={deletion.pending ? "no-hide-descendants" : "auto"}
               fixedViewportHeight={listViewportHeight}
               style={{ flexShrink: 1, flexGrow: 0 }}
             >
@@ -373,10 +366,6 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                 const duration = entry.duration;
                 const localEntry = entry.localEntry;
                 const canDelete = localEntry !== null && onDeleteEntry !== undefined;
-                const isPending =
-                  localEntry &&
-                  deletion.pending?.kind === localEntry.kind &&
-                  deletion.pending.id === localEntry.id;
                 const row = (
                   <Pressable
                     key={entry.key}
@@ -398,7 +387,6 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                         requestDeletion(localEntry);
                       }
                     }}
-                    onLongPress={canDelete ? () => requestDeletion(localEntry) : undefined}
                     onPress={() => {
                       if (swipedEntry) setSwipedEntry(null);
                       else entry.onPress();
@@ -452,11 +440,7 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                           fontSize: TYPOGRAPHY.caption.fontSize,
                         }}
                       >
-                        {isPending
-                          ? localEntry.kind === "APPOINTMENT"
-                            ? "Diesen Termin löschen?"
-                            : "Diesen Dienst löschen?"
-                          : entry.subtitle}
+                        {entry.subtitle}
                       </Text>
                     </View>
                     {duration ? (
@@ -495,7 +479,7 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                     open={swipedEntry === entry.key}
                     onOpen={() => setSwipedEntry(entry.key)}
                     onClose={() => setSwipedEntry((key) => (key === entry.key ? null : key))}
-                    onDelete={() => requestDeletion(localEntry)}
+                    onRequestDelete={() => requestDeletion(localEntry)}
                   >
                     {row}
                   </QuickEntrySwipeRow>
@@ -507,25 +491,29 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
 
             <QuickEntryFooterEdge hasHoliday={Boolean(holidayName)}>
               <View testID="quick-entry-footer" style={{ flexShrink: 0 }}>
-                {deletion.pending ? (
-                  <QuickEntryDeleteConfirmation
-                    title={deletion.pending.title}
-                    busy={deletion.busy}
-                    error={deletion.error}
-                    minHeight={actionRowHeight}
-                    onLayout={(event) =>
-                      setConfirmationHeight(Math.ceil(event.nativeEvent.layout.height))
-                    }
-                    onCancel={cancelDeletion}
-                    onConfirm={() => {
-                      void deletion.confirm().then((deleted) => {
-                        if (deleted) {
-                          setSwipedEntry(null);
-                          scheduleAccessibilityFocus(findNodeHandle(dialogFocusRef.current));
-                        }
-                      });
+                {deletionError ? (
+                  <View
+                    testID="quick-entry-deletion-notice"
+                    style={{
+                      minHeight: actionRowHeight,
+                      paddingHorizontal: 14,
+                      borderTopWidth: 1,
+                      borderTopColor: palette.separator,
+                      backgroundColor: palette.surfaceRaised,
+                      justifyContent: "center",
                     }}
-                  />
+                  >
+                    <Text
+                      accessibilityRole="alert"
+                      numberOfLines={2}
+                      style={{
+                        ...TYPOGRAPHY.label,
+                        color: palette.danger,
+                      }}
+                    >
+                      {deletionError}
+                    </Text>
+                  </View>
                 ) : (
                   <View
                     accessibilityRole="toolbar"

@@ -1,9 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
 
 import type { CalendarEntry } from "@/domain/types";
 import { userFacingErrorMessage } from "@/domain/errors";
+import { confirmDestructiveAction } from "@/ui/confirm-action";
 import { deletionFeedback } from "@/ui/haptics";
+
+function containsRevision(entries: readonly CalendarEntry[], target: CalendarEntry): boolean {
+  return entries.some(
+    ({ kind, id, revision }) =>
+      kind === target.kind && id === target.id && revision === target.revision,
+  );
+}
 
 export function usePopupEntryDeletion({
   entries,
@@ -16,72 +24,81 @@ export function usePopupEntryDeletion({
   readonly date: string;
   readonly removeEntry?: (entry: CalendarEntry) => Promise<void>;
 }) {
-  const [target, setTarget] = useState<CalendarEntry | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ readonly message: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const inFlight = useRef(false);
-  const mounted = useRef(true);
-  const pending =
-    target &&
-    entries.some(
-      (entry) =>
-        entry.kind === target.kind && entry.id === target.id && entry.revision === target.revision,
-    )
-      ? target
-      : null;
+  const pending = useRef<{ confirmed: boolean } | null>(null);
+  const view = useMemo(() => ({ active, date }), [active, date]);
+  const latest = useRef<{ view: typeof view; entries: readonly CalendarEntry[] } | null>(null);
+
+  useLayoutEffect(() => {
+    latest.current = { view, entries };
+    return () => {
+      latest.current = null;
+    };
+  }, [view, entries]);
+  useEffect(() => setError(null), [view]);
 
   useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  useEffect(() => {
-    setTarget(null);
-    setError(null);
-  }, [active, date]);
+    if (!error) return;
+    const timer = setTimeout(() => setError(null), 5000);
+    return () => clearTimeout(timer);
+  }, [error]);
 
   return {
-    pending,
-    error,
+    error: active ? error?.message : undefined,
     busy,
     request(entry: CalendarEntry) {
-      if (!active || inFlight.current || !removeEntry) return;
-      setError(null);
-      setTarget(entry);
-    },
-    cancel() {
-      if (inFlight.current) return;
-      setTarget(null);
-      setError(null);
-    },
-    async confirm() {
-      if (!active || !pending || !removeEntry || inFlight.current) return false;
-      inFlight.current = true;
+      if (
+        !active ||
+        !removeEntry ||
+        pending.current ||
+        latest.current?.view !== view ||
+        !containsRevision(latest.current.entries, entry)
+      ) {
+        return;
+      }
+
+      const request = { confirmed: false };
+      pending.current = request;
       setBusy(true);
       setError(null);
-      try {
-        await removeEntry(pending);
-        deletionFeedback();
-        if (mounted.current) {
-          setTarget(null);
-          AccessibilityInfo.announceForAccessibility(`${pending.title} gelöscht.`);
-        }
-        return true;
-      } catch (reason) {
-        if (mounted.current) {
-          const message = userFacingErrorMessage(
-            reason,
-            "Löschen fehlgeschlagen. Bitte erneut versuchen.",
-          );
-          setError(message);
-          AccessibilityInfo.announceForAccessibility(message);
-        }
-        return false;
-      } finally {
-        inFlight.current = false;
-        if (mounted.current) setBusy(false);
-      }
+
+      const finish = () => {
+        if (pending.current !== request) return;
+        pending.current = null;
+        if (latest.current) setBusy(false);
+      };
+
+      confirmDestructiveAction({
+        title: entry.kind === "APPOINTMENT" ? "Termin löschen?" : "Dienst löschen?",
+        onCancel: () => {
+          if (!request.confirmed) finish();
+        },
+        onConfirm: async () => {
+          if (pending.current !== request || request.confirmed) return;
+          const current = latest.current;
+          if (current?.view !== view || !containsRevision(current.entries, entry)) {
+            finish();
+            return;
+          }
+          request.confirmed = true;
+          try {
+            await removeEntry(entry);
+            deletionFeedback();
+            if (latest.current?.view === view) {
+              AccessibilityInfo.announceForAccessibility(`${entry.title} gelöscht.`);
+            }
+          } catch (reason) {
+            if (latest.current?.view === view) {
+              const message = userFacingErrorMessage(reason, "Löschen fehlgeschlagen.");
+              setError({ message });
+              AccessibilityInfo.announceForAccessibility(message);
+            }
+          } finally {
+            finish();
+          }
+        },
+      });
     },
   };
 }
