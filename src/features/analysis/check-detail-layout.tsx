@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { View } from "react-native";
 import { CHECK_REFERENCE_LIGHT_PALETTE, type Palette } from "@/theme/palette-values";
 import { usePalette } from "@/theme/palette";
-import { REPORT_CARD_GAP, SPACING } from "@/theme/tokens";
+import { RADII, REPORT_CARD_GAP, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { CHECK_REFERENCE_TYPOGRAPHY, TYPOGRAPHY } from "@/theme/typography";
 import { SurfaceCard } from "@/ui/design-system";
 import Ionicons from "@/ui/icon";
@@ -34,13 +34,13 @@ export const checkSourceLinkStyle = (palette: Palette) => ({
 });
 
 export const CHECK_DETAIL_REFERENCE = {
-  pageInset: 19,
-  backInset: 6,
-  cardRadius: 19,
-  disclosureRadius: 15,
-  cardPadding: 15,
-  disclosureInset: 13,
-  cardGap: 14,
+  pageInset: SCREEN_LAYOUT.horizontalPadding,
+  backInset: SCREEN_LAYOUT.horizontalPadding,
+  cardRadius: RADII.card,
+  disclosureRadius: RADII.control,
+  cardPadding: SPACING.lg,
+  disclosureInset: SPACING.lg,
+  cardGap: REPORT_CARD_GAP,
 } as const;
 
 type ReferenceColors = ReturnType<typeof checkReferenceColors>;

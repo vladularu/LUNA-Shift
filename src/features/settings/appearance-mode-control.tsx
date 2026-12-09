@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Ionicons from "@/ui/icon";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import type { AppearanceMode } from "@/domain/appearance";
@@ -9,6 +9,7 @@ import { CORNER_CURVE, RADII, SELECTION_METRICS, SPACING } from "@/theme/tokens"
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { Text } from "@/ui/text";
 import { selectionFeedback } from "@/ui/haptics";
+import { GlassSurface } from "@/ui/glass-surface";
 
 const MODES = [
   { id: "light", label: "Hell", icon: "sunny-outline", selectedIcon: "sunny" },
@@ -56,10 +57,14 @@ export function AppearanceModeControl({
         padding: inset,
         borderRadius: RADII.pill,
         borderCurve: CORNER_CURVE,
-        backgroundColor: palette.surface,
         opacity: disabled ? SELECTION_METRICS.disabledOpacity : 1,
       }}
     >
+      <GlassSurface
+        style={StyleSheet.absoluteFill}
+        fill={palette.selectionTrack}
+        pointerEvents="none"
+      />
       {width > 0 ? (
         <Animated.View
           testID="appearance-mode-active-surface"
@@ -121,9 +126,6 @@ export function AppearanceModeControl({
             />
             <Text
               maxFontSizeMultiplier={TEXT_MAX_SCALE}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.75}
               style={{
                 ...(selected ? TYPOGRAPHY.bodyStrong : TYPOGRAPHY.body),
                 color: foreground,

@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -35,7 +35,11 @@ describe("NotificationSheet", () => {
       .mockReturnValue(dark ? "dark" : "light");
     const palette = dark ? DARK_PALETTE : LIGHT_PALETTE;
     const { screen } = await renderNotificationSheet();
-    expect(screen.getByRole("button", { name: "Erinnerung übernehmen" })).toHaveStyle({
+    expect(
+      within(screen.getByRole("button", { name: "Erinnerung übernehmen" })).getByTestId(
+        "glass-action-surface",
+      ),
+    ).toHaveStyle({
       backgroundColor: palette.primaryAction,
     });
     expect(screen.getByText("Fertig")).toHaveStyle({ color: palette.onPrimaryAction });

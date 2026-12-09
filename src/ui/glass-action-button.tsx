@@ -1,90 +1,111 @@
-import { GlassView } from "expo-glass-effect";
-import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import type { ReactNode, Ref } from "react";
+import { ActivityIndicator, Pressable, type View, type ViewProps } from "react-native";
 
 import { usePalette } from "@/theme/palette";
-import { CORNER_CURVE, MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
+import { ACTION_METRICS, CORNER_CURVE, MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { useGlassAppearance } from "./glass-appearance";
+import { GlassSurface } from "./glass-surface";
 import { Text } from "./text";
 
 export function GlassActionButton({
   label,
+  children,
   icon,
   iconOnly = false,
+  compactLabel = false,
   disabled = false,
   busy = false,
+  selected,
   backgroundColor,
   foregroundColor,
-  minHeight = 48,
+  minHeight = ACTION_METRICS.size,
   onPress,
+  onLayout,
   testID,
+  surfaceTestID,
+  style,
+  pressableRef,
+  colorScheme,
+  accessibilityHint,
 }: {
-  readonly label: string;
+  readonly label?: string;
+  readonly children?: ReactNode;
   readonly icon?: ReactNode;
   readonly iconOnly?: boolean;
+  readonly compactLabel?: boolean;
   readonly disabled?: boolean;
   readonly busy?: boolean;
+  readonly selected?: boolean;
   readonly backgroundColor?: string;
   readonly foregroundColor?: string;
   readonly minHeight?: number;
   readonly onPress: () => void;
+  readonly onLayout?: ViewProps["onLayout"];
   readonly testID?: string;
+  readonly surfaceTestID?: string;
+  readonly style?: ViewProps["style"];
+  readonly pressableRef?: Ref<View>;
+  readonly colorScheme?: "dark" | "light";
+  readonly accessibilityHint?: string;
 }) {
-  const palette = usePalette();
-  const { nativeGlass } = useGlassAppearance();
-  const Surface = nativeGlass ? GlassView : View;
+  const palette = usePalette(colorScheme);
   const blocked = disabled || busy;
-  const fill = backgroundColor ?? palette.surface;
   const color = foregroundColor ?? palette.text;
+  const labelPadding = compactLabel ? SPACING.sm : ACTION_METRICS.paddingHorizontal;
 
   return (
-    <Surface
-      {...(nativeGlass && {
-        glassEffectStyle: "regular" as const,
-        tintColor: fill,
-        colorScheme: palette.dark ? ("dark" as const) : ("light" as const),
-        isInteractive: !blocked,
-      })}
-      style={{
-        width: iconOnly ? MINIMUM_TOUCH_TARGET : undefined,
-        borderRadius: RADII.pill,
-        borderCurve: CORNER_CURVE,
-        borderWidth: nativeGlass ? 0 : StyleSheet.hairlineWidth,
-        borderColor: palette.separator,
-        backgroundColor: nativeGlass ? "transparent" : fill,
-      }}
+    <GlassSurface
+      fill={backgroundColor}
+      colorScheme={colorScheme}
+      tint={backgroundColor}
+      interactive={!blocked}
+      onLayout={onLayout}
+      testID={surfaceTestID}
+      style={[style, iconOnly && { width: ACTION_METRICS.size, height: ACTION_METRICS.size }]}
     >
       <Pressable
+        ref={pressableRef}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityState={{ disabled: blocked, busy }}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{
+          disabled: blocked,
+          busy,
+          ...(selected === undefined ? {} : { selected }),
+        }}
         disabled={blocked}
         onPress={onPress}
         testID={testID}
         style={({ pressed }) => ({
-          minHeight: iconOnly ? MINIMUM_TOUCH_TARGET : minHeight,
-          paddingHorizontal: iconOnly ? 0 : SPACING.lg,
-          paddingVertical: SPACING.sm,
+          minWidth: MINIMUM_TOUCH_TARGET,
+          minHeight: iconOnly ? ACTION_METRICS.size : Math.max(ACTION_METRICS.size, minHeight),
+          ...(iconOnly ? { width: ACTION_METRICS.size, height: ACTION_METRICS.size } : {}),
+          paddingHorizontal: iconOnly ? 0 : labelPadding,
+          paddingVertical: iconOnly ? 0 : SPACING.sm,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "center",
-          gap: SPACING.sm,
+          gap: ACTION_METRICS.gap,
           borderRadius: RADII.pill,
+          borderCurve: CORNER_CURVE,
           backgroundColor: pressed ? `${palette.text}0a` : "transparent",
-          opacity: blocked ? 0.5 : 1,
+          opacity: blocked ? ACTION_METRICS.disabledOpacity : 1,
         })}
       >
-        {busy ? <ActivityIndicator size="small" color={color} /> : icon}
-        {!iconOnly && (
+        {busy ? <ActivityIndicator size="small" color={color} accessibilityElementsHidden /> : icon}
+        {!iconOnly && (children != null || label != null) ? (
           <Text
+            adjustsFontSizeToFit={compactLabel}
+            dynamicTypeRamp="headline"
+            minimumFontScale={compactLabel ? 0.75 : undefined}
+            numberOfLines={compactLabel ? 1 : undefined}
             maxFontSizeMultiplier={TEXT_MAX_SCALE}
             style={{ ...TYPOGRAPHY.button, color, flexShrink: 1, textAlign: "center" }}
           >
-            {label}
+            {children ?? label}
           </Text>
-        )}
+        ) : null}
       </Pressable>
-    </Surface>
+    </GlassSurface>
   );
 }

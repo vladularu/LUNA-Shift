@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { findNodeHandle, Pressable, View, type LayoutChangeEvent } from "react-native";
+import { findNodeHandle, View, type LayoutChangeEvent } from "react-native";
 import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 
 import { useInversePalette } from "@/theme/palette";
-import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
+import { GlassActionButton } from "@/ui/glass-action-button";
+import { ACTION_METRICS, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY, TEXT_MAX_SCALE } from "@/theme/typography";
 import { scheduleAccessibilityFocus } from "@/ui/accessibility-focus";
 import Ionicons from "@/ui/icon";
@@ -70,72 +71,35 @@ export function QuickEntryDeleteConfirmation({
           gap: SPACING.sm,
         }}
       >
-        <Pressable
-          ref={cancel}
-          accessibilityRole="button"
-          accessibilityLabel="Löschen abbrechen"
+        <GlassActionButton
+          style={{ flex: 1 }}
+          colorScheme={palette.dark ? "dark" : "light"}
+          pressableRef={cancel}
+          label="Löschen abbrechen"
           disabled={busy}
-          accessibilityState={{ disabled: busy }}
           onPress={onCancel}
-          style={({ pressed }) => ({
-            flex: 1,
-            minHeight: 44,
-            borderRadius: RADII.pill,
-            borderCurve: CORNER_CURVE,
-            backgroundColor: palette.surfaceMuted,
-            paddingHorizontal: SPACING.lg,
-            paddingVertical: SPACING.sm,
-            alignItems: "center",
-            justifyContent: "center",
-            opacity: busy || pressed ? 0.5 : 1,
-          })}
         >
-          <Text
-            maxFontSizeMultiplier={TEXT_MAX_SCALE}
-            style={{
-              ...TYPOGRAPHY.small,
-              color: palette.textMuted,
-              textAlign: "center",
-              flexShrink: 1,
-            }}
-          >
-            Abbrechen
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${title} endgültig löschen`}
-          disabled={busy}
-          accessibilityState={{ disabled: busy, busy }}
+          Abbrechen
+        </GlassActionButton>
+        <GlassActionButton
+          style={{ flex: 1 }}
+          colorScheme={palette.dark ? "dark" : "light"}
+          label={`${title} endgültig löschen`}
+          busy={busy}
           onPress={onConfirm}
-          style={({ pressed }) => ({
-            flex: 1,
-            minHeight: 44,
-            borderRadius: RADII.pill,
-            borderCurve: CORNER_CURVE,
-            paddingHorizontal: SPACING.lg,
-            paddingVertical: SPACING.sm,
-            flexDirection: "row",
-            gap: 8,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: palette.dangerAction,
-            opacity: busy || pressed ? 0.5 : 1,
-          })}
+          backgroundColor={palette.dangerAction}
+          foregroundColor={palette.onDanger}
+          icon={
+            <Ionicons
+              accessible={false}
+              color={palette.onDanger}
+              name="trash-outline"
+              size={ACTION_METRICS.iconSize}
+            />
+          }
         >
-          <Ionicons accessible={false} color={palette.onDanger} name="trash-outline" size={18} />
-          <Text
-            maxFontSizeMultiplier={TEXT_MAX_SCALE}
-            style={{
-              ...TYPOGRAPHY.small,
-              color: palette.onDanger,
-              textAlign: "center",
-              flexShrink: 1,
-            }}
-          >
-            {busy ? "Löscht …" : "Löschen"}
-          </Text>
-        </Pressable>
+          {busy ? "Löscht …" : "Löschen"}
+        </GlassActionButton>
       </View>
     </Animated.View>
   );

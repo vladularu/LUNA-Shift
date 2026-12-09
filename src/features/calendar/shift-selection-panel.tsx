@@ -1,7 +1,8 @@
+import { GlassPillPressable } from "@/ui/glass-surface";
 import { Text } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import { memo, useEffect, useRef } from "react";
-import { findNodeHandle, Pressable, StyleSheet, View } from "react-native";
+import { findNodeHandle, StyleSheet, View } from "react-native";
 import Animated, { SlideInDown, SlideOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -99,7 +100,7 @@ export const ShiftSelectionPanel = memo(function ShiftSelectionPanel({
               <SoftScrollAnchor>
                 {inNativeSheet ? null : <View style={{ height: insets.top }} />}
                 <View style={styles.navigationBar}>
-                  <Pressable
+                  <GlassPillPressable
                     accessibilityLabel="Dienstauswahl schließen"
                     accessibilityRole="button"
                     accessibilityState={{ disabled: busy }}
@@ -116,7 +117,7 @@ export const ShiftSelectionPanel = memo(function ShiftSelectionPanel({
                       name="close"
                       size={22}
                     />
-                  </Pressable>
+                  </GlassPillPressable>
                   <View
                     ref={headingRef}
                     accessible

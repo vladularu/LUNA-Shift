@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 
 import type { MonthlyPayEstimate } from "@/domain/types";
@@ -188,15 +188,25 @@ describe("analysis overview cards", () => {
       width: 44,
       height: 44,
     });
-    const yearButton = screen.getByRole("button", { name: "Jahresauswertung öffnen" });
-    expect(yearButton).toHaveStyle({ width: 44, height: 44, borderRadius: 999 });
+    const headerActions = screen.getByTestId("analysis-header-actions");
+    expect(headerActions).toHaveStyle({ borderRadius: 999, flexDirection: "row" });
+    expect(within(headerActions).getByTestId("glass-toolbar-divider")).toHaveStyle({ height: 18 });
+    const actions = within(headerActions).getAllByRole("button");
+    expect(actions.map((button) => button.props.accessibilityLabel)).toEqual([
+      "Jahresauswertung öffnen",
+      "Ansicht anpassen",
+    ]);
+    for (const action of actions) {
+      expect(action).toHaveStyle({ width: 48, height: 48 });
+    }
+    const yearButton = actions[0];
     await fireEvent.press(yearButton);
     expect(screen.queryByText("Grundentgelt")).toBeNull();
     const salaryButton = screen.getByRole("button", { name: /Gehalt/ });
     expect(salaryButton).toHaveStyle({
       minHeight: 100,
       gap: 8,
-      paddingHorizontal: 24,
+      paddingHorizontal: 16,
       marginHorizontal: 0,
       paddingVertical: 12,
     });

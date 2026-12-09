@@ -87,7 +87,7 @@ describe("structured rest-check details", () => {
       borderColor: "#e1e7e6",
       borderLeftColor: "#c66b5d",
       borderLeftWidth: 3,
-      borderRadius: 19,
+      borderRadius: 24,
     });
     expect(screen.getByRole("button", { name: "Prüfgrundlage", expanded: false })).toBeVisible();
     await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));

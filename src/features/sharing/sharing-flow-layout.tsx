@@ -1,16 +1,16 @@
 import { useContext, type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { SoftScrollAnchor, SoftScrollScope } from "@/ui/soft-scroll-layout";
 import { usePalette } from "@/theme/palette";
-import { MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
+import { ACTION_METRICS, RADII, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { RowButton, SurfaceCard } from "@/ui/design-system";
 import Ionicons from "@/ui/icon";
 import { ScreenScrollView } from "@/ui/screen-layout";
 import { Text } from "@/ui/text";
 import { PersonAvatar } from "@/ui/person-avatar";
-import { GlassBackButton } from "@/ui/glass-back-button";
+import { GlassIconButton } from "@/ui/glass-icon-button";
 
 export function SharingIconButton({
   label,
@@ -23,32 +23,7 @@ export function SharingIconButton({
   readonly disabled?: boolean;
   readonly onPress: () => void;
 }) {
-  const palette = usePalette();
-  if (icon === "chevron-back") {
-    return <GlassBackButton label={label} onPress={onPress} disabled={disabled} />;
-  }
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        width: MINIMUM_TOUCH_TARGET,
-        height: MINIMUM_TOUCH_TARGET,
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: RADII.pill,
-        backgroundColor: palette.surface,
-        borderWidth: 1,
-        borderColor: palette.border,
-        opacity: disabled ? 0.45 : pressed ? 0.65 : 1,
-      })}
-    >
-      <Ionicons name={icon} size={24} color={palette.text} />
-    </Pressable>
-  );
+  return <GlassIconButton label={label} iconName={icon} onPress={onPress} disabled={disabled} />;
 }
 
 export function SharingFlowLayout({
@@ -73,11 +48,11 @@ export function SharingFlowLayout({
           <View
             style={{
               paddingTop: close ? SPACING.xl : insets.top + SPACING.sm,
-              paddingHorizontal: SPACING.xl,
+              paddingHorizontal: SCREEN_LAYOUT.horizontalPadding,
               paddingBottom: SPACING.xl,
               flexDirection: "row",
               alignItems: "center",
-              gap: SPACING.md,
+              gap: ACTION_METRICS.gap,
             }}
           >
             <SharingIconButton
@@ -97,7 +72,7 @@ export function SharingFlowLayout({
             >
               {title}
             </Text>
-            <View style={{ width: MINIMUM_TOUCH_TARGET }} />
+            <View style={{ width: ACTION_METRICS.size }} />
           </View>
         </SoftScrollAnchor>
         <ScreenScrollView

@@ -1,17 +1,11 @@
 import { Text } from "@/ui/text";
 import { AnalysisViewControls } from "./analysis-view-controls";
-import Ionicons from "@/ui/icon";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 
 import { usePalette } from "@/theme/palette";
+import { GlassToolbar, GlassToolbarButton, GlassToolbarSeparator } from "@/ui/glass-toolbar";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import {
-  CONTROL_HEIGHT,
-  MINIMUM_TOUCH_TARGET,
-  RADII,
-  SCREEN_LAYOUT,
-  SPACING,
-} from "@/theme/tokens";
+import { MINIMUM_TOUCH_TARGET, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { TabScreenHeader } from "@/ui/screen-layout";
 import {
   ReportScrollEdge,
@@ -132,32 +126,15 @@ function AnalysisPeriodHeader({
         bottomPadding={largeText ? SCREEN_LAYOUT.headerBottomPadding : 0}
         testID={`${testID}-header`}
         accessory={
-          <View style={{ flexDirection: "row", gap: SPACING.sm }}>
-            <AnalysisViewControls compact />
-            <Pressable
-              accessibilityLabel={toggleAccessibilityLabel}
-              accessibilityRole="button"
+          <GlassToolbar testID="analysis-header-actions" materialTestID="analysis-header-glass">
+            <GlassToolbarButton
+              label={toggleAccessibilityLabel}
+              name="calendar-number-outline"
               onPress={onToggle}
-              style={({ pressed }) => ({
-                width: CONTROL_HEIGHT.compact,
-                height: CONTROL_HEIGHT.compact,
-                alignItems: "center",
-                justifyContent: "center",
-                borderWidth: 1,
-                borderColor: palette.separator,
-                borderRadius: RADII.pill,
-                backgroundColor: pressed ? palette.surfaceMuted : palette.surface,
-                opacity: pressed ? 0.72 : 1,
-              })}
-            >
-              <Ionicons
-                accessible={false}
-                color={palette.text}
-                name="calendar-number-outline"
-                size={22}
-              />
-            </Pressable>
-          </View>
+            />
+            <GlassToolbarSeparator />
+            <AnalysisViewControls inToolbar />
+          </GlassToolbar>
         }
         surface="groupedBackground"
         title="Auswertung"

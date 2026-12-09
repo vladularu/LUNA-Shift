@@ -11,7 +11,6 @@ export default function ComplianceDetailsRoute() {
             <GlassIconButton
               label="Dienstplan-Check-Einstellungen öffnen"
               iconName="options-outline"
-              iconSize={19}
               onPress={() => router.push("/check-settings")}
             />
           ),

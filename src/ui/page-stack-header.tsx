@@ -197,8 +197,8 @@ export function PageStackHeader({
       back={back}
       title={getHeaderTitle(options, route.name)}
       headerTitleAllowFontScaling
-      headerLeftContainerStyle={{ paddingStart: SPACING.lg }}
-      headerRightContainerStyle={{ paddingEnd: SPACING.lg }}
+      headerLeftContainerStyle={{ paddingStart: SCREEN_LAYOUT.horizontalPadding }}
+      headerRightContainerStyle={{ paddingEnd: SCREEN_LAYOUT.horizontalPadding }}
       headerLeft={() => options.headerLeft?.(itemProps)}
       headerRight={() =>
         rightItems ? (

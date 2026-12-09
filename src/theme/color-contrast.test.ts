@@ -153,7 +153,7 @@ const TEXT_COLORS = [
   "primary",
   "info",
   "success",
-  "warning",
+  "warningText",
   "danger",
 ] as const satisfies readonly (keyof Palette)[];
 
@@ -171,6 +171,10 @@ describe("shared action colors", () => {
     for (const palette of [LIGHT_PALETTE, DARK_PALETTE]) {
       expect(palette.primaryAction).toBe("#2F6FED");
       expect(palette.dangerAction).toBe("#B91C1C");
+      expect(palette.warning).toBe("#B91C1C");
+      expect(colorContrastRatio(palette.onDanger, palette.warning)).toBeGreaterThanOrEqual(
+        MINIMUM_TEXT_CONTRAST,
+      );
       expect(palette.onPrimaryAction).toBe("#FFFFFF");
       expect(palette.onDanger).toBe("#FFFFFF");
     }
@@ -250,8 +254,11 @@ describe.each([
   it("separates the canvas, cards and raised controls with quiet tones", () => {
     const surfaces = [palette.background, palette.surface, palette.surfaceRaised];
     expect(new Set(surfaces).size).toBe(3);
-    for (const surface of surfaces.slice(1)) {
-      const contrast = colorContrastRatio(surface, palette.background);
+    for (const [first, second] of [
+      [palette.background, palette.surface],
+      [palette.surface, palette.surfaceRaised],
+    ]) {
+      const contrast = colorContrastRatio(first, second);
       expect(contrast).toBeGreaterThan(1);
       expect(contrast).toBeLessThan(1.5);
     }

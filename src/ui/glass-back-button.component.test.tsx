@@ -27,8 +27,8 @@ describe("shared glass back button", () => {
     expect(items[0].hidesSharedBackground).toBe(true);
     const screen = await render(items[0].element);
     expect(screen.getByRole("button", { name: "Zurück zum Gehalt" })).toHaveStyle({
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
     });
     await fireEvent.press(screen.getByRole("button", { name: "Zurück zum Gehalt" }));
     expect(onBack).toHaveBeenCalledTimes(1);
@@ -53,7 +53,6 @@ describe("shared glass back button", () => {
         <GlassBackButton onPress={jest.fn()} testID="back" />
         <GlassIconButton
           iconName="options-outline"
-          iconSize={19}
           label="Einstellungen"
           onPress={jest.fn()}
           testID="settings"
@@ -66,7 +65,7 @@ describe("shared glass back button", () => {
       expect(surface).toHaveProp("glassEffectStyle", "regular");
       expect(surface).toHaveProp("colorScheme", mode);
       expect(surface.props.tintColor).toBeUndefined();
-      expect(surface).toHaveStyle({ width: 44, height: 44, backgroundColor: "transparent" });
+      expect(surface).toHaveStyle({ width: 48, height: 48, backgroundColor: "transparent" });
     }
   });
 

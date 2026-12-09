@@ -3,25 +3,19 @@ import { Text } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
 import Ionicons from "@/ui/icon";
 import { type PropsWithChildren, type ReactNode } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-  type PressableStateCallbackType,
-  type ViewStyle,
-} from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions, type ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { usePalette } from "@/theme/palette";
 
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { CORNER_CURVE, RADII, SHADOWS, SPACING } from "@/theme/tokens";
+import { ACTION_METRICS, CORNER_CURVE, RADII, SHADOWS, SPACING } from "@/theme/tokens";
 import { CARD_METRICS, cardHeaderFrame } from "@/theme/card-layout";
 import { cardTextStyle } from "@/theme/card-typography";
 import { accessibleChipBackgroundColor, chipTextColor } from "@/theme/color-contrast";
-import { AnimatedPressable, usePressMotion } from "@/ui/press-motion";
+import { usePressMotion } from "@/ui/press-motion";
 import { ShiftSymbol } from "@/ui/shift-symbol";
+import { GlassActionButton } from "@/ui/glass-action-button";
 
 export function SurfaceCard({
   children,
@@ -40,8 +34,8 @@ export function SurfaceCard({
       testID={testID}
       style={{
         overflow: "hidden",
-        borderWidth: 1,
-        borderColor: palette.dark ? "transparent" : palette.surface,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: palette.border,
         borderRadius: RADII.card,
         borderCurve: CORNER_CURVE,
         backgroundColor: palette.surface,
@@ -67,13 +61,13 @@ export function CardHeader({
   return (
     <View
       style={{
-        ...cardHeaderFrame(palette.dark, SPACING.xl),
-        minHeight: palette.dark ? 56 : 50,
+        ...cardHeaderFrame(palette.dark, CARD_METRICS.contentInset),
+        minHeight: CARD_METRICS.headingMinHeight,
         justifyContent: "center",
         flexDirection: "row",
         alignItems: "center",
         gap: SPACING.sm,
-        paddingVertical: SPACING.lg,
+        paddingVertical: CARD_METRICS.headingPaddingVertical,
         backgroundColor: "transparent",
         borderBottomWidth: 0,
         borderBottomColor: palette.cardSeparator,
@@ -497,7 +491,12 @@ export function InlineNotice({
       <Text
         maxFontSizeMultiplier={TEXT_MAX_SCALE}
         selectable
-        style={{ minWidth: 0, flex: 1, color: accent, ...TYPOGRAPHY.label }}
+        style={{
+          minWidth: 0,
+          flex: 1,
+          color: tone === "warning" ? palette.warningText : accent,
+          ...TYPOGRAPHY.label,
+        }}
       >
         {message}
       </Text>
@@ -519,48 +518,25 @@ export function HeaderAction({
   readonly emphasis?: boolean;
 }) {
   const palette = usePalette();
-  const pressMotion = usePressMotion();
+  const color = emphasis ? palette.onPrimaryAction : palette.text;
   return (
-    <AnimatedPressable
-      accessibilityRole="button"
+    <GlassActionButton
+      label={label}
       onPress={onPress}
-      hitSlop={8}
-      onPressIn={pressMotion.onPressIn}
-      onPressOut={pressMotion.onPressOut}
-      style={({ pressed }: PressableStateCallbackType) => [
-        {
-          borderCurve: CORNER_CURVE,
-          minWidth: 44,
-          minHeight: 44,
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: label === "+" ? RADII.pill : RADII.control,
-          backgroundColor: emphasis ? palette.primaryAction : palette.surfaceMuted,
-          opacity: pressed ? 0.72 : 1,
-          paddingHorizontal: label.length > 2 ? 12 : 0,
-        },
-        pressMotion.animatedStyle,
-      ]}
-    >
-      {label === "+" ? (
-        <Ionicons
-          accessibilityElementsHidden
-          color={emphasis ? palette.onPrimaryAction : palette.primary}
-          name="add"
-          size={22}
-        />
-      ) : (
-        <Text
-          maxFontSizeMultiplier={TEXT_MAX_SCALE}
-          style={{
-            color: emphasis ? palette.onPrimaryAction : palette.primary,
-            ...TYPOGRAPHY.label,
-          }}
-        >
-          {label}
-        </Text>
-      )}
-    </AnimatedPressable>
+      backgroundColor={emphasis ? palette.primaryAction : undefined}
+      foregroundColor={color}
+      iconOnly={label === "+"}
+      icon={
+        label === "+" ? (
+          <Ionicons
+            accessibilityElementsHidden
+            name="add"
+            size={ACTION_METRICS.iconSize}
+            color={color}
+          />
+        ) : undefined
+      }
+    />
   );
 }
 

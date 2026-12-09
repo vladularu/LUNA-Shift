@@ -27,7 +27,7 @@ import { netPayEuro } from "./net-pay-format";
 import type { SalaryDetailSection } from "@/navigation/routes";
 import * as Native from "react-native";
 import * as PaletteModule from "@/theme/palette";
-import { DARK_PALETTE } from "@/theme/palette-values";
+import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { AppErrorBoundary } from "@/ui/app-error-boundary";
 import { AnalysisNetPayRow } from "@/features/analysis/analysis-net-pay-row";
 import { PayListCard, NetListCard } from "@/features/analysis/dashboard-cards";
@@ -1613,15 +1613,19 @@ describe("integrated salary-to-net workflow", () => {
       profile: { ...prior.profile, taxClass: 2, birthDate: "1990-01-15" },
     });
   });
-  it("uses the template-style save action in the right header and removes the floating footer", async () => {
+  it("fits the full blue save action in the right header", async () => {
     const screen = await edit();
     expect(mockNativeToolbar.placement).toBe("right");
     expect(mockNativeToolbar.hidesSharedBackground).toBe(true);
-    expect(
-      within(screen.getByTestId("net-pay-native-header-right")).getByRole("button", {
-        name: "Speichern und schließen",
-      }),
-    ).toBeTruthy();
+    const save = within(screen.getByTestId("net-pay-native-header-right")).getByRole("button", {
+      name: "Speichern und schließen",
+    });
+    expect(save).toHaveStyle({ minHeight: 48, paddingHorizontal: 8 });
+    expect(save.parent).toHaveStyle({ backgroundColor: LIGHT_PALETTE.primaryAction });
+    const label = within(save).getByText("Speichern");
+    expect(label).toHaveStyle({ color: LIGHT_PALETTE.onPrimaryAction });
+    expect(label).toHaveProp("numberOfLines", 1);
+    expect(label).toHaveProp("adjustsFontSizeToFit", true);
     expect(screen.getAllByRole("button", { name: "Speichern und schließen" })).toHaveLength(1);
     expect(
       within(screen.getByTestId("net-pay-settings-screen")).queryByRole("button", {

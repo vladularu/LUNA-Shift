@@ -100,7 +100,7 @@ export function MonthlyCheckCard({
     summary || total === 0 ? (
       <RowButton
         title={statusLabel}
-        titleColor={limited ? p.warning : undefined}
+        titleColor={limited ? p.warningText : undefined}
         accessibilityLabel={`${CHECK_TITLE}, ${statusLabel}`}
         accessibilityState={{ busy: loading }}
         leading={

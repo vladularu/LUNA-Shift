@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useOnboardingPalette } from "@/theme/onboarding";
+import { GlassSurfaceVisibilityContext } from "@/ui/glass-appearance";
+import { GlassActionButton } from "@/ui/glass-action-button";
+import { GlassIconButton } from "@/ui/glass-icon-button";
 import { Text } from "@/ui/text";
 import { s } from "./onboarding-screen.styles";
 
@@ -19,33 +21,25 @@ export function OnboardingHeader({
   readonly busy?: boolean;
 }) {
   const { top } = useSafeAreaInsets();
-  const p = useOnboardingPalette();
   return (
     <View testID="onboarding-header" style={{ paddingTop: top }}>
       <View style={s.progressHeader}>
-        <Pressable
-          accessibilityLabel="Zurück"
-          accessibilityRole="button"
-          disabled={atStart || busy}
-          onPress={onBack}
-          style={[s.back, { opacity: atStart ? 0 : busy ? 0.5 : 1 }]}
-        >
-          <Text style={[s.label, { color: p.text }]}>‹</Text>
-        </Pressable>
+        <View style={{ opacity: atStart ? 0 : 1 }}>
+          <GlassSurfaceVisibilityContext.Provider value={!atStart}>
+            <GlassIconButton
+              label="Zurück"
+              iconName="chevron-back"
+              disabled={atStart || busy}
+              onPress={onBack}
+            />
+          </GlassSurfaceVisibilityContext.Provider>
+        </View>
         <View style={s.progressRight}>
           {children}
           {onClose && (
-            <Pressable
-              accessibilityLabel="Testmodus schließen"
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={onClose}
-              style={s.back}
-            >
-              <Text style={[s.caption, { color: p.muted }]} testID="onboarding-preview-hint">
-                Schließen
-              </Text>
-            </Pressable>
+            <GlassActionButton label="Testmodus schließen" disabled={busy} onPress={onClose}>
+              <Text testID="onboarding-preview-hint">Schließen</Text>
+            </GlassActionButton>
           )}
         </View>
       </View>

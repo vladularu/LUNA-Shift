@@ -496,7 +496,7 @@ function DevToolsContent() {
             <Text
               key={warning}
               style={{
-                color: palette.warning,
+                color: palette.warningText,
                 fontFamily: INTER_FONTS.regular,
                 fontSize: TYPOGRAPHY.caption.fontSize,
               }}

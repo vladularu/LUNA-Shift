@@ -569,6 +569,7 @@ export function ComplianceIssueContent({
         : issue.severity === "warning"
           ? palette.warning
           : palette.primary;
+  const textColor = color === palette.warning ? palette.warningText : color;
   if (inbox) {
     const category = checkCategory(issue);
     const accent =
@@ -767,7 +768,7 @@ export function ComplianceIssueContent({
                 </Text>
                 <Text
                   style={{
-                    color,
+                    color: textColor,
                     ...TYPOGRAPHY.body,
                     fontWeight: "500",
                     fontVariant: ["tabular-nums"],
@@ -834,7 +835,7 @@ export function ComplianceIssueContent({
               <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>
                 {tariff.tariffLabel}
               </Text>
-              <Text style={{ color, ...TYPOGRAPHY.small, fontWeight: "500" }}>
+              <Text style={{ color: textColor, ...TYPOGRAPHY.small, fontWeight: "500" }}>
                 {tariffPresentation?.summary}
               </Text>
             </View>

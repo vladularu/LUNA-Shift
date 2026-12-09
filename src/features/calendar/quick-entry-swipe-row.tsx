@@ -1,5 +1,5 @@
+import { GlassPillPressable } from "@/ui/glass-surface";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Pressable } from "react-native";
 import Swipeable, { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { ReduceMotion } from "react-native-reanimated";
 
@@ -57,7 +57,7 @@ export function QuickEntrySwipeRow({
       onSwipeableWillOpen={onOpen}
       onSwipeableClose={onClose}
       renderRightActions={() => (
-        <Pressable
+        <GlassPillPressable
           accessibilityRole="button"
           accessibilityLabel={`${title} löschen`}
           accessibilityElementsHidden={!open}
@@ -79,7 +79,7 @@ export function QuickEntrySwipeRow({
           })}
         >
           <Text style={{ ...TYPOGRAPHY.label, color: palette.onDanger }}>Löschen</Text>
-        </Pressable>
+        </GlassPillPressable>
       )}
     >
       {children}

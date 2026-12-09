@@ -207,10 +207,10 @@ export function SalarySectionCard({
           ...(embedded
             ? { paddingHorizontal: SPACING.lg }
             : cardHeaderFrame(palette.dark, SPACING.lg)),
-          minHeight: embedded || palette.dark ? undefined : 50,
+          minHeight: embedded ? undefined : CARD_METRICS.headingMinHeight,
           flexDirection: stacked ? "column" : "row",
           alignItems: stacked ? "stretch" : "center",
-          paddingVertical: SPACING.md,
+          paddingVertical: CARD_METRICS.headingPaddingVertical,
           gap: SPACING.xs,
           backgroundColor: "transparent",
           borderBottomWidth: 0,

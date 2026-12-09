@@ -71,15 +71,19 @@ describe("theme catalog", () => {
     expect(LIGHT_PALETTE).not.toEqual(DARK_PALETTE);
     expect(THEME_OPTIONS.map((theme) => theme.name)).toEqual(["LUNA Standard"]);
   });
-  it("uses near-black dark pages and graphite cards with a darker calendar weekend", () => {
+  it("uses OLED page backgrounds with independent graphite cards, sheets and calendar accents", () => {
     const palette = resolvePalette("standard", true);
-    expect(palette.background).toBe("#030303");
+    expect(palette.background).toBe("#000000");
     expect(palette.groupedBackground).toBe(palette.background);
     expect(palette.onboardingBackground).toBe(palette.background);
     expect(palette.surface).toBe("#19191C");
     expect(palette.cardHeader).toBe(palette.surface);
     expect(palette.weekend).toBe("#141416");
-    expect(palette.calendarBackground).toBe("#09090B");
+    expect(palette.calendarBackground).toBe("#000000");
+    expect(palette.tabBar).toBe("#000000");
+    expect(palette.sheetBackground).toBe("#1A1A1A");
+    expect(palette.warning).toBe("#B91C1C");
+    expect(resolvePalette("standard", false).warning).toBe(palette.warning);
   });
   it.each(THEME_IDS)(
     "%s supports readable light and dark surfaces without changing semantic status colors",
@@ -105,7 +109,7 @@ describe("theme catalog", () => {
           expect(colorContrastRatio(palette.textSecondary, surface)).toBeGreaterThanOrEqual(4.5);
           expect(colorContrastRatio(palette.textMuted, surface)).toBeGreaterThanOrEqual(4.5);
           expect(colorContrastRatio(palette.primary, surface)).toBeGreaterThanOrEqual(4.5);
-          for (const foreground of ["info", "success", "warning", "danger"] as const) {
+          for (const foreground of ["info", "success", "warningText", "danger"] as const) {
             expect(
               colorContrastRatio(palette[foreground], surface),
               `${id} ${dark ? "dark" : "light"}: ${foreground} on ${surface}`,

@@ -131,7 +131,7 @@ describe("page header inside the native screen", () => {
       const header = within(screen.getByTestId("page-stack-header"));
       expect(header.getByText("Kalender gestalten")).toBeTruthy();
       expect(header.getByTestId("native-header-glass").props.glassEffectStyle).toBe("regular");
-      expect(header.getByRole("button", { name: "Zurück" })).toHaveStyle({ width: 44, height: 44 });
+      expect(header.getByRole("button", { name: "Zurück" })).toHaveStyle({ width: 48, height: 48 });
       expect(header.getByRole("button", { name: "Speichern" })).toBeDisabled();
 
       await fireEvent.press(screen.getByRole("button", { name: "Eingabe ändern" }));

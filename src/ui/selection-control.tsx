@@ -4,10 +4,11 @@ import Animated, { FadeIn } from "react-native-reanimated";
 
 import { usePalette } from "@/theme/palette";
 import { MOTION } from "@/theme/motion";
-import { CORNER_CURVE, RADII, SELECTION_METRICS, SPACING } from "@/theme/tokens";
+import { CORNER_CURVE, SELECTION_METRICS, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
+import { GlassSurface } from "@/ui/glass-surface";
 
 type SelectionItem<T extends string> = {
   readonly value: T;
@@ -48,7 +49,7 @@ export function SelectionControl<T extends string>({
     fontScale > SELECTION_METRICS.stackFontScale ||
     (width < SELECTION_METRICS.narrowWidth && items.length > 2);
   const intrinsicWidth = kind === "view" && density === "compact";
-  const optionRadius = RADII.control - SELECTION_METRICS.trackInset;
+  const optionRadius = SELECTION_METRICS.optionRadius;
   return (
     <View
       accessibilityRole={kind === "setting" ? "radiogroup" : "tablist"}
@@ -59,11 +60,19 @@ export function SelectionControl<T extends string>({
         gap: SELECTION_METRICS.trackInset,
         paddingHorizontal: SELECTION_METRICS.trackInset,
         paddingVertical: vertical ? SELECTION_METRICS.trackInset : 0,
-        borderRadius: RADII.control,
+        borderRadius: vertical
+          ? SELECTION_METRICS.stackedTrackRadius
+          : SELECTION_METRICS.trackRadius,
         borderCurve: CORNER_CURVE,
-        backgroundColor: palette.selectionTrack,
       }}
     >
+      <GlassSurface
+        testID={testID ? `${testID}:track` : undefined}
+        style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
+        radius={vertical ? SELECTION_METRICS.stackedTrackRadius : SELECTION_METRICS.trackRadius}
+        fill={palette.selectionTrack}
+        pointerEvents="none"
+      />
       {items.map((item) => {
         const selected = item.value === value;
         const icon = selected ? (item.selectedIcon ?? item.icon) : item.icon;

@@ -12,23 +12,17 @@ const COMPACT_SCALE_ALLOWLIST = new Set([
 ]);
 
 const TEXT_SHRINK_ALLOWLIST = new Set([
-  // Compact header save action; its full action label stays available to VoiceOver.
-  "ui/form-layout.tsx",
   // Fixed widget-style sample cells expose full titles in accessible day labels.
   "features/settings/appearance-calendar-preview.tsx",
-  // Explicit horizontal Hell/Dunkel/System layout; full option labels remain accessible.
-  "features/settings/appearance-mode-control.tsx",
   // Opt-in stable calendar title only: full accessible label and font-scaled height.
   "ui/screen-layout.tsx",
+  // Opt-in fitting for narrow native header actions with a full accessibility label.
+  "ui/glass-action-button.tsx",
   "features/calendar/month-card.tsx",
   "ui/shift-symbol.tsx",
 ]);
 
 const SINGLE_LINE_ALLOWLIST = new Set([
-  // Compact header save action; its full action label stays available to VoiceOver.
-  "ui/form-layout.tsx",
-  // Horizontal icon-and-label mode selector with complete accessible option names.
-  "features/settings/appearance-mode-control.tsx",
   // Fixed widget-style sample cells expose full titles in accessible day labels.
   "features/settings/appearance-calendar-preview.tsx",
 

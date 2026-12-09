@@ -38,7 +38,7 @@ describe("shared brand actions", () => {
           <HeaderAction emphasis label="Fertig" onPress={onPress} />
         </>,
       );
-      expect(screen.getByRole("button", { name: "Speichern" })).toHaveStyle({
+      expect(screen.getByRole("button", { name: "Speichern" }).parent).toHaveStyle({
         backgroundColor: palette.primaryAction,
       });
       for (const name of ["Speichern", "Fertig"]) {
@@ -63,16 +63,15 @@ describe("shared brand actions", () => {
           <HeaderAction label="Zurück" onPress={() => undefined} />
         </>,
       );
-      expect(screen.getByRole("button", { name: "Speichern und schließen" })).toHaveStyle({
+      expect(screen.getByRole("button", { name: "Speichern und schließen" }).parent).toHaveStyle({
         backgroundColor: palette.primaryAction,
       });
       const saveLabel = screen.getByText("Speichern");
       expect(saveLabel).toHaveStyle({ color: palette.onPrimaryAction });
-      expect(saveLabel).toHaveProp("numberOfLines", 1);
-      expect(saveLabel).toHaveProp("adjustsFontSizeToFit", true);
-      expect(screen.getByRole("button", { name: "Vorlage löschen" })).toHaveStyle({
+      expect(saveLabel.props.numberOfLines).toBeUndefined();
+      expect(saveLabel.props.adjustsFontSizeToFit).not.toBe(true);
+      expect(screen.getByRole("button", { name: "Vorlage löschen" }).parent).toHaveStyle({
         backgroundColor: palette.dangerAction,
-        borderWidth: 0,
       });
       expect(screen.getByText("Vorlage löschen")).toHaveStyle({ color: palette.onDanger });
       expect(screen.getByText("Zurück")).toHaveStyle({ color: palette.primary });

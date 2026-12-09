@@ -40,7 +40,7 @@ describe("floating back action platform boundary", () => {
   });
 
   it.each([LIGHT_PALETTE, DARK_PALETTE])(
-    "uses a solid LUNA primary action in both themes",
+    "uses native glass with the LUNA primary tint in both themes",
     async (palette) => {
       mockPalette = palette;
       const onPress = jest.fn();
@@ -48,8 +48,8 @@ describe("floating back action platform boundary", () => {
         <SheetBackFooter tone="primary" icon="checkmark" label="Speichern" onPress={onPress} />,
       );
       const surface = screen.getByTestId("back-footer-surface");
-      expect(surface.props.isInteractive).toBeUndefined();
-      expect(surface).toHaveStyle({ backgroundColor: LIGHT_PALETTE.primaryAction, opacity: 1 });
+      expect(surface).toHaveProp("isInteractive", true);
+      expect(surface).toHaveProp("tintColor", LIGHT_PALETTE.primaryAction);
       expect(screen.getByText("Speichern")).toHaveStyle({ color: palette.onPrimaryAction });
       const button = screen.getByRole("button", { name: "Speichern" });
       expect(button).toHaveStyle({ minHeight: 48 });

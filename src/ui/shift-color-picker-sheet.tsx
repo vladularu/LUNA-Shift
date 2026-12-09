@@ -1,3 +1,4 @@
+import { GlassPillPressable } from "@/ui/glass-surface";
 import { Text } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
 import Ionicons from "@/ui/icon";
@@ -95,7 +96,7 @@ export function ShiftColorPickerSheet({
           <View style={[styles.screen, { backgroundColor: palette.sheetBackground }]}>
             <SoftScrollScope>
               <View style={[styles.header, { paddingTop: Math.max(insets.top, SPACING.md) }]}>
-                <Pressable
+                <GlassPillPressable
                   accessibilityLabel="Farbauswahl schließen"
                   accessibilityRole="button"
                   onPress={onClose}
@@ -108,7 +109,7 @@ export function ShiftColorPickerSheet({
                   ]}
                 >
                   <Ionicons color={palette.text} name="close" size={28} />
-                </Pressable>
+                </GlassPillPressable>
                 <Text
                   accessibilityRole="header"
                   maxFontSizeMultiplier={TEXT_MAX_SCALE}

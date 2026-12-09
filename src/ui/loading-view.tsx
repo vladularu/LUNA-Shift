@@ -1,9 +1,9 @@
 import { Text } from "@/ui/text";
-import { CORNER_CURVE, RADII } from "@/theme/tokens";
-import { ActivityIndicator, Pressable } from "react-native";
+import { ActivityIndicator } from "react-native";
 
 import { PRODUCT_NAME } from "@/brand";
 import { usePalette } from "@/theme/palette";
+import { GlassActionButton } from "@/ui/glass-action-button";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 
 import { SoftScrollView } from "@/ui/soft-scroll-layout";
@@ -95,28 +95,12 @@ export function LoadFailureView({
           Diagnosecode: {diagnosticCode}
         </Text>
       ) : null}
-      <Pressable
-        accessibilityRole="button"
+      <GlassActionButton
+        label={actionLabel}
         onPress={onRetry}
-        style={({ pressed }) => ({
-          minWidth: 140,
-          minHeight: 48,
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: RADII.control,
-          borderCurve: CORNER_CURVE,
-          backgroundColor: palette.primaryAction,
-          opacity: pressed ? 0.72 : 1,
-          paddingHorizontal: 18,
-        })}
-      >
-        <Text
-          maxFontSizeMultiplier={TEXT_MAX_SCALE}
-          style={{ color: palette.onPrimaryAction, ...TYPOGRAPHY.button }}
-        >
-          {actionLabel}
-        </Text>
-      </Pressable>
+        backgroundColor={palette.primaryAction}
+        foregroundColor={palette.onPrimaryAction}
+      />
     </SoftScrollView>
   );
 }

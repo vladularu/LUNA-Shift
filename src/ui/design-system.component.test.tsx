@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { StyleSheet } from "react-native";
 
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { InlineNotice, RowButton, SegmentedControl, SurfaceCard } from "@/ui/design-system";
@@ -24,8 +25,8 @@ describe("SurfaceCard", () => {
       );
 
       expect(screen.getByTestId("standard-card")).toHaveStyle({
-        borderWidth: 1,
-        borderColor: palette.dark ? "transparent" : palette.surface,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: palette.border,
         backgroundColor: palette.surface,
       });
       expect(screen.getByTestId("status-card")).toHaveStyle({
