@@ -9802,15 +9802,15 @@
     },
     {
       "path": "src/features/calendar/quick-entry-delete-confirmation.tsx",
-      "kind": "modified",
-      "sha256": "0812c0b4c48a9307d1cc5f4064ec5691ad3e143d71f4918c39e952197bbd9a75",
-      "reason": "Preview-only preservation of src/features/calendar/quick-entry-delete-confirmation.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preview-Kandidat für Build 64. Die Löschbestätigung verwendet zwei Glaspillen mit derselben Fokus-, Farb- und Touchlogik. Der invertierte Popup-Modus wird an das Material weitergereicht. iPhone-Abnahme ausstehend."
+      "kind": "removed",
+      "sha256": null,
+      "reason": "Der alte Bestätigungsbereich in der Tageskarte wird durch den nativen Systemdialog ersetzt. iPhone-Abnahme ausstehend."
     },
     {
       "path": "src/features/calendar/quick-entry-popup.tsx",
       "kind": "modified",
-      "sha256": "17571e2244357400b2389ee75dc82669b5c2d6602f5eee8dc45e44a5528ed667",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Der Feiertagsmarker nutzt das feste Warnrot. Der Feiertagstext verwendet die lesbare Warntextrolle. iPhone-Abnahme ausstehend."
+      "sha256": "7d8b54ba74dddcff5357bb8c5c4dbb86bc1f6e0b631a093bfdbda7d05af2e4a8",
+      "reason": "Eigene Einträge öffnen einen nativen Löschdialog über der Tageskarte. Nach der bestätigten Löschung erscheinen wieder die normalen Tagesaktionen. iPhone-Abnahme ausstehend."
     },
     {
       "path": "src/features/calendar/quick-entry-strip-layout.ts",
@@ -9821,8 +9821,8 @@
     {
       "path": "src/features/calendar/quick-entry-swipe-row.tsx",
       "kind": "modified",
-      "sha256": "7556fab493d7e2659c7903d5d86af43fb8f3e0f2ec5f723b3630c9c222225007",
-      "reason": "Preview-only preservation of src/features/calendar/quick-entry-swipe-row.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preview-Kandidat für Build 64. Die sichtbare Löschaktion nutzt die gemeinsame Glaspille. Wischgeste und Bestätigungsaufruf werden erhalten. iPhone-Abnahme ausstehend."
+      "sha256": "ee12cef7e8a933220617120e58ae179730ca09d5f12ae49b70430c3790c29383",
+      "reason": "Die Kalenderzeile folgt beim Wischen dem Finger und gleitet beim Öffnen und Schließen gedämpft in ihre Zielposition. Der Textwechsel an der Wischschwelle blendet weich über. Die Systemoption für reduzierte Bewegung wird berücksichtigt. iPhone-Abnahme ausstehend."
     },
     {
       "path": "src/features/calendar/quick-planner-dock.tsx",
@@ -9871,6 +9871,12 @@
       "kind": "added",
       "sha256": "6beb1e296276d45841f107948ee550de706b2f04ab694d03a2fb2c9997690b2c",
       "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release."
+    },
+    {
+      "path": "src/features/calendar/use-popup-entry-deletion.ts",
+      "kind": "modified",
+      "sha256": "07c2755f7dc77a5176762bce8e4e6c8840697f7104f7ce345d915d9c8f121046",
+      "reason": "Der native Löschdialog im Kalender enthält Titel und Aktionen. Beim Bestätigen wird die Revision geprüft, und ein Abbruch beendet die Anfrage. iPhone-Abnahme ausstehend."
     },
     {
       "path": "src/features/calendar/use-quick-stamp-action.ts",
@@ -10837,6 +10843,12 @@
       "kind": "modified",
       "reason": "User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending.",
       "sha256": "800e8e5be09b720c54cac4caa5f9114a080ae0646246a5a43e70ed7fc7747c39"
+    },
+    {
+      "path": "src/ui/confirm-action.ts",
+      "kind": "modified",
+      "sha256": "118d4c87f76a46b13288405f1f3f38efe63ab3d219116d834864cc4968538119",
+      "reason": "Der bestehende native Bestätigungsdialog unterstützt einen optionalen Abbruch-Callback und kann allein den Titel und die Aktionen anzeigen. iPhone-Abnahme ausstehend."
     },
     {
       "path": "src/ui/design-system.tsx",
