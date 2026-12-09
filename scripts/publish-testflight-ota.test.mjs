@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -8,6 +8,7 @@ import {
   executeRelease,
   exportSnapshot,
   parseOptions,
+  verifyFirstBuild14Release,
 } from "./publish-testflight-ota.mjs";
 import { sha256 } from "./testflight-baseline.mjs";
 function mock(failAt) {
@@ -124,6 +125,91 @@ test("rejects bypass flags, incomplete plans and shell metacharacters", () => {
     "Widgets und Netto fuer Build 9",
   );
 });
+const build14 = JSON.parse(
+  readFileSync(new URL("../releases/testflight/build-14.first-ota.json", import.meta.url), "utf8"),
+);
+const storeBuild14 = {
+  id: build14.buildId,
+  status: "FINISHED",
+  distribution: "STORE",
+  appIdentifier: "com.lunashift.app",
+  appBuildVersion: "14",
+  gitCommitHash: build14.buildCommit,
+  updateChannel: { name: "production" },
+  runtime: { version: build14.runtime },
+};
+const approvedPreview = {
+  id: build14.preview.updateId,
+  runtimeVersion: build14.preview.runtime,
+  launchAsset: {
+    hash: Buffer.from(build14.preview.bundleSha256, "hex").toString("base64url"),
+  },
+  extra: {
+    expoClient: {
+      extra: { appVariant: "internal" },
+      ios: { bundleIdentifier: "com.pflegeshift.app.internal" },
+    },
+  },
+  assets: Array.from({ length: build14.assetCount }, () => ({})),
+};
+
+function build14Endpoints({ preview = approvedPreview, status = 204 } = {}) {
+  const calls = [];
+  const fetchImplementation = async (url, { headers }) => {
+    assert.equal(url, "https://u.expo.dev/" + build14.projectId);
+    calls.push([headers["expo-channel-name"], headers["expo-runtime-version"]]);
+    assert.equal(headers["expo-platform"], "ios");
+    return headers["expo-channel-name"] === "preview"
+      ? Response.json(preview)
+      : new Response(null, { status });
+  };
+  return { calls, fetchImplementation };
+}
+
+test("permits the selected first Build 14 OTA only for the approved Preview and empty runtime", async () => {
+  const { calls, fetchImplementation } = build14Endpoints();
+  await verifyFirstBuild14Release(build14, storeBuild14, fetchImplementation);
+  assert.deepEqual(calls, [
+    ["preview", build14.preview.runtime],
+    ["production", build14.runtime],
+  ]);
+  assert.equal(parseOptions(["--dry-run"]).build, 9);
+  assert.equal(parseOptions(["--dry-run", "--build", "14"]).build, 14);
+  assert.throws(() => parseOptions(["--dry-run", "--build", "12"]));
+});
+
+test("rejects a wrong Build 14 artifact, changed Preview, pre-existing OTA or unavailable channel", async () => {
+  const unchanged = build14Endpoints();
+  await assert.rejects(() =>
+    verifyFirstBuild14Release(
+      build14,
+      { ...storeBuild14, runtime: { version: build14.preview.runtime } },
+      unchanged.fetchImplementation,
+    ),
+  );
+  assert.equal(unchanged.calls.length, 0);
+  const changed = build14Endpoints({ preview: { ...approvedPreview, id: "another-preview" } });
+  await assert.rejects(
+    () => verifyFirstBuild14Release(build14, storeBuild14, changed.fetchImplementation),
+    /Preview update has changed/,
+  );
+  assert.equal(changed.calls.length, 1);
+  for (const status of [200, 404, 500]) {
+    const { fetchImplementation } = build14Endpoints({ status });
+    await assert.rejects(
+      () => verifyFirstBuild14Release(build14, storeBuild14, fetchImplementation),
+      /Production predecessor/,
+    );
+  }
+});
+
+test("records delivery as Build 14 and keeps TestFlight device verification pending", async () => {
+  const { steps } = mock();
+  const result = await executeRelease({ ...plan, build: 14 }, steps);
+  assert.equal(result.build, 14);
+  assert.equal(result.deviceAcceptance, "pending");
+});
+
 test("checks exported metadata, bundle and all assets for mutation", () => {
   const root = mkdtempSync(join(tmpdir(), "luna-export-"));
   try {

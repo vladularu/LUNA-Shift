@@ -57,6 +57,16 @@ Der Einstiegspunkt:
 
 Unbekannte Optionen, Runtime-/Kanal-Overrides, fehlende Umgebung, ein anderer Live-Vorgänger oder zwischenzeitlich veränderte Dateien blockieren den Ablauf. Nach einem Fehler nach der Veröffentlichung muss zuerst der Serverstand geprüft werden; nicht ungeprüft erneut veröffentlichen.
 
+## Erste OTA für iOS Build 14
+
+Das ausgewählte Release-Ziel enthält den Fingerprint des signierten Production-Archivs, den auf dem iPhone bestätigten Preview-Stand und die Hashes von Quellstand und Production-Bundle.
+
+- Den Trockenlauf mit `node scripts/publish-testflight-ota.mjs --build 14 --dry-run` ausführen.
+- Nach Freigabe mit `node scripts/publish-testflight-ota.mjs --build 14 --publish --message "Kurze konkrete Beschreibung"` veröffentlichen.
+- Beide Läufe prüfen die Store-Build-Metadaten bei EAS, die bestätigte Preview-Manifest-ID und HTTP 204 für die Production-Runtime. Vor dem Upload prüft der Publisher diese Bedingungen erneut und vergleicht den Production-Export mit dem geprüften Bundle-Hash. Danach verifiziert er Bundle und Assets aus dem ausgelieferten Manifest.
+
+Die bestehende Build-9-Referenz und ihr Standardablauf bleiben erhalten. Sobald Build 14 bereits ein OTA erhält, lehnt der Erstveröffentlichungsweg weitere Updates ab. Die TestFlight-Geräteabnahme wird gesondert dokumentiert.
+
 ## Neue Referenz nach Geräteabnahme
 
 Eine Bestätigung einzelner Funktionen reicht nicht aus, die gesamte neue OTA als abgenommen zu markieren. Der Nachweis muss zur Update-ID und zum `sourceDigest` aus Plan/Ergebnis gehören und die vier Flows zuordnen:

@@ -1,0 +1,20 @@
+{
+  "build": 14,
+  "buildId": "7596a319-b6ad-4962-8011-ee6926e5cb0e",
+  "buildCommit": "f5ba424c0c35cf2410de3c4168436cd4ef803f36",
+  "projectId": "010fe78f-de53-42b8-9635-a73ea099b5fc",
+  "runtime": "4e5e8b9990430ffb722143b410374ad5fce36d4f",
+  "artifactSha256": "12a00c7fb7d0980a23acbcca64d414a2f8a6f97b05b59cee7535fc9c85e50493",
+  "embeddedUpdateId": "9d60502c-8c94-4b00-984a-4c1a27b087c6",
+  "embeddedBundleSha256": "d95aef3a61c6e118608b5959b095fdff1dd49779c968cd1d50f1793f4e5b3f4f",
+  "sourceDigest": "7ddc316c2792113a2a67f81c8eec0b5bbebb971dbb7438b40561c1ec938e255c",
+  "productionBundleSha256": "03b3925dbcd20378c97b02b37d068dfb789473f332077ac730b6e0ad25a8f9b6",
+  "assetCount": 34,
+  "preview": {
+    "build": 64,
+    "updateId": "01a25811-d69d-7e62-ad98-f52ed6d3ac6d",
+    "runtime": "b49062b85157c88ba4612e7d5846884a775f3620",
+    "bundleSha256": "90104e7bedc26ed61c02826d6f6f4718027c7f9c6566b843a371d14f19a76448",
+    "deviceAcceptance": "Passt"
+  }
+}
