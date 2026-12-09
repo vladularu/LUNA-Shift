@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import {
   assertExportUnchanged,
+  checkedBuild14Export,
   executeRelease,
   exportSnapshot,
   parseOptions,
@@ -230,6 +231,39 @@ test("checks exported metadata, bundle and all assets for mutation", () => {
       assert.throws(() => assertExportUnchanged(exported));
       writeFileSync(path, "original");
     }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the first Build 14 publication reuses the hashed production payload", () => {
+  const root = mkdtempSync(join(tmpdir(), "luna-build14-export-"));
+  try {
+    const output = "dist/checked-ios";
+    const directory = join(root, output);
+    mkdirSync(join(directory, "assets"), { recursive: true });
+    const bundle = join(directory, "bundle.hbc");
+    const asset = join(directory, "assets/example");
+    writeFileSync(bundle, "bytecode");
+    writeFileSync(asset, "asset");
+    const metadata = JSON.stringify({
+      version: 0,
+      fileMetadata: { ios: { bundle: "bundle.hbc", assets: [{ path: "assets/example" }] } },
+    });
+    writeFileSync(join(directory, "metadata.json"), metadata);
+    const target = {
+      productionExport: output,
+      productionMetadataSha256: sha256(metadata),
+      productionBundleSha256: sha256("bytecode"),
+      productionAssetsSha256: sha256(JSON.stringify(["example:" + sha256("asset")])),
+      assetCount: 1,
+    };
+    assert.equal(checkedBuild14Export(root, target).output, output);
+    writeFileSync(bundle, "different bytecode");
+    assert.throws(() => checkedBuild14Export(root, target));
+    writeFileSync(bundle, "bytecode");
+    writeFileSync(asset, "different asset");
+    assert.throws(() => checkedBuild14Export(root, target));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -63,7 +63,7 @@ Das ausgewählte Release-Ziel enthält den Fingerprint des signierten Production
 
 - Den Trockenlauf mit `node scripts/publish-testflight-ota.mjs --build 14 --dry-run` ausführen.
 - Nach Freigabe mit `node scripts/publish-testflight-ota.mjs --build 14 --publish --message "Kurze konkrete Beschreibung"` veröffentlichen.
-- Beide Läufe prüfen die Store-Build-Metadaten bei EAS, die bestätigte Preview-Manifest-ID und HTTP 204 für die Production-Runtime. Vor dem Upload prüft der Publisher diese Bedingungen erneut und vergleicht den Production-Export mit dem geprüften Bundle-Hash. Danach verifiziert er Bundle und Assets aus dem ausgelieferten Manifest.
+- Beide Läufe prüfen die Store-Build-Metadaten bei EAS, die bestätigte Preview-Manifest-ID und HTTP 204 für die Production-Runtime. Vor dem Upload prüft der Publisher diese Bedingungen erneut und vergleicht den lokal bereitgestellten Production-Export mit den geprüften Hashes für Bundle, Assets und Metadaten. Danach verifiziert er Bundle und Assets aus dem ausgelieferten Manifest.
 
 Die bestehende Build-9-Referenz und ihr Standardablauf bleiben erhalten. Sobald Build 14 bereits ein OTA erhält, lehnt der Erstveröffentlichungsweg weitere Updates ab. Die TestFlight-Geräteabnahme wird gesondert dokumentiert.
 

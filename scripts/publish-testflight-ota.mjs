@@ -154,6 +154,16 @@ export function exportSnapshot(root, output) {
     assets,
   };
 }
+export function checkedBuild14Export(root, target) {
+  const exported = exportSnapshot(root, target.productionExport);
+  assert.equal(exported.metadataSha256, target.productionMetadataSha256);
+  assert.equal(exported.bundleSha256, target.productionBundleSha256);
+  assert.equal(exported.assets.length, target.assetCount);
+  const assetHashes = exported.assets.map(({ key, sha256 }) => key + ":" + sha256).sort();
+  assert.equal(sha256(JSON.stringify(assetHashes)), target.productionAssetsSha256);
+  return exported;
+}
+
 export function assertExportUnchanged(exported) {
   if (
     sha256(readFileSync(exported.metadataPath)) !== exported.metadataSha256 ||
@@ -391,6 +401,7 @@ async function preparedRelease(root, options) {
         config.extra?.eas?.projectId !== target.projectId
       )
         throw new Error("Unexpected production app configuration");
+      if (target.build === 14) checkedBuild14Export(root, target);
     },
     contracts: async () => {
       runNode(
@@ -409,6 +420,7 @@ async function preparedRelease(root, options) {
         ),
       ).hash,
     exportBundle: async () => {
+      if (target.build === 14) return checkedBuild14Export(root, target);
       runNode(
         root,
         [
@@ -424,12 +436,7 @@ async function preparedRelease(root, options) {
         join(artifacts, "export.log"),
         bundleEnvironment,
       );
-      const exported = exportSnapshot(root, output);
-      if (target.build === 14) {
-        assert.equal(exported.bundleSha256, target.productionBundleSha256);
-        assert.equal(exported.assets.length, target.assetCount);
-      }
-      return exported;
+      return exportSnapshot(root, output);
     },
     exportUnchanged: async (exported) => assertExportUnchanged(exported),
     publish: async (exported) => {

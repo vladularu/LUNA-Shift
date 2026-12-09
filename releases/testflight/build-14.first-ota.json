@@ -8,6 +8,9 @@
   "embeddedUpdateId": "9d60502c-8c94-4b00-984a-4c1a27b087c6",
   "embeddedBundleSha256": "d95aef3a61c6e118608b5959b095fdff1dd49779c968cd1d50f1793f4e5b3f4f",
   "sourceDigest": "7ddc316c2792113a2a67f81c8eec0b5bbebb971dbb7438b40561c1ec938e255c",
+  "productionExport": "dist/luna-testflight-build14-popup-preflight",
+  "productionMetadataSha256": "7b2f76a2df8af27cf38f3cfea8a081b8ea89e0ecf0c04a61dd70be2a02afd3db",
+  "productionAssetsSha256": "2092c3e1c51f18b094f6930cd517427405d8cefc871ead0c3c8270f9c14175b7",
   "productionBundleSha256": "03b3925dbcd20378c97b02b37d068dfb789473f332077ac730b6e0ad25a8f9b6",
   "assetCount": 34,
   "preview": {
