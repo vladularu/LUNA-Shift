@@ -10,7 +10,7 @@ export function NetPayScreen() {
   const parsed = parseMonthRouteParam(params.month);
   if (Array.isArray(params.month) || parsed.status !== "valid")
     return (
-      <SalaryPage title="Netto-Prognose" showBackFooter={false}>
+      <SalaryPage title="Netto-Prognose" backLabel="Zurück zur Auswertung">
         <LoadFailureView
           title="Ungültiger Abrechnungsmonat"
           message="Öffne die Netto-Prognose über die Gehaltsauswertung des gewünschten Monats."

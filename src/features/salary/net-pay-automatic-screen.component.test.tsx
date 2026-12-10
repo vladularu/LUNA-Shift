@@ -1045,6 +1045,14 @@ describe("integrated salary-to-net workflow", () => {
     const screen = await render(<NetPayScreen />);
     expect(screen.getByRole("header", { name: "Netto-Prognose" })).toBeTruthy();
     expect(totals(screen).getByLabelText(/^Netto geschätzt:/)).toBeTruthy();
+    expect(
+      within(screen.getByTestId("salary-page-header")).getByRole("button", { name: "Zurück" }),
+    ).toBeEnabled();
+    expect(
+      within(screen.getByTestId("salary-back-footer")).getByRole("button", {
+        name: "Zurück zur Auswertung",
+      }),
+    ).toBeEnabled();
   });
   it("shows the same calculated net in the monthly analysis salary table", async () => {
     mockEntries = [forecastShift({ id: "analysis-net-value" })];
@@ -1841,7 +1849,17 @@ describe("integrated salary-to-net workflow", () => {
       expect(screen.queryByRole("button", { name: /^(Vorheriger|Nächster) Monat/ })).toBeNull();
       expect(mockCoordinator.getMonth()).toBe("2026-07");
       expect(screen.getByText("Juli 2026")).toBeTruthy();
-      await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));
+      if (section === "salary")
+        expect(
+          within(screen.getByTestId("salary-page-header")).getByRole("button", { name: "Zurück" }),
+        ).toBeEnabled();
+      const back =
+        section === "salary"
+          ? within(screen.getByTestId("salary-back-footer")).getByRole("button", {
+              name: "Zurück zur Auswertung",
+            })
+          : screen.getByRole("button", { name: "Zurück" });
+      await fireEvent.press(back);
       expect(router.back).toHaveBeenCalledTimes(1);
       expect(router.setParams).not.toHaveBeenCalled();
       expect(mockParams).toEqual(

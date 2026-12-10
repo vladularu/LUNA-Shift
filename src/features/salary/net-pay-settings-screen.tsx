@@ -19,6 +19,7 @@ import {
 } from "@/infrastructure/database/preferences-repository";
 import { usePalette } from "@/theme/palette";
 import { SPACING } from "@/theme/tokens";
+import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { LoadingView, LoadFailureView } from "@/ui/loading-view";
 import { ScreenScrollView } from "@/ui/screen-layout";
 import { pageBackButtonOptions } from "@/ui/native-page-header";
@@ -123,7 +124,7 @@ export function NetPaySettingsScreen() {
             : undefined
       }
       onValidationFailure={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
-      renderLayout={({ content, headerAction, guideStep, onGuideBack }) => (
+      renderLayout={({ content, headerAction, guideStep, onGuideBack, locked }) => (
         <>
           <Stack.Screen
             options={{
@@ -145,7 +146,12 @@ export function NetPaySettingsScreen() {
               <Stack.Toolbar.View hidesSharedBackground>{headerAction}</Stack.Toolbar.View>
             </Stack.Toolbar>
           ) : null}
-          <NetPaySettingsLayout key={guideStep ?? "settings"} scrollRef={scrollRef}>
+          <NetPaySettingsLayout
+            key={guideStep ?? "settings"}
+            scrollRef={scrollRef}
+            onBack={!preview && guideStep === null ? backToForecast : undefined}
+            backDisabled={locked}
+          >
             {content}
           </NetPaySettingsLayout>
         </>
@@ -157,8 +163,12 @@ export function NetPaySettingsScreen() {
 function NetPaySettingsLayout({
   children,
   scrollRef,
+  onBack,
+  backDisabled,
 }: PropsWithChildren<{
   readonly scrollRef: React.RefObject<ScrollView | null>;
+  readonly onBack?: () => void;
+  readonly backDisabled: boolean;
 }>) {
   const palette = usePalette();
   const headerHeight = useHeaderHeight();
@@ -168,16 +178,27 @@ function NetPaySettingsLayout({
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={headerHeight}
     >
-      <ScreenScrollView
-        testID="net-pay-settings-screen"
-        scrollRef={scrollRef}
-        style={{ flex: 1 }}
-        keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-        keyboardShouldPersistTaps="handled"
-        bottomPadding={SPACING.xl}
+      <BackFooterLayout
+        footerTestID="net-pay-settings-back-footer"
+        label="Zurück zur Netto-Prognose"
+        onPress={() => onBack?.()}
+        placement="below-content"
+        showFooter={onBack !== undefined}
+        disabled={backDisabled}
       >
-        {children}
-      </ScreenScrollView>
+        {() => (
+          <ScreenScrollView
+            testID="net-pay-settings-screen"
+            scrollRef={scrollRef}
+            style={{ flex: 1 }}
+            keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+            keyboardShouldPersistTaps="handled"
+            bottomPadding={SPACING.xl}
+          >
+            {children}
+          </ScreenScrollView>
+        )}
+      </BackFooterLayout>
     </KeyboardAvoidingView>
   );
 }

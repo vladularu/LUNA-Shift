@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { act, fireEvent } from "@testing-library/react-native";
+import { act, fireEvent, within } from "@testing-library/react-native";
 import { Alert } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -34,6 +34,24 @@ function MemberAccess({
 }
 
 describe("Kalenderfreigabe", () => {
+  it.each(["signedIn", "signedOut"] as const)(
+    "returns to the calendar from both back actions while %s",
+    async (status) => {
+      const onClose = jest.fn();
+      const screen = await render(
+        <CalendarSharingScreen controller={controller({ status })} onClose={onClose} />,
+      );
+      const footerBack = within(screen.getByTestId("sharing-back-footer")).getByRole("button", {
+        name: "Zurück zum Kalender",
+      });
+      const backButtons = screen.getAllByRole("button", { name: "Zurück zum Kalender" });
+      expect(backButtons).toHaveLength(2);
+      expect(backButtons[1]).toBe(footerBack);
+      await fireEvent.press(backButtons[0]);
+      await fireEvent.press(footerBack);
+      expect(onClose).toHaveBeenCalledTimes(2);
+    },
+  );
   it("describes a pending person as waiting until approval and updates with their actual status", async () => {
     const c = controller({ calendars: [own] });
     const screen = await render(<MemberAccess memberId="pending" controller={c} />);

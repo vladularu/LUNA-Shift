@@ -2,6 +2,7 @@ import { RADII, SPACING, SCREEN_LAYOUT } from "@/theme/tokens";
 import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 import { nativeScrollEdge } from "@/ui/native-scroll-edge";
 import { GlassBackButton } from "@/ui/glass-back-button";
+import { SheetBackFooter } from "@/ui/sheet-back-footer";
 import { SurfaceCard, CardSeparator } from "@/ui/design-system";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -55,6 +56,7 @@ export function LinkAction({
 type PageProps = {
   title: string;
   onBack: () => void;
+  backInFooter?: boolean;
   aside?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
@@ -69,7 +71,16 @@ export function FlowPage(props: PageProps) {
     </Provider>
   );
 }
-function PageBody({ title, onBack, aside, footer, children, pageKey, busy = false }: PageProps) {
+function PageBody({
+  title,
+  onBack,
+  backInFooter = false,
+  aside,
+  footer,
+  children,
+  pageKey,
+  busy = false,
+}: PageProps) {
   const p = usePalette(),
     safe = useSafeAreaInsets();
   const scrollRef = nativeScrollEdge?.useScrollEdgeEffectRef();
@@ -107,6 +118,7 @@ function PageBody({ title, onBack, aside, footer, children, pageKey, busy = fals
       }}
     >
       {footer}
+      {backInFooter ? <SheetBackFooter disabled={busy} onPress={onBack} /> : null}
     </View>
   );
   return (

@@ -8975,8 +8975,8 @@
     {
       "path": "src/features/account/account-screen.tsx",
       "kind": "modified",
-      "sha256": "4347e759e4718cf40a8e8af2c741f893f6eb674dc316b9677e4260f04abcb18e",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "fcdf9037ff6e9d0a0a911db4126cc48e72baec10b27de2f12ff4d613be192831",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview Build 64: Das abgemeldete Konto behält den Pfeil oben und erhält unten den LUNA-Zurück-Button."
     },
     {
       "path": "src/features/account/account-summary-card.tsx",
@@ -9143,8 +9143,8 @@
     {
       "path": "src/features/analysis/annual-details-screen.tsx",
       "kind": "modified",
-      "sha256": "6cb61c5db561cb98a48b94b60e2ddfa3d86ea640539c2d1404df65a33e0685f7",
-      "reason": "Paket 4C: validate NET section, title it Netto and open the selected month through its existing /net-pay route without changing parent analysis year. Package A: pause annual detail work on blur without discarding results for still valid inputs, across all six detail sections. Preserve routes and existing layout. Device acceptance pending. Dienstplan-Check local implementation: Use the common Dienstplan-Check title for the existing annual check route. Local validation only; new iPhone acceptance and OTA approval remain separate. Display the failed annual calculation locally and retain access to the duty check."
+      "sha256": "5931a0b0cb933509a7a2967c874873f227a0f68866fcbdd7d8ca7f8cc14ca0ac",
+      "reason": "Paket 4C: validate NET section, title it Netto and open the selected month through its existing /net-pay route without changing parent analysis year. Package A: pause annual detail work on blur without discarding results for still valid inputs, across all six detail sections. Preserve routes and existing layout. Device acceptance pending. Dienstplan-Check local implementation: Use the common Dienstplan-Check title for the existing annual check route. Local validation only; new iPhone acceptance and OTA approval remain separate. Display the failed annual calculation locally and retain access to the duty check. Preview Build 64: Die Jahresdetails für Stunden, Zeitzuschläge und Netto ergänzen den vorhandenen Pfeil durch einen Zurück-Button unten."
     },
     {
       "path": "src/features/analysis/annual-month-parts.ts",
@@ -10001,8 +10001,8 @@
     {
       "path": "src/features/day-editor/special-duty-fields.tsx",
       "kind": "modified",
-      "sha256": "45043c4387b3e5d0eeed8f385af677f390597a0b6acf84d9a758e3a1669ea829",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen."
+      "sha256": "8a6d77287c4544edbbae6b6bd2694974042297746472b56e335265eac67f6c5f",
+      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Preview Build 64: Bei Sonderdienstvorlagen steht der erste Zeitblock über der Auswahl der Dienstform. Die Detailfelder und Zeitwerte bleiben erhalten."
     },
     {
       "path": "src/features/day-editor/special-duty-overview.tsx",
@@ -10199,8 +10199,8 @@
     {
       "path": "src/features/salary/net-pay-automatic-screen.component.test.tsx",
       "kind": "modified",
-      "sha256": "224dd24d4372906e69abc22eae470f99f46a01122bf695ed40c235ed1a8593da",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Korrektur für Build 64. Sichert die neutrale 48-pt-Speicheraktion im rechten Netto-Toolbarplatz und den vollständigen Speichervorgang ab. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Prüft den vollständigen blauen Speichern-Button im rechten Toolbarplatz und die Ausführung des Speichervorgangs. iPhone-Nachprüfung ausstehend."
+      "sha256": "e6574766417a8de84a376a21b9385be46477194cbcdcd31751a0418208fc6871",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Korrektur für Build 64. Sichert die neutrale 48-pt-Speicheraktion im rechten Netto-Toolbarplatz und den vollständigen Speichervorgang ab. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Prüft den vollständigen blauen Speichern-Button im rechten Toolbarplatz und die Ausführung des Speichervorgangs. iPhone-Nachprüfung ausstehend. Preview Build 64: Prüft die beiden Zurück-Aktionen in Gehalt und Netto-Prognose innerhalb der bestehenden Monatsnavigation."
     },
     {
       "path": "src/features/salary/net-pay-automatic-screen.tsx",
@@ -10223,8 +10223,8 @@
     {
       "path": "src/features/salary/net-pay-screen.tsx",
       "kind": "modified",
-      "sha256": "dc8e0e9031f641f01b4b5f044982e7fb58fd642939b7e53b62b56b472b2d98c9",
-      "reason": "Paket 4A: preserve strict legacy net-link month validation and add a back-capable custom page for invalid links after removing the native header."
+      "sha256": "1453a294da7ab17c200c74f958cc7ead6423e4b405af2ee14318e16cee598dc0",
+      "reason": "Paket 4A: preserve strict legacy net-link month validation and add a back-capable custom page for invalid links after removing the native header. Preview Build 64: Der Fallback der Netto-Prognose bietet dieselben beiden Zurück-Aktionen wie die Monatsansicht."
     },
     {
       "path": "src/features/salary/net-pay-service-details.tsx",
@@ -10241,8 +10241,8 @@
     {
       "path": "src/features/salary/net-pay-settings-screen.tsx",
       "kind": "modified",
-      "sha256": "f73111875bcbcca8ea01fac198d593e41c9a7f796f3e09bd7621b1fea8f3cd66",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls."
+      "sha256": "fc418bdbe009ac2acceb0cc3879e281c1f3b20f9b9a6470ebfe71377cfecdc96",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Preview Build 64: Die normalen Netto-Einstellungen erhalten zusätzlich zum Pfeil oben eine Zurück-Aktion unter dem Formular mit demselben Navigationsziel."
     },
     {
       "path": "src/features/salary/net-pay-sheet.tsx",
@@ -10307,8 +10307,8 @@
     {
       "path": "src/features/salary/salary-screen.tsx",
       "kind": "modified",
-      "sha256": "962c16758d4360590b18102f4f212f36611e4d4db3fbb3a25081b0f578dad8de",
-      "reason": "Paket 4 correction: keep separated gross/net detail presentations and existing monthly report export, remove provisional peer links now that both have independent overview entry cards. Vorschau: Entfernt den direkten Monatswechsel aus Gehalt und Netto-Prognose. Der Kopf und der Export verwenden den ausgewählten Berichtsmonat. Reicht die für den gewählten Auszahlungsmonat geprüften Grundlagen in den Nettobeleg durch."
+      "sha256": "ec9dc0aab44fcf397002d0867ad10a71b03bfc8f83cbca2738138aa564635a86",
+      "reason": "Paket 4 correction: keep separated gross/net detail presentations and existing monthly report export, remove provisional peer links now that both have independent overview entry cards. Vorschau: Entfernt den direkten Monatswechsel aus Gehalt und Netto-Prognose. Der Kopf und der Export verwenden den ausgewählten Berichtsmonat. Reicht die für den gewählten Auszahlungsmonat geprüften Grundlagen in den Nettobeleg durch. Preview Build 64: Gehalt und Netto-Prognose zeigen zusätzlich zum Pfeil oben den Zurück-Button unten."
     },
     {
       "path": "src/features/salary/salary-ui.tsx",
@@ -10487,8 +10487,8 @@
     {
       "path": "src/features/sharing/calendar-sharing-screen.tsx",
       "kind": "modified",
-      "sha256": "ca84782c1954351894e04410528db1c0c20ff23767cfcd946fff2fc8ded51107",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "1855664f8350e3c0d6bce1ffcb8d434269931e3c304f3f10103cb321b76dd818",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview Build 64: Die Kalenderfreigabe hat mit und ohne Anmeldung den vorhandenen Pfeil oben und zusätzlich den unteren LUNA-Zurück-Button."
     },
     {
       "path": "src/features/sharing/sharing-flow-layout.tsx",
@@ -10505,8 +10505,8 @@
     {
       "path": "src/features/templates/compact-input-row.tsx",
       "kind": "modified",
-      "sha256": "e3fd645e64a6d59de8a1fdf8f9fb06aaf88532ad3a4fb8a4e2ca444379f2e746",
-      "reason": "Schließt die Tastatur bei der Titeleingabe über die iOS-Taste Fertig."
+      "sha256": "c50cb24bc8301427820b027d9889be02bae47bdcf4ae7276b32756166cceae06",
+      "reason": "Schließt die Tastatur bei der Titeleingabe über die iOS-Taste Fertig. Preview Build 64: Die Titelzeile der Dienstvorlage nutzt die kompakte Mindesthöhe und behält bei großer Schrift ihren vertikalen Abstand."
     },
     {
       "path": "src/features/templates/shift-template-list.tsx",
@@ -10517,8 +10517,8 @@
     {
       "path": "src/features/templates/template-editor-screen.tsx",
       "kind": "modified",
-      "sha256": "7328f5330ba95e84802d9cab0fe10109a371b90547d8dfbc20bb216f1df0dc5e",
-      "reason": "Verified Preview Build 56 native entry type selection in the shift template editor. Blendet die Löschaktion aus, solange die Tastatur geöffnet ist, und lässt die Ortszeile direkt antippen."
+      "sha256": "dc63d4aabca80bca22b5d084940e5894c571d58cc35ddf2724503199ffb2b7c2",
+      "reason": "Verified Preview Build 56 native entry type selection in the shift template editor. Blendet die Löschaktion aus, solange die Tastatur geöffnet ist, und lässt die Ortszeile direkt antippen. Preview Build 64: Beide Vorlagenformulare ergänzen den Pfeil oben durch den unteren LUNA-Zurück-Button. Neue Dienstvorlage verwendet die kompakte Speichern-Aktion. Preview Build 64: Der Vorlageneditor stellt die schwebende Zurück-Leiste wieder her, verkleinert die Symbolvorschau und ordnet Start und Ende direkt nach Ganztägig in den Standardwerten an."
     },
     {
       "path": "src/features/templates/templates-manager-screen.tsx",
@@ -10595,8 +10595,8 @@
     {
       "path": "src/features/workplace/flow-layout.tsx",
       "kind": "added",
-      "sha256": "84c55ebfcec2e449f25d6342d3772469cd4e9d7c900b7bd093f11e6694c693a5",
-      "reason": "Use LUNA assets, accessible answer rows and a single safe-area footer for the dedicated guided flow. Bind both native soft edges to the scroll view and reuse the glass back button. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
+      "sha256": "76dd3f15f019a442b52d27df0aca31d35c4e86526dce326d6c4041fde43f98c7",
+      "reason": "Use LUNA assets, accessible answer rows and a single safe-area footer for the dedicated guided flow. Bind both native soft edges to the scroll view and reuse the glass back button. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview Build 64: Die Übersicht der Sonderregelungen kann den vorhandenen oberen Pfeil durch einen zusätzlichen LUNA-Zurück-Button am unteren Rand ergänzen."
     },
     {
       "path": "src/features/workplace/overview.tsx",
@@ -10619,8 +10619,8 @@
     {
       "path": "src/features/workplace/rule-flow.tsx",
       "kind": "added",
-      "sha256": "4c79d9cbce1f8d7efe986dcd23ceeca24cdeef52bcc16336d17ee395e94fafab",
-      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen."
+      "sha256": "2a6d18185221877aa2620c693249afaf1c597721de96b4cd372d69e65f1684ca",
+      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen. Preview Build 64: Die zusätzliche untere Zurück-Aktion erscheint in der Übersicht der betrieblichen Sonderregelungen."
     },
     {
       "path": "src/features/workplace/store.tsx",
@@ -10841,8 +10841,8 @@
     {
       "path": "src/ui/back-footer-layout.tsx",
       "kind": "modified",
-      "reason": "User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending.",
-      "sha256": "800e8e5be09b720c54cac4caa5f9114a080ae0646246a5a43e70ed7fc7747c39"
+      "reason": "User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. Preview Build 64: Netto-Einstellungen und Dienstvorlagen können die gemeinsame Zurück-Leiste unter dem Scrollbereich platzieren und den unteren sicheren Abstand berücksichtigen.",
+      "sha256": "14de3c193a926757e2ff91474808f5d6b2cc4364b06767896b88bb0f8a71dbc8"
     },
     {
       "path": "src/ui/confirm-action.ts",

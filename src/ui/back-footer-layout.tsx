@@ -11,6 +11,7 @@ export function BackFooterLayout({
   label,
   nativeSheet = false,
   onPress,
+  placement = "overlay",
   showFooter = true,
   style,
   testID,
@@ -22,6 +23,7 @@ export function BackFooterLayout({
   /** Keep the scroll view a direct native screen child for formSheet frame correction. */
   readonly nativeSheet?: boolean;
   readonly onPress: () => void;
+  readonly placement?: "overlay" | "below-content";
   readonly showFooter?: boolean;
   readonly style?: StyleProp<ViewStyle>;
   readonly testID?: string;
@@ -29,27 +31,40 @@ export function BackFooterLayout({
   const insets = useContext(SafeAreaInsetsContext);
   const [footerHeight, setFooterHeight] = useState(48);
   const bottom = Math.max(insets?.bottom ?? 0, SPACING.md);
+  const left = Math.max(insets?.left ?? 0, SCREEN_LAYOUT.horizontalPadding);
+  const right = Math.max(insets?.right ?? 0, SCREEN_LAYOUT.horizontalPadding);
+  const overlaid = placement === "overlay";
+  const bottomPadding = overlaid ? bottom + footerHeight + SPACING.lg : SPACING.lg;
 
   const content = (
     <>
-      {children(showFooter ? bottom + footerHeight + SPACING.lg : 0)}
+      {children(showFooter ? bottomPadding : 0)}
       {showFooter ? (
         <View
           pointerEvents="box-none"
           testID={footerTestID}
-          style={{
-            position: "absolute",
-            left: Math.max(insets?.left ?? 0, SCREEN_LAYOUT.horizontalPadding),
-            right: Math.max(insets?.right ?? 0, SCREEN_LAYOUT.horizontalPadding),
-            bottom,
-          }}
+          style={
+            overlaid
+              ? { position: "absolute", left, right, bottom }
+              : {
+                  flexShrink: 0,
+                  paddingTop: SPACING.sm,
+                  paddingBottom: bottom,
+                  paddingLeft: left,
+                  paddingRight: right,
+                }
+          }
         >
           <SheetBackFooter
             disabled={disabled}
             label={label}
-            onLayout={({ nativeEvent }) => {
-              if (nativeEvent.layout.height > 0) setFooterHeight(nativeEvent.layout.height);
-            }}
+            onLayout={
+              overlaid
+                ? ({ nativeEvent }) => {
+                    if (nativeEvent.layout.height > 0) setFooterHeight(nativeEvent.layout.height);
+                  }
+                : undefined
+            }
             onPress={onPress}
           />
         </View>
