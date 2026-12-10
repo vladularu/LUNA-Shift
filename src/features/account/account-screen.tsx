@@ -179,32 +179,36 @@ export function AccountScreen() {
               }
             />
           </SoftScrollAnchor>
-          <ScreenScrollView surface="groupedBackground">
-            <Text style={body}>Anmelden und automatisch synchronisieren.</Text>
-            {error || cloud.initializationError ? (
-              <Text accessibilityRole="alert" style={{ ...body, color: palette.danger }}>
-                {error ?? cloud.initializationError}
-              </Text>
-            ) : null}
-            {!cloud.ready ? (
-              <Text style={body}>Wird geladen …</Text>
-            ) : !auth.isConfigured ? (
-              <Text style={body}>Dein LUNA-Konto ist gerade nicht erreichbar.</Text>
-            ) : (
-              <SignInActions
-                controller={{
-                  appleAvailable: apple,
-                  signIn: async (provider) => {
-                    if (provider === "apple") await auth.signInApple();
-                    else await auth.signInGoogle();
-                    await cloud.refreshAccount();
-                  },
-                }}
-                run={run}
-                busy={disabled}
-              />
+          <BackFooterLayout onPress={() => router.back()}>
+            {(bottomPadding) => (
+              <ScreenScrollView surface="groupedBackground" bottomPadding={bottomPadding}>
+                <Text style={body}>Anmelden und automatisch synchronisieren.</Text>
+                {error || cloud.initializationError ? (
+                  <Text accessibilityRole="alert" style={{ ...body, color: palette.danger }}>
+                    {error ?? cloud.initializationError}
+                  </Text>
+                ) : null}
+                {!cloud.ready ? (
+                  <Text style={body}>Wird geladen …</Text>
+                ) : !auth.isConfigured ? (
+                  <Text style={body}>Dein LUNA-Konto ist gerade nicht erreichbar.</Text>
+                ) : (
+                  <SignInActions
+                    controller={{
+                      appleAvailable: apple,
+                      signIn: async (provider) => {
+                        if (provider === "apple") await auth.signInApple();
+                        else await auth.signInGoogle();
+                        await cloud.refreshAccount();
+                      },
+                    }}
+                    run={run}
+                    busy={disabled}
+                  />
+                )}
+              </ScreenScrollView>
             )}
-          </ScreenScrollView>
+          </BackFooterLayout>
         </SoftScrollScope>
       </View>
     );

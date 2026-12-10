@@ -1,5 +1,5 @@
 import { expect, it, jest } from "@jest/globals";
-import { render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import type { PropsWithChildren } from "react";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { Text } from "@/ui/text";
@@ -42,4 +42,21 @@ it("places the shared glass back button and footer on separate soft edges of the
   expect(s.getByTestId("top-soft")).toContainElement(s.getByLabelText("Zurück"));
   expect(s.getByTestId("bottom-soft")).toContainElement(s.getByText("Weiter"));
   expect(s.getByText("Arbeitstage am Stück")).toBeVisible();
+});
+
+it("adds an overview back action on the bottom soft edge and keeps the header arrow", async () => {
+  const onBack = jest.fn();
+  const screen = await render(
+    <SafeAreaInsetsContext.Provider value={{ top: 59, bottom: 34, left: 0, right: 0 }}>
+      <FlowPage title="Dienstplan-Check" pageKey="overview" onBack={onBack} backInFooter>
+        <Text>Sonderregelungen in deinem Betrieb</Text>
+      </FlowPage>
+    </SafeAreaInsetsContext.Provider>,
+  );
+
+  const header = within(screen.getByTestId("top-soft"));
+  const footer = within(screen.getByTestId("bottom-soft"));
+  await fireEvent.press(header.getByRole("button", { name: "Zurück" }));
+  await fireEvent.press(footer.getByRole("button", { name: "Zurück" }));
+  expect(onBack).toHaveBeenCalledTimes(2);
 });

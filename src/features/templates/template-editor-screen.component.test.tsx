@@ -79,6 +79,16 @@ describe("TemplateEditorScreen compact layout", () => {
     jest.restoreAllMocks();
   });
 
+  it("fits the full save label and returns from a new template without saving", async () => {
+    await renderEditor();
+    expect(screen.getByText("Speichern")).toHaveProp("numberOfLines", 1);
+    expect(screen.getByRole("button", { name: "Speichern und schließen" })).toBeEnabled();
+
+    await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(mockUpsertTemplate).not.toHaveBeenCalled();
+  });
+
   it("keeps the template save action reachable while hiding deletion behind the keyboard", async () => {
     mockParams = { id: "early" };
     mockTemplates = [
@@ -107,7 +117,12 @@ describe("TemplateEditorScreen compact layout", () => {
     };
     await renderEditor();
     expect(screen.getByLabelText("Titel")).toHaveProp("returnKeyType", "done");
-    expect(screen.getByRole("button", { name: "Vorlage löschen" })).toBeEnabled();
+    const form = within(screen.getByTestId("template-editor-form"));
+    const footer = screen.getByTestId("template-editor-back-footer");
+    expect(form.getByRole("button", { name: "Vorlage löschen" })).toBeEnabled();
+    expect(form.queryByRole("button", { name: "Zurück" })).toBeNull();
+    expect(footer).toHaveStyle({ position: "absolute" });
+    expect(within(footer).getByRole("button", { name: "Zurück" })).toBeEnabled();
 
     await act(() => {
       const show = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
@@ -240,10 +255,15 @@ describe("TemplateEditorScreen compact layout", () => {
     expect(screen.queryByTestId("template-appearance-options")).toBeNull();
     expect(screen.queryByLabelText("Symbol auswählen")).toBeNull();
 
-    expect(screen.getByTestId("template-title-row")).toHaveStyle({ minHeight: 40 });
-    expect(screen.getByTestId("template-appearance-toggle")).toHaveStyle({ minHeight: 56 });
+    expect(screen.getByTestId("template-title-row")).toHaveStyle({ minHeight: 44 });
+    expect(screen.getByTestId("template-appearance-toggle")).toHaveStyle({ minHeight: 44 });
+    expect(screen.getByTestId("template-symbol-preview")).toHaveStyle({ width: 26, height: 26 });
     expect(screen.getByTestId("template-type-menu")).toBeTruthy();
     expect(screen.getByTestId("template-all-day-row")).toHaveStyle({ minHeight: 56 });
+    const defaults = within(screen.getByTestId("template-defaults-card"));
+    expect(
+      defaults.getAllByTestId(/^template-(all-day|start|end)-row$/).map((row) => row.props.testID),
+    ).toEqual(["template-all-day-row", "template-start-row", "template-end-row"]);
     expect(screen.getByTestId("template-pause-menu")).toBeTruthy();
     expect(screen.getByTestId("template-notification-row")).toHaveStyle({ minHeight: 56 });
     expect(screen.getByTestId("template-location-row")).toHaveStyle({ minHeight: 56 });
@@ -387,6 +407,11 @@ describe("TemplateEditorScreen compact layout", () => {
       expect(screen.queryByTestId("template-start-row")).toBeNull();
       expect(screen.queryByTestId("template-pause-menu")).toBeNull();
       expect(screen.queryByLabelText("Einsatz hinzufügen")).toBeNull();
+      const dutyFields = within(screen.getByTestId("special-duty-fields"));
+      expect(
+        dutyFields.getAllByTestId(/^(duty-block-|duty-choice:Dienstform-menu$)/)[0],
+      ).toHaveProp("testID", expect.stringMatching(/^duty-block-/));
+      expect(dutyFields.getByTestId("duty-choice:Dienstform-menu")).toBeVisible();
       if (kind === "SPLIT")
         expect(screen.getByTestId("duty-pause-Dienstteil 2-options")).toHaveProp("selection", "7");
       if (kind === "STANDBY") expect(screen.getByText("Stufe II")).toBeTruthy();

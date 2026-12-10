@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { router } from "expo-router";
 import { Modal, View } from "react-native";
 import { DEFAULT_SHARING_RIGHTS } from "@/domain/sharing-content";
@@ -10,6 +10,7 @@ import { PrimaryButton } from "@/ui/form-controls";
 import { LabeledSwitch } from "@/ui/labeled-switch";
 import { LoadingView } from "@/ui/loading-view";
 import { ScreenScrollView, TabScreenHeader } from "@/ui/screen-layout";
+import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { SharingPublicationRecovery } from "./sharing-publication-recovery";
 import { SharingFlowLayout, SharingIconButton, SharingSelection } from "./sharing-flow-layout";
 import { SharingActiveInvitationCard } from "./sharing-active-invitation-card";
@@ -38,6 +39,60 @@ export function invitationTimeRemaining(expiresAt: string, now: number): string 
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   return `${days ? `${days}d ` : ""}${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds % 60).padStart(2, "0")}s`;
+}
+
+function SharingOverviewPage({
+  children,
+  onClose,
+  showHeader = true,
+  scrollProps,
+}: {
+  readonly children: ReactNode;
+  readonly onClose?: () => void;
+  readonly showHeader?: boolean;
+  readonly scrollProps?: ComponentProps<typeof ScreenScrollView> | false;
+}) {
+  return (
+    <>
+      {showHeader ? (
+        <SoftScrollAnchor>
+          <TabScreenHeader
+            title="Teilen"
+            surface="groupedBackground"
+            accessory={
+              onClose ? (
+                <SharingIconButton
+                  label="Zurück zum Kalender"
+                  icon="chevron-back"
+                  onPress={onClose}
+                />
+              ) : undefined
+            }
+          />
+        </SoftScrollAnchor>
+      ) : null}
+      <BackFooterLayout
+        footerTestID="sharing-back-footer"
+        label="Zurück zum Kalender"
+        onPress={() => onClose?.()}
+        showFooter={Boolean(onClose)}
+      >
+        {(bottomPadding) =>
+          scrollProps === false ? (
+            children
+          ) : (
+            <ScreenScrollView
+              surface="groupedBackground"
+              bottomPadding={bottomPadding || undefined}
+              {...scrollProps}
+            >
+              {children}
+            </ScreenScrollView>
+          )
+        }
+      </BackFooterLayout>
+    </>
+  );
 }
 
 export function CalendarSharingScreen({
@@ -203,26 +258,13 @@ export function CalendarSharingScreen({
     return (
       <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
         <SoftScrollScope enabled={Boolean(onClose)}>
-          {onClose ? (
-            <SoftScrollAnchor>
-              <TabScreenHeader
-                title="Teilen"
-                surface="groupedBackground"
-                accessory={
-                  <SharingIconButton
-                    label="Zurück zum Kalender"
-                    icon="chevron-back"
-                    onPress={onClose}
-                  />
-                }
-              />
-            </SoftScrollAnchor>
-          ) : null}
-          {controller.status === "loading" ? (
-            <LoadingView label="Freigaben werden geladen …" />
-          ) : (
-            <SharingUnavailableScreen />
-          )}
+          <SharingOverviewPage onClose={onClose} showHeader={Boolean(onClose)} scrollProps={false}>
+            {controller.status === "loading" ? (
+              <LoadingView label="Freigaben werden geladen …" />
+            ) : (
+              <SharingUnavailableScreen />
+            )}
+          </SharingOverviewPage>
         </SoftScrollScope>
       </View>
     );
@@ -230,29 +272,14 @@ export function CalendarSharingScreen({
     return (
       <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
         <SoftScrollScope>
-          <SoftScrollAnchor>
-            <TabScreenHeader
-              title="Teilen"
-              surface="groupedBackground"
-              accessory={
-                onClose ? (
-                  <SharingIconButton
-                    label="Zurück zum Kalender"
-                    icon="chevron-back"
-                    onPress={onClose}
-                  />
-                ) : undefined
-              }
-            />
-          </SoftScrollAnchor>
-          <ScreenScrollView surface="groupedBackground">
+          <SharingOverviewPage onClose={onClose}>
             {status}
             <SectionHeader title="Gemeinsam planen" />
             <SharingParagraph>
               Automatisch synchronisieren und deinen Dienstplan teilen.
             </SharingParagraph>
             <SignInActions controller={controller} run={action.run} busy={action.busy} />
-          </ScreenScrollView>
+          </SharingOverviewPage>
         </SoftScrollScope>
       </View>
     );
@@ -289,27 +316,14 @@ export function CalendarSharingScreen({
         importantForAccessibility={mode !== "overview" ? "no-hide-descendants" : "auto"}
       >
         <SoftScrollScope>
-          <SoftScrollAnchor>
-            <TabScreenHeader
-              title="Teilen"
-              surface="groupedBackground"
-              accessory={
-                onClose ? (
-                  <SharingIconButton
-                    label="Zurück zum Kalender"
-                    icon="chevron-back"
-                    onPress={onClose}
-                  />
-                ) : undefined
-              }
-            />
-          </SoftScrollAnchor>
-          <ScreenScrollView
-            surface="groupedBackground"
-            testID="sharing-photo-viewport"
-            onLayout={photos.onLayout}
-            onScroll={photos.onScroll}
-            scrollEventThrottle={100}
+          <SharingOverviewPage
+            onClose={onClose}
+            scrollProps={{
+              testID: "sharing-photo-viewport",
+              onLayout: photos.onLayout,
+              onScroll: photos.onScroll,
+              scrollEventThrottle: 100,
+            }}
           >
             {mode === "overview" ? status : null}
             <AccountSyncNotice />
@@ -505,7 +519,7 @@ export function CalendarSharingScreen({
                 </View>
               </View>
             ) : null}
-          </ScreenScrollView>
+          </SharingOverviewPage>
         </SoftScrollScope>
       </View>
       <Modal

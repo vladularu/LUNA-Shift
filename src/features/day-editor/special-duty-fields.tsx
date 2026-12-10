@@ -240,24 +240,69 @@ export function SpecialDutyFields({
       {billingFirst ? agreementFields : billingFields}
     </>
   );
+  const dutyForm = (
+    <EntryEditGroup>
+      <DutyChoice
+        label="Dienstform"
+        nativeMenu
+        value={value?.kind ?? "REGULAR"}
+        options={[
+          { value: "REGULAR", label: "Regulärer Dienst" },
+          ...Object.entries(DUTY_LABELS).map(([key, label]) => ({ value: key, label })),
+        ]}
+        onChange={choose}
+      />
+      {!value ? <DutyAction label="Dienstteil hinzufügen" onPress={addPart} /> : null}
+    </EntryEditGroup>
+  );
+  const splitParts =
+    value?.kind === "SPLIT" ? (
+      <>
+        {value.parts.map((part, index) => {
+          const previous = index === 0 ? parent : value.parts[index - 1];
+          const gap =
+            feedback?.workMinutes !== null && part.start > previous.end
+              ? dutyIntervalMinutes(previous.end, part.start, value.timeZone, date)
+              : null;
+          return (
+            <Fragment key={index}>
+              {!template || index > 0 ? <DutyDivider /> : null}
+              {gap !== null ? <DutyHint>{dutyDurationLabel(gap)} Unterbrechung</DutyHint> : null}
+              <DutyTimeBlock
+                title={`Dienstteil ${index + 2}`}
+                value={part}
+                error={feedback?.partErrors[index]}
+                onChange={(next) =>
+                  onChange({
+                    ...value,
+                    parts: value.parts.map((item, i) => (i === index ? next : item)),
+                  })
+                }
+                onRemove={() =>
+                  onChange({ ...value, parts: value.parts.filter((_, i) => i !== index) })
+                }
+              />
+            </Fragment>
+          );
+        })}
+        <DutyDivider />
+        {value.parts.length < 8 ? (
+          <DutyAction label="Dienstteil hinzufügen" onPress={addPart} />
+        ) : null}
+        {feedback?.workMinutes !== null && feedback?.workMinutes !== undefined ? (
+          <DutyValueRow
+            label={template ? "Geplante Arbeitszeit" : "Erfasste Arbeitszeit"}
+            value={dutyDurationLabel(feedback.workMinutes)}
+          />
+        ) : null}
+      </>
+    ) : null;
   return (
     <View testID="special-duty-fields" style={{ gap: SPACING.md }}>
       {billingMessage ? <DutyHint>{billingMessage}</DutyHint> : null}
       {billingFocus ? standbyFields : null}
       {billingFocus && calloutStatus ? <EntryEditGroup>{calloutStatus}</EntryEditGroup> : null}
-      <EntryEditGroup>
-        <DutyChoice
-          label="Dienstform"
-          nativeMenu
-          value={value?.kind ?? "REGULAR"}
-          options={[
-            { value: "REGULAR", label: "Regulärer Dienst" },
-            ...Object.entries(DUTY_LABELS).map(([key, label]) => ({ value: key, label })),
-          ]}
-          onChange={choose}
-        />
-        {!value ? <DutyAction label="Dienstteil hinzufügen" onPress={addPart} /> : null}
-      </EntryEditGroup>
+      {template && value ? null : dutyForm}
       {value ? (
         <>
           <EntryEditGroup>
@@ -306,50 +351,10 @@ export function SpecialDutyFields({
               breakMinutes={Number(breakMinutes)}
               onChange={onChange}
             />
-            {value.kind === "SPLIT" ? (
-              <>
-                {value.parts.map((part, index) => {
-                  const previous = index === 0 ? parent : value.parts[index - 1];
-                  const gap =
-                    feedback?.workMinutes !== null && part.start > previous.end
-                      ? dutyIntervalMinutes(previous.end, part.start, value.timeZone, date)
-                      : null;
-                  return (
-                    <Fragment key={index}>
-                      <DutyDivider />
-                      {gap !== null ? (
-                        <DutyHint>{dutyDurationLabel(gap)} Unterbrechung</DutyHint>
-                      ) : null}
-                      <DutyTimeBlock
-                        title={`Dienstteil ${index + 2}`}
-                        value={part}
-                        error={feedback?.partErrors[index]}
-                        onChange={(next) =>
-                          onChange({
-                            ...value,
-                            parts: value.parts.map((item, i) => (i === index ? next : item)),
-                          })
-                        }
-                        onRemove={() =>
-                          onChange({ ...value, parts: value.parts.filter((_, i) => i !== index) })
-                        }
-                      />
-                    </Fragment>
-                  );
-                })}
-                <DutyDivider />
-                {value.parts.length < 8 ? (
-                  <DutyAction label="Dienstteil hinzufügen" onPress={addPart} />
-                ) : null}
-                {feedback?.workMinutes !== null && feedback?.workMinutes !== undefined ? (
-                  <DutyValueRow
-                    label={template ? "Geplante Arbeitszeit" : "Erfasste Arbeitszeit"}
-                    value={dutyDurationLabel(feedback.workMinutes)}
-                  />
-                ) : null}
-              </>
-            ) : null}
+            {!template ? splitParts : null}
           </EntryEditGroup>
+          {template ? dutyForm : null}
+          {template && splitParts ? <EntryEditGroup>{splitParts}</EntryEditGroup> : null}
 
           {value.kind === "ON_CALL" ? (
             <EntryEditGroup>

@@ -23,7 +23,6 @@ export function SalaryScreen({
       <SalaryPage
         title={view === "salary" ? "Gehalt" : "Netto-Prognose"}
         backLabel="Zurück zur Auswertung"
-        showBackFooter={false}
       >
         <LoadFailureView
           title="Gehalt kann nicht geöffnet werden"
@@ -72,7 +71,6 @@ function SalaryMonthPage({ view, month }: { readonly view: PayrollView; readonly
     <SalaryPage
       title={view === "salary" ? "Gehalt" : "Netto-Prognose"}
       month={formatMonthTitle(month)}
-      showBackFooter={false}
       backLabel="Zurück zur Auswertung"
     >
       {content}

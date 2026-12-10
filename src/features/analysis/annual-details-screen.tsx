@@ -81,12 +81,13 @@ export function AnnualDetailsScreen() {
     );
 
   const report = annual.report ?? annual.coreReport;
+  const backInFooter = section === "WORK" || section === "PREMIUM" || section === "NET";
   return (
     <BackFooterLayout
       footerTestID="annual-details-back-footer"
       label="Zurück zur Auswertung"
       onPress={() => router.back()}
-      showFooter={section === "CHECK" || section === "PAY"}
+      showFooter={backInFooter || section === "CHECK" || section === "PAY"}
     >
       {(bottomPadding) => (
         <>

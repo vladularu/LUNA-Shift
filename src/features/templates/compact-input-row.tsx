@@ -36,13 +36,13 @@ export function CompactInputRow({
       <View
         testID={testID}
         style={{
-          minHeight: CONTROL_HEIGHT.large,
+          minHeight: CONTROL_HEIGHT.compact,
           flexDirection: stacked ? "column" : "row",
           alignItems: stacked ? "stretch" : "center",
           justifyContent: "space-between",
           gap: SPACING.sm,
           paddingHorizontal: SPACING.lg,
-          paddingVertical: SPACING.xs,
+          paddingVertical: stacked ? SPACING.xs : 0,
         }}
       >
         <Text

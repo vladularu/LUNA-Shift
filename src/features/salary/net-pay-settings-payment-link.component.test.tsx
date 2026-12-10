@@ -1,16 +1,21 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { Text as MockText } from "react-native";
 import type { ReactNode } from "react";
 import { NetPaySettingsScreen } from "./net-pay-settings-screen";
 
 const mockNavigate = jest.fn();
+const mockBack = jest.fn();
 const mockSave = jest.fn();
 const mockDb = { getFirstAsync: async () => ({ value: "true" }) };
 jest.mock("expo-sqlite", () => ({ useSQLiteContext: () => mockDb }));
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ month: "2027-01" }),
-  router: { push: (route: unknown) => mockNavigate(route), canGoBack: () => true, back: jest.fn() },
+  router: {
+    push: (route: unknown) => mockNavigate(route),
+    canGoBack: () => true,
+    back: () => mockBack(),
+  },
   Stack: {
     Screen: () => null,
     Toolbar: Object.assign(({ children }: { children: ReactNode }) => children, {
@@ -51,6 +56,7 @@ jest.mock("./net-pay-setup-form", () => ({
       footer: ReactNode;
       locked: boolean;
       headerAction: ReactNode;
+      guideStep: number | null;
     }) => ReactNode;
   }) => {
     const { HeaderSaveAction } =
@@ -59,6 +65,7 @@ jest.mock("./net-pay-setup-form", () => ({
       content: <MockText>Bestehendes Netto-Formular</MockText>,
       footer: <MockText>Netto speichern</MockText>,
       locked: false,
+      guideStep: null,
       headerAction: <HeaderSaveAction busy={false} label="Speichern" onPress={mockSave} />,
     });
   },
@@ -70,6 +77,12 @@ describe("allowance timing entry from net settings", () => {
     expect(await screen.findByText("Bestehendes Netto-Formular")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Speichern und schließen" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Auszahlung der Zulagen" })).toBeNull();
+    const footer = screen.getByTestId("net-pay-settings-back-footer");
+    expect(footer).not.toHaveStyle({ position: "absolute" });
+    await fireEvent.press(
+      within(footer).getByRole("button", { name: "Zurück zur Netto-Prognose" }),
+    );
+    expect(mockBack).toHaveBeenCalledTimes(1);
     expect(mockNavigate).not.toHaveBeenCalled();
     expect(mockSave).not.toHaveBeenCalled();
   });

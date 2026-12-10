@@ -131,8 +131,12 @@ describe("Freigabe UI Grenzen", () => {
       1,
     );
     expect(screen.getByRole("button", { name: "Neue Einladung" })).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Zurück zum Kalender" }));
-    expect(mockBack).toHaveBeenCalledTimes(1);
+    const backButtons = screen.getAllByRole("button", { name: "Zurück zum Kalender" });
+    expect(backButtons).toHaveLength(2);
+    for (const button of backButtons) {
+      await fireEvent.press(button);
+    }
+    expect(mockBack).toHaveBeenCalledTimes(2);
   });
   it("shares only explicitly selected appointments after the creation action", async () => {
     const c = controller({

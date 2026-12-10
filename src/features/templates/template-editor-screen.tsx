@@ -43,11 +43,12 @@ import { MOTION } from "@/theme/motion";
 import { DEFAULT_TEMPLATE_COLOR, SHIFT_TYPE_COLORS, usePalette } from "@/theme/palette";
 import { DEFAULT_SHIFT_SYMBOLS } from "@/theme/shift-symbols";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { RADII, SPACING } from "@/theme/tokens";
+import { CONTROL_HEIGHT, RADII, SPACING } from "@/theme/tokens";
 import { confirmDestructiveAction } from "@/ui/confirm-action";
 import { CardSeparator, SectionHeader, SurfaceCard } from "@/ui/design-system";
 import { ColorPicker, PrimaryButton, SecondaryButton, TimePickerField } from "@/ui/form-controls";
 import { FormScreen, FormStatus, HeaderSaveAction } from "@/ui/form-layout";
+import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { LoadFailureView, LoadingView } from "@/ui/loading-view";
 import { deletionFeedback, successFeedback, warningFeedback } from "@/ui/haptics";
 import { LabeledSwitch } from "@/ui/labeled-switch";
@@ -74,6 +75,7 @@ function isAbsenceType(type: ShiftType): boolean {
 }
 
 function CompactActionRow({
+  compact = false,
   disabled = false,
   expanded,
   icon,
@@ -84,6 +86,7 @@ function CompactActionRow({
   trailing,
   value,
 }: {
+  readonly compact?: boolean;
   readonly disabled?: boolean;
   readonly expanded?: boolean;
   readonly icon?: keyof typeof Ionicons.glyphMap;
@@ -108,14 +111,14 @@ function CompactActionRow({
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => ({
-        minHeight: 56,
+        minHeight: compact ? CONTROL_HEIGHT.compact : 56,
         flexDirection: "row",
         alignItems: "center",
         gap: SPACING.md,
         backgroundColor: pressed ? palette.surfaceMuted : "transparent",
         opacity: disabled ? 0.42 : 1,
         paddingHorizontal: SPACING.lg,
-        paddingVertical: SPACING.sm,
+        paddingVertical: compact ? SPACING.xs : SPACING.sm,
       })}
     >
       {icon ? (
@@ -321,6 +324,7 @@ function TemplateEditorForm({
   const nameRef = useRef<TextInput>(null);
   const symbolRef = useRef<TextInput>(null);
   const absence = isAbsenceType(type);
+  const showStandardTimes = !absence && !allDay && (!specialDuty || type === "TRAINING");
   const entryType = TEMPLATE_TYPES.includes(type) ? type : "CUSTOM";
   const typeLocked = existing !== null && isAbsenceType(existing.type);
   const createsCalendarEntry = existing === null && quickEntryDate !== undefined;
@@ -435,8 +439,8 @@ function TemplateEditorForm({
     });
   }
 
-  return (
-    <FormScreen>
+  const form = (
+    <>
       <Stack.Screen
         options={{
           title: existing ? "Dienstvorlage" : "Neue Dienstvorlage",
@@ -445,7 +449,12 @@ function TemplateEditorForm({
       {!createsCalendarEntry ? (
         <Stack.Toolbar placement="right">
           <Stack.Toolbar.View hidesSharedBackground>
-            <HeaderSaveAction busy={saving} label="Speichern" onPress={() => void submit()} />
+            <HeaderSaveAction
+              busy={saving}
+              compact={!existing}
+              label="Speichern"
+              onPress={() => void submit()}
+            />
           </Stack.Toolbar.View>
         </Stack.Toolbar>
       ) : null}
@@ -486,22 +495,24 @@ function TemplateEditorForm({
           </Animated.View>
         ) : (
           <CompactActionRow
+            compact
             expanded={false}
             label="Symbol und Farbe"
             onPress={() => setAppearanceExpanded(true)}
             testID="template-appearance-toggle"
             trailing={
               <View
+                testID="template-symbol-preview"
                 style={{
-                  width: 38,
-                  height: 38,
+                  width: 26,
+                  height: 26,
                   alignItems: "center",
                   justifyContent: "center",
                   borderRadius: RADII.pill,
                   backgroundColor: color,
                 }}
               >
-                <ShiftSymbol color={chipTextColor} size={21} value={symbol} />
+                <ShiftSymbol color={chipTextColor} size={16} value={symbol} />
               </View>
             }
           />
@@ -510,7 +521,7 @@ function TemplateEditorForm({
 
       <View style={{ gap: SPACING.sm }}>
         <SectionHeader title="Standardwerte" />
-        <SurfaceCard>
+        <SurfaceCard testID="template-defaults-card">
           {Platform.OS === "ios" ? (
             <LunaChoiceMenu
               disabled={typeLocked || saving}
@@ -586,15 +597,25 @@ function TemplateEditorForm({
               </Text>
             </View>
           ) : (
-            <>
-              <CompactSwitchRow
-                label="Ganztägig"
-                onValueChange={setAllDay}
-                testID="template-all-day-row"
-                value={allDay}
-              />
-            </>
+            <CompactSwitchRow
+              label="Ganztägig"
+              onValueChange={setAllDay}
+              testID="template-all-day-row"
+              value={allDay}
+            />
           )}
+          {showStandardTimes ? (
+            <>
+              <CardSeparator />
+              <View testID="template-start-row" style={{ paddingHorizontal: SPACING.lg }}>
+                <TimePickerField label="Start" onChange={setStartTime} value={startTime} />
+              </View>
+              <CardSeparator />
+              <View testID="template-end-row" style={{ paddingHorizontal: SPACING.lg }}>
+                <TimePickerField label="Ende" onChange={setEndTime} value={endTime} />
+              </View>
+            </>
+          ) : null}
         </SurfaceCard>
       </View>
 
@@ -617,19 +638,8 @@ function TemplateEditorForm({
             }}
           />
         ) : null}
-        {!absence && !allDay && (!specialDuty || type === "TRAINING") ? (
-          <>
-            <SurfaceCard>
-              <View testID="template-start-row" style={{ paddingHorizontal: SPACING.lg }}>
-                <TimePickerField label="Start" onChange={setStartTime} value={startTime} />
-              </View>
-              <CardSeparator />
-              <View testID="template-end-row" style={{ paddingHorizontal: SPACING.lg }}>
-                <TimePickerField label="Ende" onChange={setEndTime} value={endTime} />
-              </View>
-            </SurfaceCard>
-            <CompactPausePicker onChange={setBreakMinutes} value={breakMinutes} />
-          </>
+        {showStandardTimes ? (
+          <CompactPausePicker onChange={setBreakMinutes} value={breakMinutes} />
         ) : null}
         <SurfaceCard>
           <CompactActionRow
@@ -687,6 +697,23 @@ function TemplateEditorForm({
           />
         )
       ) : null}
-    </FormScreen>
+    </>
+  );
+
+  return (
+    <BackFooterLayout
+      disabled={saving}
+      footerTestID="template-editor-back-footer"
+      onPress={() => {
+        Keyboard.dismiss();
+        router.back();
+      }}
+    >
+      {(bottomPadding) => (
+        <FormScreen bottomPadding={bottomPadding} testID="template-editor-form">
+          {form}
+        </FormScreen>
+      )}
+    </BackFooterLayout>
   );
 }

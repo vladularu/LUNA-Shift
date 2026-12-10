@@ -76,6 +76,7 @@ function RuleFlowFrame({
   pageKey,
   children,
   back,
+  backInFooter,
   busy,
   title,
   aside,
@@ -84,6 +85,7 @@ function RuleFlowFrame({
   pageKey: string;
   children: ReactNode;
   back: () => void;
+  backInFooter: boolean;
   busy: boolean;
   title: string;
   aside?: ReactNode;
@@ -96,6 +98,7 @@ function RuleFlowFrame({
         busy={busy}
         title={title}
         onBack={back}
+        backInFooter={backInFooter}
         aside={aside}
         footer={footer}
       >
@@ -329,6 +332,7 @@ export function RuleFlow({
     <RuleFlowFrame
       pageKey={screen + id}
       back={back}
+      backInFooter={screen === "overview"}
       busy={busy}
       title={
         screen === "intro" || screen === "overview"
