@@ -11021,8 +11021,8 @@
     {
       "path": "src/features/day-editor/entry-edit-header.tsx",
       "kind": "modified",
-      "sha256": "4cdd732f91c787049447aec070e6a2ddac0d175a7ebe8858947a490d0ae76592",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. Preview-Kandidat für Build 64. Die Löschaktion von Dienst oder Termin nutzt den gemeinsamen 48-pt-Glasbutton mit vorhandener Gefahrenrolle. iPhone-Abnahme ausstehend."
+      "sha256": "92f250efcbfb285233f466d42ff85207786ffd954a7ef86733f39ba283fd4ca8",
+      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. Preview Build 64: Dienst und Termin verwenden in Übersicht und Editor das rote Löschsymbol mit einer Tippfläche von 48 × 48 Punkten. Dienste und Termine in Preview Build 64 am iPhone bestätigt."
     },
     {
       "path": "src/features/day-editor/entry-edit-overlay-motion.ts",

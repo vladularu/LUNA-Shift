@@ -9,7 +9,6 @@ import { usePalette } from "@/theme/palette";
 import { ACTION_METRICS, CORNER_CURVE, RADII, SPACING, MINIMUM_TOUCH_TARGET } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import Ionicons from "@/ui/icon";
-import { GlassActionButton } from "@/ui/glass-action-button";
 import { Text } from "@/ui/text";
 
 export interface EntryEditHeaderProps {
@@ -99,20 +98,24 @@ export function EntryEditHeader({
         ) : null}
       </View>
       {onDelete ? (
-        <GlassActionButton
-          iconOnly
-          label={deleteLabel}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={deleteLabel}
           disabled={busy}
           onPress={onDelete}
-          icon={
-            <Ionicons
-              accessibilityElementsHidden
-              name="trash-outline"
-              color={palette.danger}
-              size={ACTION_METRICS.iconSize}
-            />
-          }
-        />
+          style={({ pressed }) => [
+            styles.deleteButton,
+            busy && styles.deleteDisabled,
+            pressed && styles.deletePressed,
+          ]}
+        >
+          <Ionicons
+            accessibilityElementsHidden
+            name="trash-outline"
+            color={palette.danger}
+            size={ACTION_METRICS.iconSize}
+          />
+        </Pressable>
       ) : null}
     </View>
   );
@@ -150,4 +153,12 @@ const styles = StyleSheet.create({
   identity: { flex: 1, minWidth: 0 },
   subtitle: { flexDirection: "row", alignItems: "center", gap: SPACING.xxs },
   duration: { alignItems: "flex-end" },
+  deleteButton: {
+    minWidth: ACTION_METRICS.size,
+    minHeight: ACTION_METRICS.size,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deleteDisabled: { opacity: ACTION_METRICS.disabledOpacity },
+  deletePressed: { opacity: ACTION_METRICS.pressedOpacity },
 });

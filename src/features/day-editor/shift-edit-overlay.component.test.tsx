@@ -199,7 +199,8 @@ describe("ShiftEditOverlay", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Ort: Station 3" }));
     const deleteAction = screen.getByRole("button", { name: "Dienst löschen" });
-    expect(deleteAction).toHaveStyle({ minHeight: 48 });
+    expect(deleteAction).toHaveStyle({ minWidth: 48, minHeight: 48 });
+    expect(deleteAction.parent).not.toHaveStyle({ borderRadius: RADII.pill });
     expect(screen.queryByLabelText("Notizen")).toBeNull();
     await fireEvent.press(deleteAction);
     expect(props.onLocationPress).toHaveBeenCalledTimes(1);

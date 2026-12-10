@@ -201,7 +201,8 @@ describe("AppointmentEditOverlay", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Ort: Kein Ort" }));
     expect(props.onLocationPress).toHaveBeenCalledTimes(1);
     const deleteAction = screen.getByRole("button", { name: "Termin löschen" });
-    expect(deleteAction).toHaveStyle({ minHeight: 48 });
+    expect(deleteAction).toHaveStyle({ minWidth: 48, minHeight: 48 });
+    expect(deleteAction.parent).not.toHaveStyle({ borderRadius: RADII.pill });
     await fireEvent.press(deleteAction);
     expect(props.onDelete).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByRole("button", { name: "Schließen und speichern" }));
