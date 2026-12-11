@@ -15,8 +15,8 @@ it("keeps the SQL contract compatible with current SQLite exports and supported 
   try {
     await sqlite.setup();
     await sqlite.execAsync(`
-      insert into appointments(id,date,title,all_day,start_time,end_time,color,alarm_enabled,revision,created_at,updated_at)
-      values('appointment','2026-10-23','Besprechung',0,'12:00','13:00','#527D92',1,1,
+      insert into appointments(id,date,title,all_day,start_time,end_time,color,alarm_enabled,alarm_json,revision,created_at,updated_at)
+      values('appointment','2026-10-23','Besprechung',0,'12:00','13:00','#527D92',1,'{"time":"08:30"}',1,
         '2026-10-23T12:00:00Z','2026-10-23T12:00:00Z');
     `);
     const snapshot = await readLocalBackupSnapshotInTransaction(sqlite.db);
@@ -38,6 +38,13 @@ it("keeps the SQL contract compatible with current SQLite exports and supported 
       ),
     );
 
+    await postgres.exec(
+      await readFile(
+        "supabase/migrations/20261210225634_private_cloud_entry_alarm_clock.sql",
+        "utf8",
+      ),
+    );
+
     async function expectSupported(value: typeof current) {
       await validatePrivateCloudDocument(value, LATEST_DATABASE_SCHEMA_VERSION, async (text) =>
         createHash("sha256").update(text).digest("hex"),
@@ -50,6 +57,23 @@ it("keeps the SQL contract compatible with current SQLite exports and supported 
     }
 
     await expectSupported(current);
+    expect(current.data.appointments).toMatchObject([{ alarm_json: '{"time":"08:30"}' }]);
+
+    const invalidClock = {
+      ...current,
+      data: {
+        ...current.data,
+        appointments: snapshot.appointments.map((row) => ({
+          ...row,
+          alarm_json: '{"time":"24:00"}',
+        })),
+      },
+    };
+    const { rows: invalidRows } = await postgres.query<{ valid: boolean }>(
+      "select luna_private_cloud.is_valid_backup_document($1::jsonb) as valid",
+      [JSON.stringify(invalidClock)],
+    );
+    expect(invalidRows[0]?.valid).toBe(false);
     for (const [backupVersion, databaseSchemaVersion] of [
       [20, 32],
       [21, 34],
@@ -57,6 +81,7 @@ it("keeps the SQL contract compatible with current SQLite exports and supported 
       [23, 35],
       [24, 35],
       [25, 36],
+      [26, 37],
     ] as const) {
       const data = { ...current.data };
       if (backupVersion === 20) delete data.workingTimeTargetSettings;
@@ -73,7 +98,8 @@ it("keeps the SQL contract compatible with current SQLite exports and supported 
       data.profile = profile;
       data.appointments = snapshot.appointments.map((source) => {
         const row = { ...source };
-        delete row.alarm_enabled;
+        delete row.alarm_json;
+        if (backupVersion < 26) delete row.alarm_enabled;
         return row;
       });
       await expectSupported({
@@ -96,7 +122,11 @@ it("keeps the SQL contract compatible with current SQLite exports and supported 
       databaseSchemaVersion: 35,
       data: {
         ...current.data,
-        appointments: snapshot.appointments.map((row) => ({ ...row, alarm_enabled: 0 })),
+        appointments: snapshot.appointments.map((row) => ({
+          ...row,
+          alarm_enabled: 0,
+          alarm_json: null,
+        })),
         templates: snapshot.templates.map((row) =>
           row.id === "default-early" ? { ...row, special_duty_json: JSON.stringify(standby) } : row,
         ),

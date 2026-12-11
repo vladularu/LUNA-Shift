@@ -1,5 +1,5 @@
 import type { SpecialDuty } from "@/domain/special-duty";
-import type { EntryLocation, EntryNotification, ShiftTemplate } from "@/domain/types";
+import type { EntryAlarm, EntryLocation, EntryNotification, ShiftTemplate } from "@/domain/types";
 import { ValidationError, validateTemplate } from "@/domain/validation";
 import { parseJson } from "./repository-shared";
 export interface TemplateRow {
@@ -14,6 +14,7 @@ export interface TemplateRow {
   color: string;
   symbol: string;
   notification_json: string | null;
+  alarm_json?: string | null;
   location_json: string | null;
   sort_order: number;
   revision: number;
@@ -38,6 +39,7 @@ export function mapTemplate(row: TemplateRow): ShiftTemplate {
     color: row.color,
     symbol: row.symbol,
     notification: parseJson<EntryNotification>(row.notification_json, "Benachrichtigung"),
+    alarm: parseJson<EntryAlarm>(row.alarm_json ?? null, "Wecker"),
     location: parseJson<EntryLocation>(row.location_json, "Ort"),
     sortOrder: row.sort_order,
   });
@@ -53,6 +55,7 @@ export function mapTemplate(row: TemplateRow): ShiftTemplate {
     color: validated.color,
     symbol: validated.symbol,
     notification: validated.notification ?? null,
+    ...(validated.alarm && { alarm: validated.alarm }),
     location: validated.location ?? null,
     sortOrder: validated.sortOrder,
     revision: row.revision,

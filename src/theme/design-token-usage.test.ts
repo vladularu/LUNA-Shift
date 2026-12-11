@@ -41,7 +41,6 @@ const LEGACY_RADIUS_LITERAL_FILES = [
   "src/features/calendar/quick-entry-popup.tsx",
   "src/features/calendar/shift-selection-panel.tsx",
   "src/features/day-editor/appointment-edit-overlay.tsx",
-  "src/features/day-editor/appointment-recurrence-overlay.tsx",
   "src/features/day-editor/entry-edit-overlay-frame.tsx",
   "src/features/day-editor/shift-notification-overlay.tsx",
   "src/ui/color-picker.tsx",

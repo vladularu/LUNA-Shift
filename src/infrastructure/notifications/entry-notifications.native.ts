@@ -26,6 +26,7 @@ interface EntryAlarmModule {
   isAvailable(): boolean;
   authorize(): Promise<boolean>;
   schedule(epochMilliseconds: number): Promise<string>;
+  scheduleConfigured?(epochMilliseconds: number, title: string): Promise<string>;
   cancel(id: string): Promise<void>;
 }
 
@@ -76,45 +77,60 @@ function scheduledInstant(
     );
     if (bounds) return new Date((bounds.endEpochMinutes + offsetMinutes(rule)) * 60_000);
   }
-  const localDate = Temporal.PlainDate.from(occurrenceDate);
   const referenceTime = entry.allDay
     ? "00:00"
     : rule.reference === "END"
       ? (entry.endTime ?? entry.startTime ?? "00:00")
       : (entry.startTime ?? "00:00");
-  const [hour, minute] = referenceTime.split(":").map(Number);
-  const instant = Temporal.ZonedDateTime.from({
+  return new Date(
+    localInstant(occurrenceDate, referenceTime, timeZone).add({ minutes: offsetMinutes(rule) })
+      .epochMilliseconds,
+  );
+}
+
+function localInstant(occurrenceDate: string, time: string, timeZone: string) {
+  const localDate = Temporal.PlainDate.from(occurrenceDate);
+  const [hour, minute] = time.split(":").map(Number);
+  return Temporal.ZonedDateTime.from({
     timeZone,
     year: localDate.year,
     month: localDate.month,
     day: localDate.day,
     hour,
     minute,
-  }).add({ minutes: offsetMinutes(rule) });
-  return new Date(instant.epochMilliseconds);
+  });
 }
 
-interface ReminderSpec {
-  readonly kind: "NOTIFICATION" | "ALARM";
-  readonly rule: EntryNotification;
+type ReminderSpec =
+  | { readonly kind: "NOTIFICATION"; readonly rule: EntryNotification }
+  | { readonly kind: "ALARM"; readonly time: string };
+
+function entryAlarmTime(entry: CalendarEntry): string | null {
+  if (entry.allDay || entry.startTime === null) return null;
+  return entry.alarm?.time ?? (entry.alarmEnabled ? entry.startTime : null);
 }
 
-function reminderSpecs(entry: CalendarEntry, includeAlarm: boolean): readonly ReminderSpec[] {
+function reminderSpecs(entry: CalendarEntry, alarmTime: string | null): readonly ReminderSpec[] {
   const specs: ReminderSpec[] = [];
-  if (entry.notification) specs.push({ kind: "NOTIFICATION", rule: entry.notification });
-  if (includeAlarm && entry.alarmEnabled && !entry.allDay && entry.startTime !== null) {
-    const alarmRule: EntryNotification = {
-      amount: 0,
-      unit: "MINUTE",
-      direction: "BEFORE",
-      reference: "START",
-    };
-    const notificationIsSameInstant =
-      entry.notification?.amount === 0 && entry.notification.reference === "START";
-    if (notificationIsSameInstant) specs.length = 0;
-    specs.push({ kind: "ALARM", rule: alarmRule });
+  if (
+    entry.notification &&
+    !(
+      alarmTime === entry.startTime &&
+      alarmTime !== null &&
+      entry.notification.amount === 0 &&
+      entry.notification.reference === "START"
+    )
+  ) {
+    specs.push({ kind: "NOTIFICATION", rule: entry.notification });
   }
-  return Object.freeze(specs);
+  if (alarmTime !== null) specs.push({ kind: "ALARM", time: alarmTime });
+  return specs;
+}
+
+function reminderInstant(entry: CalendarEntry, date: string, spec: ReminderSpec, timeZone: string) {
+  return spec.kind === "ALARM"
+    ? new Date(localInstant(date, spec.time, timeZone).epochMilliseconds)
+    : scheduledInstant(entry, date, spec.rule, timeZone);
 }
 
 function reminderBody(
@@ -181,11 +197,13 @@ export async function syncEntryNotifications(
   await cancelEntryNotifications(db, entry, current);
   if (!current()) return;
   if (entry.deletedAt !== null) return;
-  const appointmentAlarm =
-    entry.kind === "APPOINTMENT" && entry.alarmEnabled && !entry.allDay && entry.startTime !== null
+  const alarmTime = entryAlarmTime(entry);
+  const nativeAlarm =
+    alarmTime !== null &&
+    ((entry.kind === "APPOINTMENT" && !entry.alarm) || systemAlarm?.scheduleConfigured) &&
+    systemAlarm?.isAvailable()
       ? systemAlarm
       : null;
-  const nativeAlarm = appointmentAlarm?.isAvailable() ? appointmentAlarm : null;
   let alarmFailure: unknown;
   if (nativeAlarm) {
     try {
@@ -197,7 +215,7 @@ export async function syncEntryNotifications(
     }
     if (!current()) return;
   }
-  const specs = reminderSpecs(entry, alarmFailure === undefined);
+  const specs = reminderSpecs(entry, alarmFailure === undefined ? alarmTime : null);
   if (specs.some((spec) => spec.kind !== "ALARM" || !nativeAlarm)) {
     const currentPermission = await Notifications.getPermissionsAsync();
     if (!current()) return;
@@ -239,8 +257,7 @@ async function scheduleEntryAlerts(
   const startDate =
     isOvernight(entry) &&
     specs.some(
-      (spec) =>
-        scheduledInstant(entry, yesterday, spec.rule, timeZone).getTime() > now.epochMilliseconds,
+      (spec) => reminderInstant(entry, yesterday, spec, timeZone).getTime() > now.epochMilliseconds,
     )
       ? yesterday
       : today;
@@ -251,13 +268,21 @@ async function scheduleEntryAlerts(
     for (const occurrenceDate of occurrenceDates(entry, startDate, endDate)) {
       if (schedules.length + specs.length > MAX_PENDING_FOR_ENTRY) break;
       for (const spec of specs) {
-        const triggerDate = scheduledInstant(entry, occurrenceDate, spec.rule, timeZone);
+        const triggerDate = reminderInstant(entry, occurrenceDate, spec, timeZone);
         if (triggerDate.getTime() <= Date.now()) continue;
         const alarm = spec.kind === "ALARM";
         if (alarm && nativeAlarm) {
           if (alarmFailure !== undefined) continue;
           try {
-            const id = await nativeAlarm.schedule(triggerDate.getTime());
+            const alarmTitle = entry.alarm
+              ? entry.kind === "SHIFT"
+                ? "Dienstwecker"
+                : "Terminwecker"
+              : entry.kind === "SHIFT"
+                ? "Dein Dienst beginnt jetzt"
+                : "Dein Termin beginnt jetzt";
+            const id = await (nativeAlarm.scheduleConfigured?.(triggerDate.getTime(), alarmTitle) ??
+              nativeAlarm.schedule(triggerDate.getTime()));
             schedules.push({ occurrenceDate, notificationId: SYSTEM_ALARM_PREFIX + id });
           } catch (error) {
             alarmFailure = error;
@@ -268,7 +293,14 @@ async function scheduleEntryAlerts(
         const notificationId = await Notifications.scheduleNotificationAsync({
           content: {
             title: PRODUCT_NAME,
-            body: reminderBody(entry.kind, entry.allDay === true, spec.rule.reference),
+            body:
+              spec.kind === "ALARM"
+                ? entry.alarm
+                  ? entry.kind === "SHIFT"
+                    ? "Dienstwecker"
+                    : "Terminwecker"
+                  : reminderBody(entry.kind, false, "START")
+                : reminderBody(entry.kind, entry.allDay === true, spec.rule.reference),
             sound: alarm ? "default" : undefined,
             data: { reminderKind: spec.kind },
           },

@@ -31,6 +31,7 @@ const OVERVIEW_MAP_HEIGHT = 100;
 
 export function AppointmentEditOverlay({
   alarmEnabled,
+  alarmTime,
   allDay,
   appointmentColor,
   busy,
@@ -60,6 +61,7 @@ export function AppointmentEditOverlay({
   title,
 }: {
   readonly alarmEnabled: boolean;
+  readonly alarmTime?: string | null;
   readonly allDay: boolean;
   readonly appointmentColor: string;
   readonly busy: boolean;
@@ -147,7 +149,10 @@ export function AppointmentEditOverlay({
       overviewStage={overviewStage}
       cardContent={
         overviewContent ?? (
-          <View style={styles.body}>
+          <View
+            style={[styles.body, overviewStage?.expanded === false && styles.compactBody]}
+            testID="appointment-edit-form"
+          >
             <EntryEditGroup testID="appointment-edit-title-group">
               <Pressable
                 accessibilityLabel={`Titel: ${titleValue || "Ohne Titel"}`}
@@ -235,7 +240,7 @@ export function AppointmentEditOverlay({
                   label="Wecker"
                   onPress={onAlarmPress}
                   separator={false}
-                  value={alarmEnabled ? "Zum Terminbeginn" : "Aus"}
+                  value={alarmTime ?? (alarmEnabled ? "Zum Terminbeginn" : "Aus")}
                 />
               ) : null}
             </EntryEditGroup>
@@ -272,6 +277,7 @@ export function AppointmentEditOverlay({
           />
         ) : notificationVisible ? (
           <ShiftNotificationOverlay
+            luna
             onChange={onNotificationChange}
             onClose={() => setNotificationVisible(false)}
             value={notification}
@@ -291,6 +297,7 @@ const styles = StyleSheet.create({
   centered: { textAlign: "center" },
   overviewTime: { textAlign: "center", fontVariant: ["tabular-nums"] },
   body: ENTRY_EDIT_FIELD_STYLES.body,
+  compactBody: { paddingTop: 0 },
   valueRow: ENTRY_EDIT_FIELD_STYLES.row,
   rowLabel: ENTRY_EDIT_FIELD_STYLES.label,
   rowValue: ENTRY_EDIT_FIELD_STYLES.value,

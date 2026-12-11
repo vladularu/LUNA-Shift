@@ -20,7 +20,8 @@ import { AppointmentEditOverlay } from "@/features/day-editor/appointment-edit-o
 import { ShiftEditOverlay, shiftOverviewEntry } from "./shift-edit-overlay";
 import { useEntryEditorDraft } from "@/features/day-editor/use-entry-editor-draft";
 import { criticalIssueForSavedShift } from "@/features/day-editor/saved-shift-compliance";
-import { AlarmSheet, NotificationSheet, PauseSheet } from "@/features/day-editor/entry-options";
+import { NotificationSheet, PauseSheet } from "@/features/day-editor/entry-options";
+import { AlarmSheet } from "./alarm-sheet";
 import {
   consumeLocationSelection,
   prepareLocationPicker,
@@ -86,7 +87,7 @@ export function DayEditorForm({
   const [shiftSymbol] = draftState.shiftSymbol;
   const [shiftNote, setShiftNote] = draftState.shiftNote;
   const [shiftNotification, setShiftNotification] = draftState.shiftNotification;
-  const [alarmEnabled, setAlarmEnabled] = draftState.alarmEnabled;
+  const [alarm, setAlarm] = draftState.alarm;
   const [shiftLocation, setShiftLocation] = draftState.shiftLocation;
   const [overtimeMinutes, setOvertimeMinutes] = draftState.overtimeMinutes;
   const [tariffOvertimeConfirmed, setTariffOvertimeConfirmed] = draftState.tariffOvertimeConfirmed;
@@ -215,7 +216,8 @@ export function DayEditorForm({
           symbol: shiftSymbol,
           note: shiftNote,
           notification: shiftNotification,
-          alarmEnabled: shiftIsTimed && alarmEnabled,
+          alarmEnabled: shiftIsTimed && alarm !== null,
+          alarm: shiftIsTimed && alarm !== "START" ? alarm : null,
           location: shiftLocation,
           overtimeMinutes: overtime,
           tariffOvertimeConfirmed: overtime > 0 && tariffOvertimeConfirmed,
@@ -239,7 +241,8 @@ export function DayEditorForm({
           note: appointmentNote,
           recurrence: appointmentRecurrence,
           notification: appointmentNotification,
-          alarmEnabled: !allDay && alarmEnabled,
+          alarmEnabled: !allDay && alarm !== null,
+          alarm: !allDay && alarm !== "START" ? alarm : null,
           location: appointmentLocation,
         });
       }
@@ -301,10 +304,10 @@ export function DayEditorForm({
   const reminderSheet =
     optionSheet === "ALARM" ? (
       <AlarmSheet
-        startLabel={mode === "SHIFT" ? "Zum Dienstbeginn" : "Zum Terminbeginn"}
-        onChange={setAlarmEnabled}
+        startTime={mode === "APPOINTMENT" ? appointmentStart : startTime}
+        onChange={setAlarm}
         onClose={() => setOptionSheet(null)}
-        value={alarmEnabled}
+        value={alarm}
       />
     ) : optionSheet === "NOTIFICATION" ? (
       <NotificationSheet
@@ -346,7 +349,7 @@ export function DayEditorForm({
                   initialShift,
                 )
           }
-          alarmEnabled={alarmEnabled}
+          {...draftState.alarmProps}
           breakMinutes={breakMinutes}
           busy={saving}
           date={initialShift?.date ?? date}
@@ -426,7 +429,7 @@ export function DayEditorForm({
       <AppointmentEditOverlay
         existing={initialAppointment !== null}
         allDay={allDay}
-        alarmEnabled={alarmEnabled}
+        {...draftState.alarmProps}
         onAlarmPress={() => setOptionSheet("ALARM")}
         appointmentColor={appointmentColor}
         busy={saving}

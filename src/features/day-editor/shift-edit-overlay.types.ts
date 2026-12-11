@@ -12,6 +12,7 @@ export interface ShiftEditOverlayProps {
   readonly specialDuty?: SpecialDuty | null;
   readonly children?: ReactNode;
   readonly alarmEnabled: boolean;
+  readonly alarmTime?: string | null;
   readonly breakMinutes: string;
   readonly busy: boolean;
   readonly date: string;

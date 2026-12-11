@@ -576,6 +576,7 @@ describe("DayEditorScreen", () => {
     const card = within(screen.getByTestId("appointment-edit-card"));
     const footer = within(screen.getByTestId("appointment-edit-close-arrival"));
     expect(screen.getByTestId("appointment-edit-backdrop")).toBeTruthy();
+    expect(screen.getByTestId("appointment-edit-form")).toHaveStyle({ paddingTop: 0 });
     expect(card.getByRole("button", { name: /^Titel:/ })).toBeTruthy();
     expect(card.queryByRole("button", { name: "Schließen und speichern" })).toBeNull();
     expect(card.queryByRole("button", { name: "Termin bearbeiten" })).toBeNull();
@@ -584,6 +585,7 @@ describe("DayEditorScreen", () => {
 
     await dragEditorSheet(-110, "appointment");
     expect(card.getByRole("button", { name: "Speichern" })).toBeTruthy();
+    expect(screen.getByTestId("appointment-edit-form")).not.toHaveStyle({ paddingTop: 0 });
     await dragEditorSheet(110, "appointment");
     expect(screen.getByRole("button", { name: /^Titel:/ })).toBeTruthy();
     expect(router.back).not.toHaveBeenCalled();
@@ -600,9 +602,17 @@ describe("DayEditorScreen", () => {
     const screen = await render(deletionScreen());
 
     await fireEvent.press(screen.getByRole("button", { name: "Wiederholen: Niemals" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Wiederholung schließen" }));
+    await fireEvent.press(
+      within(screen.getByTestId("dropdown-modal-content")).getByRole("button", {
+        name: "Schließen",
+      }),
+    );
     await fireEvent.press(screen.getByRole("button", { name: "Erinnerung: Keine" }));
-    await fireEvent.press(screen.getByRole("button", { name: "Erinnerung schließen" }));
+    await fireEvent.press(
+      within(screen.getByTestId("dropdown-modal-content")).getByRole("button", {
+        name: "Schließen",
+      }),
+    );
     await confirmEntryText(screen, "title", "Arzttermin");
     expect(mockBeforeRemoveListener).not.toBeNull();
     await confirmEntryText(screen, "title", "Ohne Titel");
@@ -617,16 +627,27 @@ describe("DayEditorScreen", () => {
     expect(mockUpsertAppointment).not.toHaveBeenCalled();
   });
 
-  it("saves the start alarm as the only change to a new timed appointment", async () => {
+  it("saves a chosen alarm time as the only change to a new timed appointment", async () => {
     mockRouteParams = { date: "2026-08-23", mode: "APPOINTMENT" };
     const screen = await render(deletionScreen());
     await fireEvent.press(screen.getByRole("button", { name: "Wecker: Aus" }));
-    await fireEvent.press(screen.getByRole("radio", { name: "Zum Terminbeginn" }));
-    expect(screen.getByRole("button", { name: "Wecker: Zum Terminbeginn" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("radio", { name: "Uhrzeit" }));
+    const picker = screen.getByLabelText("Weckzeit wählen");
+    expect(picker).toHaveProp("displayIOS", "spinner");
+    await fireEvent(picker, "change", {
+      nativeEvent: { timestamp: new Date(2000, 0, 1, 10, 30).getTime() },
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Fertig" }));
+    expect(screen.getByRole("button", { name: "Wecker: 10:30" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Schließen und speichern" }));
     await waitFor(() =>
       expect(mockUpsertAppointment).toHaveBeenCalledWith(
-        expect.objectContaining({ alarmEnabled: true, allDay: false, notification: null }),
+        expect.objectContaining({
+          alarmEnabled: true,
+          alarm: { time: "10:30" },
+          allDay: false,
+          notification: null,
+        }),
       ),
     );
   });
@@ -898,11 +919,9 @@ describe("DayEditorScreen", () => {
     expect(pause).toHaveProp("selection", "30");
     await fireEvent(pause, "selectionChange", { nativeEvent: { selection: "60" } });
     await fireEvent.press(screen.getByRole("button", { name: "Wecker: Aus" }));
-    expect(
-      screen.getByText("Fokusmodus und Stummschaltung können den Ton unterdrücken."),
-    ).toBeTruthy();
-    await fireEvent.press(screen.getByRole("radio", { name: "Zum Dienstbeginn" }));
-    expect(screen.getByRole("button", { name: "Wecker: Zum Dienstbeginn" })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("radio", { name: "Uhrzeit" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Fertig" }));
+    expect(screen.getByRole("button", { name: "Wecker: 13:00" })).toBeTruthy();
     const preventDefault = jest.fn();
     await act(async () => {
       mockBeforeRemoveListener?.({
@@ -921,6 +940,7 @@ describe("DayEditorScreen", () => {
           endTime: "21:30",
           breakMinutes: 60,
           alarmEnabled: true,
+          alarm: { time: "13:00" },
         }),
       ),
     );

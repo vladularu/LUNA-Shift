@@ -25,7 +25,7 @@ export async function listCalendarEntries(
       entries.start_time,entries.end_time,entries.break_minutes,
       COALESCE(templates.color,entries.color) AS color,
       COALESCE(templates.symbol,entries.symbol) AS symbol,
-      entries.note,entries.notification_json,entries.alarm_enabled,entries.location_json,
+      entries.note,entries.notification_json,entries.alarm_enabled,entries.alarm_json,entries.location_json,
       entries.absence_pay_json,entries.special_duty_json,entries.overtime_minutes,entries.tariff_overtime_confirmed,entries.holiday_premium_mode,
       entries.revision,entries.created_at,entries.updated_at,entries.deleted_at
      FROM shift_entries entries
@@ -36,7 +36,7 @@ export async function listCalendarEntries(
   );
   const appointments = await db.getAllAsync<AppointmentRow>(
     `SELECT id,date,title,all_day,start_time,end_time,color,note,
-      recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,revision,
+      recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,alarm_json,location_json,revision,
       created_at,updated_at,deleted_at
      FROM appointments
      WHERE deleted_at IS NULL AND date <= ?
@@ -56,10 +56,10 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
     await db.runAsync(
       `INSERT INTO shift_entries(
         id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,color,
-        symbol,note,notification_json,alarm_enabled,location_json,overtime_minutes,
+        symbol,note,notification_json,alarm_enabled,alarm_json,location_json,overtime_minutes,
         tariff_overtime_confirmed,holiday_premium_mode,special_duty_json,absence_pay_json,
         revision,created_at,updated_at,deleted_at
-      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
+      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
       id,
       input.date,
       input.templateId ?? null,
@@ -74,6 +74,7 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
       input.note ?? null,
       serializeJson(input.notification),
       input.alarmEnabled ? 1 : 0,
+      serializeJson(input.alarm),
       serializeJson(input.location),
       input.overtimeMinutes ?? 0,
       input.tariffOvertimeConfirmed ? 1 : 0,
@@ -87,7 +88,7 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
     const result = await db.runAsync(
       `UPDATE shift_entries SET
         date=?,template_id=?,title=?,type=?,all_day=?,start_time=?,end_time=?,break_minutes=?,
-        color=?,symbol=?,note=?,notification_json=?,alarm_enabled=?,location_json=?,
+        color=?,symbol=?,note=?,notification_json=?,alarm_enabled=?,alarm_json=?,location_json=?,
         overtime_minutes=?,tariff_overtime_confirmed=?,holiday_premium_mode=?,special_duty_json=?,
         absence_pay_json=CASE WHEN ? AND type=? AND date=? THEN absence_pay_json ELSE ? END,
         revision=revision+1,updated_at=?
@@ -105,6 +106,7 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
       input.note ?? null,
       serializeJson(input.notification),
       input.alarmEnabled ? 1 : 0,
+      serializeJson(input.alarm),
       serializeJson(input.location),
       input.overtimeMinutes ?? 0,
       input.tariffOvertimeConfirmed ? 1 : 0,
@@ -125,7 +127,7 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
 
   const row = await db.getFirstAsync<ShiftRow>(
     `SELECT id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,color,
-      symbol,note,notification_json,alarm_enabled,location_json,overtime_minutes,
+      symbol,note,notification_json,alarm_enabled,alarm_json,location_json,overtime_minutes,
       tariff_overtime_confirmed,holiday_premium_mode,special_duty_json,absence_pay_json,
       revision,created_at,updated_at,deleted_at
      FROM shift_entries WHERE id=?`,
@@ -167,9 +169,9 @@ export async function saveAppointment(
     await db.runAsync(
       `INSERT INTO appointments(
         id,date,title,all_day,start_time,end_time,color,note,
-        recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,revision,
+        recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,alarm_json,location_json,revision,
         created_at,updated_at,deleted_at
-      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
+      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
       id,
       input.date,
       input.title,
@@ -182,6 +184,7 @@ export async function saveAppointment(
       input.recurrence?.interval ?? null,
       serializeJson(input.notification),
       input.alarmEnabled ? 1 : 0,
+      serializeJson(input.alarm),
       serializeJson(input.location),
       now,
       now,
@@ -190,7 +193,7 @@ export async function saveAppointment(
     const result = await db.runAsync(
       `UPDATE appointments SET
         date=?,title=?,all_day=?,start_time=?,end_time=?,color=?,note=?,
-        recurrence_frequency=?,recurrence_interval=?,notification_json=?,alarm_enabled=?,location_json=?,
+        recurrence_frequency=?,recurrence_interval=?,notification_json=?,alarm_enabled=?,alarm_json=?,location_json=?,
         revision=revision+1,updated_at=?
        WHERE id=? AND revision=? AND deleted_at IS NULL`,
       input.date,
@@ -204,6 +207,7 @@ export async function saveAppointment(
       input.recurrence?.interval ?? null,
       serializeJson(input.notification),
       input.alarmEnabled ? 1 : 0,
+      serializeJson(input.alarm),
       serializeJson(input.location),
       now,
       id,
@@ -214,7 +218,7 @@ export async function saveAppointment(
 
   const row = await db.getFirstAsync<AppointmentRow>(
     `SELECT id,date,title,all_day,start_time,end_time,color,note,
-      recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,revision,
+      recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,alarm_json,location_json,revision,
       created_at,updated_at,deleted_at FROM appointments WHERE id=?`,
     id,
   );

@@ -296,7 +296,7 @@ describe("TemplateEditorScreen compact layout", () => {
     expect(screen.getByTestId("template-pause-options")).toHaveProp("selection", "45");
   });
 
-  it("uses the same compact notification overlay as shift and appointment editing", async () => {
+  it("uses the shared reminder and wecker sheets", async () => {
     await renderEditor();
 
     await fireEvent.press(screen.getByTestId("template-notification-row"));
@@ -308,6 +308,16 @@ describe("TemplateEditorScreen compact layout", () => {
 
     await waitFor(() => expect(screen.queryByTestId("shift-notification-presets")).toBeNull());
     expect(screen.getByLabelText("Erinnerung: 5 Min. vor Beginn")).toBeVisible();
+
+    await fireEvent.press(screen.getByTestId("template-alarm-row"));
+    await fireEvent.press(screen.getByRole("radio", { name: "Uhrzeit" }));
+    expect(screen.getByLabelText("Weckzeit wählen")).toBeVisible();
+    await fireEvent.press(screen.getByRole("button", { name: "Fertig" }));
+    expect(screen.getByLabelText("Wecker: 08:00")).toBeVisible();
+    await fireEvent.press(screen.getByTestId("template-alarm-row"));
+    await fireEvent.press(screen.getByRole("radio", { name: "Aus" }));
+    await waitFor(() => expect(screen.queryByTestId("entry-alarm-sheet")).toBeNull());
+    expect(screen.getByLabelText("Wecker: Aus")).toBeVisible();
   });
 
   it.each<[string, ShiftType]>([

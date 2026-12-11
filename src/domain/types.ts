@@ -257,6 +257,10 @@ export interface GeocodedEntryLocation extends EntryLocation {
   readonly longitude: number;
 }
 
+export interface EntryAlarm {
+  readonly time: string;
+}
+
 export interface ShiftTemplate {
   readonly specialDuty?: SpecialDuty | null;
   readonly id: string;
@@ -269,6 +273,7 @@ export interface ShiftTemplate {
   readonly color: string;
   readonly symbol: string;
   readonly notification?: EntryNotification | null;
+  readonly alarm?: EntryAlarm | null;
   readonly location?: EntryLocation | null;
   readonly sortOrder: number;
   readonly revision: number;
@@ -294,6 +299,7 @@ export interface ShiftEntry {
   readonly symbol: string;
   readonly note: string | null;
   readonly notification?: EntryNotification | null;
+  readonly alarm?: EntryAlarm | null;
   readonly alarmEnabled?: boolean;
   readonly location?: EntryLocation | null;
   readonly overtimeMinutes: number;
@@ -317,6 +323,7 @@ export interface Appointment {
   readonly note: string | null;
   readonly recurrence?: RecurrenceRule | null;
   readonly notification?: EntryNotification | null;
+  readonly alarm?: EntryAlarm | null;
   readonly alarmEnabled?: boolean;
   readonly location?: EntryLocation | null;
   readonly revision: number;
@@ -378,6 +385,7 @@ export interface SaveShiftTemplateInput {
   readonly color: string;
   readonly symbol: string;
   readonly notification?: EntryNotification | null;
+  readonly alarm?: EntryAlarm | null;
   readonly location?: EntryLocation | null;
   readonly sortOrder: number;
 }
@@ -399,6 +407,7 @@ export interface SaveShiftInput {
   readonly symbol: string;
   readonly note?: string | null;
   readonly notification?: EntryNotification | null;
+  readonly alarm?: EntryAlarm | null;
   readonly alarmEnabled?: boolean;
   readonly location?: EntryLocation | null;
   readonly overtimeMinutes?: number;
@@ -598,6 +607,7 @@ export interface SaveAppointmentInput {
   readonly note?: string | null;
   readonly recurrence?: RecurrenceRule | null;
   readonly notification?: EntryNotification | null;
+  readonly alarm?: EntryAlarm | null;
   readonly alarmEnabled?: boolean;
   readonly location?: EntryLocation | null;
 }

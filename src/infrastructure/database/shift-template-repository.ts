@@ -10,7 +10,7 @@ import { withImmediateTransaction } from "@/infrastructure/database/transaction"
 export async function listTemplates(db: SQLiteDatabase): Promise<readonly ShiftTemplate[]> {
   const rows = await db.getAllAsync<TemplateRow>(
     `SELECT id,name,type,all_day,start_time,end_time,break_minutes,color,symbol,
-      notification_json,location_json,sort_order,special_duty_json,
+      notification_json,alarm_json,location_json,sort_order,special_duty_json,
       revision,created_at,updated_at,deleted_at
      FROM shift_templates WHERE deleted_at IS NULL ORDER BY sort_order,name`,
   );
@@ -29,9 +29,9 @@ export async function saveTemplate(
     await db.runAsync(
       `INSERT INTO shift_templates(
         id,name,type,all_day,start_time,end_time,break_minutes,color,symbol,
-        notification_json,location_json,sort_order,special_duty_json,
+        notification_json,alarm_json,location_json,sort_order,special_duty_json,
         revision,created_at,updated_at,deleted_at
-      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
+      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
       id,
       input.name,
       input.type,
@@ -42,6 +42,7 @@ export async function saveTemplate(
       input.color,
       input.symbol,
       serializeJson(input.notification),
+      serializeJson(input.alarm),
       serializeJson(input.location),
       input.sortOrder,
       serializeJson(input.specialDuty),
@@ -52,7 +53,7 @@ export async function saveTemplate(
     const result = await db.runAsync(
       `UPDATE shift_templates SET
         name=?,type=?,all_day=?,start_time=?,end_time=?,break_minutes=?,color=?,symbol=?,
-        notification_json=?,location_json=?,sort_order=?,special_duty_json=?,revision=revision+1,updated_at=?
+        notification_json=?,alarm_json=?,location_json=?,sort_order=?,special_duty_json=?,revision=revision+1,updated_at=?
        WHERE id=? AND revision=? AND deleted_at IS NULL`,
       input.name,
       input.type,
@@ -63,6 +64,7 @@ export async function saveTemplate(
       input.color,
       input.symbol,
       serializeJson(input.notification),
+      serializeJson(input.alarm),
       serializeJson(input.location),
       input.sortOrder,
       serializeJson(input.specialDuty),
@@ -75,7 +77,7 @@ export async function saveTemplate(
 
   const row = await db.getFirstAsync<TemplateRow>(
     `SELECT id,name,type,all_day,start_time,end_time,break_minutes,color,symbol,
-      notification_json,location_json,sort_order,special_duty_json,
+      notification_json,alarm_json,location_json,sort_order,special_duty_json,
       revision,created_at,updated_at,deleted_at FROM shift_templates WHERE id=?`,
     id,
   );
@@ -130,7 +132,7 @@ export async function swapTemplateSortOrder(
 
     const rows = await transaction.getAllAsync<TemplateRow>(
       `SELECT id,name,type,all_day,start_time,end_time,break_minutes,color,symbol,
-        notification_json,location_json,sort_order,special_duty_json,
+        notification_json,alarm_json,location_json,sort_order,special_duty_json,
         revision,created_at,updated_at,deleted_at
        FROM shift_templates WHERE id IN (?,?)`,
       first.id,

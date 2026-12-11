@@ -5,8 +5,8 @@
     {
       "path": "app.config.ts",
       "kind": "modified",
-      "sha256": "b43d41f6eafa17bb54cedbce525bff1334730aff01968816b9007f3e0da931fe",
-      "reason": "Preview-Sammelstand. Hinterlegt den iOS-Berechtigungstext für AlarmKit in der nativen App-Konfiguration."
+      "sha256": "55149ab65dac1e6b4588dcf24b587e64bf921c04bc20272267daeabf1fa359d3",
+      "reason": "Preview-Sammelstand. Hinterlegt den iOS-Berechtigungstext für AlarmKit in der nativen App-Konfiguration. Plant frei gewählte Weckzeiten und verwendet AlarmKit für Termine und Dienste auf unterstützten iPhones."
     },
     {
       "path": "app.json",
@@ -8339,8 +8339,8 @@
     {
       "path": "modules/luna-entry-alarm/ios/LunaEntryAlarmModule.swift",
       "kind": "added",
-      "sha256": "3f2636edd77d3569d2dd6ff747f28c0a86f9d6fae711e3b88ad7f4750324aeb4",
-      "reason": "Preview-Sammelstand. Plant und entfernt Systemalarme für Termine mit AlarmKit und prüft iOS-Version und Autorisierung."
+      "sha256": "6133846305f0882c7e5565f0b7881570c8c2c21ab5792478fabec1aec3d6fdcc",
+      "reason": "Preview-Sammelstand. Plant und entfernt Systemalarme für Termine mit AlarmKit und prüft iOS-Version und Autorisierung. Plant frei gewählte Weckzeiten und verwendet AlarmKit für Termine und Dienste auf unterstützten iPhones."
     },
     {
       "path": "modules/luna-entry-alarm/package.json",
@@ -8729,8 +8729,8 @@
     {
       "path": "src/domain/types.ts",
       "kind": "modified",
-      "sha256": "ced9918e4bb753d5db738a50087d642a15acab7233bd529c09e5e344e493c04a",
-      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Attach optional monthly weekend assessment metadata to calculated compliance results. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Beschreibt Abwesenheitsangaben im Dienst und nachvollziehbare Beträge im Monatsergebnis. Preview-Sammelstand. Ergänzt das optionale Weckerfeld für Termine und deren Speichereingaben."
+      "sha256": "39d62cc88ca5aad337c4e3d737352f05271e580a32709c7870ab603dd7f1a6c4",
+      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Attach optional monthly weekend assessment metadata to calculated compliance results. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Beschreibt Abwesenheitsangaben im Dienst und nachvollziehbare Beträge im Monatsergebnis. Preview-Sammelstand. Ergänzt das optionale Weckerfeld für Termine und deren Speichereingaben. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/domain/workplace-rules.ts",
@@ -9011,8 +9011,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "683cb609a6d88a75de5e5944b0d62b65e40caa9591272b96492ae15c93f2f8da",
-      "reason": "Versioniert die Analyse-Ergebnisse für die Änderungen an Rust-Bericht und Analyse-Bridge. VKA-Preview § 21: Bindet gespeicherte Analysen an den geänderten Stand der Berechnungsquellen. Kennzeichnet den geänderten Stand der Quellen für Gehaltsauswertungen. Preview Build 57, U/K-Automatik: Verwirft vorbereitete Ergebnisse aus der früheren Abwesenheitsberechnung. U/K-Preview: Invalidiert zuvor zwischengespeicherte Beträge und Netto-Fehlermeldungen. Zwischengespeicherte Beträge aus der früher festen U/K-Fälligkeit neu berechnen. Preview Build 57: Invalidates cached results after the additional continued-pay rules. Preview-Sammelstand. Erzeugt die Cache-Identität für die geänderten nativen Rust-Quellen und die neue Datenbankmigration. iOS Preview 64, Update d240156d: Berechnungsstand fuer gespeicherte Auswertungen nach der Integration neu bestimmen."
+      "sha256": "8c6ed3297433e8fc02f1077194f6b0fd7e7236da5fcfe8ab7ddf9a887050b4ee",
+      "reason": "Versioniert die Analyse-Ergebnisse für die Änderungen an Rust-Bericht und Analyse-Bridge. VKA-Preview § 21: Bindet gespeicherte Analysen an den geänderten Stand der Berechnungsquellen. Kennzeichnet den geänderten Stand der Quellen für Gehaltsauswertungen. Preview Build 57, U/K-Automatik: Verwirft vorbereitete Ergebnisse aus der früheren Abwesenheitsberechnung. U/K-Preview: Invalidiert zuvor zwischengespeicherte Beträge und Netto-Fehlermeldungen. Zwischengespeicherte Beträge aus der früher festen U/K-Fälligkeit neu berechnen. Preview Build 57: Invalidates cached results after the additional continued-pay rules. Preview-Sammelstand. Erzeugt die Cache-Identität für die geänderten nativen Rust-Quellen und die neue Datenbankmigration. iOS Preview 64, Update d240156d: Berechnungsstand fuer gespeicherte Auswertungen nach der Integration neu bestimmen. Aktualisiert die erzeugte Analyse-Cache-Version nach der Änderung der Domänentypen für Weckzeiten."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9911,8 +9911,8 @@
     {
       "path": "src/features/day-editor/appointment-recurrence-overlay.tsx",
       "kind": "modified",
-      "sha256": "f984c4d8423fe8c4f73c448ac0c4fd296a74f438c80f7caa93835c4d050df8fc",
-      "reason": "Preview-only preservation of src/features/day-editor/appointment-recurrence-overlay.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Abbrechen und Übernehmen der Wiederholung werden im gemeinsamen Glasstil gerendert. iPhone-Abnahme ausstehend."
+      "sha256": "a186df9f052fde5dce738ba8672a8792117b579f558eab085f8b95128d321f94",
+      "reason": "Preview-only preservation of src/features/day-editor/appointment-recurrence-overlay.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Abbrechen und Übernehmen der Wiederholung werden im gemeinsamen Glasstil gerendert. iPhone-Abnahme ausstehend. Verwendet im Terminfenster die LUNA-Auswahl für Erinnerungen und Wiederholungen und zeigt die eingestellte Weckzeit an."
     },
     {
       "path": "src/features/day-editor/day-editor-components.tsx",
@@ -9923,8 +9923,8 @@
     {
       "path": "src/features/day-editor/day-editor-form.tsx",
       "kind": "modified",
-      "sha256": "6f6f483a2411db64e1655bb88d7b47e6ee9ae9925c5363c512b33f2d876b9678",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verbindet den bestehenden Editorentwurf mit dem Wechsel zwischen der Übersicht und der Bearbeitung von Dienst oder Termin. VKA-Preview § 21: Bindet die Erfassung an die Dienstbearbeitung und übermittelt bestätigte Werte beim Speichern. Preview Build 57, U/K-Automatik: Übergibt Arbeitsmodell und vorhandenen Dienst an die Abwesenheitsvorschau. U/K-Preview: Verbindet die reine Tagessatzanzeige mit dem Kalender und erhält gespeicherte Abwesenheitsdaten. Preview-Sammelstand. Verbindet den Weckerentwurf des Termin-Editors mit der bestehenden Speichern-Aktion. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen."
+      "sha256": "d2b8ca2b1a6184690383f1d9bd7c2e191251799d8a773056d9bbc4180fe4f65e",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verbindet den bestehenden Editorentwurf mit dem Wechsel zwischen der Übersicht und der Bearbeitung von Dienst oder Termin. VKA-Preview § 21: Bindet die Erfassung an die Dienstbearbeitung und übermittelt bestätigte Werte beim Speichern. Preview Build 57, U/K-Automatik: Übergibt Arbeitsmodell und vorhandenen Dienst an die Abwesenheitsvorschau. U/K-Preview: Verbindet die reine Tagessatzanzeige mit dem Kalender und erhält gespeicherte Abwesenheitsdaten. Preview-Sammelstand. Verbindet den Weckerentwurf des Termin-Editors mit der bestehenden Speichern-Aktion. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/features/day-editor/day-editor-screen.tsx",
@@ -9959,8 +9959,8 @@
     {
       "path": "src/features/day-editor/entry-options.tsx",
       "kind": "modified",
-      "sha256": "a49639af49eaa30e3691a1af61b8bab6c55f0555430d0f21c57082c25f09a85e",
-      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending. Preview-Sammelstand. Verwendet das vorhandene Wecker-Auswahlblatt auch mit der Beschriftung für Termine. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Bestätigung von Erinnerung und Pause nutzt die gemeinsame Glaspille mit dem gewohnten blauen Aktionswert. iPhone-Abnahme ausstehend."
+      "sha256": "953470172fbf1167eb663182d5215f17425f026a9e45d8b9b6883dba09fdaa52",
+      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending. Preview-Sammelstand. Verwendet das vorhandene Wecker-Auswahlblatt auch mit der Beschriftung für Termine. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Bestätigung von Erinnerung und Pause nutzt die gemeinsame Glaspille mit dem gewohnten blauen Aktionswert. iPhone-Abnahme ausstehend. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/features/day-editor/entry-text-editor-session.ts",
@@ -9977,8 +9977,8 @@
     {
       "path": "src/features/day-editor/shift-edit-overlay.tsx",
       "kind": "modified",
-      "sha256": "6821461795d830e178947032ac6609d698bfa1a384822b87a03f5f5da16ca303",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen."
+      "sha256": "7c690a25035da749d44d0aaefa839dd923b6584ef909b26f5bb7feb1b76d2623",
+      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/features/day-editor/shift-notification-overlay.tsx",
@@ -10025,8 +10025,8 @@
     {
       "path": "src/features/day-editor/standby-billing-transfer.ts",
       "kind": "added",
-      "sha256": "d35999f44ea9dd5a70b048ed9fe3dc2762ebd4369676c8df2775114f03e390ae",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts."
+      "sha256": "4aa35c2ba300b0c86d52f11e4a16616c741c72247245574a467a56a35d0f29ee",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/features/day-editor/standby-break-fields.tsx",
@@ -10517,8 +10517,8 @@
     {
       "path": "src/features/templates/template-editor-screen.tsx",
       "kind": "modified",
-      "sha256": "dc63d4aabca80bca22b5d084940e5894c571d58cc35ddf2724503199ffb2b7c2",
-      "reason": "Verified Preview Build 56 native entry type selection in the shift template editor. Blendet die Löschaktion aus, solange die Tastatur geöffnet ist, und lässt die Ortszeile direkt antippen. Preview Build 64: Beide Vorlagenformulare ergänzen den Pfeil oben durch den unteren LUNA-Zurück-Button. Neue Dienstvorlage verwendet die kompakte Speichern-Aktion. Preview Build 64: Der Vorlageneditor stellt die schwebende Zurück-Leiste wieder her, verkleinert die Symbolvorschau und ordnet Start und Ende direkt nach Ganztägig in den Standardwerten an."
+      "sha256": "b824cfffcc3c00a5cc4571ef68a51a670b49002f3ba0d55f668f55c85b224eda",
+      "reason": "Verified Preview Build 56 native entry type selection in the shift template editor. Blendet die Löschaktion aus, solange die Tastatur geöffnet ist, und lässt die Ortszeile direkt antippen. Preview Build 64: Beide Vorlagenformulare ergänzen den Pfeil oben durch den unteren LUNA-Zurück-Button. Neue Dienstvorlage verwendet die kompakte Speichern-Aktion. Preview Build 64: Der Vorlageneditor stellt die schwebende Zurück-Leiste wieder her, verkleinert die Symbolvorschau und ordnet Start und Ende direkt nach Ganztägig in den Standardwerten an. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/features/templates/templates-manager-screen.tsx",
@@ -10649,8 +10649,8 @@
     {
       "path": "src/infrastructure/database/calendar-entry-repository.ts",
       "kind": "modified",
-      "sha256": "fc13655318efec3a51561ab31abba3c6d2aa8b07aea191017bee526fc4dbe023",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. VKA-Preview § 21: Speichert Abwesenheitsnachweise beim Anlegen und Ändern eines Dienstes revisionsgebunden. Preview-Sammelstand. Liest und speichert das Terminweckerfeld im SQLite-Repository unter Beibehaltung der Revisionsprüfung."
+      "sha256": "d31877d6ff663943e6660edc49721fcdaa41c69fd0583a601ede1527f16aba6e",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. VKA-Preview § 21: Speichert Abwesenheitsnachweise beim Anlegen und Ändern eines Dienstes revisionsgebunden. Preview-Sammelstand. Liest und speichert das Terminweckerfeld im SQLite-Repository unter Beibehaltung der Revisionsprüfung. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
     },
     {
       "path": "src/infrastructure/database/employment-profile-repository.ts",
@@ -10667,8 +10667,8 @@
     {
       "path": "src/infrastructure/database/local-backup-validation.ts",
       "kind": "modified",
-      "sha256": "28a35677932c3cb4183c1017e06c41e73603103348692981b2a79ae7a31853f3",
-      "reason": "Validiert die betrieblichen Regeln beim Import eines lokalen Backups. VKA-Preview § 21: Validiert alte Sicherungen und das neue optionale Feld einschließlich bestätigtem Nullbetrag. Preview-Sammelstand. Validiert und normalisiert das Terminweckerfeld bei der Wiederherstellung älterer und aktueller Sicherungen."
+      "sha256": "5f9d5db6eaf702f0743724e14d5fc3fed3e4e432fd87d28226a685eb88b8919a",
+      "reason": "Validiert die betrieblichen Regeln beim Import eines lokalen Backups. VKA-Preview § 21: Validiert alte Sicherungen und das neue optionale Feld einschließlich bestätigtem Nullbetrag. Preview-Sammelstand. Validiert und normalisiert das Terminweckerfeld bei der Wiederherstellung älterer und aktueller Sicherungen. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
     },
     {
       "path": "src/infrastructure/database/preferences-repository.ts",
@@ -10691,8 +10691,8 @@
     {
       "path": "src/infrastructure/notifications/entry-notifications.native.ts",
       "kind": "modified",
-      "sha256": "ea5b9f5569922bc9aa41babb6e9c1fe4eaf45c7312df05d5ac921dc0657f9930",
-      "reason": " User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending. Preview-Sammelstand. Verbindet Terminplanung, Verschieben, Löschen und Restore mit AlarmKit-IDs sowie dem vorhandenen Benachrichtigungspfad für ältere iOS-Versionen."
+      "sha256": "13bc706e80225b1c8114639ba953dc64dcafb0a5bfc06b767bd11af1959a6634",
+      "reason": " User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending. Preview-Sammelstand. Verbindet Terminplanung, Verschieben, Löschen und Restore mit AlarmKit-IDs sowie dem vorhandenen Benachrichtigungspfad für ältere iOS-Versionen. Plant frei gewählte Weckzeiten und verwendet AlarmKit für Termine und Dienste auf unterstützten iPhones."
     },
     {
       "path": "src/infrastructure/notifications/entry-notifications.ts",
@@ -11015,8 +11015,8 @@
     {
       "path": "src/features/day-editor/appointment-edit-overlay.tsx",
       "kind": "modified",
-      "sha256": "1f8933a60cbfb613dd1ba96a586e7d38e7918748e6829dca4614a0d210f77767",
-      "reason": "Zeigt Titel, Zeiten und bei Koordinaten die kompakte Kartenkachel innerhalb der vorhandenen Höhe. Neue Termine öffnen direkt das Formular. Ergänzt die direkte Titelbearbeitung um die native Tastaturaktion und den Vollbildeditor. Der Termin-Titel ist ohne Pfeil direkt editierbar. Die Beschriftung öffnet die Vollbildbearbeitung. Die gesamte Titelzeile öffnet die Eingabemaske wie beim Ort. Preview-Sammelstand. Zeigt die Weckerzeile bei Terminen mit Uhrzeit im vorhandenen Editor."
+      "sha256": "0c72ca1d8896e960740ada24f8aa6dddfb1c86d9d8d48c6fcaa317be0b7b559a",
+      "reason": "Zeigt Titel, Zeiten und bei Koordinaten die kompakte Kartenkachel innerhalb der vorhandenen Höhe. Neue Termine öffnen direkt das Formular. Ergänzt die direkte Titelbearbeitung um die native Tastaturaktion und den Vollbildeditor. Der Termin-Titel ist ohne Pfeil direkt editierbar. Die Beschriftung öffnet die Vollbildbearbeitung. Die gesamte Titelzeile öffnet die Eingabemaske wie beim Ort. Preview-Sammelstand. Zeigt die Weckerzeile bei Terminen mit Uhrzeit im vorhandenen Editor. Verringert den oberen Formularabstand in der kompakten iOS-Terminansicht. Verwendet im Terminfenster die LUNA-Auswahl für Erinnerungen und Wiederholungen und zeigt die eingestellte Weckzeit an."
     },
     {
       "path": "src/features/day-editor/entry-edit-header.tsx",
@@ -11039,8 +11039,8 @@
     {
       "path": "src/features/day-editor/shift-edit-overlay.types.ts",
       "kind": "modified",
-      "sha256": "0d6c631735c86dad3b86a004307c1d3b3f0427d26834b403a065c62d8bf55171",
-      "reason": "Typisiert die gespeicherte Schicht als Grundlage der kompakten Übersicht und für den bestehenden Editor. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen."
+      "sha256": "a921e29e9bfd359a98c6f00d183ece91a52d0e59ce2d55cb5f49e8b09f26900d",
+      "reason": "Typisiert die gespeicherte Schicht als Grundlage der kompakten Übersicht und für den bestehenden Editor. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/features/day-editor/shift-edit-overview.tsx",
@@ -11189,8 +11189,8 @@
     {
       "path": "src/domain/validation.ts",
       "kind": "modified",
-      "sha256": "13620b99df6f03fea40b3b9bfdf251ae1f2efcfb4d0d37905e1eb54ea49893cd",
-      "reason": "VKA-Preview § 21: Prüft §-21-Einträge beim Speichern mit der bestehenden Dienstvalidierung. Preview-Sammelstand. Validiert die Weckereinstellung und schließt ganztägige Termine aus."
+      "sha256": "5e3ec7441f815a626d937a530b3044410e8429dbbcb95615da97d68692246425",
+      "reason": "VKA-Preview § 21: Prüft §-21-Einträge beim Speichern mit der bestehenden Dienstvalidierung. Preview-Sammelstand. Validiert die Weckereinstellung und schließt ganztägige Termine aus. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/engine/net-pay-automatic-forecast.ts",
@@ -11225,8 +11225,8 @@
     {
       "path": "src/features/day-editor/use-entry-editor-draft.ts",
       "kind": "modified",
-      "sha256": "9b26944cf1ce8b79d81d1ce13ee9cd0c83a7c8ed382ac0c299106a9da0a3bd34",
-      "reason": "VKA-Preview § 21: Übernimmt die ursprüngliche Dienstzeit und bereits gespeicherte §-21-Angaben in den Editorentwurf. Preview-Sammelstand. Initialisiert den Terminwecker aus dem gespeicherten Eintrag und berücksichtigt ihn bei Entwurfsänderungen."
+      "sha256": "d3c230e6df0fb95470209c9cea22ae0e061bcd34781a677255b19ab958c16c32",
+      "reason": "VKA-Preview § 21: Übernimmt die ursprüngliche Dienstzeit und bereits gespeicherte §-21-Angaben in den Editorentwurf. Preview-Sammelstand. Initialisiert den Terminwecker aus dem gespeicherten Eintrag und berücksichtigt ihn bei Entwurfsänderungen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/features/salary/salary-payment-input.ts",
@@ -11237,32 +11237,32 @@
     {
       "path": "src/infrastructure/database/calendar-entry-row.ts",
       "kind": "modified",
-      "sha256": "cae0dfb78e35a4814c67f1bfe860db9b61a5214dfd40fe187a5ab6d96160ffa2",
-      "reason": "VKA-Preview § 21: Überführt die optionale Datenbankspalte in den Kalendereintrag. Preview-Sammelstand. Übernimmt das persistierte Terminweckerfeld in das validierte Terminmodell."
+      "sha256": "4896fb41164f9fb30e9441e80c487573f2246e62fc5bdec55b8855f55fcb3cf6",
+      "reason": "VKA-Preview § 21: Überführt die optionale Datenbankspalte in den Kalendereintrag. Preview-Sammelstand. Übernimmt das persistierte Terminweckerfeld in das validierte Terminmodell. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
     },
     {
       "path": "src/infrastructure/database/dev-backup-payload.ts",
       "kind": "modified",
-      "sha256": "e8100c8779be0bfda68e5ec4bc54c9cb2159f78faa232ca0c406e0a6e6e0f378",
-      "reason": "VKA-Preview § 21: Erhält den Abwesenheitsnachweis beim Lesen von Entwicklungsdatensicherungen. Preview-Sammelstand. Liest das Terminweckerfeld aus Testlabor-Sicherungen mit einem Standardwert für ältere Sicherungen."
+      "sha256": "b2c7039cb858d5c36c79599ba1c60d6e733bf47158eda18375a60e8376631f31",
+      "reason": "VKA-Preview § 21: Erhält den Abwesenheitsnachweis beim Lesen von Entwicklungsdatensicherungen. Preview-Sammelstand. Liest das Terminweckerfeld aus Testlabor-Sicherungen mit einem Standardwert für ältere Sicherungen. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
     },
     {
       "path": "src/infrastructure/database/dev-tools-repository.ts",
       "kind": "modified",
-      "sha256": "713e4fb879c9ad1ef2f5ba115878a5a71d8fd3c842ed30571a9c8b443c39ff0b",
-      "reason": "VKA-Preview § 21: Übernimmt die optionale Spalte beim lokalen Sichern und Wiederherstellen der Dienste. Preview-Sammelstand. Stellt das Terminweckerfeld beim Einspielen eines Testlabor-Backups wieder her."
+      "sha256": "97c25603649b283f90cbeec9b93afd4d392e8e9788f0ae8637d6b0157645df24",
+      "reason": "VKA-Preview § 21: Übernimmt die optionale Spalte beim lokalen Sichern und Wiederherstellen der Dienste. Preview-Sammelstand. Stellt das Terminweckerfeld beim Einspielen eines Testlabor-Backups wieder her. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
     },
     {
       "path": "src/infrastructure/database/local-backup.ts",
       "kind": "modified",
-      "sha256": "5ae9038af6fcd306b4b910374ad5ce14f94131df8af4f79db8e183f72ca1bca6",
-      "reason": "VKA-Preview § 21: Versioniert lokale Sicherungen mit §-21-Daten und unterstützt das vorangegangene Format. Preview-Sammelstand. Sichert Terminwecker im Backupformat 26 und führt Version 25 weiterhin als unterstütztes Vorgängerformat."
+      "sha256": "95bfa338e41ec1787e2c53ca48fe26df8dfe35beb144f708caa19f3ed82059bf",
+      "reason": "VKA-Preview § 21: Versioniert lokale Sicherungen mit §-21-Daten und unterstützt das vorangegangene Format. Preview-Sammelstand. Sichert Terminwecker im Backupformat 26 und führt Version 25 weiterhin als unterstütztes Vorgängerformat. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
     },
     {
       "path": "src/infrastructure/database/migrations.ts",
       "kind": "modified",
-      "sha256": "66662c2a2552cec4de42174208c584820bc618cea54f91a8ac756a80414f6b02",
-      "reason": "VKA-Preview § 21: Ergänzt bestehende Kalendereinträge mit einer optionalen Spalte für die Abwesenheitsangaben. Preview-Sammelstand. Fügt mit SQLite-Migration 37 das geprüfte Terminweckerfeld mit dem Standardwert aus hinzu."
+      "sha256": "42bb23785fac718c2aafc875698fc5ae025d305159b6bdb920cb5602be19960d",
+      "reason": "VKA-Preview § 21: Ergänzt bestehende Kalendereinträge mit einer optionalen Spalte für die Abwesenheitsangaben. Preview-Sammelstand. Fügt mit SQLite-Migration 37 das geprüfte Terminweckerfeld mit dem Standardwert aus hinzu. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
     },
     {
       "path": "src/infrastructure/private-cloud/cloud-client.ts",
@@ -11273,8 +11273,8 @@
     {
       "path": "src/infrastructure/private-cloud/cloud-document.ts",
       "kind": "modified",
-      "sha256": "5e3f388fabb520c2598ea777f6e50ad3eaed1ef8d9fb06a72b1dcd86eba88f34",
-      "reason": "VKA-Preview § 21: Akzeptiert die neue und die vorherige Sicherungsversion beim Lesen persönlicher Cloud-Dokumente. Preview-Sammelstand. Akzeptiert private Cloud-Dokumente im Backupformat 25 auch mit dem neuen Format 26."
+      "sha256": "94e08bc09dd1fac8d031f4e43cee42b2815eec996e7392a860f747cb492cf746",
+      "reason": "VKA-Preview § 21: Akzeptiert die neue und die vorherige Sicherungsversion beim Lesen persönlicher Cloud-Dokumente. Preview-Sammelstand. Akzeptiert private Cloud-Dokumente im Backupformat 25 auch mit dem neuen Format 26. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
     },
     {
       "path": "src/features/analysis/salary-summary-state.tsx",
@@ -11411,8 +11411,8 @@
     {
       "path": "src/ui/form-controls.tsx",
       "kind": "modified",
-      "sha256": "3bb470ae2cee705e4266efec74cc330da91f36f9b7aa43d6bd9be5aac2f897ad",
-      "reason": "Preview-Kandidat für Build 64. Primäre, sekundäre und destruktive Formularaktionen verwenden die gemeinsame Glaspille und erhalten ihre Busy-Zustände. iPhone-Abnahme ausstehend."
+      "sha256": "25734e54c5f480cf6f1f3335beedc43b8bc050fb1a1b55d298f7c91177b9756b",
+      "reason": "Preview-Kandidat für Build 64. Primäre, sekundäre und destruktive Formularaktionen verwenden die gemeinsame Glaspille und erhalten ihre Busy-Zustände. iPhone-Abnahme ausstehend. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
     },
     {
       "path": "src/ui/glass-appearance.ts",
@@ -11443,6 +11443,30 @@
       "kind": "modified",
       "sha256": "a0a634bbf3ff849c612e7a6e17697db250ad298e938dfd50c94bb9e3c6a6508f",
       "reason": "Preview-Korrektur für Build 64. Ermöglicht eine explizite Hell-/Dunkel-Auswahl für Bedienelemente in kontrastierenden Kalender-Popups. iPhone-Nachprüfung ausstehend."
+    },
+    {
+      "path": "src/features/calendar/quick-entry-actions.ts",
+      "kind": "modified",
+      "sha256": "2951e97107043fbea8469e15998614d0f4aad1bfe81246a802a5b3aa2e98fbdb",
+      "reason": "Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
+    },
+    {
+      "path": "src/features/day-editor/alarm-sheet.tsx",
+      "kind": "added",
+      "sha256": "b770ae7faa908b3a56ba26ca781e05b15c0fcb6e666f8e28d2623c0e3f9c0af6",
+      "reason": "Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
+    },
+    {
+      "path": "src/infrastructure/database/shift-template-repository.ts",
+      "kind": "modified",
+      "sha256": "74c71349f0ec449164e00e893dce68fb6b213b9b5cb6eda2662b7781eea4370b",
+      "reason": "Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
+    },
+    {
+      "path": "src/infrastructure/database/shift-template-row.ts",
+      "kind": "modified",
+      "sha256": "9b05039df57529ad364345240730ac5034c23dae002e37f3e40130aaa1bcfa43",
+      "reason": "Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
     }
   ]
 }

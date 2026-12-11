@@ -1,6 +1,7 @@
 import type { SpecialDuty } from "@/domain/special-duty";
 import type {
   Appointment,
+  EntryAlarm,
   EntryLocation,
   EntryNotification,
   RecurrenceFrequency,
@@ -24,6 +25,7 @@ export interface ShiftRow {
   symbol: string;
   note: string | null;
   notification_json: string | null;
+  alarm_json?: string | null;
   alarm_enabled: number;
   location_json: string | null;
   overtime_minutes: number;
@@ -47,6 +49,7 @@ export interface AppointmentRow {
   recurrence_frequency: RecurrenceFrequency | null;
   recurrence_interval: number | null;
   notification_json: string | null;
+  alarm_json?: string | null;
   alarm_enabled: number;
   location_json: string | null;
   revision: number;
@@ -78,6 +81,7 @@ export function mapShift(row: ShiftRow): ShiftEntry {
     symbol: row.symbol,
     note: row.note,
     notification: parseJson<EntryNotification>(row.notification_json, "Benachrichtigung"),
+    alarm: parseJson<EntryAlarm>(row.alarm_json ?? null, "Wecker"),
     alarmEnabled: row.alarm_enabled === 1,
     location: parseJson<EntryLocation>(row.location_json, "Ort"),
     overtimeMinutes: row.overtime_minutes,
@@ -101,6 +105,7 @@ export function mapShift(row: ShiftRow): ShiftEntry {
     symbol: validated.symbol,
     note: validated.note ?? null,
     notification: validated.notification ?? null,
+    ...(validated.alarm && { alarm: validated.alarm }),
     alarmEnabled: validated.alarmEnabled ?? false,
     location: validated.location ?? null,
     overtimeMinutes: validated.overtimeMinutes ?? 0,
@@ -132,6 +137,7 @@ export function mapAppointment(row: AppointmentRow): Appointment {
         : null,
     alarmEnabled: row.alarm_enabled === 1,
     notification: parseJson<EntryNotification>(row.notification_json, "Benachrichtigung"),
+    alarm: parseJson<EntryAlarm>(row.alarm_json ?? null, "Wecker"),
     location: parseJson<EntryLocation>(row.location_json, "Ort"),
   });
   return Object.freeze({
@@ -147,6 +153,7 @@ export function mapAppointment(row: AppointmentRow): Appointment {
     recurrence: validated.recurrence ?? null,
     alarmEnabled: validated.alarmEnabled ?? false,
     notification: validated.notification ?? null,
+    ...(validated.alarm && { alarm: validated.alarm }),
     location: validated.location ?? null,
     revision: row.revision,
     createdAt: row.created_at,

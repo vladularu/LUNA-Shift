@@ -96,6 +96,7 @@ import {
   requireNonEmpty,
   requirePositiveRevision,
   validateAppointment,
+  validateEntryAlarm,
   validateMonthlyTariffDecision,
   validateProfile,
   validateShift,
@@ -154,6 +155,7 @@ export const TEMPLATE_COLUMNS = [
   "sort_order",
   "all_day",
   "notification_json",
+  "alarm_json",
   "location_json",
   "revision",
   "created_at",
@@ -177,6 +179,7 @@ export const SHIFT_COLUMNS = [
   "symbol",
   "note",
   "notification_json",
+  "alarm_json",
   "alarm_enabled",
   "location_json",
   "overtime_minutes",
@@ -200,6 +203,7 @@ export const APPOINTMENT_COLUMNS = [
   "recurrence_frequency",
   "recurrence_interval",
   "notification_json",
+  "alarm_json",
   "alarm_enabled",
   "location_json",
   "revision",
@@ -488,6 +492,21 @@ function validateProfileRow(value: unknown): BackupRow {
   return frozenBackupRow(row);
 }
 
+function upgradeAlarmRow(value: unknown, version: number): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return invalid();
+  if (!("alarm_json" in value)) return { ...value, alarm_json: null };
+  if (version < 27 && value.alarm_json !== null) return invalid();
+  return value;
+}
+
+function alarmValue(row: Record<string, unknown>, enabled: boolean) {
+  const json = nullableStringValue(row, "alarm_json");
+  if (json === null) return null;
+  if (!enabled || row.all_day === 1) return invalid();
+  const alarm = exactRecord(JSON.parse(json), ["time"]);
+  return validateEntryAlarm({ time: stringValue(alarm, "time") });
+}
+
 function validateTemplateRow(value: unknown): BackupRow {
   const row = exactRecord(value, TEMPLATE_COLUMNS);
   const id = stringValue(row, "id");
@@ -513,6 +532,7 @@ function validateTemplateRow(value: unknown): BackupRow {
     color,
     symbol,
     sortOrder,
+    alarm: alarmValue(row, type !== "VACATION" && type !== "SICK" && type !== "FREE"),
     notification: notificationValue(row, "notification_json"),
     location: locationValue(row, "location_json"),
   });
@@ -599,6 +619,7 @@ function validateShiftRow(value: unknown, version: number): BackupRow {
     note,
     notification: notificationValue(row, "notification_json"),
     alarmEnabled,
+    alarm: alarmValue(row, alarmEnabled),
     location: locationValue(row, "location_json"),
     overtimeMinutes,
     tariffOvertimeConfirmed,
@@ -667,6 +688,8 @@ function validateAppointmentRow(value: unknown, version: number): BackupRow {
             frequency: recurrenceFrequency as RecurrenceFrequency,
             interval: recurrenceInterval as number,
           },
+    alarmEnabled,
+    alarm: alarmValue(row, alarmEnabled),
     notification: notificationValue(row, "notification_json"),
     location: locationValue(row, "location_json"),
   });
@@ -964,6 +987,7 @@ export async function validateLocalBackup(
       root.version !== 24 &&
       root.version !== 23 &&
       root.version !== 25 &&
+      root.version !== 26 &&
       root.version !== LOCAL_BACKUP_VERSION
     ) {
       return invalid("Diese Backup-Version wird von LUNA Shift nicht unterstützt.");
@@ -979,6 +1003,7 @@ export async function validateLocalBackup(
       return invalid("Das Backup stammt aus einer neueren LUNA-Shift-Version.");
     }
 
+    if (root.version >= 27 && (databaseSchemaVersion as number) < 38) return invalid();
     if (root.version >= 26 && (databaseSchemaVersion as number) < 37) return invalid();
     if (root.version >= 25 && (databaseSchemaVersion as number) < 36) return invalid();
     if (root.version >= 22 && (databaseSchemaVersion as number) < 35) return invalid();
@@ -1051,16 +1076,26 @@ export async function validateLocalBackup(
     );
     const templates = Object.freeze(
       asArray(data.templates).map((row) =>
-        validateTemplateRow(upgradeDutyRow(row, root.version as number)),
+        validateTemplateRow(
+          upgradeAlarmRow(upgradeDutyRow(row, root.version as number), root.version as number),
+        ),
       ),
     );
     const shifts = Object.freeze(
       asArray(data.shifts).map((row) =>
-        validateShiftRow(upgradeDutyRow(row, root.version as number), root.version as number),
+        validateShiftRow(
+          upgradeAlarmRow(upgradeDutyRow(row, root.version as number), root.version as number),
+          root.version as number,
+        ),
       ),
     );
     const appointments = Object.freeze(
-      asArray(data.appointments).map((row) => validateAppointmentRow(row, root.version as number)),
+      asArray(data.appointments).map((row) =>
+        validateAppointmentRow(
+          upgradeAlarmRow(row, root.version as number),
+          root.version as number,
+        ),
+      ),
     );
     const monthlyTariffDecisions = Object.freeze(
       asArray(data.monthlyTariffDecisions).map(validateTariffDecisionRow),
