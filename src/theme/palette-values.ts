@@ -16,6 +16,8 @@ export interface Palette {
   readonly selectionTrack: string;
   readonly selectionActiveSurface: string;
   readonly selectionActiveBorder: string;
+  readonly selectionContrastSurface: string;
+  readonly selectionContrastText: string;
   readonly cardHeader: string;
   readonly text: string;
   readonly textSecondary: string;
@@ -85,6 +87,8 @@ export const LIGHT_PALETTE: Palette = {
   selectionTrack: "#EDEDEF",
   selectionActiveSurface: "#FFFFFF",
   selectionActiveBorder: "#E4E4E7",
+  selectionContrastSurface: "#000000",
+  selectionContrastText: SHADCN_COLORS.white,
   cardHeader: "#FFFFFF",
   text: "#18181B",
   textSecondary: "#3F3F46",
@@ -150,6 +154,8 @@ export const DARK_PALETTE: Palette = {
   selectionTrack: "#202023",
   selectionActiveSurface: "#303035",
   selectionActiveBorder: "#3F3F46",
+  selectionContrastSurface: SHADCN_COLORS.white,
+  selectionContrastText: DARK_SCREEN_BACKGROUND,
   cardHeader: DARK_CARD_SURFACE,
   text: "#FAFAFA",
   textSecondary: "#D4D4D8",

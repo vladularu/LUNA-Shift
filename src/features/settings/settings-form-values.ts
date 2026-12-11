@@ -109,12 +109,17 @@ export function settingsFormValues(
               ? "TVOED_E"
               : profile.nursingTrainingTariff
                 ? "TVAOED_PFLEGE"
-                : profile.manualMonthlyGrossCents != null
+                : profile.manualMonthlyGrossCents != null ||
+                    profile.ownRemuneration?.base.kind === "hourly"
                   ? "MANUAL"
                   : profile.tariff !== null
                     ? "TVOED_P"
                     : "UNSET",
-    manualMonthlyGross: formatManualMonthlyGross(profile.manualMonthlyGrossCents),
+    manualMonthlyGross: formatManualMonthlyGross(
+      profile.ownRemuneration?.base.kind === "hourly"
+        ? profile.ownRemuneration.base.centsPerHour
+        : profile.manualMonthlyGrossCents,
+    ),
     regularRotatingNightWork: evidenceFormValue(profile.regularRotatingNightWork),
     sundayHolidayWorkEligible: evidenceFormValue(profile.sundayHolidayWorkEligible),
     allEmploymentWorkRecorded: evidenceFormValue(profile.allEmploymentWorkRecorded),

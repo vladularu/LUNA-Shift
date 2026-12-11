@@ -525,7 +525,7 @@ function AnnualSalaryDetails({
           }
         />
       </SurfaceCard>
-      {available && report.salarySource !== "MANUAL" ? (
+      {available && (report.salarySource !== "MANUAL" || report.ownSalaryIncluded) ? (
         <AnalysisListCard
           title="Weitere Gehaltsbestandteile"
           caption="Im Brutto enthalten. Die vollständige Zusammensetzung findest du im jeweiligen Monat."

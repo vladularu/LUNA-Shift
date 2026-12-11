@@ -81,11 +81,12 @@ export function salaryServiceRows(
       : categoryFilter
         ? [...classified.keys()]
         : raw
-          ? raw.rows.map((row) => row.shiftId)
+          ? [...new Set(raw.rows.map((row) => row.shiftId))]
           : [...classified.keys()];
   return ids
     .map((id) => {
-      const detail = raw?.rows.find((row) => row.shiftId === id);
+      const details = raw?.rows.filter((row) => row.shiftId === id) ?? [];
+      const premiumLines = details.flatMap((row) => row.premiumLines);
       const tax = classified.get(id) ?? null;
       const amountCents = categoryFilter
         ? (tax?.premiumBreakdown
@@ -93,15 +94,15 @@ export function salaryServiceRows(
             .reduce((sum, p) => sum + p.paidPremiumCents, 0) ?? 0)
         : filter === null && tax
           ? tax.paidPremiumCents
-          : detail
-            ? Math.round(premiumAmount(detail.premiumLines) * 100)
+          : details.length
+            ? Math.round(premiumAmount(premiumLines) * 100)
             : (tax?.paidPremiumCents ?? 0);
       return {
         id,
         shift: byId.get(id),
-        date: detail?.date ?? byId.get(id)?.date ?? "",
+        date: details[0]?.date ?? byId.get(id)?.date ?? "",
         tax,
-        premiumLines: detail?.premiumLines ?? [],
+        premiumLines,
         amountCents,
       };
     })

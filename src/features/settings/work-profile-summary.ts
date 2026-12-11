@@ -20,6 +20,8 @@ export function profileSalaryLabel(profile: UserProfile): string {
     return `TVAöD Pflege · ${profile.nursingTrainingTariff.trainingYear}. Ausbildungsjahr`;
   if (profile.tariff)
     return `TVöD-P · ${profile.tariff.payGroup} · Stufe ${profile.tariff.payLevel} · ${profile.tariff.sector === "BT_K" ? "BT-K" : "BT-B"} · ${TARIFF_REGION_LABELS[profile.tariff.tariffRegion]}`;
+  if (profile.ownRemuneration?.base.kind === "hourly")
+    return `Stündlich · ${(profile.ownRemuneration.base.centsPerHour / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" })}/Std.`;
   if (profile.manualMonthlyGrossCents != null)
     return `Manuell · ${(profile.manualMonthlyGrossCents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" })}`;
   return "Gehalt noch nicht eingerichtet";

@@ -38,6 +38,7 @@ const SALARY_KEYS = [
 ] as const;
 function financialData(before: DatedRemunerationProfile | undefined, profile: UserProfile) {
   const converted = remunerationDataFromLegacy(profile);
+  if (profile.ownRemuneration || before?.employment?.ownRemuneration) return converted;
   if (!before) return converted;
   const unchangedSalary =
     before.employment &&
@@ -91,6 +92,7 @@ function changes(before: EmploymentProfileData, after: EmploymentProfileData): P
   return (Object.keys(after) as (keyof EmploymentProfileData)[]).flatMap<Patch>((key) => {
     const a = before[key],
       b = after[key];
+    if (key === "ownRemuneration") return same(a, b) ? [] : [{ key, value: b }];
     if (changedFamily && SALARY_KEYS.includes(key as (typeof SALARY_KEYS)[number]))
       return [{ key, value: b }];
     if (same(a, b)) return [];
@@ -258,7 +260,11 @@ export async function saveEmploymentProfile(
     const overrides = (item: DatedRemunerationProfile) => {
       const fields = {
         ...item.employmentOverrides,
-        ...Object.fromEntries(overrideFields.map((field) => [field, today])),
+        ...Object.fromEntries(
+          overrideFields
+            .filter((field) => field !== "ownRemuneration")
+            .map((field) => [field, today]),
+        ),
       };
       return Object.keys(fields).length ? { employmentOverrides: fields } : {};
     };

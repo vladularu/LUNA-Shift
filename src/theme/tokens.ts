@@ -41,6 +41,7 @@ export const SELECTION_METRICS = {
   stackedTrackRadius: RADII.sheet,
   optionRadius: RADII.pill,
   trackInset: SPACING.xxs,
+  centeredWidth: 216,
   optionHeight: ACTION_METRICS.size,
   iconSize: 18,
   stackFontScale: 1.2,

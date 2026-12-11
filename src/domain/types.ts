@@ -195,6 +195,7 @@ export type SalaryBasisDrafts = Pick<
 >;
 
 export interface UserProfile {
+  readonly ownRemuneration?: import("./own-remuneration").OwnRemunerationConfiguration | null;
   /** Dated local check settings, attached only to the calculation profile. */
   readonly workplaceHistory?: import("./workplace-rules").WorkplaceData["history"];
   /** Dated shift-model answers; legacy preferences remain the fallback. */
@@ -430,6 +431,7 @@ export interface SaveMonthlyTariffDecisionInput {
 }
 
 export interface SaveProfileInput {
+  readonly ownRemuneration?: import("./own-remuneration").OwnRemunerationConfiguration | null;
   readonly workPattern?: SaveTvoedWorkPatternSettingsInput | null;
   /** Present only for edits in existing profile forms; null explicitly corrects the baseline. */
   readonly validity?: {
@@ -514,6 +516,7 @@ export interface PremiumLine {
   readonly minutes: number;
   readonly percentage: number;
   readonly hourlyRate: number;
+  readonly flatHourlyRate?: boolean;
   readonly amount: number;
 }
 
@@ -561,6 +564,15 @@ export interface TvoedAssessmentCriterion {
 }
 
 export interface MonthlyPayEstimate {
+  readonly ownSalary?: {
+    readonly basis: "monthly" | "hourly";
+    readonly open?: Readonly<Partial<Record<"BASE" | "PREMIUMS", string>>>;
+    readonly allowances: readonly {
+      readonly id: string;
+      readonly label: string;
+      readonly amount: number;
+    }[];
+  };
   /** Explicit subtotal when only special-duty billing is incomplete; never a full gross/net basis. */
   readonly knownGrossAmount?: number;
   /** Tariff months used where rules for the payroll date are still missing. */

@@ -46,9 +46,9 @@ function cents(amount: number) {
 }
 
 function groupAmount(pay: MonthlyPayEstimate, group: Group): number {
-  const monthly = (pay.confirmedAllowance ?? pay.assessment.suggestedAllowance).endsWith(
-    "_MONTHLY",
-  );
+  const monthly =
+    pay.ownSalary ||
+    (pay.confirmedAllowance ?? pay.assessment.suggestedAllowance).endsWith("_MONTHLY");
   switch (group) {
     case "ABSENCE_PAY":
       return cents(pay.absencePayAmount ?? 0);
