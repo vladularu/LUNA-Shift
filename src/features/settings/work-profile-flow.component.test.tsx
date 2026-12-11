@@ -198,6 +198,43 @@ describe("work profile draft flow", () => {
       }),
     );
   });
+  it.each([true, false])(
+    "keeps the native salary basis switch available with a stored tariff: %s",
+    async (hasTariff) => {
+      mockSection = "EMPLOYMENT";
+      mockOrigin = "settings";
+      if (!hasTariff) mockProfile = { ...mockProfile, tariff: null };
+      const screen = await render(<SettingsEditorTestFlow />);
+      const basis = () => screen.getByTestId("profile-native-options:Gehaltsgrundlage");
+
+      expect(basis().props.selection).toBe("TARIFF");
+      expect(
+        screen.getByRole("button", { name: hasTariff ? "Tarif: TVöD-P" : "Tarif: Bitte wählen" }),
+      ).toBeTruthy();
+
+      await select(screen, "Gehaltsgrundlage", "Eigenes Brutto");
+      expect(basis().props.selection).toBe("MANUAL");
+      await fireEvent.changeText(screen.getByLabelText("Monatliches Brutto in Euro"), "3500");
+      expect(screen.queryByRole("button", { name: /^Tarif:/ })).toBeNull();
+
+      await select(screen, "Gehaltsgrundlage", "Nach Tarif");
+      expect(basis().props.selection).toBe("TARIFF");
+      if (!hasTariff) {
+        const tariffs = await select(screen, "Tarif", "TVöD-P");
+        expect(tariffs).toContain("TVöD-P");
+        expect(tariffs).not.toContain("Monatsbrutto selbst eintragen");
+        await select(screen, "Entgeltgruppe", "P5");
+      }
+      await select(screen, "Stufe", "Stufe 2");
+
+      await select(screen, "Gehaltsgrundlage", "Eigenes Brutto");
+      expect(screen.getByLabelText("Monatliches Brutto in Euro").props.value).toBe("3500");
+      await select(screen, "Gehaltsgrundlage", "Nach Tarif");
+      expect(screen.getByRole("button", { name: "Tarif: TVöD-P" })).toBeTruthy();
+      expect(screen.getByTestId("profile-native-options:Stufe").props.selection).toBe("2");
+      expect(mockUpdate).not.toHaveBeenCalled();
+    },
+  );
   it("uses the native LUNA menus in Arbeitsmodell when opened from the check", async () => {
     mockSection = "MODEL";
     const screen = await render(<SettingsEditorTestFlow />);

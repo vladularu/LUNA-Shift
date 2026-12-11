@@ -10505,8 +10505,8 @@
     {
       "path": "src/features/settings/settings-editor-screen.tsx",
       "kind": "modified",
-      "sha256": "c3002d2d4f433120f0975eff697b242db10d5b0a20b0ee92b4931b6bda7c0597",
-      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Arbeitsmodell nutzt die nativen LUNA-Auswahlen auch beim Einstieg aus dem Dienstplan-Check. Öffnet das Arbeitsmodell im Kontext des betroffenen Anspruchsmonats. Bietet Stundenlohn und Monatsbrutto mit passenden Eingaben und speichert sie im gewählten Gültigkeitszeitraum. Macht die bestehende Regel für Monatsbrutto in einem Teilmonat auswählbar. Entfernt die Teilmonatsauswahl für eigenes Monatsbrutto. Zentriert die kleinere Auswahl zwischen Stundenlohn und Monatsbrutto."
+      "sha256": "108edcdc1cf7f08cb1970d9fc3a70cf169e4a57283a36f4298eb00fd14c71e1e",
+      "reason": "Verified Preview Build 56 iOS profile editing, date validity and net-pay setup integration. Arbeitsmodell nutzt die nativen LUNA-Auswahlen auch beim Einstieg aus dem Dienstplan-Check. Öffnet das Arbeitsmodell im Kontext des betroffenen Anspruchsmonats. Bietet Stundenlohn und Monatsbrutto mit passenden Eingaben und speichert sie im gewählten Gültigkeitszeitraum. Macht die bestehende Regel für Monatsbrutto in einem Teilmonat auswählbar. Entfernt die Teilmonatsauswahl für eigenes Monatsbrutto. Zentriert die kleinere Auswahl zwischen Stundenlohn und Monatsbrutto. Zeigt die native Gehaltsgrundlage dauerhaft in beiden Modi und führt im Tarifdialog nur Tarifverträge auf."
     },
     {
       "path": "src/features/settings/settings-form-values.ts",

@@ -709,7 +709,7 @@ function SettingsEditorForm({
     <ProfileChoice
       label={fromMore ? "Tarif" : "Tarifvertrag"}
       value={salaryMode}
-      options={SALARY_BASIS_OPTIONS.filter((option) => fromMore || option.value !== "MANUAL")}
+      options={SALARY_BASIS_OPTIONS.filter((option) => option.value !== "MANUAL")}
       onChange={changeSalaryMode}
     />
   );
@@ -1001,35 +1001,33 @@ function SettingsEditorForm({
         ) : null}
         {editTariff ? (
           <>
-            {!fromMore || salaryMode === "MANUAL" || profile.salaryBasisConflict ? (
-              <View style={{ gap: SPACING.sm }}>
-                {fromMore ? (
-                  <SurfaceCard>
-                    <LunaChoiceMenu
-                      compact
-                      label="Gehaltsgrundlage"
-                      value={basisValue}
-                      options={basisOptions}
-                      disabled={saving}
-                      onChange={changeBasis}
-                      testPrefix="profile-native"
-                      fallback={
-                        <SelectionGroup title="Gehaltsgrundlage">{basisControl}</SelectionGroup>
-                      }
-                    />
-                  </SurfaceCard>
-                ) : (
-                  <SelectionGroup title="Gehaltsgrundlage">{basisControl}</SelectionGroup>
-                )}
+            <View style={{ gap: SPACING.sm }}>
+              {fromMore ? (
+                <SurfaceCard>
+                  <LunaChoiceMenu
+                    compact
+                    label="Gehaltsgrundlage"
+                    value={basisValue}
+                    options={basisOptions}
+                    disabled={saving}
+                    onChange={changeBasis}
+                    testPrefix="profile-native"
+                    fallback={
+                      <SelectionGroup title="Gehaltsgrundlage">{basisControl}</SelectionGroup>
+                    }
+                  />
+                </SurfaceCard>
+              ) : (
+                <SelectionGroup title="Gehaltsgrundlage">{basisControl}</SelectionGroup>
+              )}
 
-                {profile.salaryBasisConflict ? (
-                  <Hint>
-                    Mehrere Gehaltsgrundlagen sind gespeichert. Bitte eine wählen; die übrigen
-                    werden erst beim Speichern abgelöst.
-                  </Hint>
-                ) : null}
-              </View>
-            ) : null}
+              {profile.salaryBasisConflict ? (
+                <Hint>
+                  Mehrere Gehaltsgrundlagen sind gespeichert. Bitte eine wählen; die übrigen werden
+                  erst beim Speichern abgelöst.
+                </Hint>
+              ) : null}
+            </View>
             {salaryMode === "MANUAL" ? (
               <>
                 <ProfileGroup title="Eigenes Brutto">
