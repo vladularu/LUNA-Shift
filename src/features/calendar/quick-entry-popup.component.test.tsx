@@ -14,6 +14,18 @@ import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 
 jest.mock("@/ui/haptics", () => ({ deletionFeedback: jest.fn(), selectionFeedback: jest.fn() }));
 
+let mockSettleSwipeImmediately = false;
+jest.mock("react-native-reanimated", () => {
+  const actual =
+    jest.requireActual<typeof import("react-native-reanimated")>("react-native-reanimated");
+  return {
+    ...actual,
+    __esModule: true,
+    withSpring: (...args: Parameters<typeof actual.withSpring>) =>
+      mockSettleSwipeImmediately ? args[0] : actual.withSpring(...args),
+  };
+});
+
 const earlyTemplateAction = {
   kind: "TEMPLATE" as const,
   key: "template:early",
@@ -131,15 +143,16 @@ async function waitForNightRowOffset(
   screen: Awaited<ReturnType<typeof renderCompact>>,
   offset: number,
 ) {
-  const row = screen.getByRole("button", { name: "Nacht bearbeiten" }).parent;
-  if (!row) throw new Error("Missing animated calendar row");
-  await waitFor(() => expect(getAnimatedStyle(row).transform).toEqual([{ translateX: -offset }]), {
-    timeout: 1500,
+  await waitFor(() => {
+    const row = screen.getByRole("button", { name: "Nacht bearbeiten" }).parent;
+    if (!row) throw new Error("Missing animated calendar row");
+    expect(getAnimatedStyle(row).transform).toEqual([{ translateX: -offset }]);
   });
 }
 
 describe("QuickEntryPopup", () => {
   beforeEach(() => {
+    mockSettleSwipeImmediately = false;
     jest.spyOn(Alert, "alert").mockImplementation(() => {});
   });
 
@@ -323,6 +336,7 @@ describe("QuickEntryPopup", () => {
   });
 
   it("acknowledges the threshold once and only opens a prompt when released past it", async () => {
+    mockSettleSwipeImmediately = true;
     const onDeleteEntry = jest.fn(async () => {});
     const screen = await renderCompact([existingShift], { onDeleteEntry });
 
@@ -346,10 +360,12 @@ describe("QuickEntryPopup", () => {
   it.each([false, true])(
     "releasing at half the row opens the native prompt from open=%s",
     async (startOpen) => {
+      mockSettleSwipeImmediately = true;
       const onDeleteEntry = jest.fn(async () => {});
       const screen = await renderCompact([existingShift], { onDeleteEntry });
       if (startOpen) {
         await swipeEntry(screen);
+        expect(screen.getByRole("button", { name: "Nacht löschen" })).toBeEnabled();
         await waitForNightRowOffset(screen, 88);
       }
       await swipeEntry(screen, "SHIFT:shift-night", startOpen ? -99 : -187);
