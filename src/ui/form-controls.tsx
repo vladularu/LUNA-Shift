@@ -50,12 +50,14 @@ export function TimePickerField({
   value,
   onChange,
   layout = "inline",
+  iosDisplay = "compact",
 }: {
   readonly label: string;
   readonly accessibilityLabel?: string;
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly layout?: "inline" | "stacked";
+  readonly iosDisplay?: "compact" | "spinner";
 }) {
   const palette = usePalette();
   const stacked = layout === "stacked";
@@ -140,8 +142,16 @@ export function TimePickerField({
       </Text>
       <DateTimePicker
         accessibilityLabel={accessibilityLabel ?? `${label} wählen`}
-        style={stacked ? { minHeight: 44, alignSelf: "flex-start" } : undefined}
-        display="compact"
+        style={
+          iosDisplay === "spinner"
+            ? { alignSelf: "stretch" }
+            : stacked
+              ? { minHeight: 44, alignSelf: "flex-start" }
+              : undefined
+        }
+        display={iosDisplay}
+        locale={iosDisplay === "spinner" ? "de-DE" : undefined}
+        themeVariant={iosDisplay === "spinner" ? (palette.dark ? "dark" : "light") : undefined}
         mode="time"
         onValueChange={(_, date) => onChange(asTimeString(date))}
         value={asTimeDate(value)}

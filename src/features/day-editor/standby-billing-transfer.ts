@@ -91,6 +91,8 @@ export function standbyBillingTransferInputs(
       );
     return {
       ...entry,
+      ...(entry.alarm && { alarm: entry.alarm }),
+      ...(entry.alarmEnabled === true && { alarmEnabled: true }),
       expectedRevision: entry.revision,
       specialDuty: {
         ...entry.specialDuty,

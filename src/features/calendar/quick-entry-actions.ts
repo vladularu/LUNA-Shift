@@ -111,6 +111,7 @@ export function quickEntryShiftInputFromTemplate(
     color: template.color,
     symbol: template.symbol,
     notification: template.notification,
+    ...(template.alarm && { alarm: template.alarm }),
     location: template.location,
   });
 }

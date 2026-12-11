@@ -60,6 +60,7 @@ import { ShiftSymbol } from "@/ui/shift-symbol";
 import { ShiftSymbolPicker } from "@/ui/shift-symbol-picker";
 import { NotificationSheet, notificationLabel } from "@/features/day-editor/entry-options";
 import { ShiftNotificationOverlay } from "@/features/day-editor/shift-notification-overlay";
+import { AlarmSheet } from "@/features/day-editor/alarm-sheet";
 import { LocationPreview } from "@/features/location/location-preview";
 import {
   consumeLocationSelection,
@@ -300,6 +301,8 @@ function TemplateEditorForm({
   const [appearanceExpanded, setAppearanceExpanded] = useState(false);
   const [typePickerExpanded, setTypePickerExpanded] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [alarm, setAlarm] = useState(existing?.alarm ?? null);
+  const [alarmOpen, setAlarmOpen] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const [symbolError, setSymbolError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -396,6 +399,7 @@ function TemplateEditorForm({
           color,
           symbol,
           notification,
+          alarm: absence || allDay ? null : alarm,
           location,
           sortOrder:
             existing?.sortOrder ??
@@ -649,6 +653,18 @@ function TemplateEditorForm({
             testID="template-notification-row"
             value={notificationLabel(notification)}
           />
+          {!absence && !allDay ? (
+            <>
+              <CardSeparator />
+              <CompactActionRow
+                icon="time-outline"
+                label="Wecker"
+                onPress={() => setAlarmOpen(true)}
+                testID="template-alarm-row"
+                value={alarm?.time ?? "Aus"}
+              />
+            </>
+          ) : null}
         </SurfaceCard>
         <SurfaceCard>
           <CompactActionRow
@@ -680,6 +696,14 @@ function TemplateEditorForm({
         <PrimaryButton danger shape="pill" disabled={saving} onPress={confirmArchive}>
           Vorlage löschen
         </PrimaryButton>
+      ) : null}
+      {alarmOpen ? (
+        <AlarmSheet
+          onChange={(value) => setAlarm(value === "START" ? null : value)}
+          onClose={() => setAlarmOpen(false)}
+          startTime={startTime}
+          value={alarm}
+        />
       ) : null}
       {notificationOpen ? (
         Platform.OS === "ios" ? (

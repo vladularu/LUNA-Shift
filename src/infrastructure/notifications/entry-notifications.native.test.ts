@@ -30,6 +30,7 @@ const alarmKitMocks = vi.hoisted(() => ({
   isAvailable: vi.fn(),
   authorize: vi.fn(),
   schedule: vi.fn(),
+  scheduleConfigured: undefined as ReturnType<typeof vi.fn> | undefined,
   cancel: vi.fn(),
 }));
 
@@ -121,6 +122,7 @@ describe("entry alarms", () => {
     repositoryMocks.replace.mockResolvedValue(undefined);
     notificationMocks.getPermissions.mockResolvedValue({ granted: true });
     alarmKitMocks.isAvailable.mockReturnValue(false);
+    alarmKitMocks.scheduleConfigured = undefined;
     let nextNotificationId = 0;
     notificationMocks.schedule.mockImplementation(
       async () => `notification-${++nextNotificationId}`,
@@ -142,6 +144,27 @@ describe("entry alarms", () => {
     expect(notificationMocks.cancel).toHaveBeenNthCalledWith(2, "notification-1");
     expect(repositoryMocks.replace).not.toHaveBeenCalled();
   });
+
+  it.each([baseAppointment, baseShift])(
+    "schedules the chosen wall-clock time with AlarmKit for $kind",
+    async (entry) => {
+      alarmKitMocks.isAvailable.mockReturnValue(true);
+      alarmKitMocks.authorize.mockResolvedValue(true);
+      const scheduleConfigured = vi.fn().mockResolvedValue("configured-id");
+      alarmKitMocks.scheduleConfigured = scheduleConfigured;
+      await syncEntryNotifications(
+        {} as SQLiteDatabase,
+        { ...entry, alarm: { time: "06:42" } },
+        "Europe/Berlin",
+      );
+
+      expect(scheduleConfigured).toHaveBeenCalledWith(
+        Date.parse("2026-08-20T04:42:00Z"),
+        entry.kind === "SHIFT" ? "Dienstwecker" : "Terminwecker",
+      );
+      expect(notificationMocks.schedule).not.toHaveBeenCalled();
+    },
+  );
 
   it("uses AlarmKit independently of notification permission and cancels its saved ID", async () => {
     const appointment = { ...baseAppointment, alarmEnabled: true };

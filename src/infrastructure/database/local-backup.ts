@@ -38,7 +38,7 @@ import { withImmediateTransaction } from "@/infrastructure/database/transaction"
 import { REMUNERATION_PROFILE_COLUMNS } from "./remuneration-profile-repository";
 
 export const LOCAL_BACKUP_FORMAT = "lunashift-local-backup";
-export const LOCAL_BACKUP_VERSION = 26;
+export const LOCAL_BACKUP_VERSION = 27;
 
 type BackupScalar = string | number | null;
 type BackupRow = Readonly<Record<string, BackupScalar>>;
@@ -101,6 +101,7 @@ interface UnsignedLocalBackupDocument {
     | 23
     | 24
     | 25
+    | 26
     | typeof LOCAL_BACKUP_VERSION;
   readonly createdAt: string;
   readonly appVersion: string | null;
@@ -273,13 +274,13 @@ export async function readLocalBackupSnapshotInTransaction(
   drkTrainingMonthConfirmations.forEach(mapDrkTrainingMonthConfirmationRow);
   const templates = await transaction.getAllAsync<BackupRow>(
     `SELECT id,name,type,start_time,end_time,break_minutes,color,symbol,sort_order,
-              all_day,notification_json,location_json,special_duty_json,revision,created_at,updated_at,deleted_at
+              all_day,notification_json,alarm_json,location_json,special_duty_json,revision,created_at,updated_at,deleted_at
          FROM shift_templates
         ORDER BY sort_order,id`,
   );
   const shifts = await transaction.getAllAsync<BackupRow>(
     `SELECT id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,
-              color,symbol,note,notification_json,alarm_enabled,location_json,
+              color,symbol,note,notification_json,alarm_enabled,alarm_json,location_json,
               overtime_minutes,tariff_overtime_confirmed,holiday_premium_mode,special_duty_json,absence_pay_json,
               revision,created_at,updated_at,deleted_at
          FROM shift_entries
@@ -287,7 +288,7 @@ export async function readLocalBackupSnapshotInTransaction(
   );
   const appointments = await transaction.getAllAsync<BackupRow>(
     `SELECT id,date,title,all_day,start_time,end_time,color,note,
-              recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,location_json,
+              recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,alarm_json,location_json,
               revision,created_at,updated_at,deleted_at
          FROM appointments
         ORDER BY date,id`,

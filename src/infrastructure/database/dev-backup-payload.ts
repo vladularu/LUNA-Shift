@@ -6,7 +6,7 @@ import {
   validateDevRemunerationBackup,
   type DevRemunerationBackup,
 } from "./dev-remuneration-backup";
-export const DEV_BACKUP_VERSION = 18;
+export const DEV_BACKUP_VERSION = 19;
 
 export interface RawShiftRow {
   id: string;
@@ -23,6 +23,7 @@ export interface RawShiftRow {
   note: string | null;
   notification_json: string | null;
   alarm_enabled: number;
+  alarm_json: string | null;
   location_json: string | null;
   overtime_minutes: number;
   tariff_overtime_confirmed: number;
@@ -49,6 +50,7 @@ export interface RawAppointmentRow {
   recurrence_interval: number | null;
   notification_json: string | null;
   alarm_enabled: number;
+  alarm_json: string | null;
   location_json: string | null;
   revision: number;
   created_at: string;
@@ -209,6 +211,7 @@ function validateShift(value: unknown, month: string, currentPayload: boolean): 
     note: nullableString(row, "note"),
     notification_json: versionedNullableString(row, "notification_json", currentPayload),
     alarm_enabled: alarmEnabled,
+    alarm_json: versionedNullableString(row, "alarm_json", false),
     location_json: versionedNullableString(row, "location_json", currentPayload),
     overtime_minutes: integerValue(row, "overtime_minutes"),
     tariff_overtime_confirmed: tariffOvertimeConfirmed,
@@ -258,6 +261,7 @@ function validateAppointment(
     color: stringValue(row, "color"),
     note: nullableString(row, "note"),
     alarm_enabled: alarmEnabled,
+    alarm_json: versionedNullableString(row, "alarm_json", false),
     recurrence_frequency: recurrenceFrequency,
     recurrence_interval: recurrenceInterval,
     notification_json: versionedNullableString(row, "notification_json", currentPayload),
@@ -315,6 +319,20 @@ function normalizePayload(value: unknown, expectedMonth: string): BackupPayload 
   const appointments = sourceAppointments.map((row) =>
     validateAppointment(row, expectedMonth, currentPayload),
   );
+  for (const row of [...shifts, ...appointments]) {
+    if (row.alarm_json === null) continue;
+    if (!hasVersion(19) || !row.alarm_enabled || row.all_day) invalid("Wecker");
+    try {
+      const alarm = record(JSON.parse(row.alarm_json), "Wecker");
+      if (
+        Object.keys(alarm).length !== 1 ||
+        !/^([01]\d|2[0-3]):[0-5]\d$/.test(stringValue(alarm, "time"))
+      )
+        invalid("Weckzeit");
+    } catch {
+      invalid("Weckzeit");
+    }
+  }
   const decision = validateDecision(payload.decision, expectedMonth);
   assertUniqueIds(shifts, "doppelte Dienst-ID");
   assertUniqueIds(appointments, "doppelte Termin-ID");

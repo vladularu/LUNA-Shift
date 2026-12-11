@@ -22,6 +22,7 @@ import {
   type Industry,
   type EntryLocation,
   type EntryNotification,
+  type EntryAlarm,
   type MonthlyTariffDecision,
   type SaveAppointmentInput,
   type SaveShiftInput,
@@ -330,6 +331,12 @@ function validateNotification(
   return Object.freeze({ ...value });
 }
 
+export function validateEntryAlarm(value: EntryAlarm | null | undefined): EntryAlarm | null {
+  if (value == null) return null;
+  if (typeof value.time !== "string") throw new ValidationError("Die Weckzeit ist ungültig.");
+  return Object.freeze({ time: requireLocalTime(value.time) });
+}
+
 function validateRecurrence(value: RecurrenceRule | null | undefined): RecurrenceRule | null {
   if (value === null || value === undefined) return null;
   if (!Number.isInteger(value.interval) || value.interval < 1 || value.interval > 99) {
@@ -367,10 +374,20 @@ export function validateTemplate(input: SaveShiftTemplateInput): SaveShiftTempla
     color: requireColor(input.color),
     symbol: requireNonEmpty(input.symbol, "Symbol").slice(0, 4),
     notification: validateNotification(input.notification),
+    ...(input.alarm !== undefined && {
+      alarm: input.allDay ? null : validateEntryAlarm(input.alarm),
+    }),
     location: validateLocation(input.location),
   };
   if (input.type === "VACATION" || input.type === "SICK" || input.type === "FREE") {
-    return { ...base, allDay: true, startTime: null, endTime: null, breakMinutes: 0 };
+    return {
+      ...base,
+      allDay: true,
+      startTime: null,
+      endTime: null,
+      breakMinutes: 0,
+      ...(base.alarm && { alarm: null }),
+    };
   }
   const startTime = requireLocalTime(input.startTime ?? "");
   const endTime = requireLocalTime(input.endTime ?? "");
@@ -413,7 +430,12 @@ export function validateShift(input: SaveShiftInput): SaveShiftInput {
     symbol: requireNonEmpty(input.symbol, "Symbol").slice(0, 4),
     note: input.note?.trim() || null,
     notification: validateNotification(input.notification),
-    alarmEnabled: input.alarmEnabled ?? false,
+    ...(input.alarm !== undefined && {
+      alarm: input.allDay ? null : validateEntryAlarm(input.alarm),
+    }),
+    alarmEnabled:
+      !(input.allDay && input.alarm != null) &&
+      (input.alarm != null || (input.alarmEnabled ?? false)),
     location: validateLocation(input.location),
     overtimeMinutes: input.overtimeMinutes ?? 0,
     tariffOvertimeConfirmed: input.tariffOvertimeConfirmed ?? false,
@@ -426,7 +448,7 @@ export function validateShift(input: SaveShiftInput): SaveShiftInput {
   ) {
     throw new ValidationError("Überstunden müssen zwischen 0 und 1.440 Minuten liegen.");
   }
-  if (typeof base.alarmEnabled !== "boolean") {
+  if (input.alarmEnabled !== undefined && typeof input.alarmEnabled !== "boolean") {
     throw new ValidationError("Die Weckereinstellung ist ungültig.");
   }
   if (typeof base.tariffOvertimeConfirmed !== "boolean") {
@@ -445,6 +467,7 @@ export function validateShift(input: SaveShiftInput): SaveShiftInput {
       breakMinutes: 0,
       overtimeMinutes: 0,
       tariffOvertimeConfirmed: false,
+      ...(base.alarm && { alarm: null, alarmEnabled: false }),
     };
   }
 
@@ -465,13 +488,16 @@ export function validateAppointment(input: SaveAppointmentInput): SaveAppointmen
   }
   const base = {
     ...input,
-    alarmEnabled: !input.allDay && (input.alarmEnabled ?? false),
+    alarmEnabled: !input.allDay && (input.alarm != null || (input.alarmEnabled ?? false)),
     date: requireLocalDate(input.date),
     title: requireNonEmpty(input.title, "Titel"),
     color: requireColor(input.color),
     note: input.note?.trim() || null,
     recurrence: validateRecurrence(input.recurrence),
     notification: validateNotification(input.notification),
+    ...(input.alarm !== undefined && {
+      alarm: input.allDay ? null : validateEntryAlarm(input.alarm),
+    }),
     location: validateLocation(input.location),
   };
 

@@ -38,26 +38,11 @@ public class LunaEntryAlarmModule: Module {
     }
 
     AsyncFunction("schedule") { (epochMilliseconds: Double) async throws -> String in
-      #if canImport(AlarmKit) && os(iOS)
-      if #available(iOS 26.0, *) {
-        let id = UUID()
-        let stop = AlarmButton(text: "Stopp", textColor: .white, systemImageName: "stop.fill")
-        let alert = AlarmPresentation.Alert(title: "Dein Termin beginnt jetzt", stopButton: stop)
-        let attributes = AlarmAttributes(
-          presentation: AlarmPresentation(alert: alert),
-          metadata: EntryAlarmMetadata(),
-          tintColor: .blue
-        )
-        let date = Date(timeIntervalSince1970: epochMilliseconds / 1000)
-        let configuration = AlarmManager.AlarmConfiguration.alarm(
-          schedule: .fixed(date),
-          attributes: attributes
-        )
-        _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
-        return id.uuidString
-      }
-      #endif
-      throw EntryAlarmError.unavailable
+      return try await self.scheduleAlarm(epochMilliseconds, title: "Dein Termin beginnt jetzt")
+    }
+
+    AsyncFunction("scheduleConfigured") { (epochMilliseconds: Double, title: String) async throws -> String in
+      return try await self.scheduleAlarm(epochMilliseconds, title: title)
     }
 
     AsyncFunction("cancel") { (identifier: String) throws in
@@ -72,5 +57,28 @@ public class LunaEntryAlarmModule: Module {
       }
       #endif
     }
+  }
+
+  private func scheduleAlarm(_ epochMilliseconds: Double, title: String) async throws -> String {
+    #if canImport(AlarmKit) && os(iOS)
+    if #available(iOS 26.0, *) {
+      let id = UUID()
+      let stop = AlarmButton(text: "Stopp", textColor: .white, systemImageName: "stop.fill")
+      let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title), stopButton: stop)
+      let attributes = AlarmAttributes(
+        presentation: AlarmPresentation(alert: alert),
+        metadata: EntryAlarmMetadata(),
+        tintColor: .blue
+      )
+      let date = Date(timeIntervalSince1970: epochMilliseconds / 1000)
+      let configuration = AlarmManager.AlarmConfiguration.alarm(
+        schedule: .fixed(date),
+        attributes: attributes
+      )
+      _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
+      return id.uuidString
+    }
+    #endif
+    throw EntryAlarmError.unavailable
   }
 }

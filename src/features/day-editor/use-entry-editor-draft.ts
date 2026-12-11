@@ -4,6 +4,7 @@ import { selectionFeedback } from "@/ui/haptics";
 import type {
   ShiftTemplate,
   Appointment,
+  EntryAlarm,
   EntryLocation,
   EntryNotification,
   RecurrenceRule,
@@ -33,7 +34,10 @@ export function useEntryEditorDraft(
   const shiftSymbol = useState(initialShift?.symbol ?? "D");
   const shiftNote = useState(initialShift?.note ?? "");
   const shiftNotification = useState<EntryNotification | null>(initialShift?.notification ?? null);
-  const alarmEnabled = useState((initialShift ?? initialAppointment)?.alarmEnabled ?? false);
+  const initialEntry = initialShift ?? initialAppointment;
+  const alarm = useState<EntryAlarm | "START" | null>(
+    initialEntry?.alarm ?? (initialEntry?.alarmEnabled ? "START" : null),
+  );
   const shiftLocation = useState<EntryLocation | null>(initialShift?.location ?? null);
   const overtimeMinutes = useState(String(initialShift?.overtimeMinutes ?? 0));
   const tariffOvertimeConfirmed = useState(initialShift?.tariffOvertimeConfirmed ?? false);
@@ -65,7 +69,7 @@ export function useEntryEditorDraft(
           shiftSymbol[0],
           shiftNote[0],
           shiftNotification[0],
-          alarmEnabled[0],
+          alarm[0],
           shiftLocation[0],
           overtimeMinutes[0],
           tariffOvertimeConfirmed[0],
@@ -78,7 +82,7 @@ export function useEntryEditorDraft(
           appointmentNote[0],
           appointmentRecurrence[0],
           appointmentNotification[0],
-          alarmEnabled[0],
+          alarm[0],
           appointmentLocation[0],
         ],
   );
@@ -98,6 +102,9 @@ export function useEntryEditorDraft(
         );
       shiftType[1](type);
       shiftAllDay[1](preset.allDay);
+      if (preset.templateId !== selectedTemplateId[0] && preset.templateId !== null) {
+        alarm[1](templates.find((template) => template.id === preset.templateId)?.alarm ?? null);
+      }
       selectedTemplateId[1](preset.templateId);
       shiftTitle[1](preset.title);
       startTime[1](preset.startTime ?? "08:00");
@@ -122,7 +129,11 @@ export function useEntryEditorDraft(
     shiftSymbol,
     shiftNote,
     shiftNotification,
-    alarmEnabled,
+    alarm,
+    alarmProps: {
+      alarmEnabled: alarm[0] !== null,
+      alarmTime: alarm[0] === null || alarm[0] === "START" ? null : alarm[0].time,
+    },
     shiftLocation,
     overtimeMinutes,
     tariffOvertimeConfirmed,

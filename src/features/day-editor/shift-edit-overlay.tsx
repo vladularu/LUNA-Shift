@@ -88,6 +88,7 @@ export function ShiftEditOverlay({
   onOpenBilling,
   children,
   alarmEnabled,
+  alarmTime,
   breakMinutes,
   busy,
   date,
@@ -262,7 +263,7 @@ export function ShiftEditOverlay({
                       setTypePickerOpen(false);
                       onAlarmPress();
                     }}
-                    value={alarmEnabled ? "Zum Dienstbeginn" : "Aus"}
+                    value={alarmTime ?? (alarmEnabled ? "Zum Dienstbeginn" : "Aus")}
                   />
                 ) : null}
               </EntryEditGroup>

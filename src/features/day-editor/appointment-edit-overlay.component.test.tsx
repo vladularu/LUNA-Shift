@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
 import EntryTextEditorRoute from "../../../app/entry-text-editor";
@@ -176,27 +176,35 @@ describe("AppointmentEditOverlay", () => {
     expect(props.onAllDayChange).toHaveBeenCalledWith(true);
     await fireEvent.press(screen.getByRole("button", { name: "Wiederholen: Niemals" }));
     expect(screen.getByTestId("appointment-recurrence-presets")).toBeTruthy();
-    expect(screen.getByTestId("appointment-recurrence-sheet")).toHaveStyle({
-      borderTopLeftRadius: RADII.sheet,
-      borderTopRightRadius: RADII.sheet,
-    });
-    expect(screen.getByTestId("appointment-recurrence-preset-card")).toHaveStyle({
-      borderRadius: RADII.card,
-    });
-    expect(screen.getByTestId("appointment-recurrence-custom-row")).toHaveStyle({ minHeight: 48 });
+    expect(
+      screen.getByTestId("selection-sheet-grabber", { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(
+      within(screen.getByTestId("dropdown-modal-content")).getByText("Wiederholen"),
+    ).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Nie", checked: true })).toBeTruthy();
     expect(screen.getByRole("radio", { name: "Benutzerdefiniert" })).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Wiederholung schließen" }));
+    await fireEvent.press(
+      within(screen.getByTestId("dropdown-modal-content")).getByRole("button", {
+        name: "Schließen",
+      }),
+    );
+    await waitFor(() => expect(screen.queryByTestId("appointment-recurrence-presets")).toBeNull());
 
     await fireEvent.press(screen.getByRole("button", { name: "Wiederholen: Niemals" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Alle 2 Wochen" }));
     expect(props.onRecurrenceChange).toHaveBeenCalledWith({ frequency: "WEEK", interval: 2 });
-    expect(screen.queryByTestId("appointment-recurrence-presets")).toBeNull();
+    await waitFor(() => expect(screen.queryByTestId("appointment-recurrence-presets")).toBeNull());
 
     await fireEvent.press(screen.getByRole("button", { name: "Erinnerung: Keine" }));
     expect(screen.getByTestId("shift-notification-presets")).toBeTruthy();
     expect(props.onNotificationPress).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByRole("button", { name: "Erinnerung schließen" }));
+    await fireEvent.press(
+      within(screen.getByTestId("dropdown-modal-content")).getByRole("button", {
+        name: "Schließen",
+      }),
+    );
+    await waitFor(() => expect(screen.queryByTestId("shift-notification-presets")).toBeNull());
 
     await fireEvent.press(screen.getByRole("button", { name: "Ort: Kein Ort" }));
     expect(props.onLocationPress).toHaveBeenCalledTimes(1);

@@ -60,7 +60,8 @@ export default function configureApp({ config }: ConfigContext): ExpoConfig {
       ...config.ios,
       infoPlist: {
         ...config.ios?.infoPlist,
-        NSAlarmKitUsageDescription: "LUNA Shift kann dich zum Beginn deiner Termine wecken.",
+        NSAlarmKitUsageDescription:
+          "LUNA Shift kann dich zu gewählten Uhrzeiten für Termine und Dienste wecken.",
       },
       usesAppleSignIn: true,
       bundleIdentifier: design
