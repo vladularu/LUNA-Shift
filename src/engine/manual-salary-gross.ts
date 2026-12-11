@@ -11,6 +11,7 @@ import { projectRegularPayShifts } from "./special-duty";
 import { remunerationMonthShifts, remunerationShiftDays } from "./remuneration-shift-days";
 import { calculateTimedShiftBounds } from "./working-time";
 import { premiumCategory, premiumKind } from "./net-pay-premium-trace";
+import { withSubstitutionBonuses } from "./substitution-bonus";
 
 export function hasOwnSalaryMonth(profile: UserProfile | null, month: string) {
   const history = profile?.employmentTimeline;
@@ -240,44 +241,47 @@ export function ownSalaryMonthPay(
       ];
     },
   );
-  return {
-    month,
-    ownSalary: {
-      basis: gross.basis,
-      ...(!gross.complete
-        ? {
-            open: Object.fromEntries(
-              Object.entries(gross.open).filter(([, message]) => message !== undefined),
-            ),
-          }
-        : {}),
-      allowances: gross.allowances.map(({ id, label, amountCents }) => ({
-        id,
-        label,
-        amount: amountCents / 100,
-      })),
+  return withSubstitutionBonuses(
+    {
+      month,
+      ownSalary: {
+        basis: gross.basis,
+        ...(!gross.complete
+          ? {
+              open: Object.fromEntries(
+                Object.entries(gross.open).filter(([, message]) => message !== undefined),
+              ),
+            }
+          : {}),
+        allowances: gross.allowances.map(({ id, label, amountCents }) => ({
+          id,
+          label,
+          amount: amountCents / 100,
+        })),
+      },
+      tariffLabel: "Eigenes Brutto",
+      available: gross.complete,
+      fullTimeTableAmount: null,
+      personalBaseAmount: gross.baseCents === null ? null : gross.baseCents / 100,
+      shiftBreakdowns,
+      timePremiumAmount: gross.premiumCents / 100,
+      overtimeAmount: 0,
+      allowanceAmount: gross.allowanceCents / 100,
+      tvoedAllowanceAmount: 0,
+      careAllowanceAmount: 0,
+      estimatedGrossAmount: gross.complete ? gross.knownGrossCents / 100 : null,
+      ...(gross.complete ? {} : { knownGrossAmount: gross.knownGrossCents / 100 }),
+      assessment: {
+        shiftWork: "NOT_DETECTED",
+        alternatingShiftWork: "NOT_DETECTED",
+        suggestedAllowance: "NONE",
+        evidence: [],
+        criteria: [],
+        requiresConfirmation: false,
+        ...(gross.notes.length ? { estimateNote: gross.notes.join(" ") } : {}),
+      },
+      confirmedAllowance: null,
     },
-    tariffLabel: "Eigenes Brutto",
-    available: gross.complete,
-    fullTimeTableAmount: null,
-    personalBaseAmount: gross.baseCents === null ? null : gross.baseCents / 100,
-    shiftBreakdowns,
-    timePremiumAmount: gross.premiumCents / 100,
-    overtimeAmount: 0,
-    allowanceAmount: gross.allowanceCents / 100,
-    tvoedAllowanceAmount: 0,
-    careAllowanceAmount: 0,
-    estimatedGrossAmount: gross.complete ? gross.knownGrossCents / 100 : null,
-    ...(gross.complete ? {} : { knownGrossAmount: gross.knownGrossCents / 100 }),
-    assessment: {
-      shiftWork: "NOT_DETECTED",
-      alternatingShiftWork: "NOT_DETECTED",
-      suggestedAllowance: "NONE",
-      evidence: [],
-      criteria: [],
-      requiresConfirmation: false,
-      ...(gross.notes.length ? { estimateNote: gross.notes.join(" ") } : {}),
-    },
-    confirmedAllowance: null,
-  };
+    entries,
+  );
 }

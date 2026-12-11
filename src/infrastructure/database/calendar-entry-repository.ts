@@ -26,7 +26,8 @@ export async function listCalendarEntries(
       COALESCE(templates.color,entries.color) AS color,
       COALESCE(templates.symbol,entries.symbol) AS symbol,
       entries.note,entries.notification_json,entries.alarm_enabled,entries.alarm_json,entries.location_json,
-      entries.absence_pay_json,entries.special_duty_json,entries.overtime_minutes,entries.tariff_overtime_confirmed,entries.holiday_premium_mode,
+      entries.absence_pay_json,entries.special_duty_json,entries.substitution_bonus_cents,
+      entries.overtime_minutes,entries.tariff_overtime_confirmed,entries.holiday_premium_mode,
       entries.revision,entries.created_at,entries.updated_at,entries.deleted_at
      FROM shift_entries entries
      LEFT JOIN shift_templates templates ON templates.id=entries.template_id
@@ -58,8 +59,8 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
         id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,color,
         symbol,note,notification_json,alarm_enabled,alarm_json,location_json,overtime_minutes,
         tariff_overtime_confirmed,holiday_premium_mode,special_duty_json,absence_pay_json,
-        revision,created_at,updated_at,deleted_at
-      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
+        substitution_bonus_cents,revision,created_at,updated_at,deleted_at
+      ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,NULL)`,
       id,
       input.date,
       input.templateId ?? null,
@@ -81,6 +82,7 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
       input.holidayPremiumMode ?? "WITH_TIME_OFF",
       serializeJson(input.specialDuty),
       serializeJson(input.absencePay),
+      input.substitutionBonusCents ?? null,
       now,
       now,
     );
@@ -91,6 +93,8 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
         color=?,symbol=?,note=?,notification_json=?,alarm_enabled=?,alarm_json=?,location_json=?,
         overtime_minutes=?,tariff_overtime_confirmed=?,holiday_premium_mode=?,special_duty_json=?,
         absence_pay_json=CASE WHEN ? AND type=? AND date=? THEN absence_pay_json ELSE ? END,
+        substitution_bonus_cents=CASE WHEN ? AND ? NOT IN ('FREE','VACATION','SICK')
+          THEN substitution_bonus_cents ELSE ? END,
         revision=revision+1,updated_at=?
        WHERE id=? AND revision=? AND deleted_at IS NULL`,
       input.date,
@@ -118,6 +122,9 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
       input.type,
       input.date,
       serializeJson(input.absencePay),
+      input.substitutionBonusCents === undefined ? 1 : 0,
+      input.type,
+      input.substitutionBonusCents ?? null,
       now,
       id,
       input.expectedRevision ?? -1,
@@ -129,7 +136,7 @@ export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): P
     `SELECT id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,color,
       symbol,note,notification_json,alarm_enabled,alarm_json,location_json,overtime_minutes,
       tariff_overtime_confirmed,holiday_premium_mode,special_duty_json,absence_pay_json,
-      revision,created_at,updated_at,deleted_at
+      substitution_bonus_cents,revision,created_at,updated_at,deleted_at
      FROM shift_entries WHERE id=?`,
     id,
   );

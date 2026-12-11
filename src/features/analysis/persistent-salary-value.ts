@@ -92,6 +92,12 @@ function pay(v: unknown): boolean {
       "careAllowanceAmount",
     ]) &&
     optional(v.knownGrossAmount, finite) &&
+    optional(v.substitutionBonuses, (items) =>
+      list(
+        items,
+        (line) => record(line) && text(line.shiftId) && text(line.date) && cents(line.amountCents),
+      ),
+    ) &&
     optional(v.provisionalTariffMonths, (months) => list(months, month)) &&
     optional(v.absencePayAmount, finite) &&
     optional(v.absencePayNotes, (items) => list(items, text)) &&
@@ -153,6 +159,7 @@ function contribution(v: unknown): boolean {
       "ABSENCE_PAY",
       "BASE",
       "CARE_ALLOWANCE",
+      "SUBSTITUTION_BONUS",
       "TARIFF_ALLOWANCE",
     ].includes(String(v.group)) &&
     month(v.claimMonth) &&

@@ -6,6 +6,7 @@ import type { SpecialDuty } from "@/domain/special-duty";
 
 export interface ShiftEditOverlayProps {
   readonly specialDutyFields?: ReactNode;
+  readonly substitutionBonus?: readonly [string | null, (value: string | null) => void] | undefined;
   readonly specialDutyKind?: SpecialDuty["kind"];
   readonly overview?: ShiftEntry | undefined;
   readonly onOpenBilling?: () => void;

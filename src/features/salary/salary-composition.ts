@@ -6,6 +6,7 @@ import type { AllowanceStatus, MonthlyPayEstimate, UserProfile } from "@/domain/
 import type { SalaryPaymentProjection } from "@/domain/salary-payment";
 import { formatMonthTitle } from "@/engine/calendar";
 import { provisionalTariffCaption } from "./provisional-tariff-caption";
+import { substitutionBonusCents } from "@/engine/substitution-bonus";
 
 export function tariffAllowanceBasis(
   profile: UserProfile,
@@ -77,6 +78,7 @@ export function salaryPaymentHint(
         "OVERTIME",
         "SPECIAL_DUTY",
         "ABSENCE_PAY",
+        "SUBSTITUTION_BONUS",
       ].includes(part.group) &&
       part.paymentMonth === projection.month &&
       part.amountCents > 0,
@@ -216,7 +218,13 @@ export function salaryComposition(
           : []),
       ];
 
-  return { caption, compositionRows };
+  const bonusCents = substitutionBonusCents(pay);
+  return {
+    caption,
+    compositionRows: bonusCents
+      ? [...compositionRows, { label: "Einspringzulage", value: euro(bonusCents / 100) }]
+      : compositionRows,
+  };
 }
 
 export function salaryProfileCaption(profile: UserProfile) {

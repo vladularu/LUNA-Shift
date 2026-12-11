@@ -164,6 +164,7 @@ export const TEMPLATE_COLUMNS = [
 ] as const;
 
 export const SHIFT_COLUMNS = [
+  "substitution_bonus_cents",
   "absence_pay_json",
   "special_duty_json",
   "id",
@@ -581,6 +582,8 @@ function specialDutyValue(row: Record<string, unknown>) {
 }
 
 function validateShiftRow(value: unknown, version: number): BackupRow {
+  if (value && typeof value === "object" && !("substitution_bonus_cents" in value))
+    value = { ...value, substitution_bonus_cents: null };
   if (version < 25 && value && typeof value === "object") {
     if ("absence_pay_json" in value && value.absence_pay_json != null) return invalid();
     value = { ...value, absence_pay_json: null };
@@ -603,7 +606,10 @@ function validateShiftRow(value: unknown, version: number): BackupRow {
   const note = nullableStringValue(row, "note");
   const overtimeMinutes = integerValue(row, "overtime_minutes");
   const holidayPremiumMode = stringValue(row, "holiday_premium_mode");
+  const substitutionBonusCents =
+    row.substitution_bonus_cents === null ? null : integerValue(row, "substitution_bonus_cents");
   const validated = validateShift({
+    substitutionBonusCents,
     absencePay: JSON.parse(nullableStringValue(row, "absence_pay_json") ?? "null"),
     id,
     date,
@@ -640,7 +646,8 @@ function validateShiftRow(value: unknown, version: number): BackupRow {
     validated.alarmEnabled !== alarmEnabled ||
     validated.overtimeMinutes !== overtimeMinutes ||
     validated.tariffOvertimeConfirmed !== tariffOvertimeConfirmed ||
-    validated.holidayPremiumMode !== holidayPremiumMode
+    validated.holidayPremiumMode !== holidayPremiumMode ||
+    validated.substitutionBonusCents !== substitutionBonusCents
   ) {
     return invalid();
   }

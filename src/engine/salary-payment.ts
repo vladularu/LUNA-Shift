@@ -1,4 +1,5 @@
 import { formatMonthTitle } from "./calendar";
+import { substitutionBonusCents } from "./substitution-bonus";
 import {
   SALARY_PAYMENT_GROUPS,
   absencePaymentMonth,
@@ -256,6 +257,23 @@ export function projectSalaryPayment(request: SalaryPaymentRequest): SalaryPayme
     for (const message of source.pay.absencePayNotes ?? [])
       issues.push({ kind: "UNAVAILABLE", month: claimMonth, group: "ABSENCE_PAY", message });
   }
+  const substitutionBonuses = sources.flatMap((source) => {
+    const amountCents = substitutionBonusCents(source.pay);
+    if (amountCents === 0) return [];
+    const paymentMonth = salaryComponentPaymentMonth(preferences, source.month, "PREMIUMS");
+    const line: SalaryPaymentContribution = {
+      group: "SUBSTITUTION_BONUS",
+      claimMonth: source.month,
+      paymentMonth,
+      amountCents,
+    };
+    if (perspective === "PAYOUT" && paymentMonth !== month) {
+      if (source.month === month) outgoingContributions.push(line);
+      return [];
+    }
+    contributions.push(line);
+    return source.pay.substitutionBonuses ?? [];
+  });
   const sum = (...groups: readonly SalaryPaymentContribution["group"][]) =>
     contributions
       .filter((part) => groups.includes(part.group))
@@ -290,6 +308,9 @@ export function projectSalaryPayment(request: SalaryPaymentRequest): SalaryPayme
       : undefined;
   const pay: MonthlyPayEstimate = {
     ...current.pay,
+    ...(current.pay.substitutionBonuses || substitutionBonuses.length
+      ? { substitutionBonuses }
+      : {}),
     ...(current.pay.absencePayAmount !== undefined || absences.length > 0
       ? {
           absencePayAmount: absences.length ? sum("ABSENCE_PAY") : undefined,

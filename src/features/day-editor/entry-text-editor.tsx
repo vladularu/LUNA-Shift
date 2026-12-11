@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import type { EntryTextKind } from "@/features/day-editor/entry-text-editor-session";
+import { parseNetPayDecimal } from "@/features/salary/net-pay-form-values";
 import { usePalette } from "@/theme/palette";
 import { SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE } from "@/theme/typography";
@@ -28,8 +29,19 @@ export function EntryTextEditor({
   const input = useRef<TextInput>(null);
   const [draft, setDraft] = useState(value);
   const multiline = kind === "note";
-  const title = multiline ? "Notizen" : "Titel";
-  const canConfirm = draft !== value && (multiline || draft.trim().length > 0);
+  const isBonus = kind === "substitution-bonus";
+  const isTitle = kind === "title";
+  const title = isBonus ? "Einspringzulage" : multiline ? "Notizen" : "Titel";
+  let validBonus = true;
+  if (isBonus && draft.trim()) {
+    try {
+      parseNetPayDecimal(draft, 100, "die Einspringzulage");
+    } catch {
+      validBonus = false;
+    }
+  }
+  const canConfirm =
+    draft !== value && (isBonus ? validBonus : multiline || draft.trim().length > 0);
 
   function confirm() {
     if (canConfirm) onConfirm(draft);
@@ -45,26 +57,28 @@ export function EntryTextEditor({
     >
       <TextInput
         ref={input}
-        accessibilityLabel={title}
-        autoCapitalize="sentences"
+        accessibilityLabel={isBonus ? "Einspringzulage brutto (€)" : title}
+        autoCapitalize={isBonus ? "none" : "sentences"}
         autoFocus
         keyboardAppearance={palette.dark ? "dark" : "light"}
+        keyboardType={isBonus ? "decimal-pad" : undefined}
         maxFontSizeMultiplier={TEXT_MAX_SCALE}
         maxLength={multiline ? undefined : ENTRY_TITLE_MAX_LENGTH}
         multiline={multiline}
         onChangeText={setDraft}
-        onSubmitEditing={multiline ? undefined : confirm}
-        placeholder={multiline ? title : "Ohne Titel"}
+        onSubmitEditing={isTitle ? confirm : undefined}
+        placeholder={isBonus ? "Bruttobetrag in €" : multiline ? title : "Ohne Titel"}
         placeholderTextColor={palette.textMuted}
-        returnKeyType={multiline ? "default" : "done"}
+        returnKeyType={isTitle ? "done" : "default"}
+        selectTextOnFocus={isBonus}
         selectionColor={palette.primary}
         style={[TEXT_EDITOR_STYLES.input, multiline && styles.noteInput, { color: palette.text }]}
-        submitBehavior={multiline ? "newline" : "submit"}
+        submitBehavior={multiline ? "newline" : isTitle ? "submit" : undefined}
         value={draft}
       />
       {!multiline && draft.length > 0 ? (
         <Pressable
-          accessibilityLabel="Titel löschen"
+          accessibilityLabel={isBonus ? "Betrag löschen" : "Titel löschen"}
           accessibilityRole="button"
           onPress={() => {
             setDraft("");

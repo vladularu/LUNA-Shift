@@ -1,6 +1,8 @@
 import { plannedAbsence } from "@/domain/absence-pay";
 import { resolveShiftTypePreset } from "./shift-type-preset";
 import { selectionFeedback } from "@/ui/haptics";
+import { decimalFormValue, parseNetPayDecimal } from "@/features/salary/net-pay-form-values";
+import { ValidationError } from "@/domain/validation";
 import type {
   ShiftTemplate,
   Appointment,
@@ -23,6 +25,13 @@ export function useEntryEditorDraft(
 ) {
   const absencePay = useState(initialShift?.absencePay ?? null);
   const specialDuty = useState<SpecialDuty | null>(initialShift?.specialDuty ?? null);
+  const substitutionBonus = useState<string | null>(() =>
+    initialShift?.substitutionBonusCents == null
+      ? null
+      : initialShift.substitutionBonusCents === 0
+        ? ""
+        : decimalFormValue(initialShift.substitutionBonusCents),
+  );
   const shiftType = useState<ShiftType>(initialShift?.type ?? "CUSTOM");
   const shiftAllDay = useState(initialShift?.allDay ?? false);
   const selectedTemplateId = useState(initialShift?.templateId ?? null);
@@ -58,6 +67,7 @@ export function useEntryEditorDraft(
       ? [
           shiftType[0],
           specialDuty[0],
+          substitutionBonus[0],
           absencePay[0],
           shiftAllDay[0],
           selectedTemplateId[0],
@@ -117,6 +127,19 @@ export function useEntryEditorDraft(
     // Opening an appointment sheet alone must not create its default values.
     hasChanges: (mode === "SHIFT" && initialShift === null) || draft !== initialDraft,
     specialDuty,
+    substitutionBonus,
+    readSubstitutionBonus() {
+      const value = substitutionBonus[0];
+      if (value === null) return null;
+      if (!value.trim()) return 0;
+      try {
+        return parseNetPayDecimal(value, 100, "die Einspringzulage");
+      } catch {
+        throw new ValidationError(
+          "Bitte einen gültigen Bruttobetrag für die Einspringzulage eingeben.",
+        );
+      }
+    },
     absencePay,
     shiftType,
     shiftAllDay,

@@ -19,12 +19,23 @@ export function makePrivateCloudDocument(
   presentation: PrivateCloudDocument["presentation"],
 ): PrivateCloudDocument {
   const { databaseSchemaVersion, ...data } = snapshot;
+  // The hosted backup contract accepts schema 38. Shift bonuses are device data.
+  const hasLocalShiftBonuses = databaseSchemaVersion === 39;
   return normalizePrivateCloudDocument({
     format: "lunashift-private-cloud",
     version: 1,
     backupVersion: LOCAL_BACKUP_VERSION,
-    databaseSchemaVersion,
-    data,
+    databaseSchemaVersion: hasLocalShiftBonuses ? 38 : databaseSchemaVersion,
+    data: hasLocalShiftBonuses
+      ? {
+          ...data,
+          shifts: data.shifts.map((row) => {
+            const cloudShift = { ...row };
+            delete cloudShift.substitution_bonus_cents;
+            return cloudShift;
+          }),
+        }
+      : data,
     presentation,
   });
 }

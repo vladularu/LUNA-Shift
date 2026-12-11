@@ -13,14 +13,15 @@ import {
 } from "@/application/pflegeshift-provider";
 import { useRuleCatalogRuntime } from "@/application/rule-catalog-runtime-provider";
 import { employmentProfileAt } from "@/domain/employment-history";
-import { formatMonthTitle } from "@/engine/calendar";
+import { formatDateTitle, formatMonthTitle } from "@/engine/calendar";
 import { prepareAutomaticNetPay } from "@/features/salary/automatic-net-pay-preparation";
 import { useOptionalRustAutomaticNetPay } from "@/features/salary/use-rust-automatic-net-pay";
 import { classifyServicesWithOpenAbsence } from "@/features/salary/net-from-known-absence-pay";
 import { NetPayServiceDetails } from "@/features/salary/net-pay-service-details";
 import { NetPayText } from "@/features/salary/net-pay-controls";
 import { salaryMonthInput } from "@/features/salary/salary-month-input";
-import { SalaryPage } from "@/features/salary/salary-ui";
+import { SalaryAmountRow, SalaryPage, SalarySectionCard } from "@/features/salary/salary-ui";
+import { netPayEuro } from "@/features/salary/net-pay-format";
 import { useNetPayProfile } from "@/features/salary/use-net-pay-profile";
 import {
   captureRuleComputation,
@@ -144,6 +145,18 @@ export function PremiumDetailsScreen() {
   if (!ready || profile === null || calculation === null) return page(<LoadingView />);
 
   const { shifts, pay, profile: sourceProfile } = calculation.value;
+  const substitutionCard = pay.substitutionBonuses?.length ? (
+    <SalarySectionCard title="Einspringzulagen">
+      {pay.substitutionBonuses.map((bonus) => (
+        <SalaryAmountRow
+          key={bonus.shiftId}
+          label={formatDateTitle(bonus.date)}
+          value={netPayEuro(bonus.amountCents)}
+          quiet
+        />
+      ))}
+    </SalarySectionCard>
+  ) : null;
   if (
     !pay.ownSalary &&
     !sourceProfile.tariff &&
@@ -155,10 +168,12 @@ export function PremiumDetailsScreen() {
     !sourceProfile.tvalPflegeTariff
   )
     return page(
-      <EmptyState
-        title="Keine tarifliche Berechnung"
-        message="Für manuell hinterlegtes Gehalt werden keine Zeitzuschläge berechnet."
-      />,
+      substitutionCard ?? (
+        <EmptyState
+          title="Keine tarifliche Berechnung"
+          message="Für manuell hinterlegtes Gehalt werden keine Zeitzuschläge berechnet."
+        />
+      ),
     );
   const pendingAbsence =
     !pay.available && pay.knownGrossAmount != null && !!pay.absencePayNotes?.length;
@@ -171,6 +186,7 @@ export function PremiumDetailsScreen() {
   ) {
     return page(
       <>
+        {substitutionCard}
         <EmptyState
           message={
             duties.length
@@ -187,6 +203,7 @@ export function PremiumDetailsScreen() {
   const provisional = provisionalTariffCaption(pay.provisionalTariffMonths);
   return page(
     <>
+      {substitutionCard}
       <SpecialDutyReviewRow duties={duties} inline />
       {pendingAbsence ? (
         <NetPayText>

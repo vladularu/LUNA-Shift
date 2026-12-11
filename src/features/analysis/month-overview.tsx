@@ -31,6 +31,7 @@ import { Text } from "@/ui/text";
 import { usePalette } from "@/theme/palette";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { SPACING } from "@/theme/tokens";
+import { substitutionBonusCents } from "@/engine/substitution-bonus";
 
 export function MonthOverview({
   month,
@@ -241,6 +242,7 @@ export function MonthOverview({
             }
             absencePending={absencePending}
             specialDutyAmount={earned?.specialDutyAmount}
+            substitutionAmount={earned ? substitutionBonusCents(earned) / 100 : undefined}
             duties={earnedDuties}
             status={
               !salaryReady ? "Tarif hinterlegen" : !earnedKnown ? "Nicht verfügbar" : undefined
@@ -269,6 +271,7 @@ export function MonthOverview({
             }
             premiums={estimate?.timePremiumAmount}
             overtime={estimate?.overtimeAmount}
+            substitutionAmount={estimate ? substitutionBonusCents(estimate) / 100 : undefined}
             allowances={
               estimate
                 ? estimate.allowanceAmount +

@@ -14,6 +14,7 @@ import { addAnnualSalaryPayment, type AnnualPaymentForecast } from "./net-pay-an
 import { classifySfnPayroll2026Steps } from "./net-pay-sfn";
 import { isPayWorkShift } from "./tvoed-pattern";
 import { calculateTimedShiftBounds } from "./working-time";
+import { substitutionBonusCents } from "./substitution-bonus";
 
 export type AutomaticNetPayRecovery =
   | { readonly kind: "entry"; readonly date: string; readonly entryId: string }
@@ -154,6 +155,7 @@ export function* prepareAutomaticSalaryProofSteps(
     if (!pay.available || pay.personalBaseAmount === null || pay.estimatedGrossAmount === null)
       return stop("Die vollständige Brutto-Gehaltsprognose fehlt.");
     const components = [
+      substitutionBonusCents(pay) / 100,
       pay.specialDutyAmount ?? 0,
       pay.absencePayAmount ?? 0,
       pay.personalBaseAmount,

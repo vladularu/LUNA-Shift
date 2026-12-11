@@ -142,7 +142,17 @@ export function createPrivateCloudLocal(
             notificationsTouched = true;
             resumeNotifications = (await options.beforeReplace(transaction)) ?? undefined;
             requireCurrent(isCurrent);
+            const bonuses = await transaction.getAllAsync<{ id: string; cents: number }>(
+              "SELECT id, substitution_bonus_cents AS cents FROM shift_entries WHERE substitution_bonus_cents IS NOT NULL",
+            );
             await restoreLocalBackupInTransaction(transaction, validated.backup, true);
+            for (const { id, cents } of bonuses) {
+              await transaction.runAsync(
+                "UPDATE shift_entries SET substitution_bonus_cents=? WHERE id=? AND type NOT IN ('FREE','VACATION','SICK')",
+                cents,
+                id,
+              );
+            }
             await media?.apply(transaction);
           }
           if (!sameCloudValue(value.baseline, incoming) || value.pending !== null)

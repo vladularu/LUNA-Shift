@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { employmentDataFromProfile } from "@/domain/employment-history";
+import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import { remunerationDataFromLegacy } from "@/domain/remuneration-profile";
 import {
   SALARY_PAYMENT_GROUPS,
   DEFAULT_SALARY_PAYMENT_PREFERENCES,
+  addSalaryPaymentMonths,
+  setSalaryPaymentLag,
   type SalaryPaymentDelays,
   type SalaryPaymentPreferences,
 } from "@/domain/salary-payment";
@@ -13,6 +16,7 @@ import { bundledRuleResolver, RuleResolutionError } from "@/rules/rule-resolver"
 import { salaryMonthInput, type SalaryMonthContext } from "./salary-month-input";
 import * as salaryInputs from "./salary-month-input";
 import { salaryPaymentInput, salaryPaymentInputSteps } from "./salary-payment-input";
+import { prepareAutomaticNetPay } from "./automatic-net-pay-preparation";
 
 const context: SalaryMonthContext = {
   entries: [],
@@ -68,6 +72,82 @@ function finish<T>(steps: Generator<number, T, void>): T {
 
 describe("canonical salary payment input", () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it("preserves the net estimate before and after a delayed bonus with fixed manual pay", () => {
+    const profile = { ...forecastProfile, tariff: null, manualMonthlyGrossCents: 350_000 };
+    const input = {
+      ...context,
+      entries: [{ ...duty("2026-11-14", "LATE"), substitutionBonusCents: 10_000 }],
+    };
+    const settings = automatedSettings("2026-01");
+    const payment = {
+      preferences: setSalaryPaymentLag(DEFAULT_SALARY_PAYMENT_PREFERENCES, "2026-01", 1),
+      perspective: "PAYOUT" as const,
+      sourceSettings: [{ settings, revision: 1, createdAt: "2026-01-01", updatedAt: "2026-01-01" }],
+    };
+    expect(
+      prepareAutomaticNetPay("2026-11", settings, profile, input, payment)?.result,
+    ).toMatchObject({
+      status: "available",
+      pay: { amounts: { grossCents: 350_000 } },
+    });
+    expect(
+      prepareAutomaticNetPay("2026-12", settings, profile, input, payment)?.result,
+    ).toMatchObject({
+      status: "available",
+      pay: { amounts: { grossCents: 360_000, taxableGrossCents: 360_000 } },
+    });
+  });
+
+  it.each([0, 1, 2] as const)("pays a recorded December substitution once at lag %s", (lag) => {
+    const shift = duty("2026-12-12", "LATE");
+    const marked = { ...shift, substitutionBonusCents: 7_550 };
+    const ignored = [
+      { ...duty("2026-12-13"), substitutionBonusCents: 0 },
+      { ...duty("2026-12-14"), substitutionBonusCents: 8_000, deletedAt: "2026-12-14" },
+    ];
+    const months = ["2026-10", "2026-11", "2026-12", "2027-01", "2027-02"];
+    const preferences = setSalaryPaymentLag(
+      { ...DEFAULT_SALARY_PAYMENT_PREFERENCES, reviewedEmptyMonths: months },
+      "2026-10",
+      lag,
+    );
+    const payoutMonth = addSalaryPaymentMonths("2026-12", lag);
+    for (const profile of [
+      forecastProfile,
+      { ...forecastProfile, tariff: null, manualMonthlyGrossCents: 330_000 },
+    ]) {
+      const project = (month: string, entry: ShiftEntry, perspective = "PAYOUT" as const) =>
+        salaryPaymentInput(
+          month,
+          profile,
+          { ...context, entries: [entry, ...ignored] },
+          preferences,
+          perspective,
+        );
+      const paid = project(payoutMonth, marked);
+      expect(paid.pay.substitutionBonuses).toEqual([
+        { shiftId: shift.id, date: shift.date, amountCents: 7_550 },
+      ]);
+      expect(paid.contributions.filter((line) => line.group === "SUBSTITUTION_BONUS")).toEqual([
+        {
+          group: "SUBSTITUTION_BONUS",
+          claimMonth: "2026-12",
+          paymentMonth: payoutMonth,
+          amountCents: 7_550,
+        },
+      ]);
+      expect(Math.round(paid.pay.estimatedGrossAmount! * 100)).toBe(
+        Math.round(project(payoutMonth, shift).pay.estimatedGrossAmount! * 100) + 7_550,
+      );
+      if (lag > 0) {
+        expect(project("2026-12", marked).pay.substitutionBonuses).toEqual([]);
+        expect(project("2026-12", marked).outgoingContributions).toContainEqual(
+          expect.objectContaining({ group: "SUBSTITUTION_BONUS", paymentMonth: payoutMonth }),
+        );
+      }
+    }
+  });
 
   function failMonth(month: string, cause: Error) {
     const calculate = salaryInputs.salaryMonthInputSteps;

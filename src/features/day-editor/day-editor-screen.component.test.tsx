@@ -18,6 +18,8 @@ import type {
 import { EMPTY_ABSENCE_PAY } from "@/domain/absence-pay";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { newStandbyAgreement } from "@/domain/standby-agreement";
+import { captureEmploymentProfile } from "@/domain/employment-history";
+import { remunerationDataFromLegacy } from "@/domain/remuneration-profile";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS as mockWorkPattern } from "@/engine/simple-pay";
 import { DayEditorScreen } from "@/features/day-editor/day-editor-screen";
@@ -116,7 +118,12 @@ async function confirmEntryText(
   kind: EntryTextKind,
   value: string,
 ) {
-  const name = kind === "title" ? /^Titel:/ : /^Notiz (hinzufügen|bearbeiten)/;
+  const name =
+    kind === "title"
+      ? /^Titel:/
+      : kind === "note"
+        ? /^Notiz (hinzufügen|bearbeiten)/
+        : /^Einspringzulage brutto:/;
   await fireEvent.press(screen.getByRole("button", { name }));
   const href = jest.mocked(router.push).mock.lastCall?.[0];
   const request = typeof href === "object" ? href.params?.request : undefined;
@@ -143,6 +150,77 @@ describe("DayEditorScreen", () => {
     mockProfile = null;
     mockEntries = [];
     mockRouteParams = { date: "2026-08-04", mode: "SHIFT" };
+  });
+
+  it("only sends the manually entered gross bonus for the edited shift", async () => {
+    const entry = deletionEntry("SHIFT");
+    mockEntries = [entry];
+    mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+    const screen = await render(deletionScreen());
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+    expect(screen.queryByLabelText("Einspringzulage brutto (€)")).toBeNull();
+    await fireEvent.press(screen.getByRole("switch", { name: "Eingesprungen" }));
+    await confirmEntryText(screen, "substitution-bonus", "75,50");
+    await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
+    await waitFor(() =>
+      expect(mockUpsertShift).toHaveBeenCalledWith(
+        expect.objectContaining({ id: entry.id, substitutionBonusCents: 7_550 }),
+      ),
+    );
+  });
+
+  it("shows a configured own time premium and the recorded substitution bonus on the shift card", async () => {
+    const profile: UserProfile = {
+      ...forecastProfile,
+      tariff: null,
+      manualMonthlyGrossCents: 350_000,
+      ownRemuneration: {
+        base: { kind: "monthly", personalCents: 350_000, partialMonth: "unconfirmed" },
+        percentageBasisHourlyCents: null,
+        timePremiums: {
+          combination: "add",
+          rules: [
+            {
+              id: "saturday",
+              type: "saturday",
+              window: { startMinute: 780, endMinute: 0 },
+              rate: { kind: "hourly", centsPerHour: 200 },
+            },
+          ],
+        },
+        overtime: null,
+        fixedAllowances: [],
+        specialPayments: [],
+      },
+    };
+    mockProfile = {
+      ...profile,
+      employmentTimeline: [
+        {
+          data: remunerationDataFromLegacy(profile),
+          employment: captureEmploymentProfile(profile),
+          effectiveFrom: "2026-12-01",
+          revision: 1,
+          createdAt: profile.createdAt,
+          updatedAt: profile.updatedAt,
+        },
+      ],
+    };
+    const entry = forecastShift({
+      date: "2026-12-12",
+      type: "LATE",
+      startTime: "14:00",
+      endTime: "21:00",
+      breakMinutes: 0,
+      substitutionBonusCents: 10_000,
+    });
+    mockEntries = [entry];
+    mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+    const screen = await render(deletionScreen());
+    const overview = within(screen.getByTestId("shift-edit-overview"));
+    expect(overview.getByText("Zuschlag gesamt")).toBeTruthy();
+    expect(overview.getByText(/114,00\s*€/)).toBeTruthy();
+    expect(overview.getByText(/Einspringzulage 100,00\s*€/)).toBeTruthy();
   });
 
   it.each(["SHIFT", "APPOINTMENT"] as const)(

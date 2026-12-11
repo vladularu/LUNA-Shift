@@ -1,4 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
+import { substitutionBonusCents } from "./substitution-bonus";
 import { captureEmploymentProfile } from "@/domain/employment-history";
 import {
   resolveNetPaySettings,
@@ -37,6 +38,7 @@ export interface AutomaticPaymentNetPayInput {
 }
 
 type Group = SalaryPaymentContribution["group"];
+const DEFERRED_GROUPS = [...SALARY_PAYMENT_GROUPS, "ABSENCE_PAY", "SUBSTITUTION_BONUS"] as const;
 
 function cents(amount: number) {
   const value = Math.round(amount * 100);
@@ -68,6 +70,8 @@ function groupAmount(pay: MonthlyPayEstimate, group: Group): number {
       return cents(pay.overtimeAmount);
     case "SPECIAL_DUTY":
       return cents(pay.specialDutyAmount ?? 0);
+    case "SUBSTITUTION_BONUS":
+      return substitutionBonusCents(pay);
   }
 }
 
@@ -580,6 +584,7 @@ export function* calculateAutomaticPaymentNetPayForecastSteps(
         pay.overtimeAmount,
         pay.specialDutyAmount ?? 0,
         pay.absencePayAmount ?? 0,
+        substitutionBonusCents(pay) / 100,
       ].reduce((sum, amount) => sum + cents(amount), 0) !== grossCents
     )
       return stop("Die Bestandteile passen nicht zum Auszahlungsbrutto.");
@@ -603,8 +608,7 @@ export function* calculateAutomaticPaymentNetPayForecastSteps(
     for (const line of outgoing) {
       if (
         line.claimMonth !== month ||
-        (line.group !== "ABSENCE_PAY" &&
-          !SALARY_PAYMENT_GROUPS.some((group) => group === line.group)) ||
+        !DEFERRED_GROUPS.some((group) => group === line.group) ||
         !Number.isSafeInteger(line.amountCents) ||
         line.amountCents <= 0 ||
         seen.has(`${month}:${line.group}`) ||
@@ -621,7 +625,7 @@ export function* calculateAutomaticPaymentNetPayForecastSteps(
         return stop("Für diese Verzögerung fehlen Berechnungsgrundlagen der Sozialversicherung.");
     }
     if (
-      ([...SALARY_PAYMENT_GROUPS, "ABSENCE_PAY"] as const).some(
+      DEFERRED_GROUPS.some(
         (group) =>
           selected
             .filter((line) => line.claimMonth === month && line.group === group)
@@ -714,7 +718,7 @@ export function* calculateAutomaticPaymentNetPayForecastSteps(
           );
       }
       if (
-        ([...SALARY_PAYMENT_GROUPS, "ABSENCE_PAY"] as const).some(
+        DEFERRED_GROUPS.some(
           (group) =>
             selected
               .filter((line) => line.claimMonth === month && line.group === group)

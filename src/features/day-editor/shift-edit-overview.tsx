@@ -6,7 +6,10 @@ import { useAbsencePayPreview } from "./use-absence-pay-preview";
 import { employmentProfileAt } from "@/domain/employment-history";
 import { DUTY_LABELS } from "@/domain/special-duty";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
+import { ownSalaryMonthPay } from "@/engine/manual-salary-gross";
 import { calculateShiftPremiumBreakdown } from "@/engine/pay";
+import { remunerationShiftDays } from "@/engine/remuneration-shift-days";
+import { projectRegularPayShifts } from "@/engine/special-duty";
 import { getTariffRulePackage } from "@/engine/tariff";
 import { formatEuro } from "@/features/analysis/salary-summary-state";
 import type { RuleResolver } from "@/rules/rule-resolver";
@@ -26,8 +29,21 @@ export function shiftOverviewPremium(
 ) {
   if (!profile) return null;
   const datedProfile = employmentProfileAt(profile, shift.date);
-  if (!datedProfile.tariff) return null;
   try {
+    if (!datedProfile.tariff) {
+      const months = new Set(
+        projectRegularPayShifts([shift])
+          .flatMap((part) => remunerationShiftDays(part, datedProfile.timeZone))
+          .map(({ date }) => date.slice(0, 7)),
+      );
+      const own = [...months].flatMap((month) => {
+        const pay = ownSalaryMonthPay(month, [shift], profile, resolver);
+        return pay ? [pay] : [];
+      });
+      return own.some((pay) => pay.available || pay.timePremiumAmount > 0)
+        ? own.reduce((sum, pay) => sum + Math.round(pay.timePremiumAmount * 100), 0) / 100
+        : null;
+    }
     if (!getTariffRulePackage(shift.date, resolver)) return null;
     const { premiumLines, overtimePremiumAmount } = calculateShiftPremiumBreakdown(
       shift,
@@ -55,6 +71,11 @@ export function ShiftEditOverview({
   const { resolver } = useRuleCatalogRuntime();
   const effectiveProfile = calculationProfile ?? profile;
   const { startTime, endTime, specialDuty } = shift;
+  const bonusCents = shift.substitutionBonusCents ?? 0;
+  const timePremium =
+    specialDuty && specialDuty.kind !== "SPLIT"
+      ? null
+      : shiftOverviewPremium(shift, effectiveProfile, resolver);
   const showHours = !shift.allDay && !specialDuty && startTime !== null && endTime !== null;
   const timeLabel = showHours
     ? `${startTime} – ${endTime}`
@@ -107,9 +128,15 @@ export function ShiftEditOverview({
           duration={duration}
           durationLabel={specialDuty ? "Dauer" : "Arbeitszeit"}
           label="Zuschlag gesamt"
-          amount={formatEuro(shiftOverviewPremium(shift, effectiveProfile, resolver))}
+          amount={formatEuro(bonusCents > 0 ? (timePremium ?? 0) + bonusCents / 100 : timePremium)}
+          detail={bonusCents > 0 ? `Einspringzulage ${formatEuro(bonusCents / 100)}` : undefined}
         />
       )}
+      {specialDuty && specialDuty.kind !== "SPLIT" && bonusCents > 0 ? (
+        <Text style={[TYPOGRAPHY.small, styles.centered, { color: palette.textMuted }]}>
+          Einspringzulage {formatEuro(bonusCents / 100)}
+        </Text>
+      ) : null}
     </View>
   );
 }

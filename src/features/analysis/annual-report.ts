@@ -1,4 +1,5 @@
 import { isTariffAbsence } from "@/domain/absence-pay";
+import { substitutionBonusCents } from "@/engine/substitution-bonus";
 import { tariffAbsenceMonthPay } from "@/features/salary/salary-month-input";
 import { restFindingKeys } from "@/engine/workplace-resolution";
 import { employmentProfileAt } from "@/domain/employment-history";
@@ -310,7 +311,8 @@ function* calculateAnnualMonthContribution(
     (pay.absencePayAmount ?? 0) +
     pay.allowanceAmount +
     pay.tvoedAllowanceAmount +
-    pay.careAllowanceAmount;
+    pay.careAllowanceAmount +
+    substitutionBonusCents(pay) / 100;
 
   return Object.freeze({
     shiftTypeAnalysis,

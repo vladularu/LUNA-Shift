@@ -37,7 +37,12 @@ export interface SalaryPaymentSource {
 
 export interface SalaryPaymentContribution {
   readonly group:
-    SalaryPaymentGroup | "ABSENCE_PAY" | "BASE" | "CARE_ALLOWANCE" | "TARIFF_ALLOWANCE";
+    | SalaryPaymentGroup
+    | "ABSENCE_PAY"
+    | "BASE"
+    | "CARE_ALLOWANCE"
+    | "SUBSTITUTION_BONUS"
+    | "TARIFF_ALLOWANCE";
   readonly claimMonth: string;
   readonly paymentMonth: string | null;
   readonly amountCents: number;

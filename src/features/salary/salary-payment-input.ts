@@ -6,6 +6,7 @@ import {
   absencePaymentMonth,
   addSalaryPaymentMonths,
   resolveSalaryPaymentPeriod,
+  salaryComponentPaymentMonth,
   validateSalaryPaymentPreferences,
   type SalaryPaymentDelays,
   type SalaryPaymentPreferences,
@@ -19,6 +20,7 @@ import { projectSalaryPayment, salaryPaymentRequiredMonths } from "@/engine/sala
 import { selectMonthlyAnalysisEntries } from "@/features/analysis/analysis-data";
 import { RuleResolutionError } from "@/rules/rule-resolver";
 import { salaryMonthInputSteps, type SalaryMonthContext } from "./salary-month-input";
+import { substitutionBonusCents } from "@/engine/substitution-bonus";
 
 function actualContext(context: SalaryMonthContext): SalaryMonthContext {
   if (!context.testMonths?.length) return context;
@@ -101,6 +103,20 @@ function* fixedPaymentPreferencesSteps(
   const candidates = (perspective === "PAYOUT" ? [-2, -1, 0] : [0]).map((delta) =>
     addSalaryPaymentMonths(month, delta),
   );
+  // Delayed bonuses still need the configured claim-month bundle for the net forecast,
+  // including its zero-valued groups when the previous month had only fixed pay.
+  if (
+    perspective === "PAYOUT" &&
+    context.entries.some((entry) => {
+      if (entry.kind !== "SHIFT" || entry.deletedAt !== null || !entry.substitutionBonusCents)
+        return false;
+      const claimMonth = entry.date.slice(0, 7);
+      if (!candidates.includes(claimMonth)) return false;
+      const payout = salaryComponentPaymentMonth(preferences, claimMonth, "PREMIUMS");
+      return claimMonth === month ? payout !== month : payout === month;
+    })
+  )
+    return preferences;
   const fixed = new Set<string>();
   for (const claimMonth of candidates) {
     if (!manualFixedMonth(profile, claimMonth) || context.testMonths?.includes(claimMonth))
@@ -113,6 +129,7 @@ function* fixedPaymentPreferencesSteps(
         pay.allowanceAmount,
         pay.overtimeAmount,
         pay.specialDutyAmount ?? 0,
+        substitutionBonusCents(pay),
       ].every((amount) => amount === 0)
     )
       fixed.add(claimMonth);
