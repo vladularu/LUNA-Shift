@@ -151,6 +151,7 @@ export function* buildReportSteps(
   const {
     workingTimeTarget: _calculationInput,
     employmentTimeline: _history,
+    ownRemuneration: _own,
     ...savedProfile
   } = employmentProfileAt(checkProfile, months[0] + "-01");
   add("Profil", input.period, "Berechnungsgrundlagen", savedProfile);
@@ -161,6 +162,7 @@ export function* buildReportSteps(
         const {
           employmentTimeline: _timeline,
           workingTimeTarget: _target,
+          ownRemuneration: _own,
           ...p
         } = period.profile as typeof input.profile;
         add("Profil", month, "Beschäftigung ab " + period.from, p);
@@ -287,7 +289,9 @@ export function* buildReportSteps(
                 ...pay.value,
                 knownGrossAmount: Math.round(pay.value.knownGrossAmount * 100 + annualGross) / 100,
                 ...(annualGross ? { annualPaymentAmount: annualGross / 100 } : {}),
-                status: "Bekanntes Brutto · Bereitschaft noch offen",
+                status: pay.value.ownSalary
+                  ? "Bekanntes Brutto"
+                  : "Bekanntes Brutto · Bereitschaft noch offen",
               }
             : {
                 ...pay.value,

@@ -1,3 +1,4 @@
+import { formatMonthTitle } from "./calendar";
 import {
   SALARY_PAYMENT_GROUPS,
   absencePaymentMonth,
@@ -41,9 +42,9 @@ export function salaryPaymentRequiredMonths(
 
 function groupAmount(source: SalaryPaymentSource, group: SalaryPaymentGroup): number {
   const { pay } = source;
-  const monthly = (pay.confirmedAllowance ?? pay.assessment.suggestedAllowance).endsWith(
-    "_MONTHLY",
-  );
+  const monthly =
+    pay.ownSalary ||
+    (pay.confirmedAllowance ?? pay.assessment.suggestedAllowance).endsWith("_MONTHLY");
   switch (group) {
     case "PREMIUMS":
       return pay.timePremiumAmount;
@@ -129,7 +130,9 @@ export function projectSalaryPayment(request: SalaryPaymentRequest): SalaryPayme
   const warnings = new Set<string>([
     "Gehaltsbeträge sind Prognosen. Prüfe die Ansprüche und Auszahlungsmonate anhand deiner Abrechnung.",
   ]);
-  if (
+  const openOwnBase = current.pay.ownSalary?.open?.BASE;
+  if (openOwnBase) issues.push({ kind: "UNAVAILABLE", month, message: openOwnBase });
+  else if (
     (!current.pay.available && current.pay.knownGrossAmount === undefined) ||
     current.pay.personalBaseAmount === null
   )
@@ -164,7 +167,18 @@ export function projectSalaryPayment(request: SalaryPaymentRequest): SalaryPayme
         warnings.add(
           "Der Auszahlungszeitpunkt ist noch nicht eingerichtet. Die Ansicht zeigt den Anspruchsmonat.",
         );
-      if (
+      const openOwnPart = group === "PREMIUMS" ? source.pay.ownSalary?.open?.PREMIUMS : undefined;
+      if (openOwnPart)
+        issues.push({
+          kind: "UNAVAILABLE",
+          month: claimMonth,
+          group,
+          message:
+            claimMonth === month
+              ? openOwnPart
+              : `Offene Zulagen aus ${formatMonthTitle(claimMonth)}. ${openOwnPart}`,
+        });
+      else if (
         !source.pay.available &&
         (source.pay.knownGrossAmount === undefined ||
           (group === "SPECIAL_DUTY" && !!source.pay.specialDutyNotes?.length))
@@ -205,7 +219,11 @@ export function projectSalaryPayment(request: SalaryPaymentRequest): SalaryPayme
           group,
           message: `Für die Zulage aus ${claimMonth} fehlen erforderliche Angaben. Prüfe den Zulagenanspruch und deine Schichtmodell-Angaben.`,
         });
-      if (source.pay.confirmedAllowance === null && source.pay.allowanceAmount !== 0)
+      if (
+        !source.pay.ownSalary &&
+        source.pay.confirmedAllowance === null &&
+        source.pay.allowanceAmount !== 0
+      )
         warnings.add(
           `Die Zulage für ${claimMonth} ist ein Vorschlag. Prüfe den Anspruch für diesen Monat.`,
         );
@@ -263,7 +281,9 @@ export function projectSalaryPayment(request: SalaryPaymentRequest): SalaryPayme
     issues.every(
       (issue) =>
         issue.kind === "UNAVAILABLE" &&
-        (issue.group === "SPECIAL_DUTY" || issue.group === "ABSENCE_PAY") &&
+        (issue.group === "SPECIAL_DUTY" ||
+          issue.group === "ABSENCE_PAY" ||
+          byMonth.get(issue.month)?.pay.ownSalary !== undefined) &&
         byMonth.get(issue.month)?.pay.knownGrossAmount !== undefined,
     )
       ? contributions.reduce((total, part) => total + part.amountCents, 0) / 100

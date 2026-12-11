@@ -97,10 +97,18 @@ export function calculateOwnShiftDayPremiums(
       (rule.type === "sunday" && weekday === 7),
   );
   let holiday: boolean | null | undefined;
-  const buckets = new Map<string, { entry: Candidate; minutes: number }>();
-  const count = (entry: Candidate) => {
-    const previous = buckets.get(entry.rule.id);
-    buckets.set(entry.rule.id, { entry, minutes: (previous?.minutes ?? 0) + 1 });
+  const buckets = new Map<
+    string,
+    { entry: Candidate; minutes: number; periods: [number, number][] }
+  >();
+  const count = (entry: Candidate, offset: number) => {
+    const bucket = buckets.get(entry.rule.id) ?? { entry, minutes: 0, periods: [] };
+    const minute = bounds.startEpochMinutes + offset;
+    const last = bucket.periods.at(-1);
+    if (last?.[1] === minute) last[1]++;
+    else bucket.periods.push([minute, minute + 1]);
+    bucket.minutes++;
+    buckets.set(entry.rule.id, bucket);
   };
   for (let offset = day.from; offset < day.until; offset++) {
     if (offset >= breakFrom && offset < breakUntil) continue;
@@ -123,10 +131,10 @@ export function calculateOwnShiftDayPremiums(
       }
       matches.push(candidate(rule, config, rule.type === "holiday" && holiday === null));
     }
-    if (premiums.combination === "add") matches.forEach(count);
+    if (premiums.combination === "add") matches.forEach((entry) => count(entry, offset));
     else {
       const unknown = matches.filter((entry) => entry.issue !== null);
-      if (unknown.length) unknown.forEach(count);
+      if (unknown.length) unknown.forEach((entry) => count(entry, offset));
       else {
         const winner = matches.reduce<Candidate | null>(
           (best, entry) =>
@@ -137,19 +145,20 @@ export function calculateOwnShiftDayPremiums(
               : best,
           null,
         );
-        if (winner) count(winner);
+        if (winner) count(winner, offset);
       }
     }
   }
   if (buckets.size === 0)
     return [{ ...base, label: "Keine eigenen Zeitzuschläge in diesem Abschnitt" }];
-  return [...buckets.values()].map(({ entry, minutes }) => ({
+  return [...buckets.values()].map(({ entry, minutes, periods }) => ({
     ...base,
     id: base.id + ":own:" + entry.rule.id,
     label: LABELS[entry.rule.type],
     amountCents: entry.issue ? null : roundRemunerationCents(entry.units * minutes, 60 * 10000),
     status: entry.issue ? "unavailable" : base.status,
     issue: entry.issue,
+    ownPremium: { type: entry.rule.type, periods },
     basis: {
       ...base.basis,
       ruleId: entry.rule.id,

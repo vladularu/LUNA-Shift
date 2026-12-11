@@ -65,6 +65,37 @@ describe("shared selection family", () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
+  it("gives compact centered settings equal segments and a 44-point tap target", async () => {
+    const screen = await render(
+      <SelectionControl
+        centered
+        density="compact"
+        highContrast
+        items={items}
+        value="tariff"
+        onChange={jest.fn()}
+        testID="compact-selection"
+      />,
+    );
+    expect(screen.getByTestId("compact-selection")).toHaveStyle({
+      alignSelf: "center",
+      width: 216,
+    });
+    for (const { label } of items) {
+      expect(screen.getByRole("radio", { name: label })).toHaveStyle({
+        flexBasis: 0,
+        flexGrow: 1,
+        minHeight: 44,
+        minWidth: 44,
+      });
+    }
+    expect(screen.getByTestId("compact-selection:active-surface")).toHaveStyle({
+      top: 6,
+      bottom: 6,
+      backgroundColor: LIGHT_PALETTE.selectionContrastSurface,
+    });
+  });
+
   it("stacks large text without shrinking labels or expanding touch areas over adjacent options", async () => {
     jest
       .spyOn(nativeModule, "useWindowDimensions")

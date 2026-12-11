@@ -162,6 +162,7 @@ function absencePayDetail(days: readonly { dailyRateCents: number }[]) {
 }
 function contributionLabel(part: SalaryPaymentContribution, projection: SalaryPaymentProjection) {
   const source = projection.sources.find((value) => value.month === part.claimMonth)!;
+  if (part.group === "MONTHLY_ALLOWANCE" && source.pay.ownSalary) return "Feste Zulagen";
   if (part.group === "MONTHLY_ALLOWANCE" || part.group === "HOURLY_ALLOWANCE")
     return ALLOWANCE_LABELS[
       source.pay.confirmedAllowance ?? source.pay.assessment.suggestedAllowance
@@ -416,9 +417,13 @@ export function SalaryPayrollStatement({
                                     issue.month === claimMonth && issue.group === part.group,
                                 )
                                 ? "Prüfung offen"
-                                : source.pay.confirmedAllowance === null
-                                  ? "Geschätzt"
-                                  : "Monatsangabe gespeichert"
+                                : source.pay.ownSalary
+                                  ? source.pay.ownSalary.allowances
+                                      .map((item) => item.label)
+                                      .join(" · ")
+                                  : source.pay.confirmedAllowance === null
+                                    ? "Geschätzt"
+                                    : "Monatsangabe gespeichert"
                               : undefined
                         }
                         quiet
@@ -432,9 +437,17 @@ export function SalaryPayrollStatement({
                         label={
                           openParts.length === 1 && openParts[0].group === "SPECIAL_DUTY"
                             ? "Bereitschaftsvergütung"
-                            : openParts.length === 1 && openParts[0].group === "ABSENCE_PAY"
-                              ? "Aufschlag Urlaub/Krankheit"
-                              : "Weitere Zulagen"
+                            : openParts.length === 1 &&
+                                source.pay.ownSalary &&
+                                openParts[0].group === "MONTHLY_ALLOWANCE"
+                              ? "Feste Zulagen"
+                              : openParts.length === 1 &&
+                                  source.pay.ownSalary &&
+                                  openParts[0].group === "PREMIUMS"
+                                ? "Zeitzuschläge"
+                                : openParts.length === 1 && openParts[0].group === "ABSENCE_PAY"
+                                  ? "Aufschlag Urlaub/Krankheit"
+                                  : "Weitere Zulagen"
                         }
                         value="Noch offen"
                         quiet
@@ -596,6 +609,7 @@ export function SalaryPayrollContent({
       router.push(netPaySettingsRoute(recovery.month ?? month));
   }
   const hasBasis = !!(
+    pay.ownSalary ||
     profile.tariff ||
     profile.vkaETariff ||
     profile.tvlKrTariff ||
@@ -605,6 +619,14 @@ export function SalaryPayrollContent({
     profile.tvalPflegeTariff ||
     profile.manualMonthlyGrossCents != null
   );
+  const ownIssues = projection.issues.filter(
+    (issue) =>
+      issue.kind === "UNAVAILABLE" &&
+      projection.sources.some(
+        (source) => source.month === issue.month && !!source.pay.ownSalary?.open,
+      ),
+  );
+  const ownIssueText = [...new Set(ownIssues.map((issue) => issue.message))].join(" ");
   const netNotice = blocked
     ? "Für Testdaten gibt es keine Netto-Prognose."
     : data.status === "loading"
@@ -614,7 +636,7 @@ export function SalaryPayrollContent({
         : !configured
           ? "Ergänze deine Netto-Angaben über die Einstellungskarte."
           : forecast?.result.status === "unavailable"
-            ? forecast.result.reason
+            ? ownIssueText || forecast.result.reason
             : (absenceNotice ?? null);
   const notice =
     view === "net"
@@ -625,7 +647,7 @@ export function SalaryPayrollContent({
           ? "Weitere Bezüge werden geladen …"
           : data.status === "error"
             ? "Weitere Bezüge konnten nicht geladen werden. Die Gehaltsübersicht ist unvollständig."
-            : null;
+            : ownIssueText || null;
   return (
     <>
       {!hasBasis ? (
@@ -646,13 +668,20 @@ export function SalaryPayrollContent({
           sichtbar.
         </PayrollNote>
       ) : null}
+      {pay.ownSalary && pay.assessment.estimateNote && !ownIssueText ? (
+        <PayrollNote>{pay.assessment.estimateNote}</PayrollNote>
+      ) : null}
       {notice ? (
         <View style={{ gap: SPACING.sm }}>
           <InlineNotice message={notice} />
           {data.status === "error" ? (
             <SecondaryButton onPress={data.reload}>Erneut laden</SecondaryButton>
           ) : null}
-          {view === "net" && recovery && !blocked ? (
+          {ownIssueText && !blocked && (view === "salary" || configured) ? (
+            <SecondaryButton onPress={() => router.push(settingsEditorRoute("TARIFF"))}>
+              Gehaltsangaben prüfen
+            </SecondaryButton>
+          ) : view === "net" && recovery && !blocked ? (
             <SecondaryButton onPress={recover}>
               {recovery.kind === "entry"
                 ? "Dienstzeiten prüfen"

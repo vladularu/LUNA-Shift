@@ -15,7 +15,9 @@ export function AnnualPremiumReport({
   readonly onSelectMonth: (month: string) => void;
 }) {
   const available =
-    !pending && report.salarySource === "TARIFF" && report.availablePayMonthCount > 0;
+    !pending &&
+    (report.salarySource === "TARIFF" || report.ownSalaryIncluded) &&
+    report.availablePayMonthCount > 0;
   const months = report.months.filter((month) => month.timePremiumAmount != null);
   const provisional = provisionalTariffCaption(
     months.flatMap((month) => month.provisionalTariffMonths ?? []),
@@ -38,10 +40,10 @@ export function AnnualPremiumReport({
             value={
               pending
                 ? "Wird berechnet …"
-                : report.salarySource === "MANUAL" || report.salarySource === "UNSET"
-                  ? "Keine tarifliche Berechnung"
-                  : available
-                    ? formatEuro(report.premiumAmount)
+                : available
+                  ? formatEuro(report.premiumAmount)
+                  : report.salarySource === "MANUAL" || report.salarySource === "UNSET"
+                    ? "Keine tarifliche Berechnung"
                     : "Nicht verfügbar"
             }
           />

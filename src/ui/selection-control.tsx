@@ -4,7 +4,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 
 import { usePalette } from "@/theme/palette";
 import { MOTION } from "@/theme/motion";
-import { CORNER_CURVE, SELECTION_METRICS, SPACING } from "@/theme/tokens";
+import { CORNER_CURVE, MINIMUM_TOUCH_TARGET, SELECTION_METRICS, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
@@ -27,6 +27,8 @@ export type SelectionControlProps<T extends string = string> = {
   readonly stacked?: boolean;
   readonly density?: "regular" | "compact";
   readonly kind?: "setting" | "view";
+  readonly highContrast?: boolean;
+  readonly centered?: boolean;
   readonly accessibilityLabel?: string;
   readonly testID?: string;
 };
@@ -39,6 +41,8 @@ export function SelectionControl<T extends string>({
   stacked = false,
   density = "regular",
   kind = "setting",
+  highContrast = false,
+  centered = false,
   accessibilityLabel,
   testID,
 }: SelectionControlProps<T>) {
@@ -48,8 +52,15 @@ export function SelectionControl<T extends string>({
     stacked ||
     fontScale > SELECTION_METRICS.stackFontScale ||
     (width < SELECTION_METRICS.narrowWidth && items.length > 2);
-  const intrinsicWidth = kind === "view" && density === "compact";
+  const centeredInline = centered && !vertical;
+  const compactInline = centeredInline && density === "compact";
+  const intrinsicWidth = !centeredInline && kind === "view" && density === "compact";
+  const activeInset = vertical ? 0 : compactInline ? SPACING.xs : SELECTION_METRICS.trackInset;
   const optionRadius = SELECTION_METRICS.optionRadius;
+  const activeSurface = highContrast
+    ? palette.selectionContrastSurface
+    : palette.selectionActiveSurface;
+  const activeText = highContrast ? palette.selectionContrastText : palette.text;
   return (
     <View
       accessibilityRole={kind === "setting" ? "radiogroup" : "tablist"}
@@ -57,6 +68,9 @@ export function SelectionControl<T extends string>({
       testID={testID}
       style={{
         flexDirection: vertical ? "column" : "row",
+        alignSelf: centeredInline ? "center" : undefined,
+        width: centeredInline ? SELECTION_METRICS.centeredWidth : undefined,
+        maxWidth: centeredInline ? "100%" : undefined,
         gap: SELECTION_METRICS.trackInset,
         paddingHorizontal: SELECTION_METRICS.trackInset,
         paddingVertical: vertical ? SELECTION_METRICS.trackInset : 0,
@@ -68,7 +82,13 @@ export function SelectionControl<T extends string>({
     >
       <GlassSurface
         testID={testID ? `${testID}:track` : undefined}
-        style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
+        style={{
+          position: "absolute",
+          top: compactInline ? SPACING.xxs : 0,
+          right: 0,
+          bottom: compactInline ? SPACING.xxs : 0,
+          left: 0,
+        }}
         radius={vertical ? SELECTION_METRICS.stackedTrackRadius : SELECTION_METRICS.trackRadius}
         fill={palette.selectionTrack}
         pointerEvents="none"
@@ -88,11 +108,11 @@ export function SelectionControl<T extends string>({
             disabled={disabled}
             onPress={() => onChange(item.value)}
             style={({ pressed }) => ({
-              minHeight: SELECTION_METRICS.optionHeight,
+              minHeight: compactInline ? MINIMUM_TOUCH_TARGET : SELECTION_METRICS.optionHeight,
               flexGrow: vertical ? undefined : 1,
               flexShrink: 1,
               flexBasis: vertical || intrinsicWidth ? "auto" : 0,
-              minWidth: 0,
+              minWidth: compactInline ? MINIMUM_TOUCH_TARGET : 0,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
@@ -115,15 +135,15 @@ export function SelectionControl<T extends string>({
                 pointerEvents="none"
                 style={{
                   position: "absolute",
-                  top: vertical ? 0 : SELECTION_METRICS.trackInset,
+                  top: activeInset,
                   right: 0,
-                  bottom: vertical ? 0 : SELECTION_METRICS.trackInset,
+                  bottom: activeInset,
                   left: 0,
                   borderRadius: optionRadius,
                   borderCurve: CORNER_CURVE,
                   borderWidth: 1,
-                  borderColor: palette.selectionActiveBorder,
-                  backgroundColor: palette.selectionActiveSurface,
+                  borderColor: highContrast ? activeSurface : palette.selectionActiveBorder,
+                  backgroundColor: activeSurface,
                 }}
               />
             ) : null}
@@ -131,7 +151,7 @@ export function SelectionControl<T extends string>({
               <Ionicons
                 name={icon}
                 size={SELECTION_METRICS.iconSize}
-                color={selected ? palette.text : palette.textSecondary}
+                color={selected ? activeText : palette.textSecondary}
                 accessible={false}
               />
             ) : null}
@@ -145,7 +165,7 @@ export function SelectionControl<T extends string>({
                     : TYPOGRAPHY.body),
                 flexShrink: 1,
                 textAlign: "center",
-                color: selected ? palette.text : palette.textSecondary,
+                color: selected ? activeText : palette.textSecondary,
               }}
             >
               {item.label}

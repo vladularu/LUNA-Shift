@@ -36,6 +36,7 @@ import { validateLocalBackup } from "./local-backup-validation";
 import { restoreLocalBackup } from "./local-backup-restore";
 import { calculateMonthlyCompliance } from "@/engine/compliance";
 import { createHash } from "node:crypto";
+import type { OwnRemunerationConfiguration } from "@/domain/own-remuneration";
 class MemoryDatabase {
   readonly raw = new Database(":memory:");
   async execAsync(sql: string) {
@@ -134,6 +135,37 @@ it("persists onboarding answers through the app profile port and keeps them afte
 });
 
 describe("existing profile settings with validity", () => {
+  it("persists a dated manual allowance and retains it when a later date ends it", async () => {
+    const own: OwnRemunerationConfiguration = {
+      base: { kind: "monthly", personalCents: 320_000, partialMonth: "unconfirmed" },
+      percentageBasisHourlyCents: null,
+      timePremiums: null,
+      overtime: null,
+      fixedAllowances: [
+        {
+          id: "role",
+          title: "Funktionszulage",
+          monthlyCents: 7_500,
+          validFrom: "1900-01-01",
+          validTo: null,
+          partialMonth: "unconfirmed",
+        },
+      ],
+      specialPayments: [],
+    };
+    await edit("2026-09-01", {
+      tariff: null,
+      manualMonthlyGrossCents: 320_000,
+      ownRemuneration: own,
+    });
+    const reloaded = await current();
+    expect(reloaded.ownRemuneration).toEqual(own);
+    await edit("2026-10-01", { ownRemuneration: null }, reloaded);
+    const updated = await current();
+    expect(employmentProfileAt(updated, "2026-09-01").ownRemuneration).toEqual(own);
+    expect(employmentProfileAt(updated, "2026-10-01").ownRemuneration).toBeNull();
+    expect(employmentProfileAt(updated, "2026-08-31").tariff).toEqual(input.tariff);
+  });
   it("preserves all older salary and target inputs when hours change in July", async () => {
     const old = await current();
     const junePay = pay(old, "2026-06").personalBaseAmount;

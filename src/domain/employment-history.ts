@@ -33,6 +33,7 @@ const KEYS = [
 ] as const;
 export type EmploymentProfileData = Pick<UserProfile, (typeof KEYS)[number]> & {
   readonly workPattern: SaveTvoedWorkPatternSettingsInput | null;
+  readonly ownRemuneration?: UserProfile["ownRemuneration"];
 };
 
 function workPattern(value: unknown): SaveTvoedWorkPatternSettingsInput | null {
@@ -59,6 +60,7 @@ export function captureEmploymentProfile(profile: SaveProfileInput): EmploymentP
   return Object.freeze({
     ...Object.fromEntries(KEYS.map((key) => [key, profile[key] ?? null])),
     workPattern: profile.workPattern ?? null,
+    ownRemuneration: profile.ownRemuneration ?? null,
   }) as EmploymentProfileData;
 }
 export function employmentDataFromProfile(profile: SaveProfileInput): EmploymentProfileData {
@@ -74,7 +76,7 @@ export function validateEmploymentData(value: unknown): EmploymentProfileData {
     value === null ||
     Array.isArray(value) ||
     Object.keys(value).some(
-      (key) => ![...KEYS, "workPattern"].includes(key as (typeof KEYS)[number]),
+      (key) => ![...KEYS, "workPattern", "ownRemuneration"].includes(key as (typeof KEYS)[number]),
     ) ||
     KEYS.some((key) => !Object.hasOwn(value, key))
   )
@@ -125,7 +127,11 @@ export function decodeEmploymentPayload(value: unknown): {
     )
       throw new ValidationError("Im gespeicherten Beschäftigungsverlauf fehlt das Schichtmodell.");
     const data = validateRemunerationProfileData(v.data);
-    const employment = validateEmploymentData(v.employment);
+    const employment = validateEmploymentData({
+      ...(v.employment as object),
+      ownRemuneration:
+        data.selection.kind === "own-configured" ? data.selection.configuration : null,
+    });
     if (employment.weeklyMinutes !== data.weeklyMinutes)
       throw new ValidationError("Die Wochenstunden der gespeicherten Profile widersprechen sich.");
     return {
@@ -146,10 +152,11 @@ export function encodeEmploymentPayload(
 ): string {
   if (employmentOverrides && !employment)
     throw new ValidationError("Der Zeitraumkorrektur fehlt das Beschäftigungsprofil.");
+  const { ownRemuneration: _own, ...employmentFields } = employment ?? {};
   const payload = employment
     ? employmentOverrides
-      ? { profileVersion: 3, data, employment, employmentOverrides }
-      : { profileVersion: 2, data, employment }
+      ? { profileVersion: 3, data, employment: employmentFields, employmentOverrides }
+      : { profileVersion: 2, data, employment: employmentFields }
     : data;
   decodeEmploymentPayload(payload);
   return JSON.stringify(payload);
@@ -233,7 +240,7 @@ export function employmentWithRemuneration(
       } as UserProfile["tariff"],
     });
   }
-  if (selection.kind === "own-monthly")
+  if (selection.kind === "own-monthly" || selection.kind === "own-configured")
     return employmentDataFromProfile({
       ...base,
       weeklyMinutes: data.weeklyMinutes,
@@ -244,7 +251,13 @@ export function employmentWithRemuneration(
       tvUkNursingTariff: null,
       tvhKrTariff: null,
       tvalPflegeTariff: null,
-      manualMonthlyGrossCents: selection.monthlyGrossCents,
+      manualMonthlyGrossCents:
+        selection.kind === "own-monthly"
+          ? selection.monthlyGrossCents
+          : selection.configuration.base.kind === "monthly"
+            ? selection.configuration.base.personalCents
+            : null,
+      ownRemuneration: selection.kind === "own-configured" ? selection.configuration : null,
     });
   return employmentDataFromProfile({ ...base, weeklyMinutes: data.weeklyMinutes });
 }

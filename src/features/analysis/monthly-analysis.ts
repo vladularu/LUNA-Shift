@@ -15,6 +15,8 @@ import type {
   UserProfile,
 } from "@/domain/types";
 import { calculateMonthlyPayEstimate } from "@/engine/simple-pay";
+import { hasOwnSalaryMonth, ownSalaryMonthPay } from "@/engine/manual-salary-gross";
+import { remunerationMonthStart } from "@/engine/remuneration-context";
 import { prepareMonthlyPaySteps } from "@/engine/prepare-monthly-pay";
 import {
   calculateMonthlySummarySteps,
@@ -112,6 +114,16 @@ function prepare(request: MonthlyAnalysisRequest) {
           },
           entryKeys.entries(complianceShifts.value),
           entryKeys.entries(allowanceShifts.value),
+          ...(hasOwnSalaryMonth(profile, month)
+            ? [
+                entryKeys.entries(
+                  entries.filter(
+                    (entry) =>
+                      entry.date === remunerationMonthStart(month).subtract({ days: 1 }).toString(),
+                  ),
+                ),
+              ]
+            : []),
           ...(monthlyEntries.monthShifts.some((e) => isTariffAbsence(e, profile))
             ? [entryKeys.entries(entries), tariffDecisions]
             : []),
@@ -206,7 +218,7 @@ export function* calculateMonthlyAnalysisSteps(
       calculateMonthlySummarySteps(month, monthlyEntries.monthShifts, profile, ruleResolver),
     ));
   yield 0;
-  if (allowanceShifts.ok)
+  if (allowanceShifts.ok && !hasOwnSalaryMonth(profile, month))
     yield* prepareMonthlyPaySteps(
       month,
       monthlyEntries.monthShifts,
@@ -217,25 +229,27 @@ export function* calculateMonthlyAnalysisSteps(
       ruleResolver,
     );
   const pay = allowanceShifts.ok
-    ? captureRuleComputation(() =>
-        monthlyEntries.monthShifts.some((e) => isTariffAbsence(e, profile))
-          ? tariffAbsenceMonthPay(
-              month,
-              profile,
-              request.entries,
-              request.tariffDecisions,
-              workPatternSettings,
-              ruleResolver,
-            )
-          : calculateMonthlyPayEstimate(
-              month,
-              monthlyEntries.monthShifts,
-              profile,
-              decision,
-              allowanceShifts.value,
-              workPatternSettings,
-              ruleResolver,
-            ),
+    ? captureRuleComputation(
+        () =>
+          ownSalaryMonthPay(month, request.entries, profile, ruleResolver) ??
+          (monthlyEntries.monthShifts.some((e) => isTariffAbsence(e, profile))
+            ? tariffAbsenceMonthPay(
+                month,
+                profile,
+                request.entries,
+                request.tariffDecisions,
+                workPatternSettings,
+                ruleResolver,
+              )
+            : calculateMonthlyPayEstimate(
+                month,
+                monthlyEntries.monthShifts,
+                profile,
+                decision,
+                allowanceShifts.value,
+                workPatternSettings,
+                ruleResolver,
+              )),
       )
     : allowanceShifts;
   yield 0;

@@ -513,6 +513,44 @@ describe("work profile draft flow", () => {
     expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(mockUpdate).not.toHaveBeenCalled();
   });
+  it("keeps the premium columns at fixed widths while the empty amount is edited", async () => {
+    const nativeModule = jest.requireActual<typeof import("react-native")>("react-native");
+    const dimensions = jest.spyOn(nativeModule, "useWindowDimensions").mockReturnValue({
+      width: 390,
+      height: 844,
+      scale: 3,
+      fontScale: 1,
+    });
+    try {
+      mockSection = "TARIFF";
+      mockProfile = { ...mockProfile, tariff: null, manualMonthlyGrossCents: 350000 };
+      const screen = await render(<SettingsEditorTestFlow />);
+      await fireEvent.press(screen.getByRole("button", { name: "Sonntag einrichten" }));
+      const amount = screen.getByLabelText("Zuschlag in Prozent");
+      const basis = screen.getByLabelText("Bezugsstundenlohn in Euro");
+      for (const value of ["", "2", "25,00", "125,99", ""]) {
+        await fireEvent.changeText(amount, value);
+        await fireEvent.changeText(basis, "25,00");
+        expect(screen.getByTestId("own-premium-amount-column")).toHaveStyle({
+          width: 128,
+          flexShrink: 0,
+        });
+        expect(screen.getByTestId("own-premium-reference-column")).toHaveStyle({
+          width: 128,
+          flexShrink: 0,
+        });
+      }
+      await fireEvent.press(screen.getByRole("radio", { name: "€/Std." }));
+      expect(screen.queryByTestId("own-premium-reference-column")).toBeNull();
+      expect(screen.getByTestId("own-premium-amount-column")).toHaveStyle({
+        width: 128,
+        flexShrink: 0,
+      });
+    } finally {
+      dimensions.mockRestore();
+    }
+  });
+
   it("reuses the explicit date of a historical correction and guards the current timeline", async () => {
     const before = { ...mockProfile };
     mockProfile = {

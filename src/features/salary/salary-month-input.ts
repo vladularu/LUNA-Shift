@@ -7,6 +7,7 @@ import {
 } from "@/engine/simple-pay";
 import type {
   MonthlyPayEstimate,
+  ShiftEntry,
   ShiftType,
   CalendarEntry,
   MonthlyTariffDecision,
@@ -22,6 +23,8 @@ import { selectTvUkAssessmentShifts } from "@/engine/simple-tvuk-nursing-profile
 import { selectTvlKrAssessmentShifts } from "@/engine/simple-tvl-kr-profile-pay";
 import { selectVkaEAssessmentShifts } from "@/engine/simple-vka-e-pay";
 import { selectNursingTrainingAssessmentShifts } from "@/engine/simple-nursing-training-pay";
+import { hasOwnSalaryMonth, ownSalaryMonthPay } from "@/engine/manual-salary-gross";
+import { remunerationMonthStart } from "@/engine/remuneration-context";
 import {
   selectAllowanceShifts,
   selectMonthlyAnalysisEntries,
@@ -53,6 +56,8 @@ export function tariffAbsenceMonthPay(
 }
 export function salaryMonthInput(month: string, profile: UserProfile, context: SalaryMonthContext) {
   const { resolver, entries, tariffDecisions, workPatternSettings } = context;
+  const own = ownSalaryMonthPay(month, entries, profile, resolver);
+  if (own) return { shifts: selectSalaryMonthEntries(month, profile, context).shifts, pay: own };
   const memo = new Map<string, MonthlyPayEstimate>();
   function basePay(claim: string, range?: { from: string; before: string }, pricing = resolver) {
     const dated = employmentProfileAt(profile, claim + "-01");
@@ -118,6 +123,15 @@ export function selectSalaryMonthEntries(
 ) {
   const { entries, resolver } = context;
   const shifts = selectMonthlyAnalysisEntries(entries, month).monthShifts;
+  if (hasOwnSalaryMonth(profile, month)) {
+    const preceding = remunerationMonthStart(month).subtract({ days: 1 }).toString();
+    const carry = entries.filter(
+      (entry): entry is ShiftEntry =>
+        entry.kind === "SHIFT" && entry.date === preceding && entry.deletedAt === null,
+    );
+    const allShifts = [...carry, ...shifts];
+    return { shifts: allShifts, assessment: allShifts };
+  }
   const assessment = profile.tvhKrTariff
     ? selectTvhKrAssessmentShifts(entries, month)
     : profile.tvUkNursingTariff
@@ -173,15 +187,16 @@ export function* salaryMonthInputSteps(
   ]);
   const cached = preparedMonths.read(context.resolver, key);
   if (cached !== null) return cached;
-  yield* prepareMonthlyPaySteps(
-    month,
-    shifts,
-    dated,
-    decision,
-    assessment,
-    context.workPatternSettings,
-    context.resolver,
-  );
+  if (!hasOwnSalaryMonth(dated, month))
+    yield* prepareMonthlyPaySteps(
+      month,
+      shifts,
+      dated,
+      decision,
+      assessment,
+      context.workPatternSettings,
+      context.resolver,
+    );
   const result = salaryMonthInput(month, profile, context);
   return result.pay.available ? preparedMonths.write(context.resolver, key, result) : result;
 }

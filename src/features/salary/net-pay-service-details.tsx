@@ -351,7 +351,7 @@ export function NetPayServiceDetails({
                         style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}
                       >
                         {line.label}: {formatMinutes(line.minutes)} h ·{" "}
-                        {line.ruleId === "tvl-saturday-fixed"
+                        {line.flatHourlyRate || line.ruleId === "tvl-saturday-fixed"
                           ? `Fester Zuschlag ${netPayEuro(Math.round(line.hourlyRate * 100))}/h`
                           : `${line.percentage} % · Stundenbasis ${netPayEuro(Math.round(line.hourlyRate * 100))}/h`}
                       </Text>

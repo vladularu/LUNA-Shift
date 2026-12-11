@@ -68,6 +68,7 @@ export interface AnnualReport {
   readonly remuneration?: AnnualRemuneration;
   readonly shiftTypeAnalysis?: MonthlyShiftTypeAnalysis;
   readonly salarySource?: "MANUAL" | "TARIFF" | "UNSET";
+  readonly ownSalaryIncluded?: boolean;
   readonly infoCount?: number;
   readonly year: number;
   readonly months: readonly AnnualMonthReport[];

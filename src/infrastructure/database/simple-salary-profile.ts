@@ -59,7 +59,10 @@ export function simpleSalaryProfileInput(
   raw: SaveProfileInput,
   current: UserProfile | null,
 ): SaveProfileInput {
-  const other = raw.tariff != null || raw.manualMonthlyGrossCents != null;
+  const other =
+    raw.tariff != null ||
+    raw.manualMonthlyGrossCents != null ||
+    raw.ownRemuneration?.base.kind === "hourly";
   return {
     ...raw,
     nursingTrainingTariff:

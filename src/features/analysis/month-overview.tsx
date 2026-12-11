@@ -83,7 +83,9 @@ export function MonthOverview({
         : !visible
           ? "Wird geprüft …"
           : undefined;
+  const customSalary = (pay.ok && !!pay.value.ownSalary) || !!projection?.pay.ownSalary;
   const manualSalary =
+    !customSalary &&
     profile.tariff === null &&
     profile.nursingTrainingTariff == null &&
     profile.vkaETariff == null &&
@@ -93,6 +95,7 @@ export function MonthOverview({
     profile.tvalPflegeTariff == null &&
     profile.manualMonthlyGrossCents != null;
   const salaryReady =
+    customSalary ||
     profile.tariff !== null ||
     profile.nursingTrainingTariff != null ||
     profile.vkaETariff != null ||
@@ -144,7 +147,7 @@ export function MonthOverview({
   const earnedKnown =
     earned?.available ||
     absencePending ||
-    (earned?.knownGrossAmount != null && earnedDuties.length > 0);
+    (earned?.knownGrossAmount != null && (earned.ownSalary || earnedDuties.length > 0));
   const hasAccount = summary.ok && summary.value.timeAccountMinutes !== undefined;
   const timeDuties = summary.ok
     ? pendingTimeAccountDuties(summary.value).map((line) => ({

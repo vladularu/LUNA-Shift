@@ -240,6 +240,12 @@ export function validateRemunerationProfileData(value: unknown): RemunerationPro
 
 /** Copies known values only; never treats profile creation time as an effective date. */
 export function remunerationDataFromLegacy(profile: UserProfile): RemunerationProfileData {
+  if (profile.ownRemuneration)
+    return validateRemunerationProfileData({
+      version: 2,
+      weeklyMinutes: profile.weeklyMinutes,
+      selection: { kind: "own-configured", configuration: profile.ownRemuneration },
+    });
   const tariff = profile.tariff;
   return validateRemunerationProfileData({
     version: 1,

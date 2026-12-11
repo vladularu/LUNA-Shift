@@ -1,5 +1,8 @@
 import { nativePageHeaderStyle } from "@/theme/page-header";
 import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
+import { ManualSalaryExtras, configuredManualRemuneration } from "./manual-salary-extras";
+import { SelectionControl } from "@/ui/selection-control";
+import { ownRemunerationDraft } from "./own-remuneration-form";
 import { TVAL_WORKPLACE_OPTIONS, tvalWorkplaceFields } from "./tval-workplace-choice";
 import {
   useEmploymentSaveFlow,
@@ -265,6 +268,10 @@ function SettingsEditorForm({
   const [trainingYear, setTrainingYear] = useState<1 | 2 | 3 | "UNSET">(initialValues.trainingYear);
   const [tvalWorkplace, setTvalWorkplace] = useState(initialValues.tvalWorkplace);
   const [manualMonthlyGross, setManualMonthlyGross] = useState(initialValues.manualMonthlyGross);
+  const [ownDraft, setOwnDraft] = useState(() =>
+    ownRemunerationDraft(profile.ownRemuneration ?? undefined),
+  );
+  const ownSalaryInputs = useRef<Partial<Record<typeof ownDraft.baseKind, string>>>({});
   const [tvhPayGroup, setTvhPayGroup] = useState<TvhKrGroup>(initialValues.tvhPayGroup);
   const [tvhPayLevel, setTvhPayLevel] = useState<TvhKrPayLevel | "UNSET">(
     initialValues.tvhPayLevel,
@@ -327,6 +334,7 @@ function SettingsEditorForm({
     salaryMode,
     trainingYear,
     manualMonthlyGross,
+    salaryMode === "MANUAL" ? ownDraft : null,
     tvhPayGroup,
     tvhPayLevel,
     tvhFullTimeWeeklyMinutes,
@@ -532,7 +540,11 @@ function SettingsEditorForm({
       section === "TARIFF" && salaryMode === "UNSET" ? "Bitte eine Gehaltsgrundlage wählen." : null;
     const salaryFieldError =
       tariffTouched && salaryMode === "MANUAL"
-        ? manualMonthlyGrossFieldError(manualMonthlyGross)
+        ? ownDraft.baseKind === "hourly"
+          ? (parseManualMonthlyGrossCents(manualMonthlyGross) ?? Infinity) > 1_000_000
+            ? "Bitte einen Stundenlohn zwischen 0,01 € und 10.000 € angeben."
+            : null
+          : manualMonthlyGrossFieldError(manualMonthlyGross)
         : null;
     setWeeklyHoursError(fieldError);
     setManualMonthlyGrossError(salaryFieldError);
@@ -619,7 +631,18 @@ function SettingsEditorForm({
           weeklyMinutes: parseWeeklyHours(weeklyHours),
           timeZone: profile.timeZone,
           industry: industry === "UNKNOWN" ? null : industry,
-          manualMonthlyGrossCents: salaryUpdate.manualMonthlyGrossCents,
+          manualMonthlyGrossCents:
+            tariffTouched && salaryMode === "MANUAL" && ownDraft.baseKind === "hourly"
+              ? null
+              : salaryUpdate.manualMonthlyGrossCents,
+          ownRemuneration:
+            tariffTouched &&
+            salaryMode === "MANUAL" &&
+            salaryUpdate.manualMonthlyGrossCents !== null
+              ? configuredManualRemuneration(ownDraft, salaryUpdate.manualMonthlyGrossCents)
+              : tariffTouched
+                ? null
+                : profile.ownRemuneration,
           ...(editModel ? employmentModelInput(profile, model) : {}),
           tariff: salaryUpdate.tariff,
           vkaETariff: !tariffTouched
@@ -1008,22 +1031,52 @@ function SettingsEditorForm({
               </View>
             ) : null}
             {salaryMode === "MANUAL" ? (
-              <ProfileGroup title="Eigenes Brutto">
-                <InputInset>
-                  <Field
-                    inputRef={manualMonthlyGrossRef}
-                    error={manualMonthlyGrossError}
-                    editable={!saving}
-                    keyboardType="decimal-pad"
-                    label="Monatliches Brutto in Euro"
-                    value={manualMonthlyGross}
-                    onChangeText={(value) => {
-                      setManualMonthlyGross(value);
-                      setManualMonthlyGrossError(null);
-                    }}
-                  />
-                </InputInset>
-              </ProfileGroup>
+              <>
+                <ProfileGroup title="Eigenes Brutto">
+                  <InputInset>
+                    <SelectionControl
+                      highContrast
+                      centered
+                      density="compact"
+                      accessibilityLabel="Bezahlung"
+                      disabled={saving}
+                      value={ownDraft.baseKind}
+                      items={[
+                        { value: "hourly", label: "Stündlich" },
+                        { value: "monthly", label: "Monatlich" },
+                      ]}
+                      onChange={(baseKind) => {
+                        if (baseKind === ownDraft.baseKind) return;
+                        ownSalaryInputs.current[ownDraft.baseKind] = manualMonthlyGross;
+                        setOwnDraft({ ...ownDraft, baseKind });
+                        setManualMonthlyGross(ownSalaryInputs.current[baseKind] ?? "");
+                        setManualMonthlyGrossError(null);
+                      }}
+                    />
+                  </InputInset>
+                  <InputInset>
+                    <Field
+                      inputRef={manualMonthlyGrossRef}
+                      error={manualMonthlyGrossError}
+                      editable={!saving}
+                      keyboardType="decimal-pad"
+                      label={
+                        ownDraft.baseKind === "hourly"
+                          ? "Bruttostundenlohn in Euro"
+                          : ownDraft.premiums.length || ownDraft.allowances.length
+                            ? "Monatsbrutto ohne diese Zuschläge und Zulagen"
+                            : "Monatliches Brutto in Euro"
+                      }
+                      value={manualMonthlyGross}
+                      onChangeText={(value) => {
+                        setManualMonthlyGross(value);
+                        setManualMonthlyGrossError(null);
+                      }}
+                    />
+                  </InputInset>
+                </ProfileGroup>
+                <ManualSalaryExtras draft={ownDraft} disabled={saving} onChange={setOwnDraft} />
+              </>
             ) : (
               <>
                 {fromMore ? (

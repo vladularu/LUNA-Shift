@@ -145,6 +145,7 @@ export function PremiumDetailsScreen() {
 
   const { shifts, pay, profile: sourceProfile } = calculation.value;
   if (
+    !pay.ownSalary &&
     !sourceProfile.tariff &&
     !sourceProfile.nursingTrainingTariff &&
     !sourceProfile.vkaETariff &&
@@ -162,7 +163,12 @@ export function PremiumDetailsScreen() {
   const pendingAbsence =
     !pay.available && pay.knownGrossAmount != null && !!pay.absencePayNotes?.length;
   const duties = incompleteSpecialDuties(pay);
-  if (!pay.available && !pendingAbsence && !(duties.length && pay.knownGrossAmount != null)) {
+  if (
+    !pay.ownSalary &&
+    !pay.available &&
+    !pendingAbsence &&
+    !(duties.length && pay.knownGrossAmount != null)
+  ) {
     return page(
       <>
         <EmptyState
@@ -189,6 +195,9 @@ export function PremiumDetailsScreen() {
         </NetPayText>
       ) : null}
       {provisional ? <NetPayText>{provisional}</NetPayText> : null}
+      {pay.ownSalary && pay.assessment.estimateNote ? (
+        <NetPayText>{pay.assessment.estimateNote}</NetPayText>
+      ) : null}
       <NetPayServiceDetails
         key={month}
         classification={classification}

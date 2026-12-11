@@ -2,6 +2,7 @@ import { hasTariffAbsenceInMonth, hasTariffAbsenceInPayrollYear } from "@/domain
 import { employmentProfileAt } from "@/domain/employment-history";
 import type { CalendarEntry, UserProfile } from "@/domain/types";
 import { dutyCalendarDates } from "@/engine/special-duty";
+import { hasOwnSalaryMonth } from "@/engine/manual-salary-gross";
 
 // Build 57 can read older P catalogs whose fixed allowance is selected by state.
 function needsEmployerRegion(profile: UserProfile, from: string, to: string) {
@@ -43,6 +44,7 @@ export function needsCalendarSalaryInMonth(
   profile: UserProfile,
 ) {
   return (
+    hasOwnSalaryMonth(profile, month) ||
     hasTariffAbsenceInMonth(month, entries, profile) ||
     needsEmployerRegion(profile, month + "-01", month + "-31") ||
     needsSpecialDutyBilling(entries, month + "-01", month + "-31")
@@ -54,6 +56,11 @@ export function needsCalendarSalaryInYear(
   profile: UserProfile,
 ) {
   return (
+    [
+      `${year - 1}-11`,
+      `${year - 1}-12`,
+      ...Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`),
+    ].some((month) => hasOwnSalaryMonth(profile, month)) ||
     hasTariffAbsenceInPayrollYear(year, entries, profile) ||
     needsEmployerRegion(profile, year - 1 + "-11-01", year + "-12-31") ||
     needsSpecialDutyBilling(entries, year - 1 + "-11-01", year + "-12-31")

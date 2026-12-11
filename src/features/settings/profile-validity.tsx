@@ -102,12 +102,15 @@ export function useEmploymentSaveFlow(initial: UserProfile, reviewDate?: string)
       Keyboard.dismiss();
       setError(null);
       const input = build(today, false);
-      if (!employmentChangedFields(base, input).length) {
+      const fields = employmentChangedFields(base, input);
+      if (!fields.length) {
         setMessage("Keine Änderungen zu speichern.");
         return;
       }
+      const extrasChanged = fields.includes("ownRemuneration");
       if (
         !reviewDate &&
+        !extrasChanged &&
         !base.salaryBasisConflict &&
         base.regularRotatingNightWork == null &&
         base.sundayHolidayWorkEligible == null &&
@@ -130,8 +133,9 @@ export function useEmploymentSaveFlow(initial: UserProfile, reviewDate?: string)
         void commit(build, "all", "");
         return;
       }
-      setScope(editingFrom ? "date" : null);
-      const suggestedDate = editingFrom ?? reviewDate;
+      setScope(editingFrom || extrasChanged ? "date" : null);
+      const suggestedDate =
+        editingFrom ?? reviewDate ?? (extrasChanged ? today.slice(0, 7) + "-01" : undefined);
       setDate(suggestedDate ? suggestedDate.split("-").reverse().join(".") : "");
       setPending({ build });
     } catch (e) {

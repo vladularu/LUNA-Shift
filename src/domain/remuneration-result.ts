@@ -97,6 +97,10 @@ export interface TimeRemunerationPosition {
   readonly untilEpochMinutes: number;
   /** Null for a tariff-calculated day aggregate spanning more than one shift. */
   readonly shiftId: string | null;
+  readonly ownPremium?: {
+    readonly type: import("./own-remuneration").OwnTimePremium["type"];
+    readonly periods: readonly (readonly [start: number, end: number])[];
+  };
   readonly status: RemunerationStatus;
   readonly amountCents: number | null;
   readonly source: RemunerationSource;

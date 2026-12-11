@@ -1,4 +1,5 @@
 import { validateAbsencePay } from "./absence-pay";
+import { validateOwnRemuneration } from "./own-remuneration";
 import { validateSpecialDuty, validateDutyParent } from "./special-duty";
 import { requireTvalPflegeTariff } from "./tval-pflege-tariff";
 import { requireTvhKrTariff } from "./tvh-kr-tariff";
@@ -238,7 +239,8 @@ export function validateProfile(input: SaveProfileInput): SaveProfileInput {
       tvhKrTariff,
       tvalPflegeTariff,
       tariff,
-      manualMonthlyGrossCents,
+      manualMonthlyGrossCents ??
+        (input.ownRemuneration?.base.kind === "hourly" ? input.ownRemuneration : null),
     ].filter((value) => value != null).length > 1
   ) {
     throw new ValidationError("Bitte nur eine Gehaltsgrundlage wählen.");
@@ -256,6 +258,26 @@ export function validateProfile(input: SaveProfileInput): SaveProfileInput {
     timeZone: requireTimeZone(input.timeZone.trim() || "Europe/Berlin"),
     industry,
     manualMonthlyGrossCents,
+    ...(input.ownRemuneration === undefined
+      ? {}
+      : {
+          ownRemuneration:
+            manualMonthlyGrossCents === null && input.ownRemuneration?.base.kind === "hourly"
+              ? validateOwnRemuneration(input.ownRemuneration)
+              : manualMonthlyGrossCents === null || input.ownRemuneration === null
+                ? null
+                : validateOwnRemuneration({
+                    ...input.ownRemuneration,
+                    base: {
+                      kind: "monthly",
+                      personalCents: manualMonthlyGrossCents,
+                      partialMonth:
+                        input.ownRemuneration.base.kind === "monthly"
+                          ? input.ownRemuneration.base.partialMonth
+                          : "unconfirmed",
+                    },
+                  }),
+        }),
     regularRotatingNightWork: input.regularRotatingNightWork ?? null,
     sundayHolidayWorkEligible: input.sundayHolidayWorkEligible ?? null,
     allEmploymentWorkRecorded: input.allEmploymentWorkRecorded ?? null,

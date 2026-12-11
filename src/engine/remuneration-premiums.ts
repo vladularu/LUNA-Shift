@@ -61,6 +61,14 @@ function summarize(
         60 * 10_000,
       ),
       basis: { ...previous.basis, minutes },
+      ...(previous.ownPremium && position.ownPremium
+        ? {
+            ownPremium: {
+              ...previous.ownPremium,
+              periods: [...previous.ownPremium.periods, ...position.ownPremium.periods],
+            },
+          }
+        : {}),
     });
   }
   const positions = [...grouped.values()];

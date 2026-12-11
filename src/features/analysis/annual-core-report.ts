@@ -26,6 +26,8 @@ import { calculateMonthlySummary, calculateMonthlySummarySteps } from "@/engine/
 import { prepareMonthlyPaySteps } from "@/engine/prepare-monthly-pay";
 import { calculateMonthlyPayEstimate } from "@/engine/simple-pay";
 import { calculateAssessedMonthlyRemuneration } from "@/engine/remuneration-month";
+import { hasOwnSalaryMonth, ownSalaryMonthPay } from "@/engine/manual-salary-gross";
+import { createManualMonthlyPayEstimate } from "@/engine/pay-fallback";
 import {
   summarizeAnnualRemuneration,
   type AnnualRemunerationInput,
@@ -484,6 +486,7 @@ export function* buildAnnualAvailableReportSteps(
   const remunerationMonths: AnnualRemunerationMonth[] = [];
   const shiftAnalyses: MonthlyShiftTypeAnalysis[] = [];
   const months: AnnualMonthReport[] = [];
+  const ownSalaryIncluded = core.months.some(({ month }) => hasOwnSalaryMonth(profile, month));
   let targetMinutes = 0;
   let summaryActualMinutes = 0;
   let estimatedGrossAmount = 0;
@@ -559,18 +562,27 @@ export function* buildAnnualAvailableReportSteps(
       criticalCount += compliance.criticalCount;
       warningCount += compliance.warningCount;
     }
-    const payAvailable =
-      available.pay?.available === true && available.pay.estimatedGrossAmount !== null;
-    if (payAvailable && available.pay !== null) {
+    let grossPay = available.pay;
+    if (ownSalaryIncluded) {
+      const month = coreMonth.month;
+      const dated = employmentProfileAt(profile, month + "-01");
+      if (hasOwnSalaryMonth(profile, month)) {
+        grossPay = captureRuleValue(() => ownSalaryMonthPay(month, entries, profile, ruleResolver));
+      } else if (grossPay === null && dated.manualMonthlyGrossCents != null) {
+        grossPay = createManualMonthlyPayEstimate(month, dated.manualMonthlyGrossCents);
+      }
+    }
+    const payAvailable = grossPay?.available === true && grossPay.estimatedGrossAmount !== null;
+    if (payAvailable && grossPay !== null) {
       availablePayMonthCount += 1;
-      estimatedGrossAmount += available.pay.estimatedGrossAmount ?? 0;
-      premiumAmount += available.pay.timePremiumAmount;
-      overtimeAmount += available.pay.overtimeAmount;
+      estimatedGrossAmount += grossPay.estimatedGrossAmount ?? 0;
+      premiumAmount += grossPay.timePremiumAmount;
+      overtimeAmount += grossPay.overtimeAmount;
       allowanceAmount +=
-        available.pay.allowanceAmount +
-        available.pay.tvoedAllowanceAmount +
-        available.pay.careAllowanceAmount +
-        (available.pay.absencePayAmount ?? 0);
+        grossPay.allowanceAmount +
+        grossPay.tvoedAllowanceAmount +
+        grossPay.careAllowanceAmount +
+        (grossPay.absencePayAmount ?? 0);
     }
     months.push(
       Object.freeze({
@@ -579,14 +591,15 @@ export function* buildAnnualAvailableReportSteps(
         trainingTimeDays: compliance?.trainingTimeDays ?? [],
         timePremiumAmount:
           payAvailable &&
-          (profile.tariff !== null ||
+          (ownSalaryIncluded ||
+            profile.tariff !== null ||
             profile.nursingTrainingTariff != null ||
             profile.vkaETariff != null ||
             profile.tvlKrTariff != null ||
             profile.tvUkNursingTariff != null ||
             profile.tvhKrTariff != null ||
             profile.tvalPflegeTariff != null)
-            ? available.pay!.timePremiumAmount
+            ? grossPay!.timePremiumAmount
             : null,
         targetMinutes: available.summary?.targetMinutes ?? null,
         targetStatus: available.summary?.targetCalculation?.status,
@@ -597,17 +610,17 @@ export function* buildAnnualAvailableReportSteps(
         balanceMinutes: available.summary?.specialDutyNotes?.length
           ? null
           : (available.summary?.balanceMinutes ?? null),
-        estimatedGrossAmount: payAvailable ? (available.pay?.estimatedGrossAmount ?? null) : null,
+        estimatedGrossAmount: payAvailable ? (grossPay?.estimatedGrossAmount ?? null) : null,
         ...(available.pay?.provisionalTariffMonths?.length
           ? { provisionalTariffMonths: available.pay.provisionalTariffMonths }
           : {}),
         premiumAmount: payAvailable
-          ? (available.pay?.timePremiumAmount ?? 0) +
-            (available.pay?.overtimeAmount ?? 0) +
-            (available.pay?.allowanceAmount ?? 0) +
-            (available.pay?.tvoedAllowanceAmount ?? 0) +
-            (available.pay?.careAllowanceAmount ?? 0) +
-            (available.pay?.absencePayAmount ?? 0)
+          ? (grossPay?.timePremiumAmount ?? 0) +
+            (grossPay?.overtimeAmount ?? 0) +
+            (grossPay?.allowanceAmount ?? 0) +
+            (grossPay?.tvoedAllowanceAmount ?? 0) +
+            (grossPay?.careAllowanceAmount ?? 0) +
+            (grossPay?.absencePayAmount ?? 0)
           : 0,
         ...countChecks(compliance?.issues ?? []),
         ...(profile.workplaceHistory?.length
@@ -626,6 +639,7 @@ export function* buildAnnualAvailableReportSteps(
       : summarizeAnnualRemuneration(year, options.remuneration.status, remunerationMonths);
   return Object.freeze({
     ...core,
+    ...(ownSalaryIncluded ? { ownSalaryIncluded } : {}),
     ...(remuneration === undefined ? {} : { remuneration }),
     shiftTypeAnalysis: worktimeCoverageComplete
       ? combineShiftTypeAnalyses(shiftAnalyses)
@@ -639,7 +653,7 @@ export function* buildAnnualAvailableReportSteps(
       profile.tvhKrTariff != null ||
       profile.tvalPflegeTariff != null
         ? ("TARIFF" as const)
-        : profile.manualMonthlyGrossCents != null
+        : profile.ownRemuneration || profile.manualMonthlyGrossCents != null
           ? ("MANUAL" as const)
           : ("UNSET" as const),
     months: Object.freeze(months),

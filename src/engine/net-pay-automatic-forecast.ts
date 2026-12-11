@@ -117,7 +117,14 @@ export function* prepareAutomaticSalaryProofSteps(
     },
   });
   try {
-    if (payrollEmploymentPeriods(input.profile, month, month + "-31").length > 1)
+    if (
+      payrollEmploymentPeriods(
+        input.profile,
+        month,
+        month + "-31",
+        pay.available && pay.ownSalary?.basis === "monthly",
+      ).length > 1
+    )
       return stop(
         "Für Beschäftigungsänderungen innerhalb eines Monats ist die Netto-Prognose noch nicht verfügbar.",
       );
@@ -169,11 +176,18 @@ export function* prepareAutomaticSalaryProofSteps(
       cents(pay.personalBaseAmount) +
       cents(pay.careAllowanceAmount) +
       cents(pay.tvoedAllowanceAmount) +
-      (allowanceStatus.endsWith("_MONTHLY") ? cents(pay.allowanceAmount) : 0) +
+      (pay.ownSalary || allowanceStatus.endsWith("_MONTHLY") ? cents(pay.allowanceAmount) : 0) +
       automation.additionalRecurringGrossCents;
-    const basicHourlyPayCents = Math.round(
-      (regularGrossCents * 6000) / (435 * profile.weeklyMinutes),
-    );
+    const hourly =
+      pay.ownSalary && profile.ownRemuneration?.base.kind === "hourly"
+        ? profile.ownRemuneration.base.centsPerHour
+        : null;
+    const basicHourlyPayCents =
+      (hourly ?? 0) +
+      Math.round(
+        ((regularGrossCents - (hourly === null ? 0 : cents(pay.personalBaseAmount))) * 6000) /
+          (435 * profile.weeklyMinutes),
+      );
     const workShifts = shifts.filter(isPayWorkShift);
     const manual =
       profile.manualMonthlyGrossCents != null &&
@@ -184,11 +198,13 @@ export function* prepareAutomaticSalaryProofSteps(
       !profile.tvhKrTariff &&
       !profile.tvUkNursingTariff &&
       !profile.tvalPflegeTariff;
-    if (!manual && workShifts.length !== pay.shiftBreakdowns.length)
+    if (!manual && !pay.ownSalary && workShifts.length !== pay.shiftBreakdowns.length)
       return stop("Die Dienstzeiten passen nicht zur Gehaltsprognose.");
-    const traces: SfnShift[] = [];
+    const traces: SfnShift[] = pay.ownSalary
+      ? pay.shiftBreakdowns.flatMap((shift) => (shift.payrollTrace ? [shift.payrollTrace] : []))
+      : [];
     yield 0;
-    for (const shift of manual ? [] : workShifts) {
+    for (const shift of manual || pay.ownSalary ? [] : workShifts) {
       const bounds = calculateTimedShiftBounds(shift, profile.timeZone);
       if (
         !bounds ||
@@ -237,7 +253,7 @@ export function* prepareAutomaticSalaryProofSteps(
         basicHourlyPayCents,
         workplace: { federalState: profile.federalState, holidayRegion: profile.holidayRegion },
         workEvidence: "PLANNED",
-        monthAttribution: "SHIFT_START",
+        monthAttribution: pay.ownSalary ? "WORK_MINUTES" : "SHIFT_START",
         shifts: traces,
       },
       resolver,

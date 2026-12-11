@@ -117,7 +117,8 @@ export function salaryComposition(
   pay: MonthlyPayEstimate,
   projection?: SalaryPaymentProjection,
 ) {
-  const manualSalary = profile.tariff === null && profile.manualMonthlyGrossCents != null;
+  const manualSalary =
+    !pay.ownSalary && profile.tariff === null && profile.manualMonthlyGrossCents != null;
   const profileCaption = salaryProfileCaption(profile);
   const provisional = provisionalTariffCaption(pay.provisionalTariffMonths);
   const caption = provisional
@@ -171,18 +172,21 @@ export function salaryComposition(
         ...(pay.allowanceAmount > 0
           ? [
               {
-                label: mixedAllowance
-                  ? "Schichtzulagen"
-                  : ALLOWANCE_LABELS[
-                      allowancePay.confirmedAllowance ?? allowancePay.assessment.suggestedAllowance
-                    ],
-                subtitle: (
-                  allowancePays.length
+                label: allowancePay.ownSalary
+                  ? "Feste Zulagen"
+                  : mixedAllowance
+                    ? "Schichtzulagen"
+                    : ALLOWANCE_LABELS[
+                        allowancePay.confirmedAllowance ??
+                          allowancePay.assessment.suggestedAllowance
+                      ],
+                subtitle:
+                  !allowancePay.ownSalary &&
+                  (allowancePays.length
                     ? allowancePays.some((sourcePay) => sourcePay.confirmedAllowance === null)
-                    : allowancePay.confirmedAllowance === null
-                )
-                  ? "Geschätzt"
-                  : undefined,
+                    : allowancePay.confirmedAllowance === null)
+                    ? "Geschätzt"
+                    : undefined,
                 value: euro(pay.allowanceAmount),
               },
             ]
@@ -217,26 +221,29 @@ export function salaryComposition(
 
 export function salaryProfileCaption(profile: UserProfile) {
   const manualSalary = profile.tariff === null && profile.manualMonthlyGrossCents != null;
-  const caption = manualSalary
-    ? "Manuell hinterlegt"
-    : profile.tvalPflegeTariff
-      ? `TVA-L Pflege · ${profile.tvalPflegeTariff.trainingYear}. Ausbildungsjahr`
-      : profile.tvhKrTariff
-        ? `TV-H ${profile.tvhKrTariff.payGroup} · Stufe ${profile.tvhKrTariff.payLevel}`
-        : profile.tvUkNursingTariff
-          ? "TV-UK " +
-            profile.tvUkNursingTariff.payGroup.replace("PUK", "P-UK") +
-            " · Stufe " +
-            profile.tvUkNursingTariff.payLevel
-          : profile.tvlKrTariff
-            ? `TV-L ${profile.tvlKrTariff.payGroup} · Stufe ${profile.tvlKrTariff.payLevel}`
-            : profile.vkaETariff
-              ? `TVöD ${profile.vkaETariff.payGroup} · Stufe ${profile.vkaETariff.payLevel}`
-              : profile.nursingTrainingTariff
-                ? `TVAöD Pflege · ${profile.nursingTrainingTariff.trainingYear}. Ausbildungsjahr`
-                : profile.tariff
-                  ? `TVöD-P ${profile.tariff.payGroup} · Stufe ${profile.tariff.payLevel}`
-                  : null;
+  const caption =
+    profile.ownRemuneration?.base.kind === "hourly"
+      ? "Eigener Stundenlohn"
+      : manualSalary
+        ? "Manuell hinterlegt"
+        : profile.tvalPflegeTariff
+          ? `TVA-L Pflege · ${profile.tvalPflegeTariff.trainingYear}. Ausbildungsjahr`
+          : profile.tvhKrTariff
+            ? `TV-H ${profile.tvhKrTariff.payGroup} · Stufe ${profile.tvhKrTariff.payLevel}`
+            : profile.tvUkNursingTariff
+              ? "TV-UK " +
+                profile.tvUkNursingTariff.payGroup.replace("PUK", "P-UK") +
+                " · Stufe " +
+                profile.tvUkNursingTariff.payLevel
+              : profile.tvlKrTariff
+                ? `TV-L ${profile.tvlKrTariff.payGroup} · Stufe ${profile.tvlKrTariff.payLevel}`
+                : profile.vkaETariff
+                  ? `TVöD ${profile.vkaETariff.payGroup} · Stufe ${profile.vkaETariff.payLevel}`
+                  : profile.nursingTrainingTariff
+                    ? `TVAöD Pflege · ${profile.nursingTrainingTariff.trainingYear}. Ausbildungsjahr`
+                    : profile.tariff
+                      ? `TVöD-P ${profile.tariff.payGroup} · Stufe ${profile.tariff.payLevel}`
+                      : null;
 
   return caption;
 }

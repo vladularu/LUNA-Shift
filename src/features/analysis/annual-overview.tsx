@@ -49,8 +49,8 @@ export function AnnualOverview({
   const provisional = provisionalTariffCaption(
     report.months.flatMap((month) => month.provisionalTariffMonths ?? []),
   );
-  const tariff = report.salarySource === "TARIFF";
-  const base = tariff
+  const detailed = report.salarySource === "TARIFF" || report.ownSalaryIncluded;
+  const base = detailed
     ? Math.round(
         (report.estimatedGrossAmount -
           report.premiumAmount -
@@ -135,13 +135,13 @@ export function AnnualOverview({
                   : undefined
             }
             base={base}
-            premiums={tariff ? report.premiumAmount : undefined}
-            overtime={tariff ? report.overtimeAmount : undefined}
-            allowances={tariff ? report.allowanceAmount : undefined}
+            premiums={detailed ? report.premiumAmount : undefined}
+            overtime={detailed ? report.overtimeAmount : undefined}
+            allowances={detailed ? report.allowanceAmount : undefined}
             gross={report.estimatedGrossAmount}
             provisional={provisional !== undefined}
             annualPayments={report.annualPaymentAmount}
-            manual={report.salarySource === "MANUAL"}
+            manual={report.salarySource === "MANUAL" && !report.ownSalaryIncluded}
             caption={
               salaryError
                 ? salaryError
