@@ -6,9 +6,9 @@ import type { CalendarEntry, CalendarPreferencesData } from "@/domain/types";
 import { calendarChipPalette } from "@/theme/color-contrast";
 import { usePalette } from "@/theme/palette";
 import { CORNER_CURVE, CALENDAR_METRICS } from "@/theme/tokens";
-import { ShiftSymbol } from "@/ui/shift-symbol";
 import { calendarShiftDetail } from "./calendar-display";
 import { CalendarAppointmentLabel } from "./calendar-appointment-label";
+import { CalendarSymbolBadge } from "./calendar-symbol-badge";
 
 export type PrototypeDisplay = Pick<
   CalendarPreferencesData,
@@ -21,33 +21,40 @@ export const PrototypeEntryContent = memo(function PrototypeEntryContent({
   display,
   timeZone,
   lineHeight = CALENDAR_METRICS.entryRowHeight,
+  symbolSize,
 }: {
   entry: CalendarEntry;
   display: PrototypeDisplay;
   timeZone: string;
   lineHeight?: number;
+  symbolSize?: number;
 }) {
   const palette = usePalette();
   const rowStyle = { height: lineHeight, lineHeight, fontSize: Math.min(12, lineHeight - 1) };
   if (entry.kind === "APPOINTMENT")
     return <CalendarAppointmentLabel title={entry.title} lineHeight={lineHeight} />;
+  if (display.labelMode === "SYMBOL")
+    return (
+      <CalendarSymbolBadge
+        symbol={entry.symbol}
+        color={entry.color}
+        pastelColors={display.pastelColors}
+        size={symbolSize}
+      />
+    );
   const colors = calendarChipPalette(entry.color, palette.dark, display.pastelColors);
   const titleColor = display.pastelColors ? colors.onMain : CALENDAR_METRICS.chipTextColor;
   const detail = calendarShiftDetail(entry, { ...display, timeZone });
   return (
     <View style={styles.chip}>
       <View style={[styles.main, { height: lineHeight, backgroundColor: colors.main }]}>
-        {display.labelMode === "SYMBOL" ? (
-          <ShiftSymbol value={entry.symbol} color={titleColor} size={12} />
-        ) : (
-          <Text
-            numberOfLines={1}
-            allowFontScaling={false}
-            style={[styles.row, rowStyle, styles.center, { color: titleColor }]}
-          >
-            {display.labelMode === "SHORT" ? entry.title.slice(0, 1) : entry.title}
-          </Text>
-        )}
+        <Text
+          numberOfLines={1}
+          allowFontScaling={false}
+          style={[styles.row, rowStyle, styles.center, { color: titleColor }]}
+        >
+          {display.labelMode === "SHORT" ? entry.title.slice(0, 1) : entry.title}
+        </Text>
       </View>
       {detail ? (
         <Text

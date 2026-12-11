@@ -443,6 +443,7 @@ const CombinedDayContent = memo(function CombinedDayContent({
     shared,
     layout.weekHeight,
     display.showShiftTimes || display.showShiftDuration,
+    display.labelMode === "SYMBOL",
   );
   const occurrences = new Map<string, number>();
   const motionRows = preview.rows.map((item) => {
@@ -563,12 +564,14 @@ const CombinedDayContent = memo(function CombinedDayContent({
                   display={display}
                   timeZone={timeZone}
                   lineHeight={preview.lineHeight}
+                  symbolSize={preview.shiftHeight}
                 />
               ) : (
                 <SharedCalendarEntryContent
                   row={item.row}
                   display={display}
                   lineHeight={preview.lineHeight}
+                  symbolSize={preview.shiftHeight}
                 />
               )}
             </Animated.View>

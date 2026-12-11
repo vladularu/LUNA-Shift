@@ -3,22 +3,36 @@ import { Text } from "@/ui/text";
 import { usePalette } from "@/theme/palette";
 import { CALENDAR_METRICS } from "@/theme/tokens";
 import { sharedCalendarChipPalette } from "@/theme/color-contrast";
-import { SharedShiftSymbol } from "@/ui/shared-shift-symbol";
 import type { SharedCalendarDayEntry } from "./shared-calendar-display";
 import type { PrototypeDisplay } from "./prototype-entry-content";
 import { sharedShiftDetail } from "./shared-shift-detail";
 import { CalendarAppointmentLabel } from "./calendar-appointment-label";
+import { CalendarSymbolBadge } from "./calendar-symbol-badge";
 
 export function SharedCalendarEntryContent({
   row,
   display,
   lineHeight,
+  symbolSize,
 }: {
   readonly row: SharedCalendarDayEntry;
   readonly display: PrototypeDisplay;
   readonly lineHeight: number;
+  readonly symbolSize?: number;
 }) {
   const palette = usePalette();
+  const testID = `shared-calendar-entry-${row.calendarId}-${row.entry.id}`;
+  if (row.entry.kind !== "APPOINTMENT" && display.labelMode === "SYMBOL")
+    return (
+      <CalendarSymbolBadge
+        testID={testID}
+        symbol={row.entry.symbol}
+        color={row.entry.color}
+        pastelColors={display.pastelColors}
+        size={symbolSize}
+        calendarColor={row.calendarColor}
+      />
+    );
   const colors = sharedCalendarChipPalette(
     row.entry.color,
     palette.dark,
@@ -34,7 +48,7 @@ export function SharedCalendarEntryContent({
   };
   return (
     <View
-      testID={`shared-calendar-entry-${row.calendarId}-${row.entry.id}`}
+      testID={testID}
       style={{
         borderRadius: CALENDAR_METRICS.chipRadius,
         overflow: "hidden",
@@ -45,10 +59,6 @@ export function SharedCalendarEntryContent({
     >
       {row.entry.kind === "APPOINTMENT" ? (
         <CalendarAppointmentLabel title={row.entry.title} lineHeight={lineHeight} />
-      ) : display.labelMode === "SYMBOL" ? (
-        <View style={{ height: lineHeight, alignItems: "center", justifyContent: "center" }}>
-          <SharedShiftSymbol color={colors.onDetail} size={12} value={row.entry.symbol} />
-        </View>
       ) : (
         <Text numberOfLines={1} allowFontScaling={false} style={textStyle}>
           {display.labelMode === "SHORT" ? row.entry.title.slice(0, 1) : row.entry.title}

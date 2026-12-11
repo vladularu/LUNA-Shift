@@ -9797,8 +9797,8 @@
     {
       "path": "src/features/calendar/calendar-prototype-canvas.tsx",
       "kind": "modified",
-      "sha256": "fe8f76a883185895a95943f4ba1de7c58a158e8154c5c944ebee2d85c53b79bc",
-      "reason": "User-reported quick-stamp delay 2026-11-16: memoize unchanged own/shared day contents, retain stable empty lists and pass selection only to affected date markers. Preserve existing visual geometry, entry animations, provider persistence and rapid-toggle ordering. Local candidate validation only; Preview iPhone acceptance and every Git/build/OTA release approval remain pending. No accepted TestFlight baseline, native configuration, stored data or calculation changes. Follow-up to the same quick-stamp delay after iPhone feedback Keine Besserung on 2026-11-16: retain immediate first-frame service visibility and skip all entry/exit animation when Reduce Motion is enabled. Preserve geometry, selected-date rendering, shared entries, persistence and native inputs. Preview-only correction within the ongoing scoped OTA; renewed iPhone acceptance remains pending. Draw the rounded LUNA theme surface and a continuous weekend background beneath the measured live month grid when no calendar photo is set. Keep date, entry, special-day, and touch geometry plus the existing photo rendering and month/year animation. Im Monatskalender verwenden die Wochentagsbuchstaben von Montag bis Freitag in beiden Farbschemata dieselbe Textfarbe wie die regulären Tageszahlen."
+      "sha256": "402b61b4ad421ae8957eff14b20350ca2817d31086be0f76aabccca32a2b5a82",
+      "reason": "User-reported quick-stamp delay 2026-11-16: memoize unchanged own/shared day contents, retain stable empty lists and pass selection only to affected date markers. Preserve existing visual geometry, entry animations, provider persistence and rapid-toggle ordering. Local candidate validation only; Preview iPhone acceptance and every Git/build/OTA release approval remain pending. No accepted TestFlight baseline, native configuration, stored data or calculation changes. Follow-up to the same quick-stamp delay after iPhone feedback Keine Besserung on 2026-11-16: retain immediate first-frame service visibility and skip all entry/exit animation when Reduce Motion is enabled. Preserve geometry, selected-date rendering, shared entries, persistence and native inputs. Preview-only correction within the ongoing scoped OTA; renewed iPhone acceptance remains pending. Draw the rounded LUNA theme surface and a continuous weekend background beneath the measured live month grid when no calendar photo is set. Keep date, entry, special-day, and touch geometry plus the existing photo rendering and month/year animation. Im Monatskalender verwenden die Wochentagsbuchstaben von Montag bis Freitag in beiden Farbschemata dieselbe Textfarbe wie die regulären Tageszahlen. Das Monatsraster setzt bei Symbolen die eigene Zeilenhoehe fuer Dienstzeichen ein. Termine und die Darstellung mit Name oder Kuerzel verwenden weiterhin ihre vorhandenen Zeilen."
     },
     {
       "path": "src/features/calendar/calendar-prototype-screen.tsx",
@@ -9815,8 +9815,8 @@
     {
       "path": "src/features/calendar/calendar-shared-scene.tsx",
       "kind": "modified",
-      "sha256": "3a25dd3df8e48d751f12a6e290f8a7c22ea83b384b7b22d0e2780fef1063d265",
-      "reason": "Preview-only preservation of src/features/calendar/calendar-shared-scene.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Follow-up after the user rejected Preview quick-stamp latency twice and supplied a matching device performance report on 2026-11-16. Add bounded opt-in numeric touch-relative timing, synchronous stamp handler, optimistic publication/React commit and async persistence measurements, plus calendar JS timer lag and UI sampling lifecycle. Preserve physical touch/paint caveats, all domain data, gestures, animations, persistence order and native/runtime configuration. This is diagnostic instrumentation, not a proven latency fix; a new iPhone recording is required. Preview only; no TestFlight publication. Enable the default LUNA background only in the live month renderer, reusing its measured grid and existing transition. This change is for iOS Preview validation. iOS Preview 64, Update d240156d: Offene Angaben für eigene Dienste am Datum kennzeichnen und die betroffenen Dienste erreichbar machen."
+      "sha256": "0181dadb3e8d7a765b16fdc92b3584f22c7c93d3dd54448f1dfd2898fe81cb62",
+      "reason": "Preview-only preservation of src/features/calendar/calendar-shared-scene.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Follow-up after the user rejected Preview quick-stamp latency twice and supplied a matching device performance report on 2026-11-16. Add bounded opt-in numeric touch-relative timing, synchronous stamp handler, optimistic publication/React commit and async persistence measurements, plus calendar JS timer lag and UI sampling lifecycle. Preserve physical touch/paint caveats, all domain data, gestures, animations, persistence order and native/runtime configuration. This is diagnostic instrumentation, not a proven latency fix; a new iPhone recording is required. Preview only; no TestFlight publication. Enable the default LUNA background only in the live month renderer, reusing its measured grid and existing transition. This change is for iOS Preview validation. iOS Preview 64, Update d240156d: Offene Angaben für eigene Dienste am Datum kennzeichnen und die betroffenen Dienste erreichbar machen. Platzhalter im Schnelleinfuegen verwenden dieselbe zum Dienst passende Hoehe wie der Monatskalender."
     },
     {
       "path": "src/features/calendar/calendar-special-days.ts",
@@ -9831,16 +9831,34 @@
       "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
     },
     {
+      "path": "src/features/calendar/calendar-symbol-badge.tsx",
+      "kind": "added",
+      "sha256": "486f40ba13a14c4f0a2955412df14aafb440367868043541e50d35702fbe033c",
+      "reason": "Zeigt ein größeres weißes Dienstsymbol in einem kontrastangepassten Kreis in Dienstfarbe. Bei geteilten Diensten kennzeichnet die Kalenderfarbe den Rand."
+    },
+    {
       "path": "src/features/calendar/calendar-view-transition.tsx",
       "kind": "modified",
       "sha256": "6a7844b3efb07e778e89b6683bbb2427244d114febf0d8f4bd068e3f97b580a9",
       "reason": "Follow-up cleanup: remove the never-mounted transition host/overlay and wrapper, retaining the active header helpers and constant exactly. No stored-data, native, dependency or TestFlight change."
     },
     {
+      "path": "src/features/calendar/combined-calendar-preview.ts",
+      "kind": "modified",
+      "sha256": "cf5e9c51932aeeb765e5a42ea0f5e91e04761437d9f4abf2d658491eea2c15f5",
+      "reason": "Berechnet die Hoehe grosser Symbole ohne Einfluss gespeicherter Zeitangaben und beruecksichtigt den Platz fuer mehrere Dienste und Termine."
+    },
+    {
       "path": "src/features/calendar/month-card.tsx",
       "kind": "modified",
       "sha256": "8ddd33bb3de7ddb87183d3337186a6522c1dc9c0b39b6159944d0e402b185371",
       "reason": "Preview-only preservation of src/features/calendar/month-card.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Follow-up cleanup: remove only the unused array-map index parameter; preserve all rendered elements, keys, styles and data. No stored-data, native, dependency or TestFlight change."
+    },
+    {
+      "path": "src/features/calendar/prototype-entry-content.tsx",
+      "kind": "modified",
+      "sha256": "207a2130f6d116b27dbab98794f4a725b6e937ec4aea886ee5ab44148c59693e",
+      "reason": "Eigene Dienste im Modus Symbol zeigen nur das Dienstsymbol. Dienstzeiten stehen weiterhin im bestehenden Tagesfenster."
     },
     {
       "path": "src/features/calendar/quick-entry-action-strip.tsx",
@@ -9895,6 +9913,12 @@
       "kind": "removed",
       "sha256": null,
       "reason": "User-authorized cleanup on 2026-11-10: remove this abandoned UI file after fresh exact caller, AST import/platform entry-point and dynamic/native reference checks found no runtime, test or tool consumer. Preserve all similarly named active views and stored data; retain the accepted TestFlight baseline. Preview/iPhone acceptance remains pending."
+    },
+    {
+      "path": "src/features/calendar/shared-calendar-entry-content.tsx",
+      "kind": "modified",
+      "sha256": "2fdb5fa25f992a7ae4699b03b42dcaec8f54cb468a691c0cbac91d5308cd1044",
+      "reason": "Geteilte Dienste verwenden im Modus Symbol dieselben grossen Dienstzeichen, mit Kennzeichnung durch die Kalenderfarbe."
     },
     {
       "path": "src/features/calendar/shared-calendar-filters.tsx",
@@ -10433,8 +10457,8 @@
     {
       "path": "src/features/settings/appearance-calendar-preview.tsx",
       "kind": "modified",
-      "sha256": "8e6418721fdb4f11f3fed44115c477732ed931280aa5bc76258c69b845aa069c",
-      "reason": "Keep the fixed two-week preview using the medium native widget metrics. Without a photo, match the month grid surface in both themes and draw a continuous weekend band. Preserve the existing photo overlay, shift detail, date markers and holiday colors."
+      "sha256": "deca6558ea53bcfc6167783f8691ee189cc86ac8ffdb98593c06b5dfe678d2f7",
+      "reason": "Keep the fixed two-week preview using the medium native widget metrics. Without a photo, match the month grid surface in both themes and draw a continuous weekend band. Preserve the existing photo overlay, shift detail, date markers and holiday colors. Die Zwei-Wochen-Vorschau spiegelt die grossen Dienstzeichen ohne Zeitangabe im Symbolmodus."
     },
     {
       "path": "src/features/settings/appearance-mode-control.tsx",
@@ -10463,8 +10487,8 @@
     {
       "path": "src/features/settings/calendar-display-controls.tsx",
       "kind": "modified",
-      "sha256": "c31619dc9eb85d20bb55d0f74874b28b9e49330b38d2e122fbce7bed54e1661d",
-      "reason": "Paket 3: separate service-label/time radio cards with atomic time choice and explicit legacy-both-on handling. R2 reorders these groups to Dienstfarben, Dienstbezeichnung, Zeitangabe, Kalenderinhalt, Feiertage/Sondertage, producing the user-confirmed A-B-E-F-G-C-D-H order. Preserve selection/persistence handlers, loading/visibility guards and all other controls. Requested calendar-content refinement: replace the three icon-and-switch rows with the shared vertical choice rows and independent checkbox values. Preserve the same three persisted preference setters, loading guard, time and label choices, service colors and holiday colors."
+      "sha256": "895db5e178d6d0b8a7d6822c62331d3119d5b020a4df8d2f0c5e179846a80434",
+      "reason": "Paket 3: separate service-label/time radio cards with atomic time choice and explicit legacy-both-on handling. R2 reorders these groups to Dienstfarben, Dienstbezeichnung, Zeitangabe, Kalenderinhalt, Feiertage/Sondertage, producing the user-confirmed A-B-E-F-G-C-D-H order. Preserve selection/persistence handlers, loading/visibility guards and all other controls. Requested calendar-content refinement: replace the three icon-and-switch rows with the shared vertical choice rows and independent checkbox values. Preserve the same three persisted preference setters, loading guard, time and label choices, service colors and holiday colors. Deaktiviert die Zeitangabe bei Bezeichnung Symbol. Gespeicherte Zeitpraeferenzen werden fuer Name und Kuerzel beibehalten."
     },
     {
       "path": "src/features/settings/check-preferences.tsx",
@@ -10907,8 +10931,8 @@
     {
       "path": "src/theme/tokens.ts",
       "kind": "modified",
-      "sha256": "af25b10bd9bc67e73d49c44e489cb8c6e87e3542f54584eda221e7647ce8415b",
-      "reason": "Paket 3 R2: centralize additive widget-preview geometry and typography metrics mirroring the existing medium native widget. Existing theme tokens and native widget behavior remain unchanged. Share the existing calendar toolbar height between the actual buttons and the corresponding paged-title layout placeholder. Preview-Kandidat für Build 64. Bündelt Maße für Glasaktionen, Symbole, Auswahlsegmente und Seiten- und Berichtsraster. iPhone-Abnahme ausstehend. Definiert die feste Breite für zentrierte, gleichmäßig geteilte LUNA-Auswahlpillen."
+      "sha256": "fe7be951cedf04e90ec3d96cb72434af071ad22840a9bf47add784aa4c5f6d35",
+      "reason": "Paket 3 R2: centralize additive widget-preview geometry and typography metrics mirroring the existing medium native widget. Existing theme tokens and native widget behavior remain unchanged. Share the existing calendar toolbar height between the actual buttons and the corresponding paged-title layout placeholder. Preview-Kandidat für Build 64. Bündelt Maße für Glasaktionen, Symbole, Auswahlsegmente und Seiten- und Berichtsraster. iPhone-Abnahme ausstehend. Definiert die feste Breite für zentrierte, gleichmäßig geteilte LUNA-Auswahlpillen. Legt die gemeinsame Zielgroesse der Dienstzeichen im Symbolmodus fest."
     },
     {
       "path": "src/theme/typography.ts",

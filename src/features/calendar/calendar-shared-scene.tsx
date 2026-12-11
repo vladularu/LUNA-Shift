@@ -351,7 +351,13 @@ const SharedMonthBody = memo(function SharedMonthBody({
   const noticeSize = layout.cellWidth < 50 ? 12 : 14;
   const currentDate = today(profile.timeZone);
   const detailed = display.showShiftTimes || display.showShiftDuration;
-  const slot = combinedCalendarPreview([], [], layout.weekHeight, detailed);
+  const slot = combinedCalendarPreview(
+    [],
+    [],
+    layout.weekHeight,
+    detailed,
+    display.labelMode === "SYMBOL",
+  );
   const progress = selected ? scene.progress : still;
   const visible = accessibilityVisible && scene.mode === "MONTH" && !scene.busy;
   const opacity = useAnimatedStyle(() => ({ opacity: selected ? 1 : scene.progress.value }));
@@ -477,7 +483,7 @@ const SharedMonthBody = memo(function SharedMonthBody({
                 color={separator}
                 fill={slotFill}
                 top={slot.headerHeight}
-                height={slot.lineHeight * (detailed ? 2 : 1)}
+                height={slot.shiftHeight}
               />
             ) : null}
           </Pressable>
