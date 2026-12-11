@@ -89,6 +89,22 @@ it("keeps a shared appointment compact while preserving its calendar stripe", as
   expect(screen.queryByText("21:00 · 9:30 h")).toBeNull();
   expect(screen.queryAllByRole("button")).toHaveLength(0);
 });
+it("shows a large symbol and no times for a shared service in symbol mode", async () => {
+  const row = sharedCalendarDays([cache], "Europe/Berlin", null).get("2026-10-11")![0];
+  const screen = await render(
+    <SharedCalendarEntryContent
+      row={row}
+      display={{ labelMode: "SYMBOL", showShiftTimes: true, showShiftDuration: true }}
+      lineHeight={15}
+    />,
+  );
+  expect(screen.getByTestId("shared-calendar-entry-cal-entry")).toHaveStyle({
+    width: 26,
+    height: 26,
+    borderColor: cache.calendar.color,
+  });
+  expect(screen.queryByText(/Nacht|21:00|9:30/)).toBeNull();
+});
 it.each<[boolean, boolean, string | null]>([
   [true, false, "21:00"],
   [false, true, "9:30 h"],

@@ -110,6 +110,7 @@ export const CALENDAR_METRICS = {
   dayMarkerHeight: 18,
   weekRowHeight: 118,
   entryRowHeight: 17,
+  symbolBadgeSize: 26,
   entryFontSize: 12,
   entryDotSize: 5,
   entryLineHeight: 15,

@@ -11,6 +11,7 @@ import { useActiveMonth } from "@/navigation/active-month";
 import { CalendarBackground } from "@/features/calendar/calendar-background";
 import { calendarShiftDetail } from "@/features/calendar/calendar-display";
 import { useCalendarPreferences } from "@/features/calendar/calendar-preferences";
+import { CalendarSymbolBadge } from "@/features/calendar/calendar-symbol-badge";
 import { useCalendarBackground } from "./calendar-background-context";
 import { calendarDesignPreviewData } from "./calendar-design-preview-data";
 import { usePalette } from "@/theme/palette";
@@ -23,7 +24,6 @@ import {
   CALENDAR_WIDGET_PREVIEW_METRICS as WIDGET_PREVIEW,
 } from "@/theme/tokens";
 import { INTER_FONTS } from "@/theme/shadcn";
-import { ShiftSymbol } from "@/ui/shift-symbol";
 import { Text } from "@/ui/text";
 
 const DAY_COLUMN_GAP = 2;
@@ -42,6 +42,7 @@ export function AppearanceCalendarPreview() {
     [month, templates, entries],
   );
   const preferences = useCalendarPreferences();
+  const symbolOnly = preferences.labelMode === "SYMBOL";
   const days = useMemo(() => createMonthGrid(month).slice(0, 14), [month]);
   const byDate = useMemo(
     () =>
@@ -116,12 +117,14 @@ export function AppearanceCalendarPreview() {
                 ? examples.holidays.get(day.date)
                 : undefined;
               const isToday = day.date === currentDate;
-              const colors = shift
-                ? calendarChipPalette(shift.color, palette.dark, preferences.pastelColors)
-                : null;
-              const detail = shift
-                ? calendarShiftDetail(shift, { ...preferences, timeZone })
-                : null;
+              const colors =
+                shift && !symbolOnly
+                  ? calendarChipPalette(shift.color, palette.dark, preferences.pastelColors)
+                  : null;
+              const detail =
+                shift && !symbolOnly
+                  ? calendarShiftDetail(shift, { ...preferences, timeZone })
+                  : null;
               const titleColor = preferences.pastelColors
                 ? colors?.onMain
                 : CALENDAR_METRICS.chipTextColor;
@@ -172,7 +175,13 @@ export function AppearanceCalendarPreview() {
                       {day.day}
                     </Text>
                   </View>
-                  {shift && colors ? (
+                  {shift && symbolOnly ? (
+                    <CalendarSymbolBadge
+                      symbol={shift.symbol}
+                      color={shift.color}
+                      pastelColors={preferences.pastelColors}
+                    />
+                  ) : shift && colors ? (
                     <View
                       style={{
                         width: "100%",
@@ -189,25 +198,17 @@ export function AppearanceCalendarPreview() {
                           justifyContent: "center",
                         }}
                       >
-                        {preferences.labelMode === "SYMBOL" ? (
-                          <ShiftSymbol
-                            value={shift.symbol}
-                            color={titleColor!}
-                            size={WIDGET_PREVIEW.chipFont}
-                          />
-                        ) : (
-                          <Text
-                            allowFontScaling={false}
-                            adjustsFontSizeToFit
-                            minimumFontScale={0.7}
-                            numberOfLines={1}
-                            style={[rowText, { color: titleColor }]}
-                          >
-                            {preferences.labelMode === "SHORT"
-                              ? shift.title.slice(0, 1)
-                              : shift.title}
-                          </Text>
-                        )}
+                        <Text
+                          allowFontScaling={false}
+                          adjustsFontSizeToFit
+                          minimumFontScale={0.7}
+                          numberOfLines={1}
+                          style={[rowText, { color: titleColor }]}
+                        >
+                          {preferences.labelMode === "SHORT"
+                            ? shift.title.slice(0, 1)
+                            : shift.title}
+                        </Text>
                       </View>
                       {detail ? (
                         <Text

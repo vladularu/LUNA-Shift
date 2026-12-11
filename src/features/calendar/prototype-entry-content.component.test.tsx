@@ -2,9 +2,14 @@ import { render } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import type { ShiftEntry } from "@/domain/types";
 import { PrototypeEntryContent } from "./prototype-entry-content";
-import { calendarChipPalette } from "@/theme/color-contrast";
+import {
+  accessibleChipBackgroundColor,
+  calendarChipPalette,
+  colorContrastRatio,
+} from "@/theme/color-contrast";
+import { ShiftSymbol } from "@/ui/shift-symbol";
 
-jest.mock("@/ui/shift-symbol", () => ({ ShiftSymbol: () => null }));
+jest.mock("@/ui/shift-symbol", () => ({ ShiftSymbol: jest.fn(() => null) }));
 const shift: ShiftEntry = {
   kind: "SHIFT",
   id: "real",
@@ -143,13 +148,24 @@ describe("prototype real shift content", () => {
     expect(screen.queryByText("07:00")).toBeNull();
     await screen.rerender(
       <PrototypeEntryContent
-        entry={shift}
-        display={{ labelMode: "SYMBOL", showShiftTimes: false, showShiftDuration: true }}
+        entry={{ ...shift, color: "#F2A93B" }}
+        display={{ labelMode: "SYMBOL", showShiftTimes: true, showShiftDuration: true }}
         timeZone="Europe/Berlin"
       />,
     );
     expect(screen.queryByText("F")).toBeNull();
-    expect(screen.getByText("7:30 h")).toBeTruthy();
+    expect(screen.queryByText(/07:00|7:30/)).toBeNull();
+    const backgroundColor = accessibleChipBackgroundColor("#F2A93B");
+    expect(screen.getByTestId("calendar-symbol-badge")).toHaveStyle({
+      width: 26,
+      height: 26,
+      backgroundColor,
+    });
+    expect(jest.mocked(ShiftSymbol).mock.lastCall?.[0]).toMatchObject({
+      color: "#FFFFFF",
+      size: 21,
+    });
+    expect(colorContrastRatio("#FFFFFF", backgroundColor)).toBeGreaterThanOrEqual(4.5);
   });
   it("shows GT instead of a time for all-day shifts", async () => {
     const screen = await render(

@@ -718,6 +718,30 @@ describe("appearance controls", () => {
     });
   });
 
+  it("disables time choices in symbol mode and restores the saved selection in name mode", async () => {
+    mockDisplay.showShiftTimes = true;
+    mockDisplay.labelMode = "SYMBOL";
+    const screen = await render(screenWith());
+    const times = within(screen.getByTestId("calendar-time-settings"));
+    expect(times.getByRole("radio", { name: "Keine", checked: true })).toBeDisabled();
+    for (const name of ["Startzeit", "Gesamtdauer"]) {
+      const option = times.getByRole("radio", { name });
+      expect(option).toBeDisabled();
+      await fireEvent.press(option);
+    }
+    expect(screen.getAllByTestId("calendar-symbol-badge")[0]).toHaveStyle({
+      width: 26,
+      height: 26,
+    });
+    expect(screen.queryByText("06:00")).toBeNull();
+    expect(mockDisplay.setTimeDisplay).not.toHaveBeenCalled();
+
+    mockDisplay.labelMode = "FULL";
+    await screen.rerender(screenWith());
+    expect(times.getByRole("radio", { name: "Startzeit", checked: true })).toBeEnabled();
+    expect(within(screen.getByLabelText("2026-10-06, Früh")).getByText("06:00")).toBeTruthy();
+  });
+
   it("retains label and time values while hidden services disable their controls", async () => {
     mockDisplay.showShifts = false;
     mockDisplay.showShiftTimes = true;

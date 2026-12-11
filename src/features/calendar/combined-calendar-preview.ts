@@ -16,10 +16,11 @@ export function combinedCalendarPreview(
   shared: readonly SharedCalendarDayEntry[],
   weekHeight: number,
   detailed: boolean,
+  symbolOnly = false,
 ) {
   const headerHeight = 31;
   const available = Math.max(0, weekHeight - headerHeight - 2);
-  const lines = detailed ? 2 : 1;
+  const lines = detailed && !symbolOnly ? 2 : 1;
   const capacity = Math.min(2, Math.floor((available + 1) / (lines * 11 + 1)));
   const ranked: CombinedCalendarRow[] = [
     ...own.slice(0, 1).map((entry) => ({ kind: "own" as const, entry })),
@@ -37,6 +38,16 @@ export function combinedCalendarPreview(
       ? CALENDAR_METRICS.entryRowHeight
       : Math.floor((available - Math.max(0, capacity - 1) * gap) / (capacity * lines)),
   );
+  const pairBadgeSize = Math.floor((available - gap) / 2);
+  const shiftHeight = symbolOnly
+    ? Math.max(
+        CALENDAR_METRICS.entryRowHeight,
+        Math.min(
+          CALENDAR_METRICS.symbolBadgeSize,
+          pairBadgeSize >= 20 ? pairBadgeSize : Math.floor(available),
+        ),
+      )
+    : lines * lineHeight;
   const rows: CombinedCalendarRow[] = [];
   const heights: number[] = [];
   const gaps: number[] = [];
@@ -46,7 +57,7 @@ export function combinedCalendarPreview(
     const rowLines = isAppointment(item) ? 1 : lines;
     const previous = rows.at(-1);
     const gapBefore = previous && !(isAppointment(previous) && isAppointment(item)) ? gap : 0;
-    const height = rowLines * lineHeight;
+    const height = isAppointment(item) ? lineHeight : shiftHeight;
     if (usedLines + rowLines > capacity * lines || usedHeight + gapBefore + height > available)
       break;
     rows.push(item);
@@ -63,6 +74,7 @@ export function combinedCalendarPreview(
     usedHeight,
     hiddenRows,
     lineHeight,
+    shiftHeight,
     headerHeight,
     overflowCount: hiddenRows.length,
   };

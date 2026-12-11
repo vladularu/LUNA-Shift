@@ -15,14 +15,18 @@ import { CalendarChoiceRows } from "./calendar-choice-rows";
 export function CalendarDisplayControls() {
   const preferences = useCalendarPreferences();
   const palette = usePalette();
-  const legacyTimeDisplay = preferences.showShiftTimes && preferences.showShiftDuration;
-  const timeDisplay = legacyTimeDisplay
-    ? null
-    : preferences.showShiftTimes
-      ? "START"
-      : preferences.showShiftDuration
-        ? "DURATION"
-        : "NONE";
+  const symbolOnly = preferences.labelMode === "SYMBOL";
+  const legacyTimeDisplay =
+    !symbolOnly && preferences.showShiftTimes && preferences.showShiftDuration;
+  const timeDisplay = symbolOnly
+    ? "NONE"
+    : legacyTimeDisplay
+      ? null
+      : preferences.showShiftTimes
+        ? "START"
+        : preferences.showShiftDuration
+          ? "DURATION"
+          : "NONE";
   const displayDisabled = !preferences.ready || !preferences.showShifts;
   return (
     <>
@@ -60,7 +64,7 @@ export function CalendarDisplayControls() {
               { value: "DURATION", label: "Gesamtdauer" },
             ]}
             value={timeDisplay}
-            disabled={displayDisabled}
+            disabled={displayDisabled || symbolOnly}
             onChange={preferences.setTimeDisplay}
           />
           {legacyTimeDisplay ? (
