@@ -10,6 +10,7 @@ import type {
 import { ValidationError, validateAppointment, validateShift } from "@/domain/validation";
 import { parseJson } from "./repository-shared";
 export interface ShiftRow {
+  substitution_bonus_cents?: number | null;
   absence_pay_json?: string | null;
   special_duty_json: string | null;
   id: string;
@@ -63,6 +64,7 @@ export function mapShift(row: ShiftRow): ShiftEntry {
     throw new ValidationError("Gespeicherte Dienstdaten sind ungültig.");
   }
   const validated = validateShift({
+    substitutionBonusCents: row.substitution_bonus_cents ?? null,
     absencePay: parseJson<import("@/domain/absence-pay").AbsencePayFacts>(
       row.absence_pay_json ?? null,
       "Abwesenheitsaufschlag",
@@ -90,6 +92,9 @@ export function mapShift(row: ShiftRow): ShiftEntry {
   });
   return Object.freeze({
     kind: "SHIFT",
+    ...(validated.substitutionBonusCents != null && {
+      substitutionBonusCents: validated.substitutionBonusCents,
+    }),
     ...(validated.absencePay ? { absencePay: validated.absencePay } : {}),
     specialDuty: validated.specialDuty ?? null,
     id: row.id,

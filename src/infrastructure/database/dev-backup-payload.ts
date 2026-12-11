@@ -30,6 +30,7 @@ export interface RawShiftRow {
   holiday_premium_mode: string;
   absence_pay_json?: string | null;
   special_duty_json?: string | null;
+  substitution_bonus_cents?: number;
   revision: number;
   created_at: string;
   updated_at: string;
@@ -196,6 +197,14 @@ function validateShift(value: unknown, month: string, currentPayload: boolean): 
   if (tariffOvertimeConfirmed !== 0 && tariffOvertimeConfirmed !== 1) {
     invalid("Tarifüberstundenstatus");
   }
+  const substitutionBonus =
+    row.substitution_bonus_cents == null ? null : integerValue(row, "substitution_bonus_cents", 0);
+  if (
+    substitutionBonus !== null &&
+    (substitutionBonus > 10_000_000 || ["FREE", "SICK", "VACATION"].includes(String(row.type)))
+  ) {
+    invalid("Einspringzulage");
+  }
   return {
     id: stringValue(row, "id"),
     date,
@@ -218,6 +227,7 @@ function validateShift(value: unknown, month: string, currentPayload: boolean): 
     holiday_premium_mode: stringValue(row, "holiday_premium_mode"),
     absence_pay_json: absenceJson,
     special_duty_json: (dutyJson as string | null) ?? null,
+    ...(substitutionBonus === null ? {} : { substitution_bonus_cents: substitutionBonus }),
     revision: integerValue(row, "revision", 1),
     created_at: stringValue(row, "created_at"),
     updated_at: stringValue(row, "updated_at"),

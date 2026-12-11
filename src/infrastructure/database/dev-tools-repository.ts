@@ -277,7 +277,7 @@ export async function listTestBackups(db: SQLiteDatabase): Promise<readonly Test
 }
 
 const SHIFT_COLUMNS =
-  "id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,color,symbol,note,notification_json,alarm_enabled,alarm_json,location_json,overtime_minutes,tariff_overtime_confirmed,holiday_premium_mode,revision,created_at,updated_at,deleted_at,test_run_id,special_duty_json,absence_pay_json";
+  "id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,color,symbol,note,notification_json,alarm_enabled,alarm_json,location_json,overtime_minutes,tariff_overtime_confirmed,holiday_premium_mode,revision,created_at,updated_at,deleted_at,test_run_id,special_duty_json,absence_pay_json,substitution_bonus_cents";
 const APPOINTMENT_COLUMNS =
   "id,date,title,all_day,start_time,end_time,color,note,recurrence_frequency,recurrence_interval,notification_json,alarm_enabled,alarm_json,location_json,revision,created_at,updated_at,deleted_at,test_run_id";
 
@@ -304,7 +304,7 @@ export async function restoreTestBackup(
       await tx.runAsync("DELETE FROM monthly_tariff_decisions WHERE month=?", month);
       for (const row of payload.shifts) {
         await tx.runAsync(
-          `INSERT INTO shift_entries(${SHIFT_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+          `INSERT INTO shift_entries(${SHIFT_COLUMNS}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
           row.id,
           row.date,
           row.template_id,
@@ -331,6 +331,7 @@ export async function restoreTestBackup(
           row.test_run_id,
           row.special_duty_json ?? null,
           row.absence_pay_json ?? null,
+          row.substitution_bonus_cents ?? null,
         );
       }
       await restoreDevRemuneration(tx, payload.remuneration);

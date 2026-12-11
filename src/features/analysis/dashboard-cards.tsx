@@ -301,6 +301,7 @@ export function PayListCard({
   premiums,
   overtime,
   allowances,
+  substitutionAmount = 0,
   gross,
   manual = false,
   status,
@@ -321,6 +322,7 @@ export function PayListCard({
   readonly premiums?: number;
   readonly overtime?: number;
   readonly allowances?: number;
+  readonly substitutionAmount?: number;
   readonly gross?: number | null;
   readonly manual?: boolean;
   readonly status?: string;
@@ -350,8 +352,9 @@ export function PayListCard({
   const rows =
     1 +
     (hasAnnualRow ? 1 : 0) +
+    (substitutionAmount > 0 ? 1 : 0) +
     (manual
-      ? hasAnnualRow && base != null
+      ? (hasAnnualRow || substitutionAmount > 0) && base != null
         ? 1
         : 0
       : (base != null ? 1 : 0) +
@@ -379,7 +382,7 @@ export function PayListCard({
         <AnalysisValueRow reserveDisclosure first label="Status" value={status} />
       ) : manual ? (
         <>
-          {hasAnnualRow && base != null ? (
+          {(hasAnnualRow || substitutionAmount > 0) && base != null ? (
             <AnalysisValueRow
               reserveDisclosure
               first
@@ -387,6 +390,13 @@ export function PayListCard({
               value={formatEuro(base)}
             />
           ) : null}
+          {substitutionAmount > 0 && (
+            <AnalysisValueRow
+              reserveDisclosure
+              label="Einspringzulage"
+              value={formatEuro(substitutionAmount)}
+            />
+          )}
           {annualRow}
           <AnalysisValueRow
             reserveDisclosure
@@ -430,6 +440,13 @@ export function PayListCard({
               value={formatEuro(allowances)}
             />
           ) : null}
+          {substitutionAmount > 0 && (
+            <AnalysisValueRow
+              reserveDisclosure
+              label="Einspringzulage"
+              value={formatEuro(substitutionAmount)}
+            />
+          )}
           {annualRow}
           <AnalysisValueRow
             reserveDisclosure

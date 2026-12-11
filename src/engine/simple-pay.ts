@@ -1,4 +1,5 @@
 import { projectRegularPayShifts } from "./special-duty";
+import { withSubstitutionBonuses } from "./substitution-bonus";
 import { calculateSpecialDutyPay } from "./special-duty-pay";
 import { knownSpecialDutyCashCents } from "@/domain/special-duty-pay";
 import { payrollEmploymentPeriods } from "./payroll-employment-periods";
@@ -653,7 +654,7 @@ export function calculateMonthlyPayEstimate(
   workPatternSettings: TvoedWorkPatternSettings = DEFAULT_TVOED_WORK_PATTERN_SETTINGS,
   ruleResolver: RuleResolver = bundledRuleResolver,
 ): MonthlyPayEstimate {
-  return cachedMonthlyPay(
+  const monthlyPay = cachedMonthlyPay(
     { month, shifts, profile, decision, assessmentShifts, workPatternSettings, ruleResolver },
     () => {
       let tariffApplies = hasPayrollTariff(profile);
@@ -679,6 +680,7 @@ export function calculateMonthlyPayEstimate(
         : pay;
     },
   );
+  return withSubstitutionBonuses(monthlyPay, shifts);
 }
 
 function calculateMonthlyPay(

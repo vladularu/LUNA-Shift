@@ -95,6 +95,46 @@ function view(lag: 0 | 1 | 2, entries = context.entries) {
 }
 
 describe("separate earned and payout salary cards", () => {
+  it("shows the recorded and paid substitution amounts in their respective cards for manual pay", async () => {
+    const profile = { ...forecastProfile, tariff: null, manualMonthlyGrossCents: 350_000 };
+    const entries = [
+      forecastShift({ id: "september-bonus", date: "2026-09-11", substitutionBonusCents: 10_000 }),
+      forecastShift({ id: "october-bonus", date: "2026-10-12", substitutionBonusCents: 7_550 }),
+    ];
+    const monthData = calculateMonthlyAnalysis(
+      month,
+      entries,
+      profile,
+      [],
+      context.workPatternSettings,
+      context.resolver,
+    );
+    const projection = salaryPaymentInput(
+      month,
+      profile,
+      { ...context, entries },
+      preferences(1),
+      "PAYOUT",
+    );
+    const screen = await render(
+      <MonthOverview
+        month={month}
+        data={monthData}
+        profile={profile}
+        compliance={null}
+        checkError={null}
+        showPlanning={false}
+        projection={projection}
+      />,
+    );
+    const earned = within(screen.getByTestId("analysis-card-body-Zuschläge erarbeitet"));
+    expect(earned.getByText("Einspringzulage · brutto")).toBeTruthy();
+    expect(earned.getByText(formatEuro(75.5))).toBeTruthy();
+    const paid = within(screen.getByTestId("analysis-card-body-Gehalt"));
+    expect(paid.getByText("Einspringzulage")).toBeTruthy();
+    expect(paid.getByText(formatEuro(100))).toBeTruthy();
+    expect(paid.queryByText(formatEuro(75.5))).toBeNull();
+  });
   it("links both blocked payout cards to the exact open work-model setting in the claim month", async () => {
     const push = jest.spyOn(router, "push").mockImplementation(() => {});
     const entries = [

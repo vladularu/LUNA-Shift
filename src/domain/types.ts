@@ -284,6 +284,8 @@ export interface ShiftTemplate {
 }
 
 export interface ShiftEntry {
+  /** Null or missing means off. Zero records that the shift was covered without a bonus. */
+  readonly substitutionBonusCents?: number | null;
   readonly absencePay?: import("./absence-pay").AbsencePayFacts | null;
   readonly specialDuty?: SpecialDuty | null;
   readonly kind: "SHIFT";
@@ -392,6 +394,7 @@ export interface SaveShiftTemplateInput {
 }
 
 export interface SaveShiftInput {
+  readonly substitutionBonusCents?: number | null;
   readonly absencePay?: import("./absence-pay").AbsencePayFacts | null;
   readonly specialDuty?: SpecialDuty | null;
   readonly id?: string;
@@ -563,7 +566,14 @@ export interface TvoedAssessmentCriterion {
   readonly state: "MET" | "OPEN" | "NOT_MET";
 }
 
+export interface SubstitutionBonusLine {
+  readonly shiftId: string;
+  readonly date: string;
+  readonly amountCents: number;
+}
+
 export interface MonthlyPayEstimate {
+  readonly substitutionBonuses?: readonly SubstitutionBonusLine[];
   readonly ownSalary?: {
     readonly basis: "monthly" | "hourly";
     readonly open?: Readonly<Partial<Record<"BASE" | "PREMIUMS", string>>>;

@@ -63,6 +63,8 @@ function contribution(
   );
   const amounts: Record<SalaryPaymentContribution["group"], number> = {
     ABSENCE_PAY: pay.absencePayAmount ?? 0,
+    SUBSTITUTION_BONUS:
+      (pay.substitutionBonuses?.reduce((sum, line) => sum + line.amountCents, 0) ?? 0) / 100,
     BASE: pay.personalBaseAmount ?? 0,
     CARE_ALLOWANCE: pay.careAllowanceAmount,
     TARIFF_ALLOWANCE: pay.tvoedAllowanceAmount,
@@ -315,6 +317,60 @@ function automaticSource(
 }
 
 describe("source-period adjustment estimate for one complete shifted bundle", () => {
+  it("keeps the November net estimate available when a manual bonus is due in December", () => {
+    const profile: UserProfile = {
+      ...forecastProfile,
+      tariff: null,
+      manualMonthlyGrossCents: 350_000,
+    };
+    const shift = forecastShift({
+      date: "2026-11-14",
+      type: "LATE",
+      startTime: "13:18",
+      endTime: "21:30",
+      substitutionBonusCents: 10_000,
+    });
+    const october = source("2026-10", profile);
+    const november = source("2026-11", profile, [shift]);
+    const december = source("2026-12", profile);
+    const novemberPayout = shiftedBundle(october, november);
+    expect(novemberPayout.outgoingContributions).toContainEqual({
+      group: "SUBSTITUTION_BONUS",
+      claimMonth: "2026-11",
+      paymentMonth: "2026-12",
+      amountCents: 10_000,
+    });
+    expect(calculate(novemberPayout).result).toMatchObject({
+      status: "available",
+      pay: { amounts: { grossCents: 350_000 } },
+    });
+    expect(calculate(shiftedBundle(november, december)).result).toMatchObject({
+      status: "available",
+      pay: { amounts: { grossCents: 360_000, taxableGrossCents: 360_000 } },
+    });
+  });
+
+  it("includes the delayed substitution bonus in gross and taxable cash pay", () => {
+    const shift = forecastShift({
+      date: "2026-09-11",
+      type: "EARLY",
+      startTime: "06:00",
+      endTime: "14:00",
+    });
+    const current = source("2026-10");
+    const claim = source("2026-09", trainingProfile, [shift]);
+    const covered = source("2026-09", trainingProfile, [
+      { ...shift, substitutionBonusCents: 7_550 },
+    ]);
+    const base = calculate(shiftedBundle(claim, current)).result;
+    const next = calculate(shiftedBundle(covered, current)).result;
+    expect(base.status).toBe("available");
+    expect(next.status).toBe("available");
+    if (base.status !== "available" || next.status !== "available") return;
+    expect(next.pay.amounts.grossCents - base.pay.amounts.grossCents).toBe(7_550);
+    expect(next.pay.amounts.taxableGrossCents - base.pay.amounts.taxableGrossCents).toBe(7_550);
+  });
+
   it.each([0, 1, 2] as const)(
     "calculates readiness net at payment lag %i with the actual source proof",
     (lag) => {

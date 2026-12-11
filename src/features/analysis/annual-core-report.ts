@@ -27,6 +27,7 @@ import { prepareMonthlyPaySteps } from "@/engine/prepare-monthly-pay";
 import { calculateMonthlyPayEstimate } from "@/engine/simple-pay";
 import { calculateAssessedMonthlyRemuneration } from "@/engine/remuneration-month";
 import { hasOwnSalaryMonth, ownSalaryMonthPay } from "@/engine/manual-salary-gross";
+import { substitutionBonusCents, withSubstitutionBonuses } from "@/engine/substitution-bonus";
 import { createManualMonthlyPayEstimate } from "@/engine/pay-fallback";
 import {
   summarizeAnnualRemuneration,
@@ -569,7 +570,10 @@ export function* buildAnnualAvailableReportSteps(
       if (hasOwnSalaryMonth(profile, month)) {
         grossPay = captureRuleValue(() => ownSalaryMonthPay(month, entries, profile, ruleResolver));
       } else if (grossPay === null && dated.manualMonthlyGrossCents != null) {
-        grossPay = createManualMonthlyPayEstimate(month, dated.manualMonthlyGrossCents);
+        grossPay = withSubstitutionBonuses(
+          createManualMonthlyPayEstimate(month, dated.manualMonthlyGrossCents),
+          entries,
+        );
       }
     }
     const payAvailable = grossPay?.available === true && grossPay.estimatedGrossAmount !== null;
@@ -582,6 +586,7 @@ export function* buildAnnualAvailableReportSteps(
         grossPay.allowanceAmount +
         grossPay.tvoedAllowanceAmount +
         grossPay.careAllowanceAmount +
+        substitutionBonusCents(grossPay) / 100 +
         (grossPay.absencePayAmount ?? 0);
     }
     months.push(
@@ -620,6 +625,7 @@ export function* buildAnnualAvailableReportSteps(
             (grossPay?.allowanceAmount ?? 0) +
             (grossPay?.tvoedAllowanceAmount ?? 0) +
             (grossPay?.careAllowanceAmount ?? 0) +
+            (grossPay ? substitutionBonusCents(grossPay) / 100 : 0) +
             (grossPay?.absencePayAmount ?? 0)
           : 0,
         ...countChecks(compliance?.issues ?? []),

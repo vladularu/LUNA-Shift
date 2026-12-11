@@ -424,6 +424,16 @@ export function validateTemplate(input: SaveShiftTemplateInput): SaveShiftTempla
 }
 
 export function validateShift(input: SaveShiftInput): SaveShiftInput {
+  if (
+    input.substitutionBonusCents != null &&
+    (!Number.isSafeInteger(input.substitutionBonusCents) ||
+      input.substitutionBonusCents < 0 ||
+      input.substitutionBonusCents > 10_000_000)
+  ) {
+    throw new ValidationError(
+      "Bitte einen gültigen Bruttobetrag für die Einspringzulage eingeben.",
+    );
+  }
   if (input.absencePay !== undefined)
     input = { ...input, absencePay: validateAbsencePay(input.absencePay, input.type, input.date) };
   if (input.specialDuty && input.specialDuty.kind !== "SPLIT" && (input.overtimeMinutes ?? 0) > 0)
@@ -483,6 +493,7 @@ export function validateShift(input: SaveShiftInput): SaveShiftInput {
   if (input.type === "VACATION" || input.type === "SICK" || input.type === "FREE") {
     return {
       ...base,
+      ...(input.substitutionBonusCents !== undefined && { substitutionBonusCents: null }),
       allDay: true,
       startTime: null,
       endTime: null,

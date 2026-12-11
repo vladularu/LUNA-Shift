@@ -35,6 +35,7 @@ import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
 import { ShiftSymbol } from "@/ui/shift-symbol";
 import { ResponsiveFieldRow } from "@/ui/form-controls";
 import { ShiftEditOverview } from "./shift-edit-overview";
+import { SubstitutionBonusFields } from "./substitution-bonus-fields";
 import type { ShiftEntry } from "@/domain/types";
 
 export function shiftOverviewEntry(shift: ShiftEntry | null, billingFocus: boolean) {
@@ -82,6 +83,7 @@ function PauseRow({ onPress, value }: { readonly onPress: () => void; readonly v
 
 export function ShiftEditOverlay({
   specialDutyFields,
+  substitutionBonus,
   specialDutyKind,
   specialDuty,
   overview,
@@ -248,6 +250,13 @@ export function ShiftEditOverlay({
                   ) : null}
                 </EntryEditGroup>
               ) : null}
+              {substitutionBonus && (
+                <SubstitutionBonusFields
+                  busy={busy}
+                  value={substitutionBonus[0]}
+                  onChange={substitutionBonus[1]}
+                />
+              )}
               <EntryEditGroup testID="shift-edit-reminder-group">
                 <ValueRow
                   label="Erinnerung"

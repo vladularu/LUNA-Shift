@@ -282,6 +282,7 @@ export async function readLocalBackupSnapshotInTransaction(
     `SELECT id,date,template_id,title,type,all_day,start_time,end_time,break_minutes,
               color,symbol,note,notification_json,alarm_enabled,alarm_json,location_json,
               overtime_minutes,tariff_overtime_confirmed,holiday_premium_mode,special_duty_json,absence_pay_json,
+              substitution_bonus_cents,
               revision,created_at,updated_at,deleted_at
          FROM shift_entries
         ORDER BY date,id`,

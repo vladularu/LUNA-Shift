@@ -130,7 +130,6 @@ export function DayEditorForm({
   }
   const shiftIsAbsence = ["VACATION", "SICK", "FREE"].includes(shiftType);
   const shiftIsTimed = !shiftIsAbsence && !shiftAllDay;
-
   async function save(closeAfterSave = true): Promise<boolean> {
     if (savingRef.current) return false;
     if (!hasChanges) {
@@ -204,6 +203,7 @@ export function DayEditorForm({
           ...(initialShift ? { id: initialShift.id, expectedRevision: initialShift.revision } : {}),
           date: initialShift?.date ?? date,
           specialDuty,
+          substitutionBonusCents: shiftIsAbsence ? null : draftState.readSubstitutionBonus(),
           absencePay: shiftType === "VACATION" || shiftType === "SICK" ? absencePay : null,
           templateId: shiftIsTimed ? selectedTemplateId : null,
           title: shiftTitle,
@@ -338,6 +338,7 @@ export function DayEditorForm({
           onOpenBilling={() => setOpenedBilling(true)}
           specialDuty={specialDuty}
           specialDutyKind={specialDuty?.kind}
+          substitutionBonus={shiftIsAbsence ? undefined : draftState.substitutionBonus}
           specialDutyFields={
             shiftIsTimed && shiftType !== "TRAINING"
               ? billingReview.fields

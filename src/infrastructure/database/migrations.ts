@@ -16,7 +16,7 @@ import { migrateTariffAnnualClaims } from "./migration-21-tariff-annual-claims";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { withImmediateTransaction } from "./transaction";
 
-export const LATEST_DATABASE_SCHEMA_VERSION = 38;
+export const LATEST_DATABASE_SCHEMA_VERSION = 39;
 
 const MIGRATION_1 = `
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -768,6 +768,23 @@ export async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
     await transaction.runAsync(
       "INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)",
       38,
+      now,
+    );
+  });
+  await withImmediateTransaction(db, async (transaction) => {
+    const applied = await transaction.getFirstAsync(
+      "SELECT version FROM schema_migrations WHERE version=39",
+    );
+    if (applied !== null) return;
+    await addColumnIfMissing(
+      transaction,
+      "shift_entries",
+      "substitution_bonus_cents",
+      "INTEGER CHECK (substitution_bonus_cents IS NULL OR substitution_bonus_cents BETWEEN 0 AND 10000000)",
+    );
+    await transaction.runAsync(
+      "INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)",
+      39,
       now,
     );
   });

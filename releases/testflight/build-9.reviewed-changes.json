@@ -8747,8 +8747,8 @@
     {
       "path": "src/domain/types.ts",
       "kind": "modified",
-      "sha256": "bf8437de383bc8783bacddafd06ae2da81bdb8dd2cab36a60b334c1345573b14",
-      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Attach optional monthly weekend assessment metadata to calculated compliance results. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Beschreibt Abwesenheitsangaben im Dienst und nachvollziehbare Beträge im Monatsergebnis. Preview-Sammelstand. Ergänzt das optionale Weckerfeld für Termine und deren Speichereingaben. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Kennzeichnet die Gehaltsbasis sowie feste Zulagen und Zuschlagssätze pro Stunde für gemeinsame Auswertungen. Kennzeichnet die offenen Bestandteile der eigenen Vergütung einzeln. Kennzeichnet die Gehaltsbestandteile, für die tatsächlich noch Berechnungsangaben offen sein können."
+      "sha256": "8495c4e5f04ac9ff73961377cada215e305e13ff2d54c8edb80a1627e1454f75",
+      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Attach optional monthly weekend assessment metadata to calculated compliance results. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Beschreibt Abwesenheitsangaben im Dienst und nachvollziehbare Beträge im Monatsergebnis. Preview-Sammelstand. Ergänzt das optionale Weckerfeld für Termine und deren Speichereingaben. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Kennzeichnet die Gehaltsbasis sowie feste Zulagen und Zuschlagssätze pro Stunde für gemeinsame Auswertungen. Kennzeichnet die offenen Bestandteile der eigenen Vergütung einzeln. Kennzeichnet die Gehaltsbestandteile, für die tatsächlich noch Berechnungsangaben offen sein können. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/domain/workplace-rules.ts",
@@ -8825,8 +8825,8 @@
     {
       "path": "src/engine/manual-salary-gross.ts",
       "kind": "added",
-      "sha256": "2f364a27159094e5351b5310689f663a9b57e81e430b3b159d0b479e15d3145f",
-      "reason": "Berechnet den eigenen Bruttoanspruch aus Monatsbrutto oder bezahlten Arbeitsminuten und liefert die Dienstnachweise für Gehalt und Netto. Entfernt den eingeblendeten Pausenhinweis und kennzeichnet offene Grundvergütung, Zeitzuschläge und feste Zulagen. Berechnet unveränderte Monatsbezüge über mehrere Gültigkeitsabschnitte als volle Monatsbeträge. Verwendet für eigene Monatsbeträge den am Monatsende gültigen vollen Betrag und erhält die datierten Zeitzuschläge."
+      "sha256": "ace036add8579f90bb1ad1950140f19c8ccd85c0bf07851300ded85dd39f73b8",
+      "reason": "Berechnet den eigenen Bruttoanspruch aus Monatsbrutto oder bezahlten Arbeitsminuten und liefert die Dienstnachweise für Gehalt und Netto. Entfernt den eingeblendeten Pausenhinweis und kennzeichnet offene Grundvergütung, Zeitzuschläge und feste Zulagen. Berechnet unveränderte Monatsbezüge über mehrere Gültigkeitsabschnitte als volle Monatsbeträge. Verwendet für eigene Monatsbeträge den am Monatsende gültigen vollen Betrag und erhält die datierten Zeitzuschläge. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/engine/pay-allowances.ts",
@@ -8879,8 +8879,8 @@
     {
       "path": "src/engine/salary-payment.ts",
       "kind": "modified",
-      "sha256": "fb7604e1dd8798819051a3ef6a2c6d92aa8526160f027113b597d0486539e60c",
-      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Projiziert den Aufschlag mit festem Auszahlungsversatz und erhält bekannte Teilergebnisse. U/K-Zahlungen bei gleichem, versetztem und wechselndem Rhythmus einmal je Anspruch verbuchen. Berücksichtigt eigene feste Monatszulagen und kennzeichnet unvollständiges eigenes Brutto bei der Auszahlungsprognose. Berechnet Teilbeträge nach tatsächlichem Auszahlungsmonat und kennzeichnet noch offene Zulagen aus dem Anspruchsmonat. Übernimmt volle Monatszulagen in den gewählten Auszahlungsmonat."
+      "sha256": "e872baf86ea0e58ad5767ec7d1fe5bce155498c6794f7fb9a756f24a54a65249",
+      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Projiziert den Aufschlag mit festem Auszahlungsversatz und erhält bekannte Teilergebnisse. U/K-Zahlungen bei gleichem, versetztem und wechselndem Rhythmus einmal je Anspruch verbuchen. Berücksichtigt eigene feste Monatszulagen und kennzeichnet unvollständiges eigenes Brutto bei der Auszahlungsprognose. Berechnet Teilbeträge nach tatsächlichem Auszahlungsmonat und kennzeichnet noch offene Zulagen aus dem Anspruchsmonat. Übernimmt volle Monatszulagen in den gewählten Auszahlungsmonat. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/engine/simple-nursing-training-pay.ts",
@@ -8891,8 +8891,8 @@
     {
       "path": "src/engine/simple-pay.ts",
       "kind": "modified",
-      "sha256": "a04791e29b5140539770c1516167459d9bfc64ac8d8ef7baffd63c5d7de632db",
-      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. iOS Preview 64, Update d240156d: Bestaetigte Anteile offener Bereitschaftsabrechnungen im bekannten Monatsbrutto beruecksichtigen."
+      "sha256": "d2e54c92a51e133ae07be68457222290fd0e72ead247cdea818ae367081bbd6a",
+      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. iOS Preview 64, Update d240156d: Bestaetigte Anteile offener Bereitschaftsabrechnungen im bekannten Monatsbrutto beruecksichtigen. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/engine/simple-tariff-table-overlay.ts",
@@ -8985,6 +8985,12 @@
       "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. iOS Preview 64, Update d240156d: Bei offener Bewertung auf die fehlende Angabe des Arbeitgebers hinweisen."
     },
     {
+      "path": "src/engine/substitution-bonus.ts",
+      "kind": "added",
+      "sha256": "4f047595b617736c8bec2d78303e19862a7d082ea5f712892c69cf9d30b56185",
+      "reason": "Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
+    },
+    {
       "path": "src/engine/tariff-compliance-context.ts",
       "kind": "added",
       "sha256": "771f442677bb16e16124b5b5b0994f12c97dd3ecab2b1bc8fc3f02af47797b36",
@@ -9053,8 +9059,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "f02c681b204d42b9dd7848bc62485edf2c503ca45841843dfc82266264b83368",
-      "reason": "Versioniert die Analyse-Ergebnisse für die Änderungen an Rust-Bericht und Analyse-Bridge. VKA-Preview § 21: Bindet gespeicherte Analysen an den geänderten Stand der Berechnungsquellen. Kennzeichnet den geänderten Stand der Quellen für Gehaltsauswertungen. Preview Build 57, U/K-Automatik: Verwirft vorbereitete Ergebnisse aus der früheren Abwesenheitsberechnung. U/K-Preview: Invalidiert zuvor zwischengespeicherte Beträge und Netto-Fehlermeldungen. Zwischengespeicherte Beträge aus der früher festen U/K-Fälligkeit neu berechnen. Preview Build 57: Invalidates cached results after the additional continued-pay rules. Preview-Sammelstand. Erzeugt die Cache-Identität für die geänderten nativen Rust-Quellen und die neue Datenbankmigration. iOS Preview 64, Update d240156d: Berechnungsstand fuer gespeicherte Auswertungen nach der Integration neu bestimmen. Aktualisiert die erzeugte Analyse-Cache-Version nach der Änderung der Domänentypen für Weckzeiten. Invalidiert Ergebnis-Caches nach Änderung der Berechnungsquellen. Invalidiert Prognosen mit der früheren Zuordnung offener Beträge. Verwirft Prognosen aus der früheren Teilmonatsberechnung. Invalidiert Prognosen der früheren Teilmonatsberechnung."
+      "sha256": "3c7813882bdd9520ad17595d5fe5c8f610c4ac34352b7646bd8c086a16975cbf",
+      "reason": "Versioniert die Analyse-Ergebnisse für die Änderungen an Rust-Bericht und Analyse-Bridge. VKA-Preview § 21: Bindet gespeicherte Analysen an den geänderten Stand der Berechnungsquellen. Kennzeichnet den geänderten Stand der Quellen für Gehaltsauswertungen. Preview Build 57, U/K-Automatik: Verwirft vorbereitete Ergebnisse aus der früheren Abwesenheitsberechnung. U/K-Preview: Invalidiert zuvor zwischengespeicherte Beträge und Netto-Fehlermeldungen. Zwischengespeicherte Beträge aus der früher festen U/K-Fälligkeit neu berechnen. Preview Build 57: Invalidates cached results after the additional continued-pay rules. Preview-Sammelstand. Erzeugt die Cache-Identität für die geänderten nativen Rust-Quellen und die neue Datenbankmigration. iOS Preview 64, Update d240156d: Berechnungsstand fuer gespeicherte Auswertungen nach der Integration neu bestimmen. Aktualisiert die erzeugte Analyse-Cache-Version nach der Änderung der Domänentypen für Weckzeiten. Invalidiert Ergebnis-Caches nach Änderung der Berechnungsquellen. Invalidiert Prognosen mit der früheren Zuordnung offener Beträge. Verwirft Prognosen aus der früheren Teilmonatsberechnung. Invalidiert Prognosen der früheren Teilmonatsberechnung. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. Lokale Korrektur für iOS Preview 65. Invalidiert gespeicherte Berechnungen mit der früheren Auszahlungsprüfung."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9179,8 +9185,8 @@
     {
       "path": "src/features/analysis/annual-core-report.ts",
       "kind": "modified",
-      "sha256": "46bb0ddcbe2e1c4717652d6c6a19e6bb619a750a5de75428ac1f188c4ccb50ec",
-      "reason": "User-authorized batched annual Rust integration, 2026-11-12. Share exact selected monthly inputs and prepared contexts with the existing annual report builder and monthly cache keys. Preview only; TestFlight unchanged; iPhone latency acceptance pending. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Wertet die gezahlte Fortzahlung und historische Dienstplanänderungen im verfügbaren Jahresbericht aus. Preview Build 57: Uses tariff-specific paid absence amounts in annual reports. Berechnet das eigene Gehalt im Jahresbericht mit derselben Monatsgrundlage wie Auswertung und Netto."
+      "sha256": "b10acaccbb7e5e48fcd836fa25e0329a099c0135fd5f3ede1b90be48e3267fb5",
+      "reason": "User-authorized batched annual Rust integration, 2026-11-12. Share exact selected monthly inputs and prepared contexts with the existing annual report builder and monthly cache keys. Preview only; TestFlight unchanged; iPhone latency acceptance pending. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Wertet die gezahlte Fortzahlung und historische Dienstplanänderungen im verfügbaren Jahresbericht aus. Preview Build 57: Uses tariff-specific paid absence amounts in annual reports. Berechnet das eigene Gehalt im Jahresbericht mit derselben Monatsgrundlage wie Auswertung und Netto. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/features/analysis/annual-details-screen.tsx",
@@ -9251,8 +9257,8 @@
     {
       "path": "src/features/analysis/annual-report.ts",
       "kind": "modified",
-      "sha256": "60bf87b615490a44d29020eb888e4ae4e82313a951d490defaa8b1d73aa4336b",
-      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Berücksichtigt den Kalendervorlauf für Aufschläge beim Erstellen und Wiederverwenden des Jahresberichts. Preview Build 57: Uses the same tariff-specific paid absence amounts in annual projection. Kennzeichnet eigene Gehaltsbestandteile im Jahresbericht."
+      "sha256": "9649073aca2b4e60dd7210acfa56d19ff0906cb989b9ac7d8e79391992371906",
+      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Berücksichtigt den Kalendervorlauf für Aufschläge beim Erstellen und Wiederverwenden des Jahresberichts. Preview Build 57: Uses the same tariff-specific paid absence amounts in annual projection. Kennzeichnet eigene Gehaltsbestandteile im Jahresbericht. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/features/analysis/annual-rest-preparation.ts",
@@ -9425,8 +9431,8 @@
     {
       "path": "src/features/analysis/dashboard-cards.tsx",
       "kind": "modified",
-      "sha256": "5bed3fd8bd6fbb7379cf3e6036bed04f3b56f3bec94afad109ca2fd89ec08313",
-      "reason": "Keep the overview neutral and use the approved Dienstfolgen & Erholung title. Display planning findings as Hinweis/Hinweise with a muted Info icon, preserving underlying counts, zero/loading states, legal warning labels/icons and navigation. iPhone visual acceptance of the Info-icon correction pending. Dienstplan-Check local implementation: Use Dienstplan-Check and Gesetz & Tarif labels while preserving the neutral overview, original counts, icons, layout and navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. Weekend implementation: Keep compact neutral month statistics visible independently of the recommendations switch. Compact-list implementation: Remove permanent monthly weekend statistics from the analysis card while retaining category counts and limited-check status. User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Display the specific missing annual-payment reason; confirmed amounts, including zero, keep priority. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Zeigt den Hinweis im bestehenden Kartenfuß der Gehalt- und Netto-Karten. iOS Preview 64, Update d240156d: Kartenhinweise zu offenen Angaben und verbundene Aktionen aus dem Preview integrieren."
+      "sha256": "fc2348db7d349356a3f3da67ff1395e2be43c9be28ca3e5d785aa4df3eb1e1be",
+      "reason": "Keep the overview neutral and use the approved Dienstfolgen & Erholung title. Display planning findings as Hinweis/Hinweise with a muted Info icon, preserving underlying counts, zero/loading states, legal warning labels/icons and navigation. iPhone visual acceptance of the Info-icon correction pending. Dienstplan-Check local implementation: Use Dienstplan-Check and Gesetz & Tarif labels while preserving the neutral overview, original counts, icons, layout and navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. Weekend implementation: Keep compact neutral month statistics visible independently of the recommendations switch. Compact-list implementation: Remove permanent monthly weekend statistics from the analysis card while retaining category counts and limited-check status. User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Display the specific missing annual-payment reason; confirmed amounts, including zero, keep priority. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Zeigt den Hinweis im bestehenden Kartenfuß der Gehalt- und Netto-Karten. iOS Preview 64, Update d240156d: Kartenhinweise zu offenen Angaben und verbundene Aktionen aus dem Preview integrieren. Lokale Korrektur für iOS Preview 65. Zeigt die ausgezahlte Einspringzulage auch bei manuell hinterlegtem Gehalt."
     },
     {
       "path": "src/features/analysis/expandable-highlight-card.tsx",
@@ -9449,8 +9455,8 @@
     {
       "path": "src/features/analysis/month-overview.tsx",
       "kind": "modified",
-      "sha256": "ae2e964fb6857857a34b27ecc058154f42b610e13e7384fc872066b95d2e9e35",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Setzt die gewählte Variante Nach Prüfbereich in der Monatsauswertung ein und verbindet die Zeilen mit dem jeweiligen Prüfbereich. U/K-Preview: Übernimmt U/K-Ausfalltage in die Übersicht der erarbeiteten Zuschläge. Die Arbeitszeitkarte der Monatsübersicht verwendet den gemeinsamen unteren Kartenabstand ohne Infotext. Antippen öffnet keine Seite. Verknüpft den Auszahlungshinweis und den passenden Netto-Ausfall mit dem betroffenen Anspruchsmonat. iOS Preview 64, Update d240156d: Erfasste Zeit und berechenbare Anteile zeigen sowie Gehalt und Netto mit gezielten Korrekturhinweisen ausstatten. Verwendet die vorhandenen Karten für Zuschläge, Gehalt und Netto und zeigt alle eigenen Gehaltsbestandteile."
+      "sha256": "e2c699afee5ac17397de742cdcc5aa9b487b0dbf6a51c36cbb58f0e2ceba2ceb",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Setzt die gewählte Variante Nach Prüfbereich in der Monatsauswertung ein und verbindet die Zeilen mit dem jeweiligen Prüfbereich. U/K-Preview: Übernimmt U/K-Ausfalltage in die Übersicht der erarbeiteten Zuschläge. Die Arbeitszeitkarte der Monatsübersicht verwendet den gemeinsamen unteren Kartenabstand ohne Infotext. Antippen öffnet keine Seite. Verknüpft den Auszahlungshinweis und den passenden Netto-Ausfall mit dem betroffenen Anspruchsmonat. iOS Preview 64, Update d240156d: Erfasste Zeit und berechenbare Anteile zeigen sowie Gehalt und Netto mit gezielten Korrekturhinweisen ausstatten. Verwendet die vorhandenen Karten für Zuschläge, Gehalt und Netto und zeigt alle eigenen Gehaltsbestandteile. Lokale Korrektur für iOS Preview 65. Verwendet den erarbeiteten Betrag für Zuschläge und den ausgezahlten Betrag für Gehalt."
     },
     {
       "path": "src/features/analysis/monthly-analysis.ts",
@@ -9569,8 +9575,8 @@
     {
       "path": "src/features/analysis/persistent-salary-value.ts",
       "kind": "added",
-      "sha256": "12ee88dcfd77f87fa88a14ab479a7aaea0ad3f0416bac9049d7b4114591be03d",
-      "reason": "Preview salary preparation package5, 2026-11-16: Export the existing exact projection validator for the native boundary; no change to existing validation policy or stored-data schema. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Prüft gespeicherte Ergebnisse mit der zusätzlichen Gehaltsgruppe und den optionalen Tagesbeträgen."
+      "sha256": "71306dbe505b8e6bb2a784445f9a1400fda076d0676c40cb0990c80dbc49795d",
+      "reason": "Preview salary preparation package5, 2026-11-16: Export the existing exact projection validator for the native boundary; no change to existing validation policy or stored-data schema. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Prüft gespeicherte Ergebnisse mit der zusätzlichen Gehaltsgruppe und den optionalen Tagesbeträgen. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/features/analysis/planning-hint-details.tsx",
@@ -9593,8 +9599,8 @@
     {
       "path": "src/features/analysis/premium-details-screen.tsx",
       "kind": "modified",
-      "sha256": "1d900cb985c6393c7b542e61ea7bc10cfeb45ad1ae93d94547f52aeb4b7b2f4e",
-      "reason": "Preview Rust net package 2, 2026-11-15: Replace only the activated earned-month SFN data call with the same native net hook; preserve all rendered JSX, original earned perspective and the disabled legacy behavior. iPhone package-2 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die tariflich erarbeiteten Dienstzuschläge und prüft deren Steueraufteilung bei einem offenen Abwesenheitsaufschlag. Preview Build 57, U/K-Automatik: Zeigt den geschätzten U/K-Aufschlag getrennt von den Zeitzuschlägen sowie offene Referenzmonate. U/K-Preview: Integriert berechnete Urlaubszuschläge in die reguläre Zuschlagsansicht. Preview Build 57: Explains open amounts without attributing TV-UK to the TVöD paragraph. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. Öffnet die vorhandene Zuschlagsansicht je Dienst für eigenes Gehalt."
+      "sha256": "7388cb6eba1f2130ebb1d7ade109309aa7171697f01dd0d61edc929bfdb7665b",
+      "reason": "Preview Rust net package 2, 2026-11-15: Replace only the activated earned-month SFN data call with the same native net hook; preserve all rendered JSX, original earned perspective and the disabled legacy behavior. iPhone package-2 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die tariflich erarbeiteten Dienstzuschläge und prüft deren Steueraufteilung bei einem offenen Abwesenheitsaufschlag. Preview Build 57, U/K-Automatik: Zeigt den geschätzten U/K-Aufschlag getrennt von den Zeitzuschlägen sowie offene Referenzmonate. U/K-Preview: Integriert berechnete Urlaubszuschläge in die reguläre Zuschlagsansicht. Preview Build 57: Explains open amounts without attributing TV-UK to the TVöD paragraph. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. Öffnet die vorhandene Zuschlagsansicht je Dienst für eigenes Gehalt. Lokale Korrektur für iOS Preview 65. Zeigt die Einspringzulagen mit Datum und Betrag in den Zuschlagsdetails."
     },
     {
       "path": "src/features/analysis/rest-check-details.tsx",
@@ -9617,8 +9623,8 @@
     {
       "path": "src/features/analysis/salary-overview-cards.tsx",
       "kind": "modified",
-      "sha256": "ae26d2e25434278891128f70f4dc1b3c829fd478ab5b9e9a53970a849e4d191f",
-      "reason": "Preview-only preservation of src/features/analysis/salary-overview-cards.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. U/K-Preview: Zeigt den U/K-Aufschlag als eigenen Betrag in der Karte Zuschläge erarbeitet. Die Karte zeigt keinen zusätzlichen Monatshinweis und verwendet den gemeinsamen unteren Kartenabstand. Antippen öffnet die Zuschlagsdetails. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen."
+      "sha256": "1387dda1d72d71978e932b6d0c6eb9d92e4623db9c71ea9c8788ee88782d8519",
+      "reason": "Preview-only preservation of src/features/analysis/salary-overview-cards.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. U/K-Preview: Zeigt den U/K-Aufschlag als eigenen Betrag in der Karte Zuschläge erarbeitet. Die Karte zeigt keinen zusätzlichen Monatshinweis und verwendet den gemeinsamen unteren Kartenabstand. Antippen öffnet die Zuschlagsdetails. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. Lokale Korrektur für iOS Preview 65. Zeigt die erarbeitete Einspringzulage als Bruttozeile."
     },
     {
       "path": "src/features/analysis/salary-persistence-test-fixtures.ts",
@@ -9965,8 +9971,8 @@
     {
       "path": "src/features/day-editor/day-editor-form.tsx",
       "kind": "modified",
-      "sha256": "d2b8ca2b1a6184690383f1d9bd7c2e191251799d8a773056d9bbc4180fe4f65e",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verbindet den bestehenden Editorentwurf mit dem Wechsel zwischen der Übersicht und der Bearbeitung von Dienst oder Termin. VKA-Preview § 21: Bindet die Erfassung an die Dienstbearbeitung und übermittelt bestätigte Werte beim Speichern. Preview Build 57, U/K-Automatik: Übergibt Arbeitsmodell und vorhandenen Dienst an die Abwesenheitsvorschau. U/K-Preview: Verbindet die reine Tagessatzanzeige mit dem Kalender und erhält gespeicherte Abwesenheitsdaten. Preview-Sammelstand. Verbindet den Weckerentwurf des Termin-Editors mit der bestehenden Speichern-Aktion. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
+      "sha256": "7bb168d66e70b53bfb6b20f7c1b11b742bfedc2ae4058a17a06bacff4cfc1c5f",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verbindet den bestehenden Editorentwurf mit dem Wechsel zwischen der Übersicht und der Bearbeitung von Dienst oder Termin. VKA-Preview § 21: Bindet die Erfassung an die Dienstbearbeitung und übermittelt bestätigte Werte beim Speichern. Preview Build 57, U/K-Automatik: Übergibt Arbeitsmodell und vorhandenen Dienst an die Abwesenheitsvorschau. U/K-Preview: Verbindet die reine Tagessatzanzeige mit dem Kalender und erhält gespeicherte Abwesenheitsdaten. Preview-Sammelstand. Verbindet den Weckerentwurf des Termin-Editors mit der bestehenden Speichern-Aktion. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst."
     },
     {
       "path": "src/features/day-editor/day-editor-screen.tsx",
@@ -10007,20 +10013,20 @@
     {
       "path": "src/features/day-editor/entry-text-editor-session.ts",
       "kind": "added",
-      "sha256": "11e559c46519c53c067f0fac82d38f3d7444cd9cb71804b28319ba963895d529",
-      "reason": "Übergibt Texte und Rückgabeaktion lokal an die Eingabemaske. Die Navigation erhält nur die Kennung."
+      "sha256": "0f05d54792a4bf5beb50130be2d9d4071606b0f2703b3cb86b854860bc043c44",
+      "reason": "Übergibt Texte und Rückgabeaktion lokal an die Eingabemaske. Die Navigation erhält nur die Kennung. Lokale Korrektur für iOS Preview 65. Verwendet die bestehende Editor-Navigation für den optionalen Dienstbetrag."
     },
     {
       "path": "src/features/day-editor/entry-text-editor.tsx",
       "kind": "added",
-      "sha256": "19af8fcb4c3f48c976769e833a23357a9e7ac73173c15d0682cdc614ddfd67f5",
-      "reason": "Bearbeitet Titel und Notizen mit nativer Tastatur in einem lokalen Entwurf, der erst beim Bestätigen übernommen wird. Bezieht die Safe Area direkt vom nativen Modal und hält die Kopfaktionen unter der Statusleiste. Verwendet im Eingabeblatt dieselbe Kopfzeile, dieselben Farben und dieselben Feldabstände wie die Ortssuche. Preview-Kandidat für Build 64. Die Grundfläche des modalen Texteditors folgt zentral dem Graphit-Token für Sheets. iPhone-Abnahme ausstehend."
+      "sha256": "25e27bf05068beea6299111bfb97b8374a049b6d254a60f2769e8f1172a214ae",
+      "reason": "Bearbeitet Titel und Notizen mit nativer Tastatur in einem lokalen Entwurf, der erst beim Bestätigen übernommen wird. Bezieht die Safe Area direkt vom nativen Modal und hält die Kopfaktionen unter der Statusleiste. Verwendet im Eingabeblatt dieselbe Kopfzeile, dieselben Farben und dieselben Feldabstände wie die Ortssuche. Preview-Kandidat für Build 64. Die Grundfläche des modalen Texteditors folgt zentral dem Graphit-Token für Sheets. iPhone-Abnahme ausstehend. Lokale Korrektur für iOS Preview 65. Verwendet den LUNA-Editor mit Dezimaltastatur und Bestätigung in der Kopfzeile. Preview 65 uses the header confirmation alone for the substitution bonus, without the iOS number-pad accessory."
     },
     {
       "path": "src/features/day-editor/shift-edit-overlay.tsx",
       "kind": "modified",
-      "sha256": "7c690a25035da749d44d0aaefa839dd923b6584ef909b26f5bb7feb1b76d2623",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
+      "sha256": "a62bc16cad546a8ebd7f1994c0fbf705591ea27e5aaa2876f3b664e0601424e9",
+      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst."
     },
     {
       "path": "src/features/day-editor/shift-notification-overlay.tsx",
@@ -10081,6 +10087,12 @@
       "kind": "modified",
       "sha256": "3800101d1e5f0eafdc3df1c52bd5e8d56f72c75faf865fc3308ccb700a4846b6",
       "reason": "iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen."
+    },
+    {
+      "path": "src/features/day-editor/substitution-bonus-fields.tsx",
+      "kind": "added",
+      "sha256": "f1a46a9bf60f5ca0b84404afc7a6a62e33556892a87d3d18cf6aea79d6f4f02d",
+      "reason": "Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst. Lokale Korrektur für iOS Preview 65. Öffnet für den Betrag die LUNA-Eingabe mit Bestätigung. Preview 65 uses the shared editor row and label style for the substitution switch."
     },
     {
       "path": "src/features/day-editor/use-standby-billing-review.tsx",
@@ -10319,8 +10331,8 @@
     {
       "path": "src/features/salary/salary-composition.ts",
       "kind": "modified",
-      "sha256": "265c1c75736766f784405a7da19a05d43f0638266b4de4351b44409c0ccf0b24",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Erklärt den Aufschlag als gesonderten Teil des Bruttogehalts. U/K-Preview: Erläutert die nachprüfbare Berechnung der festen TVöD-Zulage im Arbeitsprofil. Auch das übrige VKA-Tarifgebiet bei der festen TVöD-Zulage kenntlich machen. Beschriftet eigene Zulagen und Stundenlohn in den Gehaltsbestandteilen."
+      "sha256": "93af6ac8b62210fd6877ec832617e7b9b6d616c0f8b450d33d38702208a1a420",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Erklärt den Aufschlag als gesonderten Teil des Bruttogehalts. U/K-Preview: Erläutert die nachprüfbare Berechnung der festen TVöD-Zulage im Arbeitsprofil. Auch das übrige VKA-Tarifgebiet bei der festen TVöD-Zulage kenntlich machen. Beschriftet eigene Zulagen und Stundenlohn in den Gehaltsbestandteilen. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/features/salary/salary-details-screen.tsx",
@@ -10337,8 +10349,8 @@
     {
       "path": "src/features/salary/salary-payroll-content.tsx",
       "kind": "modified",
-      "sha256": "122ab3691eceeb995ac2777862d95af3abe20e50e22680ac0a72e17ee61d4832",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. VKA-Preview § 21: Zeigt Betrag, Zahl der Ausfalltage und Tagessatz in der Gehaltsaufstellung. Zeigt im Nettobeleg die vorläufige Summe, das bekannte Brutto und den betroffenen Ausfalltag. U/K-Preview: Zeigt Vollzeitbetrag und anteilige Wochenstunden direkt bei der festen TVöD-Zulage. Preview Build 57: Labels the continued-pay item accurately across agreements. Zeigt eigene Zulagen und Hinweise in der vorhandenen Gehalts- und Netto-Ansicht. Zeigt offene eigene Beträge einmal, benennt den Anspruchsmonat und verlinkt auf die Gehaltsangaben."
+      "sha256": "b9c7f387d703154323acf5f2186acb3990c0a1075984cb72d6330274b0aae6db",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. VKA-Preview § 21: Zeigt Betrag, Zahl der Ausfalltage und Tagessatz in der Gehaltsaufstellung. Zeigt im Nettobeleg die vorläufige Summe, das bekannte Brutto und den betroffenen Ausfalltag. U/K-Preview: Zeigt Vollzeitbetrag und anteilige Wochenstunden direkt bei der festen TVöD-Zulage. Preview Build 57: Labels the continued-pay item accurately across agreements. Zeigt eigene Zulagen und Hinweise in der vorhandenen Gehalts- und Netto-Ansicht. Zeigt offene eigene Beträge einmal, benennt den Anspruchsmonat und verlinkt auf die Gehaltsangaben. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/features/salary/salary-payroll-settings.tsx",
@@ -10709,8 +10721,8 @@
     {
       "path": "src/infrastructure/database/calendar-entry-repository.ts",
       "kind": "modified",
-      "sha256": "d31877d6ff663943e6660edc49721fcdaa41c69fd0583a601ede1527f16aba6e",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. VKA-Preview § 21: Speichert Abwesenheitsnachweise beim Anlegen und Ändern eines Dienstes revisionsgebunden. Preview-Sammelstand. Liest und speichert das Terminweckerfeld im SQLite-Repository unter Beibehaltung der Revisionsprüfung. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
+      "sha256": "7a85a12e5d24f8c0322a6a72425695a3b3fb733876abc8212d2116bfe8842560",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. VKA-Preview § 21: Speichert Abwesenheitsnachweise beim Anlegen und Ändern eines Dienstes revisionsgebunden. Preview-Sammelstand. Liest und speichert das Terminweckerfeld im SQLite-Repository unter Beibehaltung der Revisionsprüfung. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/database/employment-profile-repository.ts",
@@ -10727,8 +10739,8 @@
     {
       "path": "src/infrastructure/database/local-backup-validation.ts",
       "kind": "modified",
-      "sha256": "5f9d5db6eaf702f0743724e14d5fc3fed3e4e432fd87d28226a685eb88b8919a",
-      "reason": "Validiert die betrieblichen Regeln beim Import eines lokalen Backups. VKA-Preview § 21: Validiert alte Sicherungen und das neue optionale Feld einschließlich bestätigtem Nullbetrag. Preview-Sammelstand. Validiert und normalisiert das Terminweckerfeld bei der Wiederherstellung älterer und aktueller Sicherungen. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
+      "sha256": "4086e4458822609fe7f42bdda30705387e0a83332a3059cc4227e06253914111",
+      "reason": "Validiert die betrieblichen Regeln beim Import eines lokalen Backups. VKA-Preview § 21: Validiert alte Sicherungen und das neue optionale Feld einschließlich bestätigtem Nullbetrag. Preview-Sammelstand. Validiert und normalisiert das Terminweckerfeld bei der Wiederherstellung älterer und aktueller Sicherungen. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/database/preferences-repository.ts",
@@ -10739,8 +10751,8 @@
     {
       "path": "src/infrastructure/database/private-cloud-repository.ts",
       "kind": "modified",
-      "sha256": "30906dd77132afc312854562e926ee0847fd481e79d14c9abd0526144b5be1da",
-      "reason": "Package B cache validity: notify existing net-profile subscribers only after a changed cloud snapshot is actually committed. Preserve account/current-snapshot guards and rollback; unchanged/rejected/failed applications do not invalidate. No remote cloud action or schema change. Device acceptance pending. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending."
+      "sha256": "9bbb8f5682bccb8d0e1d0daa82e9a7f9f696a513bf9a59a0c47a7d0d2cdcc256",
+      "reason": "Package B cache validity: notify existing net-profile subscribers only after a changed cloud snapshot is actually committed. Preserve account/current-snapshot guards and rollback; unchanged/rejected/failed applications do not invalidate. No remote cloud action or schema change. Device acceptance pending. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. User-authorized Cloud crash correction 2026-11-10: package A refreshes React consumers while retaining SQLite and active month; prerequisite package B invalidates reminder generations, pauses scheduling across restore, drains only in-flight SQL mutations, cleans late native results and releases before rollback recovery. This path is in that bounded source scope. No native binary, schema, package, TestFlight release or accepted-baseline change. Preview/iPhone validation pending. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/database/simple-salary-profile.ts",
@@ -11105,14 +11117,14 @@
     {
       "path": "src/features/day-editor/shift-edit-overlay.types.ts",
       "kind": "modified",
-      "sha256": "a921e29e9bfd359a98c6f00d183ece91a52d0e59ce2d55cb5f49e8b09f26900d",
-      "reason": "Typisiert die gespeicherte Schicht als Grundlage der kompakten Übersicht und für den bestehenden Editor. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
+      "sha256": "b40c10777520caae3eec9fb9d7b55a1c5b0ebdf704a4042bed31fd9863a90a54",
+      "reason": "Typisiert die gespeicherte Schicht als Grundlage der kompakten Übersicht und für den bestehenden Editor. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst."
     },
     {
       "path": "src/features/day-editor/shift-edit-overview.tsx",
       "kind": "added",
-      "sha256": "54c35bdb4785851107311b7d7bf9a5a69a75d758c051163af256fccc686cb3c5",
-      "reason": "Zeigt Uhrzeiten, Arbeitszeit, Pause und Zuschlagsgesamtwert aus der bestehenden Berechnung. Preview: Beim Öffnen eines U/K-Tages Nur Tagessatz bzw. fehlende Grundlage anzeigen. Preview Build 57: Uses the tariff-specific value on the compact calendar card. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen."
+      "sha256": "29c7af2581f8b79a37cd260e94d5937f9da33df0b80376cb7ef33c8aa6ac5d8e",
+      "reason": "Zeigt Uhrzeiten, Arbeitszeit, Pause und Zuschlagsgesamtwert aus der bestehenden Berechnung. Preview: Beim Öffnen eines U/K-Tages Nur Tagessatz bzw. fehlende Grundlage anzeigen. Preview Build 57: Uses the tariff-specific value on the compact calendar card. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Lokale Korrektur für iOS Preview 65. Zeigt eigene Zeitzuschläge und Einspringzulage in der Dienstkarte."
     },
     {
       "path": "src/features/location/location-preview.tsx",
@@ -11249,32 +11261,32 @@
     {
       "path": "src/domain/salary-payment.ts",
       "kind": "modified",
-      "sha256": "f0ca118701a01c5491adc1310d0b46c276397086dbd0ed96e8fb293cea6e661b",
-      "reason": "VKA-Preview § 21: Erweitert die Gehaltsprojektion um eine gesonderte Anspruchsgruppe für bezahlte Abwesenheit. Der §-21-Aufschlag verwendet den gespeicherten Rhythmus der Zeitzuschläge im Anspruchsmonat oder die tarifliche Fälligkeit."
+      "sha256": "b8e1f753a116e55191c06597d0fcec4c4ca8d221950c1063c3880f7341320a58",
+      "reason": "VKA-Preview § 21: Erweitert die Gehaltsprojektion um eine gesonderte Anspruchsgruppe für bezahlte Abwesenheit. Der §-21-Aufschlag verwendet den gespeicherten Rhythmus der Zeitzuschläge im Anspruchsmonat oder die tarifliche Fälligkeit. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/domain/validation.ts",
       "kind": "modified",
-      "sha256": "a7d6c2997249eee6369f6411fbb63007996dc449651697e234ec46144be6fb11",
-      "reason": "VKA-Preview § 21: Prüft §-21-Einträge beim Speichern mit der bestehenden Dienstvalidierung. Preview-Sammelstand. Validiert die Weckereinstellung und schließt ganztägige Termine aus. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Validiert Stundenlohn als eigene Gehaltsgrundlage ohne Monatsbrutto und prüft Tarifkonflikte."
+      "sha256": "788059109e77e1e9c54876b3affa12be39316823c8e2fb87e1ff0db392ab65e0",
+      "reason": "VKA-Preview § 21: Prüft §-21-Einträge beim Speichern mit der bestehenden Dienstvalidierung. Preview-Sammelstand. Validiert die Weckereinstellung und schließt ganztägige Termine aus. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Validiert Stundenlohn als eigene Gehaltsgrundlage ohne Monatsbrutto und prüft Tarifkonflikte. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/engine/net-pay-automatic-forecast.ts",
       "kind": "modified",
-      "sha256": "ebc13e64cbe2db69f999f31de94b004912cc5aebb9f87d114f065614559894bd",
-      "reason": "VKA-Preview § 21: Erhält steuerpflichtige Aufschläge bei der Abstimmung des Bruttos für die Nettoprognose. Verwendet nachgewiesene Arbeitsintervalle und den steuerlichen Grundlohn für eigene SFN-Zuschläge. Berechnet Netto trotz Änderungen der eigenen Zeitzuschläge, wenn das laufende Monatsgehalt und die übrigen Netto-Grundlagen gleich bleiben."
+      "sha256": "d39959a216a806e2eb8dc7bb54180efa1c77f943c373ca6a60fc4978810a06fc",
+      "reason": "VKA-Preview § 21: Erhält steuerpflichtige Aufschläge bei der Abstimmung des Bruttos für die Nettoprognose. Verwendet nachgewiesene Arbeitsintervalle und den steuerlichen Grundlohn für eigene SFN-Zuschläge. Berechnet Netto trotz Änderungen der eigenen Zeitzuschläge, wenn das laufende Monatsgehalt und die übrigen Netto-Grundlagen gleich bleiben. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/engine/net-pay-payment-forecast.test.ts",
       "kind": "modified",
-      "sha256": "7d77d90973941fb5725a642af564c01a300d8f8c3afdd251821e66b8f1fcb757",
-      "reason": "VKA-Preview § 21: Prüft die Verarbeitung der zusätzlichen Zahlungsgruppe im bestehenden Netto-Regressionsfall."
+      "sha256": "11f18453bf1ea20bb965b769b4921bf5daee685eb9c181aff130452d147043c0",
+      "reason": "VKA-Preview § 21: Prüft die Verarbeitung der zusätzlichen Zahlungsgruppe im bestehenden Netto-Regressionsfall. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. Lokale Korrektur für iOS Preview 65. Prüft Netto im November und die Auszahlung der Zulage im Dezember."
     },
     {
       "path": "src/engine/net-pay-payment-forecast.ts",
       "kind": "modified",
-      "sha256": "880d83b4c19ec36720f00cfe5de94fc663f9c6f3ae99b9a84abd8e96237981bf",
-      "reason": "VKA-Preview § 21: Übernimmt den Aufschlag mit seinem Zahlungsmonat für das geschätzte Netto. U/K-Preview: Verteilt den U/K-Aufschlag und verschobene Zulagen anhand ihrer Anspruchsmonate und bewahrt die gesonderte Jahreszahlung. Ordnet eigene feste Zulagen als laufende Monatsbezüge ein."
+      "sha256": "8c66034d73486368c50f96433663a8693c80dc5b22350d506267bf933db230fc",
+      "reason": "VKA-Preview § 21: Übernimmt den Aufschlag mit seinem Zahlungsmonat für das geschätzte Netto. U/K-Preview: Verteilt den U/K-Aufschlag und verschobene Zulagen anhand ihrer Anspruchsmonate und bewahrt die gesonderte Jahreszahlung. Ordnet eigene feste Zulagen als laufende Monatsbezüge ein. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. Lokale Korrektur für iOS Preview 65. Prüft wartende Einspringzulagen in der Netto-Prognose mit derselben Abstimmung wie die anderen variablen Beträge."
     },
     {
       "path": "src/engine/vka-absence-pay.ts",
@@ -11291,44 +11303,44 @@
     {
       "path": "src/features/day-editor/use-entry-editor-draft.ts",
       "kind": "modified",
-      "sha256": "d3c230e6df0fb95470209c9cea22ae0e061bcd34781a677255b19ab958c16c32",
-      "reason": "VKA-Preview § 21: Übernimmt die ursprüngliche Dienstzeit und bereits gespeicherte §-21-Angaben in den Editorentwurf. Preview-Sammelstand. Initialisiert den Terminwecker aus dem gespeicherten Eintrag und berücksichtigt ihn bei Entwurfsänderungen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
+      "sha256": "cfef2a12ea14092c1c838800afd12fbd0411b761759bd4d3ddf9043e0493711a",
+      "reason": "VKA-Preview § 21: Übernimmt die ursprüngliche Dienstzeit und bereits gespeicherte §-21-Angaben in den Editorentwurf. Preview-Sammelstand. Initialisiert den Terminwecker aus dem gespeicherten Eintrag und berücksichtigt ihn bei Entwurfsänderungen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst."
     },
     {
       "path": "src/features/salary/salary-payment-input.ts",
       "kind": "modified",
-      "sha256": "47082a15f027df1693c53caa05825c15c1017cb1fc7896ed3e93b3e9751be32a",
-      "reason": "VKA-Preview § 21: Findet für Auszahlungen im Folgemonatsverlauf den zugehörigen Abwesenheitsmonat. Nur tatsächlich entstandene, fällige U/K-Ansprüche aus dem Kalender einlesen. Preview Build 57: Routes the absence claim from the claim month to its configured payout month."
+      "sha256": "bbef0f1f81fddbe7fc1772e30ee575bbe4df540e4856587b3194cf3069993891",
+      "reason": "VKA-Preview § 21: Findet für Auszahlungen im Folgemonatsverlauf den zugehörigen Abwesenheitsmonat. Nur tatsächlich entstandene, fällige U/K-Ansprüche aus dem Kalender einlesen. Preview Build 57: Routes the absence claim from the claim month to its configured payout month. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. Lokale Korrektur für iOS Preview 65. Behält bei verzögerten Einspringzulagen die gewählte Zuordnung samt Anspruchsmonat für die Netto-Prognose bei."
     },
     {
       "path": "src/infrastructure/database/calendar-entry-row.ts",
       "kind": "modified",
-      "sha256": "4896fb41164f9fb30e9441e80c487573f2246e62fc5bdec55b8855f55fcb3cf6",
-      "reason": "VKA-Preview § 21: Überführt die optionale Datenbankspalte in den Kalendereintrag. Preview-Sammelstand. Übernimmt das persistierte Terminweckerfeld in das validierte Terminmodell. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
+      "sha256": "fcb4fab4129b5700f311e133882ea2a8e9257d7118f1076f472bc407c6e96676",
+      "reason": "VKA-Preview § 21: Überführt die optionale Datenbankspalte in den Kalendereintrag. Preview-Sammelstand. Übernimmt das persistierte Terminweckerfeld in das validierte Terminmodell. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/database/dev-backup-payload.ts",
       "kind": "modified",
-      "sha256": "b2c7039cb858d5c36c79599ba1c60d6e733bf47158eda18375a60e8376631f31",
-      "reason": "VKA-Preview § 21: Erhält den Abwesenheitsnachweis beim Lesen von Entwicklungsdatensicherungen. Preview-Sammelstand. Liest das Terminweckerfeld aus Testlabor-Sicherungen mit einem Standardwert für ältere Sicherungen. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
+      "sha256": "fad664c6a7e67b06b8374343f84a9c96be37cd2ec631ffa0074a3af6fd16ddc2",
+      "reason": "VKA-Preview § 21: Erhält den Abwesenheitsnachweis beim Lesen von Entwicklungsdatensicherungen. Preview-Sammelstand. Liest das Terminweckerfeld aus Testlabor-Sicherungen mit einem Standardwert für ältere Sicherungen. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/database/dev-tools-repository.ts",
       "kind": "modified",
-      "sha256": "97c25603649b283f90cbeec9b93afd4d392e8e9788f0ae8637d6b0157645df24",
-      "reason": "VKA-Preview § 21: Übernimmt die optionale Spalte beim lokalen Sichern und Wiederherstellen der Dienste. Preview-Sammelstand. Stellt das Terminweckerfeld beim Einspielen eines Testlabor-Backups wieder her. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
+      "sha256": "1de6edecc51d80e408b9a7e7a2015f7a067c6e97afa9f73eb248c8722a12c1b9",
+      "reason": "VKA-Preview § 21: Übernimmt die optionale Spalte beim lokalen Sichern und Wiederherstellen der Dienste. Preview-Sammelstand. Stellt das Terminweckerfeld beim Einspielen eines Testlabor-Backups wieder her. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/database/local-backup.ts",
       "kind": "modified",
-      "sha256": "95bfa338e41ec1787e2c53ca48fe26df8dfe35beb144f708caa19f3ed82059bf",
-      "reason": "VKA-Preview § 21: Versioniert lokale Sicherungen mit §-21-Daten und unterstützt das vorangegangene Format. Preview-Sammelstand. Sichert Terminwecker im Backupformat 26 und führt Version 25 weiterhin als unterstütztes Vorgängerformat. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
+      "sha256": "1e158a35a5284719b5cd803edf9ff17f428096c4cc92f3361dba52a9f10f6f3f",
+      "reason": "VKA-Preview § 21: Versioniert lokale Sicherungen mit §-21-Daten und unterstützt das vorangegangene Format. Preview-Sammelstand. Sichert Terminwecker im Backupformat 26 und führt Version 25 weiterhin als unterstütztes Vorgängerformat. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/database/migrations.ts",
       "kind": "modified",
-      "sha256": "42bb23785fac718c2aafc875698fc5ae025d305159b6bdb920cb5602be19960d",
-      "reason": "VKA-Preview § 21: Ergänzt bestehende Kalendereinträge mit einer optionalen Spalte für die Abwesenheitsangaben. Preview-Sammelstand. Fügt mit SQLite-Migration 37 das geprüfte Terminweckerfeld mit dem Standardwert aus hinzu. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite."
+      "sha256": "16df5261b6b59bbdb71929c52e2a71728441d765af00558b6acd7b8d17105860",
+      "reason": "VKA-Preview § 21: Ergänzt bestehende Kalendereinträge mit einer optionalen Spalte für die Abwesenheitsangaben. Preview-Sammelstand. Fügt mit SQLite-Migration 37 das geprüfte Terminweckerfeld mit dem Standardwert aus hinzu. Speichert die frei wählbare Weckzeit für Termine, Dienste und Dienstvorlagen in SQLite. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/infrastructure/private-cloud/cloud-client.ts",
@@ -11339,8 +11351,8 @@
     {
       "path": "src/infrastructure/private-cloud/cloud-document.ts",
       "kind": "modified",
-      "sha256": "94e08bc09dd1fac8d031f4e43cee42b2815eec996e7392a860f747cb492cf746",
-      "reason": "VKA-Preview § 21: Akzeptiert die neue und die vorherige Sicherungsversion beim Lesen persönlicher Cloud-Dokumente. Preview-Sammelstand. Akzeptiert private Cloud-Dokumente im Backupformat 25 auch mit dem neuen Format 26. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten."
+      "sha256": "482f558ab46e8b633f1c01a0a406f046362c756d079977bc1b6add10c6e05d6c",
+      "reason": "VKA-Preview § 21: Akzeptiert die neue und die vorherige Sicherungsversion beim Lesen persönlicher Cloud-Dokumente. Preview-Sammelstand. Akzeptiert private Cloud-Dokumente im Backupformat 25 auch mit dem neuen Format 26. Speichert und prüft konfigurierte Weckzeiten beim Sichern und Wiederherstellen von Kalenderdaten. Quellprüfung für iOS Preview 65. Speichert die manuelle Zulage lokal, sichert sie im lokalen Backup und erhält den kompatiblen Cloud-Abgleich."
     },
     {
       "path": "src/features/analysis/salary-summary-state.tsx",
@@ -11363,8 +11375,8 @@
     {
       "path": "src/features/analysis/calendar-salary-projection.ts",
       "kind": "added",
-      "sha256": "3a1f68e08e13f0e26b1ee4213c97c57be518fdf570749494693581281e2fe8d0",
-      "reason": "U/K-Preview: Wählt den kompatiblen Rechenweg für Abwesenheiten und abweichende Arbeitgeber-Tarifregion anhand des datierten Profils. Preview Build 57: Routes affected months and payout years through the calendar calculation on Build 57. iOS Preview 64, Update d240156d: Bekannte Bruttoanteile und separat offene Bereitschaftsbeträge im Kalendermonat ausweisen. Wählt für Monate und Jahre mit eigener Vergütung die mit Preview 65 kompatible TypeScript-Berechnung."
+      "sha256": "1c09166ebafd715d20530bb4733e7679d8670148f2ff002c677d45d64d584cba",
+      "reason": "U/K-Preview: Wählt den kompatiblen Rechenweg für Abwesenheiten und abweichende Arbeitgeber-Tarifregion anhand des datierten Profils. Preview Build 57: Routes affected months and payout years through the calendar calculation on Build 57. iOS Preview 64, Update d240156d: Bekannte Bruttoanteile und separat offene Bereitschaftsbeträge im Kalendermonat ausweisen. Wählt für Monate und Jahre mit eigener Vergütung die mit Preview 65 kompatible TypeScript-Berechnung. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
       "path": "src/features/analysis/analysis-card-warning.tsx",

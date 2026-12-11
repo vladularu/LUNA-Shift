@@ -11,7 +11,7 @@ import type { SalaryPaymentContribution, SalaryPaymentProjection } from "@/domai
 import type { AllowanceStatus, MonthlyPayEstimate, UserProfile } from "@/domain/types";
 import type { AnnualPaymentForecast } from "@/engine/net-pay-annual-payment";
 import type { AutomaticNetPayForecast } from "@/engine/net-pay-automatic-forecast";
-import { formatMonthTitle } from "@/engine/calendar";
+import { formatDateTitle, formatMonthTitle } from "@/engine/calendar";
 import { salaryTariffCaption } from "./provisional-tariff-caption";
 import { usePflegeShiftTestData } from "@/application/pflegeshift-provider";
 import {
@@ -64,6 +64,7 @@ const VARIABLE = [
   "OVERTIME",
   "SPECIAL_DUTY",
   "ABSENCE_PAY",
+  "SUBSTITUTION_BONUS",
 ];
 
 function hasTariff(profile: UserProfile) {
@@ -168,6 +169,7 @@ function contributionLabel(part: SalaryPaymentContribution, projection: SalaryPa
       source.pay.confirmedAllowance ?? source.pay.assessment.suggestedAllowance
     ];
   if (part.group === "ABSENCE_PAY") return "Aufschlag Urlaub/Krankheit";
+  if (part.group === "SUBSTITUTION_BONUS") return "Einspringzulage";
   if (part.group === "PREMIUMS") return "Zeitzuschläge";
   if (part.group === "OVERTIME") return "Überstunden";
   return "Bereitschaftsvergütung";
@@ -404,30 +406,46 @@ export function SalaryPayrollStatement({
                   {visible.map((part, index) => (
                     <View key={part.group}>
                       {index ? <CardSeparator /> : null}
-                      <SalaryAmountRow
-                        label={contributionLabel(part, projection)}
-                        value={netPayEuro(part.amountCents)}
-                        subtitle={
-                          part.group === "ABSENCE_PAY"
-                            ? absencePayDetail(source.pay.absencePayDays ?? [])
-                            : part.group === "MONTHLY_ALLOWANCE" ||
-                                part.group === "HOURLY_ALLOWANCE"
-                              ? projection.issues.some(
-                                  (issue) =>
-                                    issue.month === claimMonth && issue.group === part.group,
-                                )
-                                ? "Prüfung offen"
-                                : source.pay.ownSalary
-                                  ? source.pay.ownSalary.allowances
-                                      .map((item) => item.label)
-                                      .join(" · ")
-                                  : source.pay.confirmedAllowance === null
-                                    ? "Geschätzt"
-                                    : "Monatsangabe gespeichert"
-                              : undefined
-                        }
-                        quiet
-                      />
+                      {part.group === "SUBSTITUTION_BONUS" ? (
+                        <PayrollDisclosure
+                          label={contributionLabel(part, projection)}
+                          value={netPayEuro(part.amountCents)}
+                        >
+                          {source.pay.substitutionBonuses?.map((line) => (
+                            <SalaryAmountRow
+                              key={line.shiftId}
+                              label={formatDateTitle(line.date)}
+                              value={netPayEuro(line.amountCents)}
+                              quiet
+                            />
+                          ))}
+                        </PayrollDisclosure>
+                      ) : (
+                        <SalaryAmountRow
+                          label={contributionLabel(part, projection)}
+                          value={netPayEuro(part.amountCents)}
+                          subtitle={
+                            part.group === "ABSENCE_PAY"
+                              ? absencePayDetail(source.pay.absencePayDays ?? [])
+                              : part.group === "MONTHLY_ALLOWANCE" ||
+                                  part.group === "HOURLY_ALLOWANCE"
+                                ? projection.issues.some(
+                                    (issue) =>
+                                      issue.month === claimMonth && issue.group === part.group,
+                                  )
+                                  ? "Prüfung offen"
+                                  : source.pay.ownSalary
+                                    ? source.pay.ownSalary.allowances
+                                        .map((item) => item.label)
+                                        .join(" · ")
+                                    : source.pay.confirmedAllowance === null
+                                      ? "Geschätzt"
+                                      : "Monatsangabe gespeichert"
+                                : undefined
+                          }
+                          quiet
+                        />
+                      )}
                     </View>
                   ))}
                   {openParts.length ? (

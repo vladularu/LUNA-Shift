@@ -150,6 +150,29 @@ async function signedSerialized(
 }
 
 describe("local backup restore", () => {
+  it("round-trips the shift's manual substitution bonus", async () => {
+    await sourceDb.runAsync(
+      "UPDATE shift_entries SET substitution_bonus_cents=? WHERE id=?",
+      7_550,
+      "shift-source",
+    );
+    const backup = await createLocalBackupDocument(await loadLocalBackupSnapshot(sourceDb), {
+      appVersion: null,
+      createdAt: new Date("2026-10-31T12:00:00Z"),
+      sha256,
+    });
+    const validated = await validateLocalBackup(backup.serialized, {
+      maxDatabaseSchemaVersion: await loadCurrentDatabaseSchemaVersion(destinationDb),
+      sha256,
+    });
+    await restoreLocalBackup(destinationDb, validated);
+    expect(
+      await destinationDb.getFirstAsync(
+        "SELECT substitution_bonus_cents FROM shift_entries WHERE id=?",
+        "shift-source",
+      ),
+    ).toEqual({ substitution_bonus_cents: 7_550 });
+  });
   it("round-trips payment rules and rejects malformed rules in a signed backup", async () => {
     const preferences = setSalaryPaymentPeriod(DEFAULT_SALARY_PAYMENT_PREFERENCES, {
       effectiveMonth: "2026-08",

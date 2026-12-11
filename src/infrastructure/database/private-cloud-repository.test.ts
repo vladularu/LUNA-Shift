@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TariffAnnualTestDatabase } from "./tariff-annual-test-database";
 import { createPrivateCloudLocal, migratePrivateCloud } from "./private-cloud-repository";
-import { saveAppointment } from "./calendar-entry-repository";
+import { listCalendarEntries, saveAppointment, saveShift } from "./calendar-entry-repository";
 import { validatePrivateCloudDocument } from "@/infrastructure/private-cloud/cloud-document";
 import { restoreLocalBackup } from "./local-backup-restore";
 import type { PrivateCloudDocument } from "@/domain/private-cloud";
@@ -130,6 +130,40 @@ describe("atomic private cloud storage", () => {
     expect(await port.recovery()).toEqual(before);
     expect((await port.state())?.baseline?.revision).toBe(1);
     expect(beforeReplace).toHaveBeenCalledOnce();
+  });
+
+  it("keeps local shift bonuses when applying a compatible cloud document", async () => {
+    const port = local();
+    const shift = await saveShift(memory.db, {
+      date: "2026-10-12",
+      title: "Spät",
+      type: "LATE",
+      startTime: "13:00",
+      endTime: "21:00",
+      breakMinutes: 30,
+      color: "#F05C68",
+      symbol: "S",
+      substitutionBonusCents: 7_550,
+    });
+    await port.bind("a", () => true);
+    const before = await port.capture();
+    expect(before.databaseSchemaVersion).toBe(38);
+    expect(JSON.stringify(before.data.shifts)).not.toContain("substitution_bonus_cents");
+    const incoming = {
+      ...before,
+      data: {
+        ...before.data,
+        profile: {
+          ...(before.data.profile as Record<string, string | number | null>),
+          employer_name: "Neuer Arbeitgeber",
+        },
+      },
+    };
+    expect(await port.apply("a", before, receipt(incoming), () => true)).toBe(true);
+    expect(await listCalendarEntries(memory.db)).toContainEqual(
+      expect.objectContaining({ id: shift.id, substitutionBonusCents: 7_550 }),
+    );
+    expect(await port.capture()).toEqual(incoming);
   });
 
   it.each([false, true])(

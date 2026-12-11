@@ -102,6 +102,35 @@ describe("entry editor with real Expo Router navigation", () => {
     mockUpsertAppointment.mockReset().mockResolvedValue({ id: "saved" } as Appointment);
   });
 
+  it("edits the substitution amount in the LUNA sheet before saving the shift", async () => {
+    const screen = await renderRouter({
+      _layout: Layout,
+      index: Home,
+      "shift-editor": Shift,
+      "appointment-editor": AppointmentEditor,
+      "entry-text-editor": EntryTextEditorRoute,
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst öffnen" }));
+    await fireEvent.press(await screen.findByRole("switch", { name: "Eingesprungen" }));
+    await fireEvent.press(screen.getByRole("button", { name: /Einspringzulage brutto:/ }));
+    expect(screen.getByTestId("entry-text-sheet")).toBeTruthy();
+    const field = screen.getByLabelText("Einspringzulage brutto (€)");
+    expect(field.props.keyboardType).toBe("decimal-pad");
+    expect(field.props.returnKeyType).toBe("default");
+    expect(field.props.inputAccessoryViewButtonLabel).toBeUndefined();
+    await fireEvent.changeText(field, "75,50");
+    await fireEvent(field, "submitEditing");
+    expect(screen.getByTestId("entry-text-sheet")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Einspringzulage übernehmen" }));
+    expect(mockUpsertShift).not.toHaveBeenCalled();
+    await fireEvent.press(await screen.findByRole("button", { name: "Schließen und speichern" }));
+    await waitFor(() =>
+      expect(mockUpsertShift).toHaveBeenCalledWith(
+        expect.objectContaining({ substitutionBonusCents: 7_550 }),
+      ),
+    );
+  });
+
   it.each([
     { kind: "Dienst", dismissal: "button", edited: false, saves: 1 },
     { kind: "Termin", dismissal: "button", edited: false, saves: 0 },

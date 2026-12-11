@@ -9,6 +9,7 @@ export function EarnedPremiumsCard({
   month,
   amount,
   specialDutyAmount = 0,
+  substitutionAmount = 0,
   absenceAmount,
   absencePending = false,
   status,
@@ -17,6 +18,7 @@ export function EarnedPremiumsCard({
   readonly month: string;
   readonly amount: number | null;
   readonly specialDutyAmount?: number;
+  readonly substitutionAmount?: number;
   readonly absenceAmount?: number;
   readonly absencePending?: boolean;
   readonly status?: string;
@@ -30,7 +32,7 @@ export function EarnedPremiumsCard({
   return (
     <AnalysisListCard
       title="Zuschläge erarbeitet"
-      label={`Zuschläge erarbeitet, ${status ?? formatEuro(amount === null ? null : amount + specialDutyAmount + (absenceAmount ?? 0))}${absencePending ? ", U/K-Aufschlag noch offen" : ""}${duties.length ? ", Bereitschaft teilweise offen" : ""}`}
+      label={`Zuschläge erarbeitet, ${status ?? formatEuro(amount === null ? null : amount + specialDutyAmount + substitutionAmount + (absenceAmount ?? 0))}${status && substitutionAmount > 0 ? `, Einspringzulage ${formatEuro(substitutionAmount)}` : ""}${absencePending ? ", U/K-Aufschlag noch offen" : ""}${duties.length ? ", Bereitschaft teilweise offen" : ""}`}
       onPress={() => router.push(premiumDetailsRoute(month))}
       footer={duties.length ? <SpecialDutyReviewRow duties={duties} footer /> : undefined}
     >
@@ -41,6 +43,9 @@ export function EarnedPremiumsCard({
       />
       {(absenceAmount !== undefined || absencePending) && (
         <AnalysisValueRow label="U/K-Aufschlag · brutto" value={absenceValue} />
+      )}
+      {substitutionAmount > 0 && (
+        <AnalysisValueRow label="Einspringzulage · brutto" value={formatEuro(substitutionAmount)} />
       )}
       {specialDutyAmount > 0 ? (
         <AnalysisValueRow
