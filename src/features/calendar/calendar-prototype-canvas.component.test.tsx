@@ -2,12 +2,14 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { useSharedValue } from "react-native-reanimated";
 import * as palette from "@/theme/palette";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { PrototypeDates, PrototypeMonthContent, PrototypeYear } from "./calendar-prototype-canvas";
 import { calendarPrototypeLayout } from "./calendar-prototype-layout";
 import type { CalendarEntry, ShiftEntry } from "@/domain/types";
 import { CALENDAR_METRICS } from "@/theme/tokens";
+import { COMPACT_TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
+import { DynamicTypeProvider } from "@/ui/text";
 import * as calendarPreview from "./combined-calendar-preview";
 
 function Year({
@@ -74,6 +76,53 @@ function Month({
   );
 }
 describe("calendar orientation", () => {
+  it.each(["ios", "android"] as const)(
+    "keeps weekday initials within the compact header on %s",
+    async (platform) => {
+      jest.replaceProperty(Platform, "OS", platform);
+      jest
+        .spyOn(
+          jest.requireActual<typeof import("react-native")>("react-native"),
+          "useWindowDimensions",
+        )
+        .mockReturnValue({ width: 430, height: 932, scale: 3, fontScale: 3.2 });
+      const screen = await render(
+        <DynamicTypeProvider>
+          <Month />
+        </DynamicTypeProvider>,
+      );
+      expect(screen.getByTestId("calendar-month-weekdays")).toHaveStyle({ height: 32 });
+      for (const [index, letter] of ["M", "D", "M", "D", "F", "S", "S"].entries()) {
+        const weekday = screen.getByTestId(`calendar-weekday-${index}`);
+        const initial = within(weekday).getByText(letter);
+        expect(initial).toHaveProp("maxFontSizeMultiplier", COMPACT_TEXT_MAX_SCALE);
+        expect(initial.props.allowFontScaling).toBe(platform === "ios" ? false : undefined);
+        expect(initial).toHaveStyle({ fontSize: TYPOGRAPHY.small.fontSize });
+      }
+    },
+  );
+  it("keeps mini-month headings and dates fixed on iOS", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    jest
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
+      .mockReturnValue({ width: 430, height: 932, scale: 3, fontScale: 3.2 });
+    const screen = await render(
+      <DynamicTypeProvider>
+        <Year />
+      </DynamicTypeProvider>,
+    );
+    expect(screen.getByText("Januar", { includeHiddenElements: true })).toHaveStyle({
+      fontSize: TYPOGRAPHY.sectionTitle.fontSize,
+    });
+    expect(
+      screen.getByTestId("calendar-year-date-2026-02-01", { includeHiddenElements: true }),
+    ).toHaveStyle({
+      fontSize: CALENDAR_METRICS.dayNumberFontSize * 0.6,
+    });
+  });
   it("restores up to two live shift color marks, including the selected month", async () => {
     const entry = {
       kind: "SHIFT",

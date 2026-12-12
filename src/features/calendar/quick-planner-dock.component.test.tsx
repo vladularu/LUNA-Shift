@@ -39,6 +39,11 @@ jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const React = jest.requireActual<typeof import("react")>("react");
   const mocked = Object.create(null, Object.getOwnPropertyDescriptors(native));
+  Object.defineProperty(mocked, "useWindowDimensions", {
+    enumerable: true,
+    configurable: true,
+    get: () => native.useWindowDimensions,
+  });
   Object.defineProperty(mocked, "useColorScheme", {
     enumerable: true,
     configurable: true,
@@ -265,6 +270,34 @@ describe("QuickPlannerDock", () => {
     },
   );
 
+  it("gives enlarged labels and template times wider slots and enough dock height", async () => {
+    const native = jest.requireActual<typeof import("react-native")>("react-native");
+    jest.replaceProperty(native.Platform, "OS", "android");
+    jest.spyOn(native, "useWindowDimensions").mockReturnValue({
+      width: 393,
+      height: 852,
+      scale: 3,
+      fontScale: 3.2,
+    });
+    const screen = await renderDock({
+      templates: [TEMPLATE, { ...TEMPLATE, id: "vacation", name: "Urlaub" }],
+    });
+    const earlyTile = screen.getByTestId("quick-planner-template-template:early");
+    const dock = screen.getByTestId("quick-planner-dock");
+    expect(earlyTile).toHaveStyle({ width: 188.5 });
+    expect(screen.getByText("Urlaub")).toHaveProp("maxFontSizeMultiplier", 0);
+    expect(screen.getByText("06:00")).toHaveProp("maxFontSizeMultiplier", 0);
+    const closedPosition = screen.getByTestId("quick-planner-pencil-anchor", {
+      includeHiddenElements: true,
+    }).props.style;
+    await fireEvent(earlyTile, "layout", { nativeEvent: { layout: { height: 130 } } });
+    expect(dock).toHaveStyle({ height: 146 });
+    expect(
+      screen.getByTestId("quick-planner-pencil-anchor", { includeHiddenElements: true }).props
+        .style,
+    ).toEqual(closedPosition);
+  });
+
   it("shows the actual start and end only for the active template", async () => {
     const screen = await renderDock();
     expect(screen.getByText("06:00")).toBeTruthy();
@@ -334,6 +367,12 @@ describe("QuickPlannerDock", () => {
     jest
       .spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useColorScheme")
       .mockReturnValue("light");
+    jest
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
+      .mockReturnValue({ width: 430, height: 932, scale: 3, fontScale: 1 });
   });
   afterEach(() => {
     jest.restoreAllMocks();

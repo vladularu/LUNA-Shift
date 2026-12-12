@@ -2079,7 +2079,10 @@ describe("integrated salary-to-net workflow", () => {
   });
   it("keeps full labels and money at small widths, larger type and in dark mode", async () => {
     jest
-      .spyOn(Native, "useWindowDimensions")
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
       .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 2 });
     jest.spyOn(PaletteModule, "usePalette").mockReturnValue(DARK_PALETTE);
     const screen = await details("deductions");

@@ -29,6 +29,7 @@ export const QuickEntryActionTile = memo(function QuickEntryActionTile({
   onPress,
   width = 72,
   detailWidth = QUICK_PLANNER_METRICS.activeDetailWidth,
+  onMeasureHeight,
 }: {
   readonly action: QuickEntryAction;
   readonly active?: boolean;
@@ -36,6 +37,7 @@ export const QuickEntryActionTile = memo(function QuickEntryActionTile({
   readonly onPress: (action: QuickEntryAction) => void;
   readonly width?: number;
   readonly detailWidth?: number;
+  readonly onMeasureHeight?: (height: number) => void;
 }) {
   const palette = useInversePalette();
   const isStampAction = action.kind === "TEMPLATE";
@@ -92,6 +94,9 @@ export const QuickEntryActionTile = memo(function QuickEntryActionTile({
     >
       <Animated.View
         style={[styles.template, { width: labelWidth }, templateMotion]}
+        onLayout={
+          onMeasureHeight && (({ nativeEvent: { layout } }) => onMeasureHeight(layout.height))
+        }
         testID={`quick-planner-template-${action.key}`}
       >
         <View
@@ -137,7 +142,12 @@ export const QuickEntryActionTile = memo(function QuickEntryActionTile({
           style={[styles.detailClip, detailMotion]}
           testID={`quick-planner-detail-${action.key}`}
         >
-          <View style={[styles.details, { width: detailWidth }]}>
+          <View
+            style={[styles.details, { width: detailWidth }]}
+            onLayout={
+              onMeasureHeight && (({ nativeEvent: { layout } }) => onMeasureHeight(layout.height))
+            }
+          >
             {detail.map((line, index) => (
               <Text
                 key={index}

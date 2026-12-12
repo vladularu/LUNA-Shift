@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     height: 38,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 19,
+    borderRadius: RADII.pill,
   },
   grid: {
     flexDirection: "row",
@@ -192,14 +192,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderRadius: 25,
+    borderRadius: RADII.pill,
   },
   symbolCircle: {
     width: 42,
     height: 42,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 21,
+    borderRadius: RADII.pill,
   },
   customInput: {
     borderCurve: CORNER_CURVE,

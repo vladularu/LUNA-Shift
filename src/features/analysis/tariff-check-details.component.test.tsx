@@ -307,9 +307,12 @@ describe("integrated tariff details", () => {
     expect(screen.getByTestId("tariff-check-limitation")).toBeVisible();
   });
 
-  it("shows only the two recorded Sundays and makes a large-text period scrollable", async () => {
+  it("shows only the two recorded Sundays in a scrollable period on narrow screens", async () => {
     const dimensions = jest
-      .spyOn(ReactNative, "useWindowDimensions")
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
       .mockReturnValue({ width: 320, height: 700, scale: 3, fontScale: 1.6 });
     try {
       const issue = finding();

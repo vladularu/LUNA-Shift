@@ -1,9 +1,11 @@
+import { iosTextMetrics } from "@/ui/text";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { ComponentProps, Key, PropsWithChildren, ReactNode, RefObject } from "react";
 import { useContext } from "react";
 import {
+  Platform,
   type ScrollView,
   View,
-  useWindowDimensions,
   type ScrollViewProps,
   type StyleProp,
   type ViewStyle,
@@ -14,7 +16,7 @@ import Animated from "react-native-reanimated";
 import { usePalette } from "@/theme/palette";
 import { pageHeaderStyle } from "@/theme/page-header";
 import { APP_FONT_FAMILY } from "@/theme/app-font";
-import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
+import { DYNAMIC_TYPE, TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { MINIMUM_TOUCH_TARGET, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 
 import { SoftScrollView, useSoftScrollEdgeEnabled } from "@/ui/soft-scroll-layout";
@@ -70,7 +72,7 @@ export function TabScreenHeader({
   bottomPadding = SCREEN_LAYOUT.headerBottomPadding,
   surface = "background",
   testID,
-  title,
+  title: displayTitle,
   titleEntering,
   titleExiting,
   titleColor,
@@ -108,10 +110,15 @@ export function TabScreenHeader({
   const palette = usePalette();
   const hasScrollEdge = useSoftScrollEdgeEnabled();
   const topInset = useContext(SafeAreaInsetsContext)?.top ?? 0;
-  const { fontScale } = useWindowDimensions();
-  const stableTitleHeight = stableTitle
-    ? Math.ceil(TYPOGRAPHY.hero.lineHeight * fontScale)
-    : undefined;
+  const { fontScale } = useLunaWindowDimensions();
+  // Optional hyphenation points are visual only. Keep the spoken title intact.
+  const title = displayTitle.replaceAll("\u00ad", "");
+  // The iOS largeTitle ramp grows more slowly than body text. Measure the
+  // actual month label and its overlay spacer identically at the largest sizes.
+  const intrinsicTitle =
+    (!stableTitle || titleHeightMode === "content") && fontScale > DYNAMIC_TYPE.fullWidthLabels;
+  const stableTitleHeight =
+    stableTitle && !intrinsicTitle ? Math.ceil(TYPOGRAPHY.hero.lineHeight * fontScale) : undefined;
   const stackAccessory =
     Boolean(accessory) && fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
   const safeTop =
@@ -155,7 +162,7 @@ export function TabScreenHeader({
             gap: SPACING.md,
           }}
         >
-          {titleHidden ? (
+          {titleHidden && !intrinsicTitle ? (
             <View
               testID={testID ? `${testID}-title-placeholder` : undefined}
               pointerEvents="none"
@@ -168,9 +175,17 @@ export function TabScreenHeader({
             />
           ) : (
             <Animated.Text
-              key={titleKey}
+              key={titleKey ?? fontScale}
+              testID={titleHidden && testID ? `${testID}-title-placeholder` : undefined}
+              pointerEvents={titleHidden ? "none" : undefined}
+              accessibilityElementsHidden={titleHidden}
+              importantForAccessibility={titleHidden ? "no-hide-descendants" : "auto"}
               accessibilityRole="header"
+              allowFontScaling={Platform.OS !== "ios"}
               dynamicTypeRamp="largeTitle"
+              lineBreakStrategyIOS={
+                fontScale >= DYNAMIC_TYPE.nativeLineMetrics ? "standard" : undefined
+              }
               entering={titleEntering}
               exiting={titleExiting}
               maxFontSizeMultiplier={TEXT_MAX_SCALE}
@@ -182,12 +197,15 @@ export function TabScreenHeader({
                 flex: stackAccessory ? undefined : 1,
                 color: titleColor ?? palette.text,
                 ...TYPOGRAPHY.hero,
+                ...iosTextMetrics(TYPOGRAPHY.hero, fontScale),
+                ...(intrinsicTitle && { lineHeight: undefined }),
+                ...(titleHidden && { opacity: 0 }),
                 fontFamily: APP_FONT_FAMILY,
                 height: titleHeightMode === "fixed" ? stableTitleHeight : undefined,
                 minHeight: titleHeightMode === "content" ? stableTitleHeight : undefined,
               }}
             >
-              {title}
+              {intrinsicTitle ? displayTitle : title}
             </Animated.Text>
           )}
           {accessory ? (

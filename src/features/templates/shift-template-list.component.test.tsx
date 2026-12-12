@@ -1,5 +1,6 @@
+import { DynamicTypeProvider } from "@/ui/text";
 import { fireEvent, render } from "@testing-library/react-native";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { TYPOGRAPHY } from "@/theme/typography";
 
@@ -31,15 +32,17 @@ async function renderRow(disabled = false, withMoreAction = true) {
     title,
   };
   const screen = await render(
-    withMoreAction ? (
-      <ShiftTemplateListRow
-        {...props}
-        moreAccessibilityLabel="Vorlage verwalten"
-        onMorePress={onMorePress}
-      />
-    ) : (
-      <ShiftTemplateListRow {...props} />
-    ),
+    <DynamicTypeProvider>
+      {withMoreAction ? (
+        <ShiftTemplateListRow
+          {...props}
+          moreAccessibilityLabel="Vorlage verwalten"
+          onMorePress={onMorePress}
+        />
+      ) : (
+        <ShiftTemplateListRow {...props} />
+      )}
+    </DynamicTypeProvider>,
   );
   return { screen, onPress, onMorePress };
 }
@@ -47,8 +50,39 @@ async function renderRow(disabled = false, withMoreAction = true) {
 describe("shift template list text reflow", () => {
   beforeEach(() => {
     mockPalette = LIGHT_PALETTE;
+    jest
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
+      .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 1 });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
+  it("uses the same bounded font and line height for long template names and times", async () => {
+    const dimensions = jest
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
+      .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 3.1 });
+    try {
+      const { screen } = await renderRow();
+      for (const [text, style] of [
+        [title, TYPOGRAPHY.body],
+        [subtitle, TYPOGRAPHY.caption],
+      ] as const) {
+        expect(screen.getByText(text)).toHaveStyle({
+          fontSize: style.fontSize * 1.12,
+          lineHeight: style.lineHeight * 1.12,
+        });
+      }
+    } finally {
+      dimensions.mockRestore();
+    }
+  });
   it.each([
     { mode: "light", palette: LIGHT_PALETTE },
     { mode: "dark", palette: DARK_PALETTE },
@@ -66,7 +100,7 @@ describe("shift template list text reflow", () => {
         const label = screen.getByText(text);
         expect(label.props.numberOfLines).toBeUndefined();
         expect(label.props.adjustsFontSizeToFit).not.toBe(true);
-        expect(label.props.allowFontScaling).not.toBe(false);
+        expect(label.props.allowFontScaling).toBe(false);
         expect(label).toHaveProp("maxFontSizeMultiplier", 0);
         expect(label.parent).toHaveStyle({ minWidth: 0, flex: 1 });
       }

@@ -158,6 +158,43 @@ describe("annual report view", () => {
     );
     expect(onSelectMonth).toHaveBeenCalledWith("2026-08");
   });
+  it("announces critical and warning months with distinct severity names", async () => {
+    const separated: AnnualReport = {
+      ...report,
+      months: report.months.map((month, index) => ({
+        ...month,
+        criticalCount: index === 7 ? 1 : 0,
+        warningCount: index === 8 ? 1 : 0,
+        infoCount: 0,
+      })),
+    };
+    const screen = await render(
+      <AnnualReportDetails
+        report={separated}
+        section="CHECK"
+        testMonths={[]}
+        onSelectMonth={() => {}}
+      />,
+    );
+
+    for (const month of ["08", "09"]) {
+      expect(
+        screen.getByTestId(`analysis-month-severity-2026-${month}`, {
+          includeHiddenElements: true,
+        }),
+      ).toHaveStyle({ width: 24, height: 24, backgroundColor: "#B91C1C" });
+    }
+    expect(
+      screen.getByRole("button", {
+        name: "August 2026, 1 Meldung, Kritische Meldung enthalten",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: "September 2026, 1 Meldung, Warnung enthalten",
+      }),
+    ).toBeTruthy();
+  });
   it.each([0, 1])(
     "separates annual tariff prerequisites from %s general prerequisites",
     async (generalCount) => {

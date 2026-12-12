@@ -1,6 +1,7 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
+import { Platform } from "react-native";
 import type { UserProfile } from "@/domain/types";
 
 import { SettingsScreen } from "@/features/settings/settings-screen";
@@ -158,41 +159,57 @@ describe("SettingsScreen production gates", () => {
     mockFontScale = 1;
   });
 
-  it.each([1, 1.29, 1.3, 2, 3.1])("adapts all More rows at font scale %s", async (fontScale) => {
-    mockFontScale = fontScale;
-    mockDevToolsAvailable = true;
-    jest.mocked(isDeveloperModeEnabled).mockResolvedValue(true);
-    const screen = await render(<SettingsScreen />);
-    const rows = screen.getAllByRole("button");
-    expect(rows.length).toBeGreaterThan(10);
-    let descriptionsChecked = 0;
-    for (const row of rows) {
-      const texts = within(row)
-        .getAllByText(/.+/)
-        .filter((text) => text.props.maxFontSizeMultiplier === 0);
-      if (texts.length === 2) {
-        descriptionsChecked += 1;
-        expect(texts[1].parent).toHaveStyle({ gap: fontScale >= 1.3 ? SPACING.sm : SPACING.xxs });
+  it.each([0.82, 1, 1.12, 1.29, 1.3, 2, 3.1])(
+    "keeps all iOS More rows stable at font scale %s",
+    async (fontScale) => {
+      mockFontScale = fontScale;
+      mockDevToolsAvailable = true;
+      jest.mocked(isDeveloperModeEnabled).mockResolvedValue(true);
+      const os = jest.replaceProperty(Platform, "OS", "ios");
+      try {
+        const screen = await render(<SettingsScreen />);
+        const rows = screen.getAllByRole("button");
+        expect(rows.length).toBeGreaterThan(10);
+        expect(screen.getAllByText("LUNA Cloud")).toHaveLength(2);
+        let descriptionsChecked = 0;
+        for (const row of rows) {
+          const texts = within(row)
+            .getAllByText(/.+/)
+            .filter((text) => text.props.maxFontSizeMultiplier === 0);
+          if (texts.length === 2) {
+            descriptionsChecked += 1;
+            expect(texts[1].parent).toHaveStyle({
+              gap: SPACING.xxs,
+            });
+          }
+        }
+        expect(descriptionsChecked).toBeGreaterThanOrEqual(9);
+        expect(screen.getByText("Testlabor")).toBeTruthy();
+        expect(screen.getByText("Performancediagnose starten")).toBeTruthy();
+      } finally {
+        os.restore();
       }
-    }
-    expect(descriptionsChecked).toBeGreaterThanOrEqual(9);
-    expect(screen.getByText("Testlabor")).toBeTruthy();
-    expect(screen.getByText("Performancediagnose starten")).toBeTruthy();
-  });
+    },
+  );
 
   it("reacts to font size changes while More stays open", async () => {
-    const screen = await render(<SettingsScreen />);
-    for (const fontScale of [3.1, 1]) {
-      mockFontScale = fontScale;
-      await screen.rerender(<SettingsScreen />);
-      const subtitle = screen.getByText("Deine Daten auf diesem Gerät");
-      expect(subtitle.parent).toHaveStyle({ gap: fontScale >= 1.3 ? SPACING.sm : SPACING.xxs });
+    const os = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      const screen = await render(<SettingsScreen />);
+      for (const fontScale of [3.1, 1]) {
+        mockFontScale = fontScale;
+        await screen.rerender(<SettingsScreen />);
+        const subtitle = screen.getByText("Deine Daten auf diesem Gerät");
+        expect(subtitle.parent).toHaveStyle({ gap: fontScale >= 1.3 ? SPACING.sm : SPACING.xxs });
+      }
+      await fireEvent.press(screen.getByText("Lokale Datenspeicherung"));
+      expect(router.push).toHaveBeenCalledWith({
+        pathname: "/info-details",
+        params: { section: "STORAGE" },
+      });
+    } finally {
+      os.restore();
     }
-    await fireEvent.press(screen.getByText("Lokale Datenspeicherung"));
-    expect(router.push).toHaveBeenCalledWith({
-      pathname: "/info-details",
-      params: { section: "STORAGE" },
-    });
   });
 
   it("ignores stale developer preferences and exposes no activation path", async () => {

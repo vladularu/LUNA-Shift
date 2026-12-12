@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useRef, useState, type PropsWithChildren
 import { View } from "react-native";
 import { RADII } from "@/theme/tokens";
 import { usePalette } from "@/theme/palette";
-import Ionicons from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
 
 export type DutyReviewField =
   | "ASSESSMENT"
@@ -18,18 +18,6 @@ export type DutyReviewField =
   | "BREAK";
 
 export const DutyReviewScrollContext = createContext<((field: View) => void) | null>(null);
-
-export function DutyIssueIcon() {
-  const palette = usePalette();
-  return (
-    <Ionicons
-      name="alert-circle-outline"
-      size={17}
-      color={palette.danger}
-      accessibilityElementsHidden
-    />
-  );
-}
 
 export function DutyIssueField({
   children,
@@ -83,7 +71,7 @@ export function DutyIssueField({
           accessibilityLabel="Angaben prüfen"
           style={{ alignSelf: "flex-end", margin: 4 }}
         >
-          <DutyIssueIcon />
+          <WarningSymbol />
         </View>
       ) : null}
       {children}

@@ -13,6 +13,7 @@ import { SurfaceCard } from "@/ui/design-system";
 import { LoadFailureView } from "@/ui/loading-view";
 import { nativeSheetScrollEdgeOptions } from "@/ui/native-sheet-scroll-edge";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
+import { SPACING } from "@/theme/tokens";
 
 interface InfoContent {
   readonly title: string;
@@ -289,7 +290,7 @@ export function SettingsInfoDetailsScreen() {
                 key={item.title}
                 style={{
                   gap: 4,
-                  paddingHorizontal: 16,
+                  paddingHorizontal: SPACING.lg,
                   paddingVertical: 14,
                 }}
               >

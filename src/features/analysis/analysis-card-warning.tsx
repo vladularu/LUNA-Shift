@@ -1,10 +1,11 @@
-import { Pressable, useWindowDimensions } from "react-native";
+import { Pressable } from "react-native";
 import { usePalette } from "@/theme/palette";
-import { SPACING } from "@/theme/tokens";
-import { TYPOGRAPHY } from "@/theme/typography";
+import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
+import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { selectionFeedback } from "@/ui/haptics";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
+import { WarningSymbol } from "@/ui/warning-symbol";
 
 export function AnalysisCardWarning({
   label,
@@ -20,7 +21,6 @@ export function AnalysisCardWarning({
   readonly testID?: string;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
   return (
     <Pressable
       testID={testID}
@@ -34,22 +34,24 @@ export function AnalysisCardWarning({
         onPress();
       }}
       style={({ pressed }) => ({
-        minHeight: 24,
+        minHeight: MINIMUM_TOUCH_TARGET,
         flexDirection: "row",
         alignItems: "center",
         gap: SPACING.xs,
+        paddingVertical: SPACING.xxs,
         opacity: pressed ? 0.65 : 1,
       })}
     >
-      <Ionicons
-        name="alert-circle-outline"
-        color={palette.warning}
-        size={16}
-        accessibilityElementsHidden
-      />
+      <WarningSymbol />
       <Text
-        numberOfLines={fontScale < 1.3 ? 1 : undefined}
-        style={{ ...TYPOGRAPHY.footnote, color: palette.textMuted, flex: 1 }}
+        maxFontSizeMultiplier={TEXT_MAX_SCALE}
+        style={{
+          ...TYPOGRAPHY.footnote,
+          color: palette.textMuted,
+          flex: 1,
+          flexShrink: 1,
+          minWidth: 0,
+        }}
       >
         {label}
       </Text>

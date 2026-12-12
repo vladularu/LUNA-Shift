@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    paddingHorizontal: 22,
+    paddingHorizontal: SPACING.location,
     paddingVertical: 10,
   },
   customResultText: {
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     marginLeft: 62,
   },
   error: {
-    paddingHorizontal: 22,
+    paddingHorizontal: SPACING.location,
     paddingVertical: 14,
     fontFamily: INTER_FONTS.regular,
     fontSize: TYPOGRAPHY.label.fontSize,

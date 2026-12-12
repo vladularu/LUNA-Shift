@@ -28,65 +28,26 @@ function filesMatching(pattern: RegExp) {
   );
 }
 
-const LEGACY_COLOR_LITERAL_FILES = ["src/features/calendar/quick-planner-appearance.ts"];
-
-const LEGACY_TYPOGRAPHY_LITERAL_FILES = [
-  "src/features/calendar/month-card.tsx",
-  "src/features/dev-tools/dev-tools-screen.tsx",
-].sort();
-
-const LEGACY_RADIUS_LITERAL_FILES = [
-  "src/features/analysis/annual-report-view.tsx",
-  "src/features/calendar/month-card.tsx",
-  "src/features/calendar/quick-entry-popup.tsx",
-  "src/features/calendar/shift-selection-panel.tsx",
-  "src/features/day-editor/appointment-edit-overlay.tsx",
-  "src/features/day-editor/entry-edit-overlay-frame.tsx",
-  "src/features/day-editor/shift-notification-overlay.tsx",
-  "src/ui/color-picker.tsx",
-  "src/ui/shift-color-picker-sheet.tsx",
-  "src/ui/shift-symbol-picker.tsx",
-].sort();
-
-const LEGACY_HORIZONTAL_PADDING_LITERAL_FILES = [
-  "src/features/analysis/annual-report-view.tsx",
-  "src/features/calendar/month-card.tsx",
-  "src/features/calendar/quick-entry-popup.tsx",
-  "src/features/calendar/quick-planner-dock.tsx",
-  "src/features/calendar/year-overview.tsx",
-  "src/features/day-editor/appointment-recurrence-overlay.tsx",
-  "src/features/day-editor/entry-edit-overlay-frame.tsx",
-  "src/features/day-editor/entry-options.tsx",
-  "src/features/day-editor/shift-edit-overlay.tsx",
-  "src/features/day-editor/shift-notification-overlay.tsx",
-  "src/features/location/location-picker-screen.tsx",
-  "src/features/settings/settings-info-details-screen.tsx",
-].sort();
-
 describe("semantic design token usage", () => {
   it("discovers every productive app and UI source recursively", () => {
     expect(SOURCE_FILES.length).toBeGreaterThanOrEqual(60);
     expect(SOURCE_FILES).toContain("src/ui/screen-layout.tsx");
   });
 
-  it("does not grow the documented semantic color debt", () => {
-    expect(filesMatching(/#[0-9A-Fa-f]{6}|rgba\(/)).toEqual(LEGACY_COLOR_LITERAL_FILES);
+  it("uses theme colors for all UI surfaces", () => {
+    expect(filesMatching(/#[0-9A-Fa-f]{6}|rgba\(/)).toEqual([]);
   });
 
-  it("does not grow the documented typography token debt", () => {
-    expect(filesMatching(/(?:fontSize|lineHeight)\s*:\s*[0-9]/)).toEqual(
-      LEGACY_TYPOGRAPHY_LITERAL_FILES,
-    );
+  it("uses typography tokens for font sizes and line heights", () => {
+    expect(filesMatching(/(?:fontSize|lineHeight)\s*:\s*[0-9]/)).toEqual([]);
   });
 
-  it("does not grow the documented radius token debt", () => {
-    expect(filesMatching(/borderRadius\s*:\s*[0-9]/)).toEqual(LEGACY_RADIUS_LITERAL_FILES);
+  it("uses shared or derived corner radii", () => {
+    expect(filesMatching(/borderRadius\s*:\s*[0-9]/)).toEqual([]);
   });
 
-  it("does not grow the documented screen-gutter token debt", () => {
-    expect(filesMatching(/paddingHorizontal\s*:\s*[0-9]/)).toEqual(
-      LEGACY_HORIZONTAL_PADDING_LITERAL_FILES,
-    );
+  it("uses shared or derived horizontal padding", () => {
+    expect(filesMatching(/paddingHorizontal\s*:\s*[0-9]/)).toEqual([]);
   });
 
   it("routes shared form, report, and tab layouts through the screen shell", () => {

@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import { describe, expect, it, jest } from "@jest/globals";
+import { afterEach, describe, expect, it, jest } from "@jest/globals";
+import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { SCREEN_LAYOUT } from "@/theme/tokens";
@@ -13,9 +14,21 @@ const metrics = {
 };
 
 describe("compact analysis page header", () => {
-  it.each([1, 1.2, 1.6])(
-    "keeps complete arrow targets and readable period controls at font scale %s",
-    async (fontScale) => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    { platform: "ios", fontScale: 0.82, compact: true },
+    { platform: "ios", fontScale: 1, compact: true },
+    { platform: "ios", fontScale: 1.12, compact: true },
+    { platform: "ios", fontScale: 3.53, compact: true },
+    { platform: "android", fontScale: 1.2, compact: true },
+    { platform: "android", fontScale: 1.6, compact: false },
+  ] as const)(
+    "keeps complete arrow targets and readable period controls on $platform at font scale $fontScale",
+    async ({ platform, fontScale, compact }) => {
+      jest.replaceProperty(Platform, "OS", platform);
       jest
         .spyOn(
           jest.requireActual<typeof import("react-native")>("react-native"),
@@ -34,7 +47,6 @@ describe("compact analysis page header", () => {
           />
         </SafeAreaProvider>,
       );
-      const compact = fontScale < 1.3;
       expect(screen.getByTestId("analysis-month-toolbar-header")).toHaveStyle({
         paddingBottom: compact ? 0 : SCREEN_LAYOUT.headerBottomPadding,
       });

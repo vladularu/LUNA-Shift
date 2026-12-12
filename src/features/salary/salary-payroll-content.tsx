@@ -4,7 +4,8 @@ import { SpecialDutyReviewRow } from "./special-duty-review-row";
 import { router } from "expo-router";
 import { useNetFromKnownAbsencePay, type AbsenceNetBasis } from "./net-from-known-absence-pay";
 import { useState, type ReactNode } from "react";
-import { Alert, Pressable, View, useWindowDimensions } from "react-native";
+import { Alert, Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { NetPayResult } from "@/domain/net-pay";
 import { annualSalaryGrossCents } from "@/domain/annual-salary-payment";
 import type { SalaryPaymentContribution, SalaryPaymentProjection } from "@/domain/salary-payment";
@@ -215,7 +216,7 @@ export function SalaryPayrollStatement({
   readonly afterStatement?: ReactNode;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = width < 360 || fontScale >= 1.4;
   const available = blocked || (!pay.available && !provisionalAbsence) ? null : net;
   const fullAnnual = pay.available

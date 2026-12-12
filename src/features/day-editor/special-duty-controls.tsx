@@ -1,20 +1,14 @@
 import { useState, type PropsWithChildren } from "react";
-import {
-  ActionSheetIOS,
-  Keyboard,
-  Platform,
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { ActionSheetIOS, Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { CONTROL_CORNERS, MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { Text, TextInput } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
-import { DutyIssueField, DutyIssueIcon } from "./duty-review-field";
+import { WarningSymbol } from "@/ui/warning-symbol";
+import { DutyIssueField } from "./duty-review-field";
 
 export function DutyValueRow({
   label,
@@ -36,7 +30,7 @@ export function DutyValueRow({
   readonly stacked?: boolean;
 }) {
   const palette = usePalette();
-  const { fontScale, width } = useWindowDimensions();
+  const { fontScale, width } = useLunaWindowDimensions();
   const stacked = forceStacked || fontScale >= 1.3 || width < 360;
   const content = (
     <>
@@ -74,7 +68,7 @@ export function DutyValueRow({
           </Text>
         ) : null}
       </View>
-      {attention ? <DutyIssueIcon /> : null}
+      {attention ? <WarningSymbol /> : null}
       {onPress ? (
         <Ionicons
           name={expanded ? "chevron-up" : "chevron-forward"}
@@ -305,7 +299,7 @@ export function DutyMinutesField({
   readonly onChange: (value: string) => void;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   return (
     <View
       style={{

@@ -1,14 +1,15 @@
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { SelectionControl, type SelectionControlProps } from "@/ui/selection-control";
-import { Text } from "@/ui/text";
+import { Text, useTextScale } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
 import Ionicons from "@/ui/icon";
 import { type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { usePalette } from "@/theme/palette";
 
-import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
+import { DYNAMIC_TYPE, TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { ACTION_METRICS, CORNER_CURVE, RADII, SHADOWS, SPACING } from "@/theme/tokens";
 import { CARD_METRICS, cardHeaderFrame } from "@/theme/card-layout";
 import { cardTextStyle } from "@/theme/card-typography";
@@ -232,50 +233,32 @@ export function RowButton({
 }) {
   const palette = usePalette();
   const pressMotion = usePressMotion();
-  const rowContent = (
-    <>
-      {leading}
-      <View style={{ flex: 1, minWidth: 0, gap: SPACING.xxs }}>
-        <Text
-          maxFontSizeMultiplier={TEXT_MAX_SCALE}
-          selectable
-          style={{
-            ...TYPOGRAPHY.body,
-            ...cardTextStyle(palette, onPress || onLongPress ? "action" : "label"),
-            ...(titleColor ? { color: titleColor } : {}),
-            ...(destructive ? { color: palette.danger } : {}),
-          }}
-        >
-          {title}
-        </Text>
-        {subtitle && !subtitleBelow ? (
-          <Text
-            maxFontSizeMultiplier={TEXT_MAX_SCALE}
-            selectable
-            style={{ ...TYPOGRAPHY.caption, ...cardTextStyle(palette, "note") }}
-          >
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
-      {trailing ??
-        (onPress ? (
-          <Ionicons
-            accessibilityElementsHidden
-            color={palette.textMuted}
-            name="chevron-forward"
-            size={18}
-          />
-        ) : null)}
-    </>
-  );
-
-  const content =
-    subtitleBelow && subtitle ? (
-      <View style={{ flex: 1, minWidth: 0, gap: SPACING.sm }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
-          {rowContent}
-        </View>
+  const fullWidth = useTextScale() >= DYNAMIC_TYPE.fullWidthLabels;
+  const end =
+    trailing ??
+    (onPress ? (
+      <Ionicons
+        accessibilityElementsHidden
+        color={palette.textMuted}
+        name="chevron-forward"
+        size={18}
+      />
+    ) : null);
+  const copy = (
+    <View style={{ flex: fullWidth ? undefined : 1, minWidth: 0, gap: SPACING.xxs }}>
+      <Text
+        maxFontSizeMultiplier={TEXT_MAX_SCALE}
+        selectable
+        style={{
+          ...TYPOGRAPHY.body,
+          ...cardTextStyle(palette, onPress || onLongPress ? "action" : "label"),
+          ...(titleColor ? { color: titleColor } : {}),
+          ...(destructive ? { color: palette.danger } : {}),
+        }}
+      >
+        {title}
+      </Text>
+      {subtitle && (!subtitleBelow || fullWidth) ? (
         <Text
           maxFontSizeMultiplier={TEXT_MAX_SCALE}
           selectable
@@ -283,10 +266,46 @@ export function RowButton({
         >
           {subtitle}
         </Text>
+      ) : null}
+    </View>
+  );
+  const rowContent = (
+    <>
+      {leading}
+      {copy}
+      {end}
+    </>
+  );
+
+  const content = fullWidth ? (
+    <View style={{ flex: 1, minWidth: 0, gap: SPACING.sm }}>
+      {leading || end ? (
+        <View
+          style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: SPACING.sm }}
+        >
+          {leading}
+          <View style={{ flex: 1 }} />
+          {end}
+        </View>
+      ) : null}
+      {copy}
+    </View>
+  ) : subtitleBelow && subtitle ? (
+    <View style={{ flex: 1, minWidth: 0, gap: SPACING.sm }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+        {rowContent}
       </View>
-    ) : (
-      rowContent
-    );
+      <Text
+        maxFontSizeMultiplier={TEXT_MAX_SCALE}
+        selectable
+        style={{ ...TYPOGRAPHY.caption, ...cardTextStyle(palette, "note") }}
+      >
+        {subtitle}
+      </Text>
+    </View>
+  ) : (
+    rowContent
+  );
 
   if (!onPress && !onLongPress) {
     return (
@@ -359,7 +378,7 @@ export function CardFooterLine({
   children,
 }: { readonly caption?: string; readonly children?: ReactNode } = {}) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const infoHeight = Math.max(
     CARD_METRICS.infoMinHeight,
     TYPOGRAPHY.footnote.lineHeight * fontScale + 2 * CARD_METRICS.infoPaddingVertical,

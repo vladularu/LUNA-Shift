@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
@@ -18,6 +18,7 @@ import { ACTION_METRICS } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { selectionFeedback } from "@/ui/haptics";
 import { Text } from "@/ui/text";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 const ACTION_MIN_WIDTH = 88;
 const OPEN_THRESHOLD = 40;
@@ -48,7 +49,7 @@ export function QuickEntrySwipeRow({
   readonly onRequestDelete: () => void;
 }) {
   const palette = useInversePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const actionWidth = Math.ceil(ACTION_MIN_WIDTH * Math.max(1, fontScale));
   const rowWidth = useSharedValue(0);
   const reveal = useSharedValue(0);

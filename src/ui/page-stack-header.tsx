@@ -1,3 +1,4 @@
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import {
   createContext,
   Fragment,
@@ -7,7 +8,7 @@ import {
   type PropsWithChildren,
   type ReactElement,
 } from "react";
-import { Platform, StyleSheet, View, useWindowDimensions, type ScrollView } from "react-native";
+import { Platform, StyleSheet, View, type ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackHeaderProps, NativeStackNavigationOptions } from "expo-router";
 import {
@@ -172,7 +173,7 @@ export function PageStackHeader({
   const reportEdgeEnabled = useReportScrollHeaderEnabled();
   const useControlRowEdge = reportEdgeEnabled && route.name === "calendar-design";
   const insets = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const titleStyle = StyleSheet.flatten(options.headerTitleStyle);
   // The generic Header subtracts a Dynamic Island correction from its 44 pt row.
   // Own the safe area and reserve a complete control row, including at large text sizes.
@@ -196,7 +197,7 @@ export function PageStackHeader({
       }}
       back={back}
       title={getHeaderTitle(options, route.name)}
-      headerTitleAllowFontScaling
+      headerTitleAllowFontScaling={Platform.OS !== "ios"}
       headerLeftContainerStyle={{ paddingStart: SCREEN_LAYOUT.horizontalPadding }}
       headerRightContainerStyle={{ paddingEnd: SCREEN_LAYOUT.horizontalPadding }}
       headerLeft={() => options.headerLeft?.(itemProps)}

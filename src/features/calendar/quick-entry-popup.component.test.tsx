@@ -1,12 +1,13 @@
 import { act, fireEvent, render, renderHook, waitFor, within } from "@testing-library/react-native";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { Alert } from "react-native";
+import { Alert, Platform, ScrollView } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { getAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { CalendarEntry, ShiftEntry } from "@/domain/types";
+import { UserFacingError } from "@/domain/errors";
 import { QuickEntryPopup } from "@/features/calendar/quick-entry-popup";
 import { usePopupEntryDeletion } from "@/features/calendar/use-popup-entry-deletion";
 import { deletionFeedback, selectionFeedback } from "@/ui/haptics";
@@ -144,7 +145,7 @@ async function waitForNightRowOffset(
   offset: number,
 ) {
   await waitFor(() => {
-    const row = screen.getByRole("button", { name: "Nacht bearbeiten" }).parent;
+    const row = screen.getByRole("button", { name: /^Nacht bearbeiten,/ }).parent;
     if (!row) throw new Error("Missing animated calendar row");
     expect(getAnimatedStyle(row).transform).toEqual([{ translateX: -offset }]);
   });
@@ -165,11 +166,13 @@ describe("QuickEntryPopup", () => {
     const onOpenEntry = jest.fn();
     const screen = await renderCompact(entries, { onOpenEntry });
     for (const entry of entries)
-      expect(screen.getByRole("button", { name: `${entry.title} bearbeiten` })).toBeTruthy();
+      expect(
+        screen.getByRole("button", { name: new RegExp(`^${entry.title} bearbeiten,`) }),
+      ).toBeTruthy();
     expect(screen.queryByText(/weitere/)).toBeNull();
     expect(screen.getByTestId("quick-entry-popup")).toHaveStyle({ height: 418 });
     expect(screen.getByTestId("quick-entry-scroll")).toHaveProp("scrollEnabled", false);
-    await fireEvent.press(screen.getByRole("button", { name: "Dienst 6 bearbeiten" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Dienst 6 bearbeiten,/ }));
     expect(onOpenEntry).toHaveBeenCalledWith(entries[5]);
   });
 
@@ -193,7 +196,7 @@ describe("QuickEntryPopup", () => {
       expect(popup).toHaveStyle({ height: 541 });
       const list = screen.getByTestId("quick-entry-scroll");
       expect(list).toHaveProp("scrollEnabled", true);
-      expect(within(list).getByRole("button", { name: "Dienst 30 bearbeiten" })).toBeTruthy();
+      expect(within(list).getByRole("button", { name: /^Dienst 30 bearbeiten,/ })).toBeTruthy();
       expect(within(list).queryByRole("button", { name: "Termin hinzufügen" })).toBeNull();
       expect(within(list).queryByRole("button", { name: "Schnellauswahl schließen" })).toBeNull();
       expect(screen.queryByRole("header")).toBeNull();
@@ -210,6 +213,62 @@ describe("QuickEntryPopup", () => {
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     },
   );
+
+  it.each([
+    [0.823, 60, 56, 118],
+    [3.2, 68, 63, 133],
+  ])(
+    "keeps the regular iOS layout at system font scale %s",
+    async (fontScale, rowHeight, footerHeight, popupHeight) => {
+      jest.replaceProperty(Platform, "OS", "ios");
+      const screen = await renderCompact(
+        [existingShift],
+        {},
+        { width: 393, height: 852, fontScale },
+      );
+      const entry = screen.getByRole("button", { name: /^Nacht bearbeiten,/ });
+      const appointment = screen.getByRole("button", { name: "Termin hinzufügen" });
+      expect(entry).toHaveStyle({ alignItems: "center", minHeight: rowHeight });
+      expect(appointment).toHaveStyle({ flexDirection: "row", minHeight: footerHeight });
+      expect(screen.getByTestId("quick-entry-popup")).toHaveStyle({ height: popupHeight });
+    },
+  );
+
+  it("gives the entry the full text column and measures a compact footer at maximum Android font size", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const screen = await renderCompact(
+      [existingShift],
+      {},
+      { width: 393, height: 852, fontScale: 3.2 },
+    );
+    const popup = screen.getByTestId("quick-entry-popup");
+    const list = screen.getByTestId("quick-entry-scroll");
+    const footer = screen.getByTestId("quick-entry-footer");
+    const entry = within(list).getByRole("button", { name: /^Nacht bearbeiten,/ });
+    expect(entry).toHaveStyle({ alignItems: "flex-start", minHeight: 60 });
+    const appointment = within(footer).getByRole("button", { name: "Termin hinzufügen" });
+    expect(appointment).toHaveStyle({ flexDirection: "column", minHeight: 56 });
+    expect(within(appointment).getByText("Termin")).toHaveProp("maxFontSizeMultiplier", 0);
+    await fireEvent(list, "contentSizeChange", 369, 150);
+    await fireEvent(footer, "layout", { nativeEvent: { layout: { height: 100 } } });
+    expect(popup).toHaveStyle({ height: 252 });
+    expect(list).toHaveProp("scrollEnabled", false);
+  });
+
+  it("keeps the editor actions in reach within the scroll area when a fixed footer would crowd it out", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const onOpenShiftPicker = jest.fn();
+    const screen = await renderCompact(
+      [existingShift],
+      { onOpenShiftPicker },
+      { width: 320, height: 230, fontScale: 3.2 },
+    );
+    const list = screen.getByTestId("quick-entry-scroll");
+    expect(list).toHaveProp("scrollEnabled", true);
+    expect(within(list).getByRole("button", { name: /^Nacht bearbeiten,/ })).toBeVisible();
+    await fireEvent.press(within(list).getByRole("button", { name: "Dienst hinzufügen" }));
+    expect(onOpenShiftPicker).toHaveBeenCalledWith("2026-08-04");
+  });
 
   it("measures taller content and discards its old height when the entries change", async () => {
     const screen = await renderCompact([existingShift]);
@@ -249,7 +308,7 @@ describe("QuickEntryPopup", () => {
       onOpenSharedEntry,
       onDeleteEntry,
     });
-    const last = screen.getByRole("button", { name: "Geteilt 30 ansehen" });
+    const last = screen.getByRole("button", { name: /^Geteilt 30 ansehen,/ });
     expect(last.props.accessibilityActions).toBeUndefined();
     expect(screen.getAllByTestId(/^swipe-entry-/)).toHaveLength(1);
     expect(screen.queryByText(/weitere/)).toBeNull();
@@ -278,8 +337,8 @@ describe("QuickEntryPopup", () => {
     expect(onDeleteEntry).toHaveBeenCalledTimes(1);
     expect(onDeleteEntry).toHaveBeenCalledWith(entries[7]);
     await screen.updateEntries(entries.slice(0, 7));
-    expect(screen.queryByRole("button", { name: "Dienst 8 bearbeiten" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Dienst 7 bearbeiten" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Dienst 8 bearbeiten,/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Dienst 7 bearbeiten,/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Termin hinzufügen" })).toBeEnabled();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -320,7 +379,7 @@ describe("QuickEntryPopup", () => {
     expect(onDeleteEntry).not.toHaveBeenCalled();
     expect(screen.queryByTestId("quick-entry-deletion-notice")).toBeNull();
     await pressAlertButton("Abbrechen");
-    expect(screen.getByRole("button", { name: "Nacht bearbeiten" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /^Nacht bearbeiten,/ })).toBeEnabled();
     expect(onDeleteEntry).not.toHaveBeenCalled();
 
     await swipeEntry(screen);
@@ -341,7 +400,7 @@ describe("QuickEntryPopup", () => {
     const screen = await renderCompact([existingShift], { onDeleteEntry });
 
     await swipeEntry(screen, "SHIFT:shift-night", -25);
-    await fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "longPress");
+    await fireEvent(screen.getByRole("button", { name: /^Nacht bearbeiten,/ }), "longPress");
     await swipeEntry(screen, "SHIFT:shift-night", -330, State.CANCELLED);
     expect(selectionFeedback).toHaveBeenCalledTimes(1);
     expect(Alert.alert).not.toHaveBeenCalled();
@@ -387,7 +446,7 @@ describe("QuickEntryPopup", () => {
     await screen.updateEntries([updated]);
     await pressAlertButton("Löschen");
     expect(onDeleteEntry).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Nacht bearbeiten" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /^Nacht bearbeiten,/ })).toBeEnabled();
   });
 
   it("rejects duplicate requests and ignores confirmation after leaving the popup", async () => {
@@ -422,7 +481,7 @@ describe("QuickEntryPopup", () => {
       .mockResolvedValue(undefined);
     const screen = await renderCompact([existingShift], { onDeleteEntry });
     const requestWithVoiceOver = () =>
-      fireEvent(screen.getByRole("button", { name: "Nacht bearbeiten" }), "accessibilityAction", {
+      fireEvent(screen.getByRole("button", { name: /^Nacht bearbeiten,/ }), "accessibilityAction", {
         nativeEvent: { actionName: "delete" },
       });
 
@@ -434,6 +493,51 @@ describe("QuickEntryPopup", () => {
     await pressAlertButton("Löschen");
     expect(screen.queryByRole("alert")).toBeNull();
     expect(onDeleteEntry).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps multiline feedback and both add actions reachable after a bottom-row swipe fails", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const message =
+      "Der Dienst konnte nicht gelöscht werden.\nBitte prüfe die Verbindung.\nVersuche es erneut.";
+    const onDeleteEntry = jest
+      .fn<(entry: CalendarEntry) => Promise<void>>()
+      .mockRejectedValueOnce(new UserFacingError(message))
+      .mockResolvedValue(undefined);
+    const onOpenShiftPicker = jest.fn();
+    const onSelectAction = jest.fn();
+    const scrollTo = jest.spyOn(ScrollView.prototype, "scrollTo").mockImplementation(() => {});
+    const otherEntry = { ...existingShift, id: "earlier", title: "Früh" };
+    const screen = await renderCompact(
+      [otherEntry, existingShift],
+      { onDeleteEntry, onOpenShiftPicker, onSelectAction },
+      { width: 320, height: 360, fontScale: 2 },
+    );
+    const list = screen.getByTestId("quick-entry-scroll");
+    await fireEvent.scroll(list, { nativeEvent: { contentOffset: { x: 0, y: 120 } } });
+    await swipeEntry(screen, "SHIFT:shift-night", -330);
+    await pressAlertButton("Löschen");
+
+    const alert = within(list).getByRole("alert");
+    expect(alert).toHaveProp("children", message);
+    expect(alert.props.numberOfLines).toBeUndefined();
+    await fireEvent(alert, "layout", { nativeEvent: { layout: { y: 300, height: 100 } } });
+    expect(scrollTo).toHaveBeenCalledWith({ y: 160, animated: false });
+    expect(screen.getByTestId("quick-entry-scroll")).toBe(list);
+    expect(list).toHaveProp("scrollEnabled", true);
+    const footer = within(screen.getByTestId("quick-entry-footer"));
+    await fireEvent.press(footer.getByRole("button", { name: "Dienst hinzufügen" }));
+    await fireEvent.press(footer.getByRole("button", { name: "Termin hinzufügen" }));
+    expect(onOpenShiftPicker).toHaveBeenCalledWith("2026-08-04");
+    expect(onSelectAction).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "APPOINTMENT" }),
+      "2026-08-04",
+    );
+
+    await swipeEntry(screen, "SHIFT:shift-night", -330);
+    await pressAlertButton("Löschen");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(onDeleteEntry).toHaveBeenCalledTimes(2);
+    expect(onDeleteEntry).toHaveBeenLastCalledWith(existingShift);
   });
 
   it("uses appointment-specific copy and deletes only after native confirmation", async () => {
@@ -477,7 +581,7 @@ describe("QuickEntryPopup", () => {
     await swipeEntry(screen, "SHIFT:second");
     expect(screen.queryByRole("button", { name: "Nacht löschen" })).toBeNull();
     expect(screen.getByRole("button", { name: "Spät löschen" })).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Spät bearbeiten" }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Spät bearbeiten,/ }));
     expect(onOpenEntry).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Spät löschen" })).toBeNull();
   });
@@ -531,8 +635,31 @@ describe("QuickEntryPopup", () => {
     const onClose = jest.fn();
     const screen = await renderCompact([], { onClose, holidayName: "Tag der Deutschen Einheit" });
     expect(screen.getByText("Tag der Deutschen Einheit")).toBeTruthy();
+    expect(screen.getByTestId("quick-entry-popup")).toHaveStyle({ height: 86 });
     await fireEvent(screen.getByTestId("quick-entry-popup"), "accessibilityEscape");
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it("measures wrapped holiday text in the bounded scroll area at large text sizes", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const holidayName =
+      "Langer regionaler Feiertag mit zusätzlicher Bezeichnung in mehreren Zeilen";
+    const screen = await renderCompact(
+      [],
+      { holidayName },
+      { width: 320, height: 360, fontScale: 2 },
+    );
+    const list = screen.getByTestId("quick-entry-scroll");
+    const title = within(list).getByText(holidayName);
+    expect(title.props.numberOfLines).toBeUndefined();
+    await fireEvent(list, "contentSizeChange", 296, 200);
+    expect(screen.getByTestId("quick-entry-popup")).toHaveStyle({ height: 254 });
+    expect(list).toHaveProp("scrollEnabled", true);
+    expect(
+      within(screen.getByTestId("quick-entry-footer")).getByRole("button", {
+        name: "Termin hinzufügen",
+      }),
+    ).toBeEnabled();
   });
   afterEach(() => {
     jest.useRealTimers();
@@ -756,7 +883,7 @@ describe("QuickEntryPopup", () => {
     expect(overlay).toHaveStyle({ opacity: 0 });
     expect(overlay).toHaveProp("pointerEvents", "none");
     expect(overlay).toHaveProp("accessibilityElementsHidden", true);
-    expect(screen.queryByRole("button", { name: "Nacht bearbeiten" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Nacht bearbeiten,/ })).toBeNull();
     await screen.rerender(
       <SafeAreaProvider
         initialMetrics={{
@@ -769,7 +896,7 @@ describe("QuickEntryPopup", () => {
     );
     expect(screen.getByTestId("quick-entry-overlay")).toBe(overlay);
     expect(screen.getByTestId("quick-entry-overlay")).toHaveStyle({ opacity: 1 });
-    expect(screen.getByRole("button", { name: "Nacht bearbeiten" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Nacht bearbeiten,/ })).toBeTruthy();
   });
 });
 
@@ -788,25 +915,37 @@ it("opens own and foreign services from the same normal day tile", async () => {
       endsAt: "2026-08-04T13:00:00Z",
       timeZone: "Europe/Berlin",
       allDay: false,
-      title: "Früh",
+      title: "Nacht",
       color: "#00AA55",
       symbol: "sunrise",
     },
   };
-  const screen = await renderCompact([existingShift], {
-    sharedEntries: [shared],
+  const secondLocal = { ...existingShift, id: "shift-night-2", startTime: "22:00" };
+  const otherCalendar = { ...shared, calendarId: "calendar-other", calendarName: "Hanna" };
+  const screen = await renderCompact([existingShift, secondLocal], {
+    sharedEntries: [shared, otherCalendar],
     onDeleteEntry: jest.fn(async () => {}),
     onOpenEntry: ownOpen,
     onOpenSharedEntry: sharedOpen,
   });
   expect(screen.getByText("07:00–15:00 · Selena")).toBeTruthy();
   expect(screen.queryByText("sunrise")).toBeNull();
-  expect(screen.getAllByTestId(/^swipe-entry-/)).toHaveLength(1);
-  expect(screen.getByLabelText("Früh ansehen").props.accessibilityActions).toBeUndefined();
-  await fireEvent.press(screen.getByLabelText("Nacht bearbeiten"));
+  expect(screen.getAllByTestId(/^swipe-entry-/)).toHaveLength(2);
+  const original = screen.getByRole("button", {
+    name: "Nacht bearbeiten, 21:00–07:30, Eigener Kalender, Di., 4. Aug., 9h 30min",
+  });
+  expect(
+    screen.getByRole("button", { name: /^Nacht bearbeiten, 22:00–07:30, Eigener Kalender,/ }),
+  ).toBeTruthy();
+  const sharedRow = screen.getByRole("button", {
+    name: "Nacht ansehen, 07:00–15:00, Selena, Di., 4. Aug.",
+  });
+  expect(screen.getByRole("button", { name: /^Nacht ansehen, 07:00–15:00, Hanna,/ })).toBeTruthy();
+  expect(sharedRow.props.accessibilityActions).toBeUndefined();
+  await fireEvent.press(original);
   expect(ownOpen).toHaveBeenCalledWith(existingShift);
   expect(sharedOpen).not.toHaveBeenCalled();
-  await fireEvent.press(screen.getByLabelText("Früh ansehen"));
+  await fireEvent.press(sharedRow);
   expect(sharedOpen).toHaveBeenCalledWith(shared, "2026-08-04");
   expect(ownOpen).toHaveBeenCalledTimes(1);
   expect(screen.queryByText("Dein Tag · geteilte Dienste nur ansehen")).toBeNull();

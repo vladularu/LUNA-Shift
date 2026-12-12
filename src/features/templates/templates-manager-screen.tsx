@@ -2,6 +2,7 @@ import Ionicons from "@/ui/icon";
 import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { GlassActionButton } from "@/ui/glass-action-button";
 
 import { usePflegeShiftStatus, usePflegeShiftTemplates } from "@/application/pflegeshift-provider";
@@ -15,7 +16,8 @@ import {
 } from "@/features/templates/shift-template-list";
 import { usePalette } from "@/theme/palette";
 import { templateEditorRoute } from "@/navigation/routes";
-import { ACTION_METRICS, SPACING } from "@/theme/tokens";
+import { ACTION_METRICS, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
+import { TYPOGRAPHY } from "@/theme/typography";
 import { ReorderableList } from "@/ui/reorderable-list";
 import { useReorderScroll } from "@/ui/use-reorder-scroll";
 import { EmptyState } from "@/ui/design-system";
@@ -29,6 +31,15 @@ import { useThemeStatusBar } from "@/ui/use-theme-status-bar";
 
 export function TemplatesManagerScreen() {
   const palette = usePalette();
+  const { fontScale } = useLunaWindowDimensions();
+  const estimatedTemplateRowHeight =
+    fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale
+      ? Math.ceil(
+          (TYPOGRAPHY.body.lineHeight + 2 * TYPOGRAPHY.caption.lineHeight + SPACING.xxs) *
+            fontScale +
+            SPACING.md,
+        )
+      : 68;
   useThemeStatusBar();
   const reorderScroll = useReorderScroll();
   const { error: loadError, ready, reload } = usePflegeShiftStatus();
@@ -44,7 +55,7 @@ export function TemplatesManagerScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
-      <SoftScrollScope>
+      <SoftScrollScope enabled={fontScale < SCREEN_LAYOUT.headerAccessoryStackFontScale}>
         <TabRootHeader
           accessory={
             <GlassActionButton
@@ -68,7 +79,7 @@ export function TemplatesManagerScreen() {
             />
           }
           surface="groupedBackground"
-          title="Dienstvorlagen"
+          title={"Dienst\u00advorlagen"}
         />
         <ScreenScrollView
           scrollRef={reorderScroll.scrollRef}
@@ -88,7 +99,10 @@ export function TemplatesManagerScreen() {
                   id: template.id,
                   title: template.name,
                   subtitle: shiftTemplateSubtitle(template),
-                  estimatedHeight: 68,
+                  // Large iOS text wraps the subtitle over additional lines. Seed
+                  // absolute drag positions with room for those lines until the
+                  // native row measurement replaces this estimate.
+                  estimatedHeight: estimatedTemplateRowHeight,
                   content: (
                     <ShiftTemplateListRow
                       compact

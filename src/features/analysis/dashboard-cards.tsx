@@ -3,12 +3,18 @@ import { SpecialDutyReviewRow } from "@/features/salary/special-duty-review-row"
 import { Text } from "@/ui/text";
 import { WorktimeCard } from "./analysis-report-cards";
 import type { ReactNode } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { AnalysisCardId } from "@/domain/analysis-view";
 import { usePalette } from "@/theme/palette";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { REPORT_CARD_GAP, SPACING } from "@/theme/tokens";
 import { AnalysisListCard, AnalysisValueRow } from "./analysis-list-card";
+import {
+  analysisSeverityIconName,
+  AnalysisSeveritySymbol,
+  checkAlertSeverity,
+} from "./analysis-severity";
 import { useAnalysisView } from "./analysis-view-preferences";
 import { isCheckLimited, type CheckCounts, type ClassifiedCheckCounts } from "./check-visibility";
 import { CARD_METRICS } from "@/theme/card-layout";
@@ -122,6 +128,8 @@ function CheckRow({
 }) {
   const p = usePalette();
   const total = counts.criticalCount + counts.warningCount + counts.infoCount;
+  const severity = planning ? null : checkAlertSeverity(counts);
+  const hasInfo = total > 0 || isCheckLimited(counts);
   return (
     <AnalysisValueRow
       minimumHeight={minimumHeight}
@@ -132,26 +140,19 @@ function CheckRow({
           ? `${total} ${total === 1 ? "Hinweis" : "Hinweise"}`
           : checkCountLabel(counts)
       }
+      leading={
+        severity ? (
+          <AnalysisSeveritySymbol
+            name={analysisSeverityIconName(severity)}
+            severity={severity}
+            containerSize={24}
+          />
+        ) : undefined
+      }
       icon={
-        planning && total
-          ? "information-circle-outline"
-          : counts.criticalCount || counts.warningCount
-            ? "warning-outline"
-            : total || isCheckLimited(counts)
-              ? "information-circle-outline"
-              : "checkmark-circle-outline"
+        severity ? undefined : hasInfo ? "information-circle-outline" : "checkmark-circle-outline"
       }
-      iconColor={
-        planning
-          ? p.textMuted
-          : counts.criticalCount
-            ? p.danger
-            : counts.warningCount
-              ? p.warning
-              : total || isCheckLimited(counts)
-                ? p.info
-                : p.success
-      }
+      iconColor={planning ? p.textMuted : hasInfo ? p.info : p.success}
     />
   );
 }
@@ -178,7 +179,7 @@ export function CheckListCard({
   readonly reserveLoadingSpace?: boolean;
   readonly weekendAssessment?: PlanningWeekendAssessment;
 }) {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const rowHeight = reserveLoadingSpace
     ? (fontScale >= 1.3 ? 4 : 2) * (TYPOGRAPHY.body.lineHeight ?? 22) * fontScale +
       2 * (SPACING.sm + SPACING.xxs) +
@@ -334,7 +335,7 @@ export function PayListCard({
   readonly loading?: boolean;
   readonly reserveLoadingSpace?: boolean;
 }) {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const hasAnnualRow = !!annualPayments || annualPaymentPresent || annualPaymentExpected;
   const annualRow = hasAnnualRow ? (
     <AnalysisValueRow

@@ -7,7 +7,8 @@ jest.mock("lucide-react-native", () => {
   return {
     ...jest.requireActual<object>("lucide-react-native"),
     Info: (props: object) => <NativeView testID="info-glyph" {...props} />,
-    AlertTriangle: (props: object) => <NativeView testID="warning-glyph" {...props} />,
+    AlertTriangle: (props: object) => <NativeView testID="triangle-glyph" {...props} />,
+    AlertCircle: (props: object) => <NativeView testID="circle-glyph" {...props} />,
   };
 });
 
@@ -215,8 +216,17 @@ describe("stable analysis card loading rows", () => {
       within(planning).getByTestId("info-glyph", { includeHiddenElements: true }),
     ).toBeTruthy();
     const legal = screen.getByLabelText("Gesetz & Tarif: 1 Warnung");
-    expect(
-      within(legal).getByTestId("warning-glyph", { includeHiddenElements: true }),
-    ).toBeTruthy();
+    const symbols = within(legal);
+    const hidden = { includeHiddenElements: true };
+    expect(symbols.queryByTestId("triangle-glyph", hidden)).toBeNull();
+    expect(symbols.getByTestId("warning-symbol", hidden)).toHaveStyle({
+      width: 24,
+      height: 24,
+      backgroundColor: "#B91C1C",
+    });
+    const circle = symbols.getByTestId("circle-glyph", hidden);
+    expect(circle).toHaveProp("size", 15);
+    expect(circle.props.color.toUpperCase()).toBe("#FFFFFF");
+    expect(within(planning).queryByTestId("circle-glyph", hidden)).toBeNull();
   });
 });

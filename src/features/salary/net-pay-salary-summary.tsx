@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { NetPayResult } from "@/domain/net-pay";
 import type { AnnualPaymentForecast } from "@/engine/net-pay-annual-payment";
 import { formatMonthTitle } from "@/engine/calendar";
@@ -47,7 +48,7 @@ export function NetPaySalarySummary({
   readonly afterSummary?: ReactNode;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = width < 360 || fontScale >= 1.4;
   const netLabel = netPayForecastEuro(pay);
   const heroType = width < 360 ? TYPOGRAPHY.hero : TYPOGRAPHY.salaryHero;
@@ -152,7 +153,7 @@ export function NetPaySummaryMetric({
   readonly overview?: boolean;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = width < 360 || fontScale >= 1.4;
   return (
     <Pressable
@@ -220,7 +221,7 @@ export function NetPayDeductionDetails({
   readonly basisNotes?: readonly string[];
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const compactAmount = width < 360 || fontScale >= 1.4;
 
   const notice = netPayForecastLabel(pay);

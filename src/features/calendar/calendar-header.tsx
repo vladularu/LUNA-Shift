@@ -26,6 +26,7 @@ import { MOTION } from "@/theme/motion";
 import { RADII, SCREEN_LAYOUT } from "@/theme/tokens";
 import { nativeScrollEdge } from "@/ui/native-scroll-edge";
 import { TabScreenHeader } from "@/ui/screen-layout";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { GlassToolbar, GlassToolbarButton, GlassToolbarSeparator } from "@/ui/glass-toolbar";
 
 /** Measure the full overlap when iOS draws the edge behind the status bar. */
@@ -74,6 +75,10 @@ export const CalendarHeader = memo(function CalendarHeader({
 }) {
   const palette = usePalette();
   const background = useCalendarBackground();
+  const { fontScale } = useLunaWindowDimensions();
+  const showPageTitle = pageTitle && viewMode === "MONTH";
+  const omitPlannerToolbar =
+    showPageTitle && plannerActive && fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
   const year = month.slice(0, 4);
   const monthName = formatMonthTitle(month).replace(/\s+\d{4}$/, "");
   const title =
@@ -119,84 +124,88 @@ export const CalendarHeader = memo(function CalendarHeader({
         testID="calendar-header"
         transparent={pageTitle || Boolean(background.uri)}
         compactTitleArea={pageTitle}
-        titleHidden={pageTitle && viewMode === "MONTH"}
+        titleHidden={showPageTitle}
+        titleHeightMode={showPageTitle ? "content" : "fixed"}
+        minimumTitleScale={showPageTitle ? 0.75 : undefined}
         surface="calendarBackground"
         accessory={
-          <GlassToolbar
-            hidden={plannerActive}
-            style={actionGroupMotionStyle}
-            glassAnimatedProps={glassProps}
-            testID="calendar-header-actions"
-            materialTestID="calendar-header-glass"
-          >
-            <Animated.View
-              key={synchronized ? "calendar-controls" : viewMode}
-              entering={synchronized ? undefined : calendarHeaderFadeIn()}
-              exiting={synchronized ? undefined : calendarHeaderFadeOut()}
-              style={styles.modeActions}
-              testID="calendar-header-mode-actions"
+          omitPlannerToolbar ? undefined : (
+            <GlassToolbar
+              hidden={plannerActive}
+              style={actionGroupMotionStyle}
+              glassAnimatedProps={glassProps}
+              testID="calendar-header-actions"
+              materialTestID="calendar-header-glass"
             >
-              {viewMode === "MONTH" ? (
-                <>
-                  {onOpenSharing ? (
-                    <>
-                      <GlassToolbarButton
-                        label="Kalender teilen"
-                        name="account-multiple"
-                        onPress={onOpenSharing}
-                      />
-                      <GlassToolbarSeparator />
-                    </>
-                  ) : null}
-                  <GlassToolbarButton
-                    label={`${year}, Jahresansicht öffnen`}
-                    name="calendar-number-outline"
-                    onPress={onOpenYear}
-                  />
-                  <GlassToolbarSeparator />
-                  <GlassToolbarButton
-                    label={
-                      notice
-                        ? `Kalender gestalten öffnen. Hinweis: ${notice}`
-                        : "Kalender gestalten öffnen"
-                    }
-                    name="options-outline"
-                    onPress={onOpenDisplay}
-                  />
-                </>
-              ) : (
-                <>
-                  <GlassToolbarButton
-                    label="Vorheriges Jahr"
-                    name="chevron-back"
-                    onPress={() => onMoveYear(-1)}
-                  />
-                  <GlassToolbarSeparator />
-                  <GlassToolbarButton
-                    label="Nächstes Jahr"
-                    name="chevron-forward"
-                    onPress={() => onMoveYear(1)}
-                  />
-                </>
-              )}
-            </Animated.View>
-            {notice && viewMode === "MONTH" ? (
-              <View
-                pointerEvents="none"
-                accessible={false}
-                testID="calendar-notice-badge"
-                style={{
-                  position: "absolute",
-                  right: 8,
-                  top: 8,
-                  width: 6,
-                  height: 6,
-                  borderRadius: RADII.pill,
-                  backgroundColor: palette.accent,
-                }}
-              />
-            ) : null}
-          </GlassToolbar>
+              <Animated.View
+                key={synchronized ? "calendar-controls" : viewMode}
+                entering={synchronized ? undefined : calendarHeaderFadeIn()}
+                exiting={synchronized ? undefined : calendarHeaderFadeOut()}
+                style={styles.modeActions}
+                testID="calendar-header-mode-actions"
+              >
+                {viewMode === "MONTH" ? (
+                  <>
+                    {onOpenSharing ? (
+                      <>
+                        <GlassToolbarButton
+                          label="Kalender teilen"
+                          name="account-multiple"
+                          onPress={onOpenSharing}
+                        />
+                        <GlassToolbarSeparator />
+                      </>
+                    ) : null}
+                    <GlassToolbarButton
+                      label={`${year}, Jahresansicht öffnen`}
+                      name="calendar-number-outline"
+                      onPress={onOpenYear}
+                    />
+                    <GlassToolbarSeparator />
+                    <GlassToolbarButton
+                      label={
+                        notice
+                          ? `Kalender gestalten öffnen. Hinweis: ${notice}`
+                          : "Kalender gestalten öffnen"
+                      }
+                      name="options-outline"
+                      onPress={onOpenDisplay}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <GlassToolbarButton
+                      label="Vorheriges Jahr"
+                      name="chevron-back"
+                      onPress={() => onMoveYear(-1)}
+                    />
+                    <GlassToolbarSeparator />
+                    <GlassToolbarButton
+                      label="Nächstes Jahr"
+                      name="chevron-forward"
+                      onPress={() => onMoveYear(1)}
+                    />
+                  </>
+                )}
+              </Animated.View>
+              {notice && viewMode === "MONTH" ? (
+                <View
+                  pointerEvents="none"
+                  accessible={false}
+                  testID="calendar-notice-badge"
+                  style={{
+                    position: "absolute",
+                    right: 8,
+                    top: 8,
+                    width: 6,
+                    height: 6,
+                    borderRadius: RADII.pill,
+                    backgroundColor: palette.accent,
+                  }}
+                />
+              ) : null}
+            </GlassToolbar>
+          )
         }
         title={title}
         stableTitle={synchronized}

@@ -465,6 +465,10 @@ describe("DayEditorScreen", () => {
     await fireEvent.press(card.getByRole("button", { name: "Bereitschaftsvergütung, Noch offen" }));
     const marked = within(screen.getByTestId("duty-review-highlight"));
     expect(marked.getByRole("button", { name: /Bewertung laut Arbeitgeber/ })).toBeTruthy();
+    expect(marked.getByTestId("warning-symbol", { includeHiddenElements: true })).toHaveStyle({
+      width: 24,
+      height: 24,
+    });
     expect(marked.queryByText("Stundenentgelt")).toBeNull();
     expect(router.push).not.toHaveBeenCalled();
   });

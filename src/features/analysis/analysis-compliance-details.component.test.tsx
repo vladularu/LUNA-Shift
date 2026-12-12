@@ -310,7 +310,7 @@ describe("analysis compliance details", () => {
     expect(screen.getAllByText("Prüfung eingeschränkt")).toHaveLength(2);
     expect(screen.getByText("Gesetz & Tarif")).toBeVisible();
   });
-  it("shows one neutral total whose color carries the severity", async () => {
+  it("shows one neutral total and announces the highest severity to screen readers", async () => {
     const mixedCompliance: MonthlyComplianceResult = {
       ...compliance,
       criticalCount: 2,
@@ -329,7 +329,11 @@ describe("analysis compliance details", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Dienstplan-Check, 3 Meldungen" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: "Dienstplan-Check, 3 Meldungen, Kritische Meldung enthalten",
+      }),
+    ).toBeTruthy();
     expect(screen.getByText("3", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText("Meldungen")).toBeTruthy();
     expect(screen.queryByText(/kritisch/i)).toBeNull();

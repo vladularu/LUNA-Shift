@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type PropsWithChildren,
+  type ReactNode,
   type RefObject,
 } from "react";
 import { StyleSheet, View, type ScrollView } from "react-native";
@@ -18,27 +19,32 @@ const ignoreNativeRef = (_node: ScrollView | null) => {};
 
 type ReportHeaderState = {
   readonly height: number;
-  readonly safeBottom: number;
   readonly setHeight: (height: number) => void;
   readonly register: (node: ScrollView) => () => void;
 };
 
 const HeaderContext = createContext<ReportHeaderState | null>(null);
 const ActivePageContext = createContext(true);
+const ScrollingHeaderContext = createContext<ReactNode>(null);
 
-export function ReportScrollHeaderProvider({ children }: PropsWithChildren) {
+export function ReportScrollHeaderProvider({
+  children,
+  overlay = true,
+}: PropsWithChildren<{ readonly overlay?: boolean }>) {
   const Provider = nativeEdge?.ScrollEdgeEffectProvider;
   if (!Provider) return children;
   return (
     <Provider>
-      <NativeReportScrollHeaderState>{children}</NativeReportScrollHeaderState>
+      <NativeReportScrollHeaderState overlay={overlay}>{children}</NativeReportScrollHeaderState>
     </Provider>
   );
 }
 
-function NativeReportScrollHeaderState({ children }: PropsWithChildren) {
+function NativeReportScrollHeaderState({
+  children,
+  overlay,
+}: PropsWithChildren<{ readonly overlay: boolean }>) {
   const nativeScrollRef = nativeEdge?.useScrollEdgeEffectRef() ?? ignoreNativeRef;
-  const safeBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const [height, setHeight] = useState(0);
   const owner = useRef<ScrollView | null>(null);
   const register = useCallback(
@@ -54,18 +60,26 @@ function NativeReportScrollHeaderState({ children }: PropsWithChildren) {
     [nativeScrollRef],
   );
 
-  const value = useMemo(
-    () => ({ height, safeBottom, setHeight, register }),
-    [height, safeBottom, register],
-  );
-  return <HeaderContext.Provider value={value}>{children}</HeaderContext.Provider>;
+  const value = useMemo(() => ({ height, setHeight, register }), [height, register]);
+  return <HeaderContext.Provider value={overlay ? value : null}>{children}</HeaderContext.Provider>;
 }
 
 export function ReportScrollHeaderPage({
   active,
   children,
-}: PropsWithChildren<{ readonly active: boolean }>) {
-  return <ActivePageContext.Provider value={active}>{children}</ActivePageContext.Provider>;
+  scrollingHeader = null,
+}: PropsWithChildren<{ readonly active: boolean; readonly scrollingHeader?: ReactNode }>) {
+  return (
+    <ActivePageContext.Provider value={active}>
+      <ScrollingHeaderContext.Provider value={scrollingHeader}>
+        {children}
+      </ScrollingHeaderContext.Provider>
+    </ActivePageContext.Provider>
+  );
+}
+
+export function useReportScrollingHeader() {
+  return useContext(ScrollingHeaderContext);
 }
 
 export function useReportScrollHeaderEnabled() {
@@ -111,9 +125,12 @@ export function useReportScrollHeaderBinding(scrollRef: RefObject<ScrollView | n
   const active = useContext(ActivePageContext);
   const [node, setNode] = useState<ScrollView | null>(null);
   const register = header?.register;
+  const scrollingHeader = useReportScrollingHeader();
+  const trackScrollRef = Boolean(register || scrollingHeader);
+  const safeBottom = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const bind = useCallback(() => {
-    if (register && scrollRef.current) setNode(scrollRef.current);
-  }, [register, scrollRef]);
+    if (trackScrollRef && scrollRef.current) setNode(scrollRef.current);
+  }, [scrollRef, trackScrollRef]);
   useEffect(() => {
     if (active && node !== null) return register?.(node);
   }, [active, node, register]);
@@ -121,7 +138,7 @@ export function useReportScrollHeaderBinding(scrollRef: RefObject<ScrollView | n
   return {
     enabled: header !== null,
     height: header?.height ?? 0,
-    bottom: header?.safeBottom ?? 0,
+    bottom: safeBottom,
     bind,
   };
 }

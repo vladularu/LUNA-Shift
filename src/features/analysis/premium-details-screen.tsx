@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
-import Ionicons from "@/ui/icon";
-import { usePalette } from "@/theme/palette";
+import { View } from "react-native";
+import { WarningSymbol } from "@/ui/warning-symbol";
 import { useMemo, useState, type ReactNode } from "react";
 import { provisionalTariffCaption } from "@/features/salary/provisional-tariff-caption";
 
@@ -35,7 +35,6 @@ import { incompleteSpecialDuties } from "@/domain/special-duty-review";
 import { SpecialDutyReviewRow } from "@/features/salary/special-duty-review-row";
 
 export function PremiumDetailsScreen() {
-  const palette = usePalette();
   const params = useLocalSearchParams<{ month?: RouteParam }>();
   const { error, ready, reload } = usePflegeShiftStatus();
   const { profile: savedProfile, calculationProfile } = usePflegeShiftProfile();
@@ -105,14 +104,13 @@ export function PremiumDetailsScreen() {
       backLabel="Zurück zur Auswertung"
       action={
         attention ? (
-          <Ionicons
+          <View
             accessible
             accessibilityLabel="Offene Dienstangaben"
-            name="alert-circle-outline"
-            size={20}
-            color={palette.danger}
             style={{ alignSelf: "center" }}
-          />
+          >
+            <WarningSymbol />
+          </View>
         ) : undefined
       }
     >

@@ -41,6 +41,7 @@ import { CalendarBackgroundProvider } from "@/features/settings/calendar-backgro
 import { INTER_FONTS } from "@/theme/shadcn";
 import { APP_FONT_FAMILY } from "@/theme/app-font";
 import { TYPOGRAPHY } from "@/theme/typography";
+import { DynamicTypeProvider } from "@/ui/text";
 import { entryEditorScreenOptions } from "@/features/day-editor/entry-edit-presentation";
 import {
   hideStartupSplash,
@@ -83,7 +84,9 @@ export default function RootLayout() {
             <AppearancePreferencesProvider>
               <CalendarBackgroundProvider>
                 <SalaryPaymentPreferencesProvider>
-                  <ThemedApp />
+                  <DynamicTypeProvider>
+                    <ThemedApp />
+                  </DynamicTypeProvider>
                 </SalaryPaymentPreferencesProvider>
               </CalendarBackgroundProvider>
             </AppearancePreferencesProvider>

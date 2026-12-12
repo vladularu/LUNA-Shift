@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADII.sheet,
     borderTopRightRadius: RADII.sheet,
     borderCurve: CORNER_CURVE,
-    paddingHorizontal: 20,
+    paddingHorizontal: SPACING.dialog,
     paddingTop: 22,
   },
   permissionCard: {
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: RADII.control,
     borderCurve: CORNER_CURVE,
-    paddingHorizontal: 20,
+    paddingHorizontal: SPACING.dialog,
   },
   settingsLabel: { fontSize: FONT.body.fontSize, fontWeight: "700" },
   presetCard: {
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     zIndex: 30,
     gap: 22,
-    paddingHorizontal: 20,
+    paddingHorizontal: SPACING.dialog,
   },
   customHeader: {
     minHeight: 56,
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 24,
+    borderRadius: RADII.pill,
   },
   customTitle: { ...FONT.editorHeading, flex: 1, textAlign: "center" },
   headerBalance: { width: 48 },
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
     gap: 16,
     borderRadius: RADII.control,
     borderCurve: CORNER_CURVE,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
   },
   wheelColumn: { flex: 1, overflow: "hidden" },
   wheelSelection: {
@@ -642,7 +642,7 @@ const styles = StyleSheet.create({
     height: WHEEL_ITEM_HEIGHT,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 6,
+    paddingHorizontal: SPACING.xs,
   },
   wheelItemText: { ...FONT.wheelValue, fontVariant: ["tabular-nums"], textAlign: "center" },
   summary: { ...FONT.bodyTight, textAlign: "center" },

@@ -1,7 +1,6 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import type { ComponentProps } from "react";
-import * as Native from "react-native";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import {
   DEFAULT_SALARY_PAYMENT_PREFERENCES,
@@ -262,7 +261,10 @@ describe("classical payroll presentation", () => {
   });
   it("keeps full money readable at 320 points and large system text", async () => {
     const dimensions = jest
-      .spyOn(Native, "useWindowDimensions")
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
       .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 1.8 });
     try {
       const props = fixture();

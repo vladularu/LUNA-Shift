@@ -39,7 +39,7 @@ describe("shared LUNA card info area", () => {
       const emptyZone = empty.getByTestId("card-info-zone");
       const infoZone = info.getByTestId("card-info-zone");
       expect(emptyZone.props.style).toEqual(infoZone.props.style);
-      expect(emptyZone.props.style.minHeight).toBeGreaterThanOrEqual(scale === 1 ? 44 : 58);
+      expect(emptyZone.props.style.minHeight).toBe(44);
       expect(empty.queryByTestId("analysis-card-caption")).toBeNull();
       expect(within(infoZone).getByText("Zulagen aus Oktober 2026")).toBeTruthy();
       expect(empty.getByTestId("card-footer")).toHaveStyle({ marginHorizontal: 16 });

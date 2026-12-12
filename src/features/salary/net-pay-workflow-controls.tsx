@@ -1,13 +1,7 @@
 import { useState, type PropsWithChildren } from "react";
 import { Text } from "@/ui/text";
-import {
-  ActionSheetIOS,
-  Keyboard,
-  Platform,
-  Pressable,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { ActionSheetIOS, Keyboard, Platform, Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import Ionicons from "@/ui/icon";
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -114,7 +108,7 @@ export function NetPayWorkflowChoice<T extends string | number | boolean>({
   readonly disabled?: boolean;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const numeric = options.length > 4;
   const wrapNumbers = numeric && (width < 370 || fontScale > 1.2);
   return (

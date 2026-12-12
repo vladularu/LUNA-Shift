@@ -10,6 +10,7 @@ type PagePreparer = (
   active: boolean,
   distance: number,
   content: ReactNode,
+  onMove: (delta: number) => void,
 ) => ReactNode;
 const RADIUS = 12;
 
@@ -270,5 +271,5 @@ function PeriodPageContent({
   readonly renderPlaceholder?: (month: string, onMove: (delta: number) => void) => ReactNode;
 }) {
   const content = visible ? renderPage(month, onMove, active) : renderPlaceholder?.(month, onMove);
-  return preparePage ? preparePage(month, active, distance, content) : content;
+  return preparePage ? preparePage(month, active, distance, content, onMove) : content;
 }

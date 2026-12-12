@@ -1,4 +1,5 @@
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { router } from "expo-router";
 import { annualDetailsRoute } from "@/navigation/routes";
 import { formatMonthTitle } from "@/engine/calendar";
@@ -28,7 +29,7 @@ export function AnnualNetPayCard({
   readonly tariffCaption?: string;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const report = data.report;
   const count = report?.availableMonthCount ?? 0;
   return (

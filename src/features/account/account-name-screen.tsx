@@ -4,9 +4,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   View,
-  useWindowDimensions,
   type TextInput as NativeTextInput,
 } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { router, Stack } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { usePrivateCloud } from "@/features/private-cloud/private-cloud-context";
@@ -38,7 +38,7 @@ function NameForm({ accountId }: { readonly accountId: string }) {
   const cloud = usePrivateCloud();
   const palette = usePalette();
   const header = useHeaderHeight();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const parts = cloud.user?.displayName.trim().split(/\s+/u) ?? [];
   const [first, setFirst] = useState(cloud.user?.givenName ?? parts[0] ?? "");
   const [last, setLast] = useState(cloud.user?.familyName ?? parts.slice(1).join(" "));

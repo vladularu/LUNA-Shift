@@ -17,7 +17,7 @@ import { openEntryTextEditor } from "@/features/day-editor/entry-text-editor-ses
 import { ShiftNotificationOverlay } from "@/features/day-editor/shift-notification-overlay";
 import { accessibleChipBackgroundColor, chipTextColor } from "@/theme/color-contrast";
 import { usePalette } from "@/theme/palette";
-import { SPACING } from "@/theme/tokens";
+import { RADII, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import {
   EntryEditGroup,
@@ -302,6 +302,6 @@ const styles = StyleSheet.create({
   rowLabel: ENTRY_EDIT_FIELD_STYLES.label,
   rowValue: ENTRY_EDIT_FIELD_STYLES.value,
   calendarValue: { minWidth: 0, flex: 1, flexDirection: "row", alignItems: "center", gap: 9 },
-  calendarDot: { width: 9, height: 9, marginLeft: "auto", borderRadius: 5 },
+  calendarDot: { width: 9, height: 9, marginLeft: "auto", borderRadius: RADII.pill },
   calendarLabel: { flex: 0 },
 });

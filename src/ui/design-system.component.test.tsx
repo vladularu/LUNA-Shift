@@ -4,6 +4,7 @@ import { StyleSheet } from "react-native";
 
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { InlineNotice, RowButton, SegmentedControl, SurfaceCard } from "@/ui/design-system";
+import { DynamicTypeProvider } from "@/ui/text";
 
 let mockPalette = LIGHT_PALETTE;
 jest.mock("@/theme/palette", () => ({ usePalette: () => mockPalette }));
@@ -73,6 +74,52 @@ describe("design system accessibility", () => {
       alignItems: "center",
     });
   });
+
+  it.each(["ios", "android"] as const)(
+    "keeps settings labels readable at maximum %s text size",
+    async (os) => {
+      const platform = jest.replaceProperty(
+        jest.requireActual<typeof import("react-native")>("react-native").Platform,
+        "OS",
+        os,
+      );
+      const dimensions = jest
+        .spyOn(
+          jest.requireActual<typeof import("react-native")>("react-native"),
+          "useWindowDimensions",
+        )
+        .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 3.1 });
+      try {
+        const onPress = jest.fn();
+        const screen = await render(
+          <DynamicTypeProvider>
+            <RowButton
+              leading={<></>}
+              title="Arbeitgeber"
+              subtitle="Vitos"
+              subtitleBelow
+              onPress={onPress}
+            />
+          </DynamicTypeProvider>,
+        );
+        const title = screen.getByText("Arbeitgeber");
+        if (os === "ios") {
+          expect(title).toHaveStyle({ fontSize: 16 * 1.12 });
+          expect(title.parent).toHaveStyle({ flex: 1, minWidth: 0 });
+          expect(title.parent).not.toBe(screen.getByText("Vitos").parent);
+        } else {
+          expect(title.parent).toBe(screen.getByText("Vitos").parent);
+          expect(title.parent?.parent).toHaveStyle({ flex: 1, minWidth: 0 });
+        }
+        expect(title.props.numberOfLines).toBeUndefined();
+        await fireEvent.press(screen.getByRole("button"));
+        expect(onPress).toHaveBeenCalledTimes(1);
+      } finally {
+        platform.restore();
+        dimensions.mockRestore();
+      }
+    },
+  );
 
   it("gives expanded descriptions the full row width without limiting text scaling", async () => {
     const onPress = jest.fn();

@@ -4,7 +4,9 @@ import type { AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import { useAnalysisCommit, useAnalysisPerformance } from "./use-analysis-performance";
 import { router, useIsFocused } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { usePflegeShiftProfile, usePflegeShiftStatus } from "@/application/pflegeshift-provider";
 import { appResumeHref } from "@/navigation/app-resume-state";
@@ -13,7 +15,10 @@ import { currentMonth } from "@/engine/calendar";
 import { AnalysisViewControls } from "./analysis-view-controls";
 import { MonthOverview } from "./month-overview";
 import { AnnualReportRuleFailure } from "@/features/analysis/annual-report-failure";
-import { AnalysisYearHeader } from "@/features/analysis/analysis-period-header";
+import {
+  ANALYSIS_PERIOD_STACK_FONT_SCALE,
+  AnalysisYearHeader,
+} from "@/features/analysis/analysis-period-header";
 import { AnalysisCoverageNote } from "@/features/analysis/analysis-coverage-note";
 import {
   AnalysisMonthHeader,
@@ -33,6 +38,12 @@ import { ReportPeriodContent, ReportScrollView, ReportTestBadge } from "@/ui/rep
 
 import { ComplianceDetails } from "./compliance-details";
 import { CHECK_TITLE } from "./check-copy";
+import {
+  analysisSeverityIconName,
+  analysisSeverityLabel,
+  analysisSeverityVisual,
+  type AnalysisSeverity,
+} from "./analysis-severity";
 import { AnalysisMonthTransition } from "./analysis-month-transition";
 import { useAnalysisNavigation } from "./use-analysis-navigation";
 import { ReportPeriodPager } from "@/ui/report-period-pager";
@@ -40,6 +51,7 @@ import {
   ReportScrollHeaderPage,
   ReportScrollHeaderPlaceholder,
   ReportScrollHeaderProvider,
+  useReportScrollingHeader,
 } from "@/ui/report-scroll-header";
 import { AnalysisScene } from "./analysis-scene";
 import { AnalysisMonthDataProvider, useAnalysisMonthData } from "./analysis-month-data";
@@ -68,6 +80,8 @@ export function AnalysisScreen({
   const activeMonthCoordinator = useActiveMonthCoordinator();
   const navigation = useAnalysisNavigation(profile?.timeZone);
   const { month, period, routeMonth, selectMonth, changePeriod } = navigation;
+  const { fontScale } = useLunaWindowDimensions();
+  const scrollHeader = Platform.OS === "ios" && fontScale >= ANALYSIS_PERIOD_STACK_FONT_SCALE;
   const [headerState, setHeaderState] = useState<AnalysisHeaderState | null>(null);
   const updateHeader = useCallback((next: AnalysisHeaderState) => {
     setHeaderState((previous) =>
@@ -81,6 +95,25 @@ export function AnalysisScreen({
   }, []);
   const visibleHeader =
     headerState?.month === month && headerState.period === period ? headerState : null;
+  const renderPeriodHeader = (pageMonth: string, move: (delta: number) => void) => {
+    const pageHeader = pageMonth === month ? visibleHeader : null;
+    return period === "YEAR" ? (
+      <AnalysisYearHeader
+        year={Number(pageMonth.slice(0, 4))}
+        activeMonthCount={pageHeader?.activeMonthCount}
+        onPrevious={() => move(-1)}
+        onNext={() => move(1)}
+        onOpenMonth={() => changePeriod("MONTH")}
+      />
+    ) : (
+      <AnalysisMonthHeader
+        label={formatMonthRangeLabel(pageHeader?.visibleMonth ?? pageMonth)}
+        onOpenYear={() => changePeriod("YEAR")}
+        onPrevious={() => move(-1)}
+        onNext={() => move(1)}
+      />
+    );
+  };
   useAnalysisPerformance(month, isFocused, period);
   useEffect(() => {
     if (initialExpandedCard) {
@@ -95,70 +128,72 @@ export function AnalysisScreen({
   }, [initialExpandedCard, routeMonth, activeMonthCoordinator]);
   return (
     <AnalysisScene focused={isFocused}>
-      <AnalysisSalaryInputsProvider
-        enabled={isFocused && period === "MONTH" && ready && error === null}
-        profile={savedProfile}
+      <SafeAreaView
+        edges={scrollHeader ? ["top"] : []}
+        style={{ flex: 1, backgroundColor: scrollHeader ? palette.groupedBackground : undefined }}
       >
-        <ReportScrollHeaderProvider>
-          <ReportPeriodPager
-            value={month}
-            unit={period}
-            enabled={isFocused}
-            onChange={selectMonth}
-            preparationRadius={period === "MONTH" ? 2 : 1}
-            renderHeader={(pageMonth, move) =>
-              period === "YEAR" ? (
-                <AnalysisYearHeader
-                  year={Number(pageMonth.slice(0, 4))}
-                  activeMonthCount={visibleHeader?.activeMonthCount}
-                  onPrevious={() => move(-1)}
-                  onNext={() => move(1)}
-                  onOpenMonth={() => changePeriod("MONTH")}
-                />
-              ) : (
-                <AnalysisMonthHeader
-                  label={formatMonthRangeLabel(visibleHeader?.visibleMonth ?? pageMonth)}
-                  onOpenYear={() => changePeriod("YEAR")}
-                  onPrevious={() => move(-1)}
-                  onNext={() => move(1)}
-                />
-              )
-            }
-            renderPlaceholder={() => (
-              <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
-                <ReportScrollHeaderPlaceholder>
-                  <AnalysisCoverageNote message="Auswertung wird vorbereitet …" />
-                </ReportScrollHeaderPlaceholder>
-              </View>
-            )}
-            preparePage={(pageMonth, active, distance, content) => (
-              <MonthPreparationBoundary key={period} month={pageMonth}>
-                <AnalysisMonthDataProvider
-                  month={pageMonth}
+        <AnalysisSalaryInputsProvider
+          enabled={isFocused && period === "MONTH" && ready && error === null}
+          profile={savedProfile}
+        >
+          <ReportScrollHeaderProvider overlay={!scrollHeader}>
+            <ReportPeriodPager
+              value={month}
+              unit={period}
+              enabled={isFocused}
+              onChange={selectMonth}
+              preparationRadius={period === "MONTH" ? 2 : 1}
+              renderHeader={scrollHeader ? undefined : renderPeriodHeader}
+              renderPlaceholder={() => (
+                <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
+                  <AnalysisReportPlaceholder>
+                    <AnalysisCoverageNote message="Auswertung wird vorbereitet …" />
+                  </AnalysisReportPlaceholder>
+                </View>
+              )}
+              preparePage={(pageMonth, active, distance, content, move) => (
+                <ReportScrollHeaderPage
                   active={active}
-                  distance={distance}
-                  // Native swiping may reveal a distant page before selection commits.
-                  // Its placeholder stays visible without starting more distant work.
-                  enabled={period === "MONTH" && Math.abs(distance) <= 2}
+                  scrollingHeader={scrollHeader ? renderPeriodHeader(pageMonth, move) : null}
                 >
-                  <ReportScrollHeaderPage active={active}>{content}</ReportScrollHeaderPage>
-                </AnalysisMonthDataProvider>
-              </MonthPreparationBoundary>
-            )}
-            renderPage={(pageMonth, move, active) => (
-              <AnalysisPage
-                month={pageMonth}
-                period={period}
-                move={move}
-                active={active}
-                changePeriod={changePeriod}
-                onHeaderChange={updateHeader}
-              />
-            )}
-          />
-        </ReportScrollHeaderProvider>
-      </AnalysisSalaryInputsProvider>
+                  <MonthPreparationBoundary key={period} month={pageMonth}>
+                    <AnalysisMonthDataProvider
+                      month={pageMonth}
+                      active={active}
+                      distance={distance}
+                      // Native swiping may reveal a distant page before selection commits.
+                      // Its placeholder stays visible without starting more distant work.
+                      enabled={period === "MONTH" && Math.abs(distance) <= 2}
+                    >
+                      {content}
+                    </AnalysisMonthDataProvider>
+                  </MonthPreparationBoundary>
+                </ReportScrollHeaderPage>
+              )}
+              renderPage={(pageMonth, move, active) => (
+                <AnalysisPage
+                  month={pageMonth}
+                  period={period}
+                  move={move}
+                  active={active}
+                  changePeriod={changePeriod}
+                  onHeaderChange={updateHeader}
+                />
+              )}
+            />
+          </ReportScrollHeaderProvider>
+        </AnalysisSalaryInputsProvider>
+      </SafeAreaView>
     </AnalysisScene>
+  );
+}
+
+function AnalysisReportPlaceholder({ children }: { readonly children: ReactNode }) {
+  const scrollingHeader = useReportScrollingHeader();
+  return scrollingHeader ? (
+    <ReportScrollView>{children}</ReportScrollView>
+  ) : (
+    <ReportScrollHeaderPlaceholder>{children}</ReportScrollHeaderPlaceholder>
   );
 }
 
@@ -266,9 +301,9 @@ function AnalysisPage({
 
   if (ready && error) {
     return retainScene(
-      <ReportScrollHeaderPlaceholder>
+      <AnalysisReportPlaceholder>
         <LoadFailureView message={error} onRetry={() => void reload()} />
-      </ReportScrollHeaderPlaceholder>,
+      </AnalysisReportPlaceholder>,
     );
   }
 
@@ -296,22 +331,22 @@ function AnalysisPage({
     }
     if (annualReport.error) {
       return retainScene(
-        <ReportScrollHeaderPlaceholder>
+        <AnalysisReportPlaceholder>
           <LoadFailureView
             message={annualReport.error}
             onRetry={annualReport.retry}
             title="Jahresauswertung nicht verfügbar"
           />
-        </ReportScrollHeaderPlaceholder>,
+        </AnalysisReportPlaceholder>,
       );
     }
     const visibleReport = annualReport.report ?? annualReport.coreReport;
     if (!ready || visibleReport === null)
       return retainScene(
         <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
-          <ReportScrollHeaderPlaceholder>
+          <AnalysisReportPlaceholder>
             <LoadingView label="Jahresauswertung wird berechnet …" />
-          </ReportScrollHeaderPlaceholder>
+          </AnalysisReportPlaceholder>
         </View>,
       );
     return retainScene(
@@ -357,9 +392,9 @@ function AnalysisPage({
         monthlyData === null ||
         calculationMonth !== month ||
         !salarySettled ? (
-          <ReportScrollHeaderPlaceholder>
+          <AnalysisReportPlaceholder>
             <LoadingView />
-          </ReportScrollHeaderPlaceholder>
+          </AnalysisReportPlaceholder>
         ) : (
           <ReportScrollView
             resumeKey={active ? appResumeHref("/analysis", { month, period }) : null}
@@ -450,27 +485,26 @@ export function AssessmentSummaryCard({
   const messageCount = compliance.criticalCount + compliance.warningCount + compliance.infoCount;
   const limited = (compliance.prerequisiteCount ?? 0) > 0 || (compliance.scopeCount ?? 0) > 0;
   const clear = messageCount === 0 && !limited;
-  const accent = clear
-    ? palette.success
+  const severity: AnalysisSeverity = clear
+    ? "success"
     : compliance.criticalCount > 0
-      ? palette.danger
+      ? "critical"
       : compliance.warningCount > 0
-        ? palette.warning
-        : palette.info;
+        ? "warning"
+        : "info";
+  const accent = analysisSeverityVisual(severity, undefined, palette).color;
+  const accessibilitySeverity =
+    !messageCount && limited ? "Prüfgrundlage unvollständig" : analysisSeverityLabel(severity);
 
   return (
     <ExpandableHighlightCard
       accent={accent}
       countBadge={!messageCount && limited ? undefined : messageCount}
       expanded={expanded}
-      icon={
-        clear
-          ? "shield-checkmark-outline"
-          : messageCount
-            ? "warning-outline"
-            : "information-circle-outline"
-      }
+      accessibilitySeverityLabel={clear ? undefined : (accessibilitySeverity ?? undefined)}
+      icon={analysisSeverityIconName(severity)}
       onToggle={onToggle}
+      severity={severity}
       title={CHECK_TITLE}
       value={
         !messageCount && limited

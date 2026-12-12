@@ -208,7 +208,7 @@ describe("page header inside the native screen", () => {
       expect(pageStackHeaderOptions(route)).toBeUndefined();
   });
 
-  it("contains complete glass controls below a Dynamic Island safe area and grows with text", async () => {
+  it("contains complete glass controls below a Dynamic Island safe area at the largest iOS text size", async () => {
     const originalWindow = Dimensions.get("window");
     try {
       await act(() => Dimensions.set({ window: { ...originalWindow, fontScale: 1 } }));
@@ -223,8 +223,7 @@ describe("page header inside the native screen", () => {
       const regularHeight = height();
       expect(regularHeight - 62).toBeGreaterThanOrEqual(44 + 12);
       await act(() => Dimensions.set({ window: { ...originalWindow, fontScale: 3 } }));
-      await waitFor(() => expect(height()).toBeGreaterThan(regularHeight));
-      expect(height() - 62).toBeGreaterThanOrEqual(17 * 3);
+      expect(height()).toBe(regularHeight);
     } finally {
       await act(() => Dimensions.set({ window: originalWindow }));
     }

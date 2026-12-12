@@ -2,7 +2,8 @@ import { SelectionControl } from "@/ui/selection-control";
 import { SelectionRow } from "@/ui/selection-option";
 import { Text } from "@/ui/text";
 
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -23,7 +24,7 @@ export function TariffQuestion({
   readonly onChange: (value: string) => void;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
 
   return (

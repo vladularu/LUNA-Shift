@@ -1,5 +1,6 @@
 import { useContext } from "react";
-import { Image, useWindowDimensions, View } from "react-native";
+import { Image, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { router } from "expo-router";
 import Ionicons from "@/ui/icon";
 import { PrivateCloudContext } from "@/features/private-cloud/private-cloud-context";
@@ -13,7 +14,7 @@ import { AccountCloudStatus, accountCloudStatusLabel } from "./account-status";
 export function AccountSummaryCard() {
   const cloud = useContext(PrivateCloudContext);
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const user = cloud?.ready ? cloud.user : null;
   const title = user?.displayName || (cloud && !cloud.ready ? "Wird geladen …" : "Anmelden");
   const syncLabel = accountCloudStatusLabel(

@@ -1,7 +1,8 @@
 import { Text } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import type { ComponentProps, PropsWithChildren, ReactNode } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { RADII, SPACING } from "@/theme/tokens";
 import { CARD_METRICS, cardHeaderFrame } from "@/theme/card-layout";
@@ -25,7 +26,7 @@ export function AnalysisCardHeader({
 }) {
   const p = usePalette();
   const secondaryText = p.textMuted;
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.3 || width < 360;
   const heading = (
     <>
@@ -126,6 +127,7 @@ export function AnalysisListCard({
   busy = false,
   bodyMinHeight,
   headerValue,
+  compactAtLargeText = false,
 }: PropsWithChildren<{
   readonly title: string;
   readonly label?: string;
@@ -136,7 +138,10 @@ export function AnalysisListCard({
   readonly busy?: boolean;
   readonly bodyMinHeight?: number;
   readonly headerValue?: string;
+  readonly compactAtLargeText?: boolean;
 }>) {
+  const { fontScale } = useLunaWindowDimensions();
+  const compact = compactAtLargeText && fontScale >= 1.3;
   return (
     <SurfaceCard>
       <AnalysisCardHeader
@@ -151,13 +156,15 @@ export function AnalysisListCard({
         accessibilityState={{ busy }}
         style={{
           paddingHorizontal: CARD_METRICS.contentInset,
-          paddingTop: CARD_METRICS.contentTopPadding,
+          paddingTop: compact ? 0 : CARD_METRICS.contentTopPadding,
           minHeight: bodyMinHeight,
         }}
       >
         {children}
       </View>
-      <CardFooterLine caption={caption}>{footer}</CardFooterLine>
+      {!compact || caption || footer ? (
+        <CardFooterLine caption={caption}>{footer}</CardFooterLine>
+      ) : null}
     </SurfaceCard>
   );
 }
@@ -187,7 +194,7 @@ export function AnalysisValueRow({
 }) {
   const p = usePalette();
   const secondaryText = p.textMuted;
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.3 || width < 360;
   const style = {
     minHeight: minimumHeight,

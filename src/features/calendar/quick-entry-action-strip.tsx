@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import type { QuickEntryAction } from "@/features/calendar/quick-entry-actions";
 import { QuickEntryActionTile } from "@/features/calendar/quick-entry-action-tile";
 import { QUICK_PLANNER_METRICS } from "@/features/calendar/quick-planner-appearance";
 import { usePalette } from "@/theme/palette";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import {
   QUICK_ENTRY_VISIBLE_SLOTS,
   quickEntryCenteredOffset,
@@ -18,16 +19,20 @@ export const QuickEntryActionStrip = memo(function QuickEntryActionStrip({
   busy,
   onSelectAction,
   tileWidth,
+  tileHeight = QUICK_PLANNER_METRICS.tileHeight,
+  onMeasureHeight,
 }: {
   readonly actions: readonly QuickEntryAction[];
   readonly activeKey?: string | null;
   readonly busy: boolean;
   readonly onSelectAction: (action: QuickEntryAction) => void;
   readonly tileWidth: number;
+  readonly tileHeight?: number;
+  readonly onMeasureHeight?: (height: number) => void;
 }) {
   const palette = usePalette();
   const reduceMotion = useReducedMotion();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
   const [viewportWidth, setViewportWidth] = useState(tileWidth * QUICK_ENTRY_VISIBLE_SLOTS);
   const resizeOffset = useRef<{ slots: number; width: number } | null>(null);
@@ -94,7 +99,7 @@ export const QuickEntryActionStrip = memo(function QuickEntryActionStrip({
       alwaysBounceHorizontal={false}
       bounces={maximumOffset > 0}
       scrollEnabled={maximumOffset > 0}
-      contentContainerStyle={[styles.content, { width: contentWidth }]}
+      contentContainerStyle={[styles.content, { width: contentWidth, minHeight: tileHeight }]}
       automaticallyAdjustContentInsets={false}
       contentInsetAdjustmentBehavior="never"
       decelerationRate="fast"
@@ -170,6 +175,7 @@ export const QuickEntryActionStrip = memo(function QuickEntryActionStrip({
             onPress={onSelectAction}
             width={layout.slotWidth + (index === activeIndex ? layout.detailWidth : 0)}
             detailWidth={layout.detailWidth}
+            onMeasureHeight={onMeasureHeight}
           />
           {index === actions.length - 1 ? null : (
             <View style={[styles.separator, { backgroundColor: palette.text }]} />
@@ -185,13 +191,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    minHeight: QUICK_PLANNER_METRICS.tileHeight,
     alignItems: "center",
   },
   separator: {
     position: "absolute",
     right: 0,
-    top: (QUICK_PLANNER_METRICS.tileHeight - 50) / 2,
+    top: "50%",
+    marginTop: -25,
     width: StyleSheet.hairlineWidth,
     height: 50,
     opacity: 0.2,

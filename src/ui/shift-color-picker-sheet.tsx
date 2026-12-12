@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     height: 48,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 24,
+    borderRadius: RADII.pill,
   },
   title: {
     ...TYPOGRAPHY.screenTitle,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 38,
+    borderRadius: RADII.pill,
     marginBottom: SPACING.xl,
   },
   gridCard: {
@@ -225,11 +225,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderRadius: 17,
+    borderRadius: RADII.pill,
   },
   swatch: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: RADII.pill,
   },
 });

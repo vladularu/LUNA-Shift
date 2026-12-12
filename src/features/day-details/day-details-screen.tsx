@@ -6,7 +6,8 @@ import {
 import { Text } from "@/ui/text";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 import {
   usePflegeShiftEntries,
@@ -53,7 +54,7 @@ function timeLabel(entry: CalendarEntry): string {
 
 export function DayDetailsScreen() {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const params = useLocalSearchParams<{ date?: RouteParam }>();
   const { entries } = usePflegeShiftEntries();
   const { profile: savedProfile, calculationProfile } = usePflegeShiftProfile();

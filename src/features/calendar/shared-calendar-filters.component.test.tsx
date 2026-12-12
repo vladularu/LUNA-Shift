@@ -2,7 +2,7 @@ import { beforeEach, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import type { SharingCalendarView, SharingController } from "@/domain/sharing-ui-contract";
 import { PrivateCloudContext } from "@/features/private-cloud/private-cloud-context";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import { MINIMUM_TOUCH_TARGET } from "@/theme/tokens";
 import { SharedCalendarFilters } from "./shared-calendar-filters";
 import { AppErrorBoundary } from "@/ui/app-error-boundary";
@@ -355,18 +355,28 @@ it.each(["layout", "scroll"] as const)(
   },
 );
 
-it("allows larger text to expand the row without losing the named person controls", async () => {
-  jest
-    .spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions")
-    .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
-  mockController = { ...mockController, calendars: [foreign] };
-  const screen = await render(<AccountFilters />);
-  expect(
-    StyleSheet.flatten(screen.getByTestId("calendar-person-filter-viewport").props.style).height,
-  ).toBeGreaterThan(MINIMUM_TOUCH_TARGET);
-  expect(screen.getByText("Selena")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Selena Müller anzeigen" })).toBeEnabled();
-});
+it.each([
+  { platform: "ios", height: MINIMUM_TOUCH_TARGET },
+  { platform: "android", height: 68 },
+] as const)(
+  "keeps named person controls at large system text sizes on $platform",
+  async ({ platform, height }) => {
+    jest.replaceProperty(Platform, "OS", platform);
+    jest
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
+      .mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
+    mockController = { ...mockController, calendars: [foreign] };
+    const screen = await render(<AccountFilters />);
+    expect(
+      StyleSheet.flatten(screen.getByTestId("calendar-person-filter-viewport").props.style).height,
+    ).toBe(height);
+    expect(screen.getByText("Selena")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Selena Müller anzeigen" })).toBeEnabled();
+  },
+);
 it("keeps the person's visible name when their photo changes", async () => {
   mockController = {
     ...mockController,

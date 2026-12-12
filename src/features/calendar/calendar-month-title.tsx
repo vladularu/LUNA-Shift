@@ -2,21 +2,27 @@ import { memo, useContext } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { formatMonthTitle } from "@/engine/calendar";
-import { CONTROL_HEIGHT } from "@/theme/tokens";
+import { CONTROL_HEIGHT, SCREEN_LAYOUT } from "@/theme/tokens";
 import { nativeScrollEdge } from "@/ui/native-scroll-edge";
 import { TabScreenHeader } from "@/ui/screen-layout";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 /** A real part of each native page: title and dates have exactly one scroll position. */
 export const CalendarMonthTitle = memo(function CalendarMonthTitle({
   month,
   referenceMonth,
   accessible,
+  plannerActive = false,
 }: {
   readonly month: string;
   readonly referenceMonth: string;
   readonly accessible: boolean;
+  readonly plannerActive?: boolean;
 }) {
   const safeTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
+  const { fontScale } = useLunaWindowDimensions();
+  const omitPlannerToolbar =
+    plannerActive && fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
   const title =
     month.slice(0, 4) === referenceMonth.slice(0, 4)
       ? formatMonthTitle(month).replace(/\s+\d{4}$/, "")
@@ -38,13 +44,15 @@ export const CalendarMonthTitle = memo(function CalendarMonthTitle({
         compactTitleArea
         safeTopOverride={nativeScrollEdge ? safeTop : 0}
         accessory={
-          <View
-            testID={`calendar-month-header-accessory-${month}`}
-            style={{
-              width: CONTROL_HEIGHT.compact * 3 + StyleSheet.hairlineWidth * 2 + 2,
-              height: CONTROL_HEIGHT.compact,
-            }}
-          />
+          omitPlannerToolbar ? undefined : (
+            <View
+              testID={`calendar-month-header-accessory-${month}`}
+              style={{
+                width: CONTROL_HEIGHT.compact * 3 + StyleSheet.hairlineWidth * 2 + 2,
+                height: CONTROL_HEIGHT.compact,
+              }}
+            />
+          )
         }
       />
     </View>

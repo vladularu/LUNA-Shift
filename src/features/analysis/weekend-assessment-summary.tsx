@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { PlanningWeekendAssessment } from "@/domain/planning-weekend-policy";
 import {
   affectedWeekendWindows,
@@ -115,7 +116,7 @@ export function WeekendAssessmentSummary({
   readonly details?: boolean;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const [open, setOpen] = useState(false);
   if (!assessment) return null;
   const stacked = width < 360 || fontScale >= 1.3;

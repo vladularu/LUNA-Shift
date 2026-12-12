@@ -32,6 +32,7 @@ export function EarnedPremiumsCard({
   return (
     <AnalysisListCard
       title="Zuschläge erarbeitet"
+      compactAtLargeText
       label={`Zuschläge erarbeitet, ${status ?? formatEuro(amount === null ? null : amount + specialDutyAmount + substitutionAmount + (absenceAmount ?? 0))}${status && substitutionAmount > 0 ? `, Einspringzulage ${formatEuro(substitutionAmount)}` : ""}${absencePending ? ", U/K-Aufschlag noch offen" : ""}${duties.length ? ", Bereitschaft teilweise offen" : ""}`}
       onPress={() => router.push(premiumDetailsRoute(month))}
       footer={duties.length ? <SpecialDutyReviewRow duties={duties} footer /> : undefined}

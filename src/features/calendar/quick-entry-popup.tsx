@@ -1,11 +1,19 @@
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
 import type { SharedCalendarDayEntry } from "./shared-calendar-display";
 import { Text } from "@/ui/text";
-import { CORNER_CURVE, SHADOWS, RADII } from "@/theme/tokens";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
+import {
+  CORNER_CURVE,
+  MINIMUM_TOUCH_TARGET,
+  SHADOWS,
+  RADII,
+  SCREEN_LAYOUT,
+  SPACING,
+} from "@/theme/tokens";
 import { INTER_FONTS } from "@/theme/shadcn";
 import Ionicons from "@/ui/icon";
-import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { findNodeHandle, Platform, Pressable, View, useWindowDimensions } from "react-native";
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
+import { findNodeHandle, Platform, Pressable, type ScrollView, View } from "react-native";
 import Animated, { type SharedValue } from "react-native-reanimated";
 import { FullWindowOverlay } from "react-native-screens";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,6 +41,7 @@ import { usePopupEntryDeletion } from "./use-popup-entry-deletion";
 const HOLIDAY_HEADER_HEIGHT = 28;
 const ENTRY_ROW_HEIGHT = 60;
 const ACTION_ROW_HEIGHT = 56;
+const ACTION_ICON_SIZE = 21;
 
 function compactDate(date: string): string {
   return new Intl.DateTimeFormat("de-DE", {
@@ -43,17 +52,10 @@ function compactDate(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
 }
 
-function entrySubtitle(entry: CalendarEntry): string {
-  const location = entry.location?.name;
-  if (entry.kind === "APPOINTMENT") {
-    const time = entry.allDay ? "Ganztägig" : `${entry.startTime}–${entry.endTime}`;
-    return location ? `${time} · ${location}` : time;
-  }
-  const time =
-    entry.allDay || entry.startTime === null || entry.endTime === null
-      ? "Ganztägig"
-      : `${entry.startTime}–${entry.endTime}`;
-  return location ? `${time} · ${location}` : time;
+function entryTime(entry: CalendarEntry): string {
+  return entry.allDay || entry.startTime === null || entry.endTime === null
+    ? "Ganztägig"
+    : `${entry.startTime}–${entry.endTime}`;
 }
 
 function entryDuration(entry: CalendarEntry, timeZone: string): string | null {
@@ -111,12 +113,27 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
 }) {
   const palette = useInversePalette();
   const insets = useSafeAreaInsets();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, height, fontScale } = useLunaWindowDimensions();
   const dialogFocusRef = useRef<View>(null);
   const layoutScale = Math.max(1, fontScale);
-  const entryRowHeight = Math.ceil(ENTRY_ROW_HEIGHT * layoutScale);
-  const actionRowHeight = Math.ceil(ACTION_ROW_HEIGHT * layoutScale);
+  const largeText = layoutScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
+  const entryPadding = largeText ? SPACING.sm : 0;
   const popupWidth = Math.min(420, width - 24);
+  const stackedActionIcon =
+    largeText && popupWidth / 2 < 56 * layoutScale + ACTION_ICON_SIZE + SPACING.md;
+  const editorActions = actions.filter((action) => action.kind !== "TEMPLATE");
+  const footerLayoutKey = `${popupWidth}:${layoutScale}:${editorActions.length}`;
+  const [footerSize, setFooterSize] = useState<{ key: string; height: number } | null>(null);
+  const actionRowEstimate = largeText
+    ? Math.max(
+        ACTION_ROW_HEIGHT,
+        Math.ceil(TYPOGRAPHY.small.lineHeight * layoutScale) +
+          2 * SPACING.sm +
+          (stackedActionIcon ? ACTION_ICON_SIZE + SPACING.xxs : 0),
+      )
+    : Math.ceil(ACTION_ROW_HEIGHT * layoutScale);
+  const actionRowHeight =
+    footerSize?.key === footerLayoutKey ? footerSize.height : actionRowEstimate;
   const [contentSize, setContentSize] = useState<{ key: string; height: number } | null>(null);
   const [swipedEntry, setSwipedEntry] = useState<string | null>(null);
   const deletion = usePopupEntryDeletion({
@@ -126,27 +143,44 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
     removeEntry: onDeleteEntry,
   });
   const { error: deletionError } = deletion;
+  const [noticeLayout, setNoticeLayout] = useState<{
+    error: NonNullable<typeof deletionError>;
+    y: number;
+    height: number;
+  } | null>(null);
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
+  const revealedError = useRef<typeof deletionError>(null);
   const interactionBlocked = busy || deletion.busy;
+  const dateLabel = compactDate(date);
   useEffect(() => {
     setSwipedEntry(null);
   }, [active, date]);
   const popupRows = [
-    ...entries.map((entry) => ({
-      key: entry.kind + ":" + entry.id,
-      title: entry.title,
-      color: entry.color,
-      symbol: entry.kind === "SHIFT" ? entry.symbol : null,
-      subtitle: entrySubtitle(entry),
-      duration: entryDuration(entry, timeZone),
-      readOnly: false,
-      localEntry: entry,
-      onPress: () => onOpenEntry(entry),
-    })),
+    ...entries.map((entry) => {
+      const time = entryTime(entry);
+      const location = entry.location?.name;
+      return {
+        key: entry.kind + ":" + entry.id,
+        title: entry.title,
+        color: entry.color,
+        symbol: entry.kind === "SHIFT" ? entry.symbol : null,
+        time,
+        calendarName: "Eigener Kalender",
+        subtitle: location ? `${time} · ${location}` : time,
+        duration: entryDuration(entry, timeZone),
+        readOnly: false,
+        localEntry: entry,
+        onPress: () => onOpenEntry(entry),
+      };
+    }),
     ...sharedEntries.map((row) => ({
       key: row.calendarId + ":" + row.entry.id,
       title: row.entry.title,
       color: row.entry.color,
       symbol: row.entry.symbol,
+      time: row.when,
+      calendarName: row.calendarName,
       subtitle: row.when + " · " + row.calendarName,
       duration: null,
       readOnly: true,
@@ -154,23 +188,48 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
       onPress: () => onOpenSharedEntry?.(row, date),
     })),
   ];
-  const rowLayoutKey = JSON.stringify([
+  const maxPopupHeight = Math.max(0, height - insets.top - Math.max(insets.bottom + 68, 82) - 24);
+  const footerInList = maxPopupHeight - actionRowHeight - 2 < MINIMUM_TOUCH_TARGET;
+  const pinnedFooterHeight = footerInList ? 0 : actionRowHeight;
+  const contentLayoutKey = JSON.stringify([
     popupWidth,
     layoutScale,
+    footerInList,
+    holidayName,
     popupRows.map((row) => [row.key, row.title, row.subtitle, row.duration]),
   ]);
+  const measuredNotice = noticeLayout?.error === deletionError ? noticeLayout : null;
+  const holidayHeaderHeight = holidayName ? Math.ceil(HOLIDAY_HEADER_HEIGHT * layoutScale) : 0;
+  const entryRowHeight = largeText ? ENTRY_ROW_HEIGHT : Math.ceil(ENTRY_ROW_HEIGHT * layoutScale);
+  const estimatedListHeight =
+    holidayHeaderHeight +
+    popupRows.reduce((estimate, row) => {
+      if (!largeText) return estimate + entryRowHeight;
+      const textLineHeight =
+        TYPOGRAPHY.label.lineHeight + TYPOGRAPHY.caption.lineHeight * (row.duration ? 2 : 1);
+      return (
+        estimate +
+        Math.max(entryRowHeight, Math.ceil(textLineHeight * layoutScale) + 2 * entryPadding)
+      );
+    }, 0);
   const listHeight = Math.max(
-    popupRows.length * entryRowHeight,
-    contentSize?.key === rowLayoutKey ? contentSize.height : 0,
+    contentSize?.key === contentLayoutKey
+      ? contentSize.height
+      : estimatedListHeight + (footerInList ? actionRowHeight : 0),
+    measuredNotice ? measuredNotice.y + measuredNotice.height : 0,
   );
-  const holidayHeaderHeight = Math.ceil((holidayName ? HOLIDAY_HEADER_HEIGHT : 0) * layoutScale);
-  const headerHeight = holidayHeaderHeight;
-  const footerHeight = actionRowHeight;
-  const desiredPopupHeight = headerHeight + listHeight + footerHeight + 2;
-  const maxPopupHeight = Math.max(0, height - insets.top - Math.max(insets.bottom + 68, 82) - 24);
-  const popupHeight = Math.min(desiredPopupHeight, maxPopupHeight);
-  const listViewportHeight = Math.max(0, popupHeight - headerHeight - footerHeight - 2);
-  const editorActions = actions.filter((action) => action.kind !== "TEMPLATE");
+  const popupHeight = Math.min(listHeight + pinnedFooterHeight + 2, maxPopupHeight);
+  const listViewportHeight = Math.max(0, popupHeight - pinnedFooterHeight - 2);
+  useEffect(() => {
+    if (!measuredNotice || !listViewportHeight || revealedError.current === measuredNotice.error) {
+      return;
+    }
+    revealedError.current = measuredNotice.error;
+    // Reveal the beginning of the message while keeping the failed row nearby.
+    const previewHeight = Math.min(measuredNotice.height, actionRowHeight, listViewportHeight / 2);
+    const y = measuredNotice.y + previewHeight - listViewportHeight;
+    if (y > scrollY.current) scrollRef.current?.scrollTo({ y, animated: false });
+  }, [actionRowHeight, listViewportHeight, measuredNotice]);
   const placement = useMemo(
     () =>
       calculateCalendarPopupPlacement({
@@ -207,16 +266,109 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
   };
 
   useEffect(() => {
-    if (active && !deletion.busy) {
+    if (active && !deletion.busy && !deletionError) {
       scheduleAccessibilityFocus(findNodeHandle(dialogFocusRef.current));
     }
-  }, [active, deletion.busy]);
+  }, [active, date, deletion.busy, deletionError]);
 
   const dismiss = () => {
     if (deletion.busy) return;
     if (swipedEntry) setSwipedEntry(null);
     else closePopup();
   };
+  const footer = (
+    <View
+      testID="quick-entry-footer"
+      onLayout={
+        largeText
+          ? ({ nativeEvent: { layout } }) => {
+              const measuredHeight = Math.ceil(layout.height);
+              setFooterSize((previous) =>
+                previous?.key === footerLayoutKey && previous.height === measuredHeight
+                  ? previous
+                  : { key: footerLayoutKey, height: measuredHeight },
+              );
+            }
+          : undefined
+      }
+      style={{ flexShrink: 0 }}
+    >
+      <View
+        accessibilityRole="toolbar"
+        style={{
+          minHeight: largeText ? ACTION_ROW_HEIGHT : actionRowHeight,
+          flexDirection: "row",
+          alignItems: "stretch",
+        }}
+      >
+        {editorActions.map((action, index) => (
+          <Pressable
+            key={action.key}
+            ref={!popupRows.length && index === 0 ? dialogFocusRef : undefined}
+            accessibilityLabel={`${action.kind === "APPOINTMENT" ? "Termin" : "Dienst"} hinzufügen`}
+            accessibilityHint={dateLabel}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: interactionBlocked }}
+            disabled={interactionBlocked}
+            onPress={() => {
+              if (action.kind === "CUSTOM_SHIFT") {
+                onOpenShiftPicker(date);
+                return;
+              }
+              onSelectAction(action, date);
+            }}
+            style={({ pressed }) => ({
+              minHeight: largeText ? ACTION_ROW_HEIGHT : actionRowHeight,
+              flex: 1,
+              flexDirection: stackedActionIcon ? "column" : "row",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingVertical: largeText ? SPACING.sm : 0,
+              paddingHorizontal: largeText ? SPACING.xs : 0,
+              gap: stackedActionIcon ? SPACING.xxs : 8,
+              backgroundColor: pressed ? palette.surfaceMuted : "transparent",
+              opacity: busy ? 0.38 : 1,
+            })}
+          >
+            {index > 0 ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: "absolute",
+                  left: 0,
+                  top: 8,
+                  bottom: 8,
+                  width: 1,
+                  backgroundColor: palette.separator,
+                }}
+              />
+            ) : null}
+            <Ionicons
+              accessible={false}
+              color={palette.textMuted}
+              name="add"
+              size={ACTION_ICON_SIZE}
+            />
+            <Text
+              maxFontSizeMultiplier={TEXT_MAX_SCALE}
+              style={{
+                color: palette.textMuted,
+                fontFamily: INTER_FONTS.regular,
+                fontSize: TYPOGRAPHY.small.fontSize,
+                lineHeight: largeText ? TYPOGRAPHY.small.lineHeight : undefined,
+                fontWeight: "400",
+                flexShrink: 1,
+                textAlign: "center",
+              }}
+            >
+              {action.kind === "APPOINTMENT" ? "Termin" : "Dienst"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+
   const content = (
     <GestureHandlerRootView
       pointerEvents={!active || closing ? "none" : "box-none"}
@@ -251,7 +403,7 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
         }}
       />
       <Animated.View
-        accessibilityLabel={`Schnellauswahl für ${compactDate(date)}`}
+        accessibilityLabel={`Schnellauswahl für ${dateLabel}`}
         accessibilityViewIsModal={windowOverlay}
         onAccessibilityEscape={dismiss}
         accessibilityActions={[{ name: "dismiss", label: "Schnellauswahl schließen" }]}
@@ -308,25 +460,46 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
           }}
           testID="quick-entry-clipped-content"
         >
-          <SoftScrollScope edge={holidayName ? "top" : "bottom"}>
-            {holidayName ? (
-              <SoftScrollAnchor>
+          <SoftScrollScope edge="bottom">
+            <SoftScrollView
+              ref={scrollRef}
+              testID="quick-entry-scroll"
+              nestedScrollEnabled
+              showsVerticalScrollIndicator
+              scrollEnabled={listHeight > listViewportHeight}
+              onScrollBeginDrag={() => setSwipedEntry(null)}
+              onScroll={({ nativeEvent }) => {
+                scrollY.current = nativeEvent.contentOffset.y;
+              }}
+              scrollEventThrottle={16}
+              onContentSizeChange={(_width, measuredHeight) => {
+                if (!Number.isFinite(measuredHeight) || measuredHeight < 0) return;
+                setContentSize((previous) =>
+                  previous?.key === contentLayoutKey && previous.height === measuredHeight
+                    ? previous
+                    : { key: contentLayoutKey, height: measuredHeight },
+                );
+              }}
+              pointerEvents={interactionBlocked ? "none" : "auto"}
+              fixedViewportHeight={listViewportHeight}
+              style={{ flexShrink: 1, flexGrow: 0 }}
+            >
+              {holidayName ? (
                 <View
-                  accessibilityLabel={holidayName}
                   style={{
-                    height: holidayHeaderHeight,
-                    flexShrink: 0,
+                    minHeight: holidayHeaderHeight,
                     flexDirection: "row",
                     alignItems: "center",
                     gap: 5,
-                    paddingHorizontal: 16,
+                    paddingHorizontal: SPACING.lg,
+                    paddingVertical: SPACING.xxs,
                   }}
                 >
                   <View
                     style={{
                       width: 6,
                       height: 6,
-                      borderRadius: 3,
+                      borderRadius: RADII.pill,
                       backgroundColor: palette.warning,
                     }}
                   />
@@ -342,36 +515,42 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                     {holidayName}
                   </Text>
                 </View>
-              </SoftScrollAnchor>
-            ) : null}
-            <SoftScrollView
-              testID="quick-entry-scroll"
-              nestedScrollEnabled
-              showsVerticalScrollIndicator
-              scrollEnabled={listHeight > listViewportHeight}
-              onScrollBeginDrag={() => setSwipedEntry(null)}
-              onContentSizeChange={(_width, measuredHeight) => {
-                if (!Number.isFinite(measuredHeight) || measuredHeight < 0) return;
-                setContentSize((previous) =>
-                  previous?.key === rowLayoutKey && previous.height === measuredHeight
-                    ? previous
-                    : { key: rowLayoutKey, height: measuredHeight },
-                );
-              }}
-              pointerEvents={interactionBlocked ? "none" : "auto"}
-              fixedViewportHeight={listViewportHeight}
-              style={{ flexShrink: 1, flexGrow: 0 }}
-            >
+              ) : null}
               {popupRows.map((entry, index) => {
                 const duration = entry.duration;
+                const durationText = duration ? (
+                  <Text
+                    maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                    style={{
+                      alignSelf: "flex-start",
+                      paddingTop: largeText ? 0 : 12,
+                      color: palette.textMuted,
+                      fontFamily: INTER_FONTS.regular,
+                      fontSize: TYPOGRAPHY.caption.fontSize,
+                    }}
+                  >
+                    {duration}
+                  </Text>
+                ) : null;
                 const localEntry = entry.localEntry;
                 const canDelete = localEntry !== null && onDeleteEntry !== undefined;
+                const hasDeletionError =
+                  deletionError &&
+                  localEntry?.kind === deletionError.entry.kind &&
+                  localEntry.id === deletionError.entry.id;
                 const row = (
                   <Pressable
                     key={entry.key}
                     ref={index === 0 ? dialogFocusRef : undefined}
-                    accessibilityLabel={`${entry.title} ${entry.readOnly ? "ansehen" : "bearbeiten"}`}
-                    accessibilityHint={`${compactDate(date)}${duration ? `, ${duration}` : ""}`}
+                    accessibilityLabel={[
+                      `${entry.title} ${entry.readOnly ? "ansehen" : "bearbeiten"}`,
+                      entry.time,
+                      entry.calendarName,
+                      dateLabel,
+                      duration,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
                     accessibilityRole="button"
                     disabled={interactionBlocked}
                     accessibilityState={{ disabled: interactionBlocked }}
@@ -394,10 +573,11 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                     style={({ pressed }) => ({
                       minHeight: entryRowHeight,
                       flexDirection: "row",
-                      alignItems: "center",
+                      alignItems: largeText ? "flex-start" : "center",
+                      paddingVertical: entryPadding,
                       gap: 10,
                       backgroundColor: pressed ? palette.surfaceMuted : palette.surfaceRaised,
-                      paddingHorizontal: 14,
+                      paddingHorizontal: SPACING.inset,
                     })}
                   >
                     <View
@@ -406,7 +586,7 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                         height: 30,
                         alignItems: "center",
                         justifyContent: "center",
-                        borderRadius: 15,
+                        borderRadius: RADII.pill,
                         backgroundColor: accessibleChipBackgroundColor(entry.color),
                       }}
                     >
@@ -442,28 +622,16 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                       >
                         {entry.subtitle}
                       </Text>
+                      {largeText ? durationText : null}
                     </View>
-                    {duration ? (
-                      <Text
-                        maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                        style={{
-                          alignSelf: "flex-start",
-                          paddingTop: 12,
-                          color: palette.textMuted,
-                          fontFamily: INTER_FONTS.regular,
-                          fontSize: TYPOGRAPHY.caption.fontSize,
-                        }}
-                      >
-                        {duration}
-                      </Text>
-                    ) : null}
+                    {largeText ? null : durationText}
                     <View
                       pointerEvents="none"
                       style={{
                         position: "absolute",
                         bottom: 0,
                         left: 54,
-                        right: 14,
+                        right: SPACING.inset,
                         height: 1,
                         backgroundColor: palette.separator,
                       }}
@@ -471,121 +639,47 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
                   </Pressable>
                 );
                 return canDelete ? (
-                  <QuickEntrySwipeRow
-                    key={entry.key}
-                    entryKey={entry.key}
-                    title={entry.title}
-                    enabled={active && !closing && !interactionBlocked}
-                    open={swipedEntry === entry.key}
-                    onOpen={() => setSwipedEntry(entry.key)}
-                    onClose={() => setSwipedEntry((key) => (key === entry.key ? null : key))}
-                    onRequestDelete={() => requestDeletion(localEntry)}
-                  >
-                    {row}
-                  </QuickEntrySwipeRow>
+                  <Fragment key={entry.key}>
+                    <QuickEntrySwipeRow
+                      entryKey={entry.key}
+                      title={entry.title}
+                      enabled={active && !closing && !interactionBlocked}
+                      open={swipedEntry === entry.key}
+                      onOpen={() => setSwipedEntry(entry.key)}
+                      onClose={() => setSwipedEntry((key) => (key === entry.key ? null : key))}
+                      onRequestDelete={() => requestDeletion(localEntry)}
+                    >
+                      {row}
+                    </QuickEntrySwipeRow>
+                    {hasDeletionError ? (
+                      <Text
+                        accessibilityRole="alert"
+                        maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                        onLayout={({ nativeEvent: { layout } }) => {
+                          setNoticeLayout({
+                            error: deletionError,
+                            y: layout.y,
+                            height: layout.height,
+                          });
+                        }}
+                        style={{
+                          ...TYPOGRAPHY.label,
+                          color: palette.danger,
+                          paddingHorizontal: SPACING.inset,
+                          paddingVertical: SPACING.sm,
+                        }}
+                      >
+                        {deletionError.message}
+                      </Text>
+                    ) : null}
+                  </Fragment>
                 ) : (
                   row
                 );
               })}
+              {footerInList ? footer : null}
             </SoftScrollView>
-
-            <QuickEntryFooterEdge hasHoliday={Boolean(holidayName)}>
-              <View testID="quick-entry-footer" style={{ flexShrink: 0 }}>
-                {deletionError ? (
-                  <View
-                    testID="quick-entry-deletion-notice"
-                    style={{
-                      minHeight: actionRowHeight,
-                      paddingHorizontal: 14,
-                      borderTopWidth: 1,
-                      borderTopColor: palette.separator,
-                      backgroundColor: palette.surfaceRaised,
-                      justifyContent: "center",
-                    }}
-                  >
-                    <Text
-                      accessibilityRole="alert"
-                      numberOfLines={2}
-                      style={{
-                        ...TYPOGRAPHY.label,
-                        color: palette.danger,
-                      }}
-                    >
-                      {deletionError}
-                    </Text>
-                  </View>
-                ) : (
-                  <View
-                    accessibilityRole="toolbar"
-                    style={{
-                      minHeight: actionRowHeight,
-                      flexDirection: "row",
-                      alignItems: "stretch",
-                    }}
-                  >
-                    {editorActions.map((action, index) => (
-                      <Pressable
-                        key={action.key}
-                        ref={!popupRows.length && index === 0 ? dialogFocusRef : undefined}
-                        accessibilityLabel={`${action.kind === "APPOINTMENT" ? "Termin" : "Dienst"} hinzufügen`}
-                        accessibilityHint={compactDate(date)}
-                        accessibilityRole="button"
-                        accessibilityState={{ disabled: interactionBlocked }}
-                        disabled={interactionBlocked}
-                        onPress={() => {
-                          if (action.kind === "CUSTOM_SHIFT") {
-                            onOpenShiftPicker(date);
-                            return;
-                          }
-                          onSelectAction(action, date);
-                        }}
-                        style={({ pressed }) => ({
-                          minHeight: actionRowHeight,
-                          flex: 1,
-                          flexDirection: "row",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: 8,
-                          backgroundColor: pressed ? palette.surfaceMuted : "transparent",
-                          opacity: busy ? 0.38 : 1,
-                        })}
-                      >
-                        {index > 0 ? (
-                          <View
-                            pointerEvents="none"
-                            style={{
-                              position: "absolute",
-                              left: 0,
-                              top: 8,
-                              bottom: 8,
-                              width: 1,
-                              backgroundColor: palette.separator,
-                            }}
-                          />
-                        ) : null}
-                        <Ionicons
-                          accessible={false}
-                          color={palette.textMuted}
-                          name="add"
-                          size={21}
-                        />
-                        <Text
-                          maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                          style={{
-                            color: palette.textMuted,
-                            fontFamily: INTER_FONTS.regular,
-                            fontSize: TYPOGRAPHY.small.fontSize,
-                            fontWeight: "400",
-                          }}
-                        >
-                          {action.kind === "APPOINTMENT" ? "Termin" : "Dienst"}
-                        </Text>
-                      </Pressable>
-                    ))}
-                  </View>
-                )}
-              </View>
-            </QuickEntryFooterEdge>
+            {!footerInList ? <SoftScrollAnchor>{footer}</SoftScrollAnchor> : null}
           </SoftScrollScope>
         </View>
       </Animated.View>
@@ -600,13 +694,3 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
     content
   );
 });
-
-function QuickEntryFooterEdge({
-  children,
-  hasHoliday,
-}: {
-  readonly children: ReactNode;
-  readonly hasHoliday: boolean;
-}) {
-  return hasHoliday ? children : <SoftScrollAnchor>{children}</SoftScrollAnchor>;
-}

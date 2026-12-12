@@ -2,7 +2,8 @@ import { Switch } from "@/ui/switch";
 import { Text } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import { useEffect, useState, type ComponentProps } from "react";
-import { Modal, Pressable, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useReducedMotion } from "react-native-reanimated";
 import { ANALYSIS_CARD_TITLES, type AnalysisCardId } from "@/domain/analysis-view";
@@ -37,7 +38,7 @@ export function AnalysisViewControls({ inToolbar = false }: { readonly inToolbar
   const [sorting, setSorting] = useState(false);
   const [savingVisible, setSavingVisible] = useState(false);
   const reduced = useReducedMotion();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.3;
   const reorderScroll = useReorderScroll();
   useEffect(() => {

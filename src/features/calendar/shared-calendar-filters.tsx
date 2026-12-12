@@ -1,12 +1,13 @@
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useContext, useEffect, useId, useRef, useState } from "react";
 import { PrivateCloudContext } from "@/features/private-cloud/private-cloud-context";
 import { useSharingUiController } from "@/features/sharing/sharing-ui-provider";
 import { usePalette } from "@/theme/palette";
 import { Text } from "@/ui/text";
 import { PersonAvatar } from "@/ui/person-avatar";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { CALENDAR_PERSON_WIDTH, calendarPersonLabels } from "./calendar-person-labels";
-import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
+import { MINIMUM_TOUCH_TARGET, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { SharingStatus } from "@/features/sharing/sharing-ui-elements";
 import { TYPOGRAPHY } from "@/theme/typography";
 import type { SharingController } from "@/domain/sharing-ui-contract";
@@ -31,7 +32,7 @@ function Filters({
   readonly onOwnVisible: (visible: boolean) => void;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const cloud = useContext(PrivateCloudContext);
   const ownUser = cloud?.ready ? cloud.user : null;
   const ownPhotoUri = ownUser ? cloud?.photo?.uri : null;
@@ -63,11 +64,18 @@ function Filters({
     ...controller.calendars.filter((item) => !item.isOwner),
   ];
   const labels = calendarPersonLabels(rows);
-  const first = Math.max(
-    0,
-    Math.floor((viewport.offset - SPACING.lg) / (CALENDAR_PERSON_WIDTH + SPACING.sm)),
-  );
-  const count = Math.ceil(viewport.width / (CALENDAR_PERSON_WIDTH + SPACING.sm)) + 1;
+  const largeText = fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
+  const labelLines = rows.length > 1 || !largeText ? 2 : 1;
+  const personWidth =
+    largeText && rows.length > 1
+      ? Math.max(
+          MINIMUM_TOUCH_TARGET,
+          Math.min(viewport.width - SPACING.lg * 2, Math.ceil(CALENDAR_PERSON_WIDTH * fontScale)),
+        )
+      : CALENDAR_PERSON_WIDTH;
+  const personStride = personWidth + SPACING.sm;
+  const first = Math.max(0, Math.floor((viewport.offset - SPACING.lg) / personStride));
+  const count = Math.ceil(viewport.width / personStride) + 1;
   const photoIds = rows
     .slice(first, first + Math.min(count, 8))
     .filter((row) => row.id !== "own")
@@ -102,7 +110,7 @@ function Filters({
         style={{
           height: Math.max(
             MINIMUM_TOUCH_TARGET,
-            Math.ceil(TYPOGRAPHY.caption.lineHeight * fontScale * 2),
+            Math.ceil(TYPOGRAPHY.caption.lineHeight * fontScale * labelLines),
           ),
           flexGrow: 0,
           marginBottom: PERSON_FILTER_LIFT,
@@ -124,7 +132,7 @@ function Filters({
               else setVisible(row.id, !row.visible);
             }}
             style={{
-              width: CALENDAR_PERSON_WIDTH,
+              width: personWidth,
               minWidth: MINIMUM_TOUCH_TARGET,
               minHeight: MINIMUM_TOUCH_TARGET,
               flexDirection: "row",
@@ -142,7 +150,7 @@ function Filters({
             />
             <Text
               accessible={false}
-              numberOfLines={2}
+              numberOfLines={labelLines}
               style={{
                 ...TYPOGRAPHY.caption,
                 color: palette.text,

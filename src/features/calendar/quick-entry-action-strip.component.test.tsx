@@ -14,6 +14,11 @@ jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const React = jest.requireActual<typeof import("react")>("react");
   const mocked = Object.create(null, Object.getOwnPropertyDescriptors(native));
+  Object.defineProperty(mocked, "useWindowDimensions", {
+    enumerable: true,
+    configurable: true,
+    value: () => ({ ...native.useWindowDimensions(), fontScale: 1 }),
+  });
   Object.defineProperty(mocked, "ScrollView", {
     enumerable: true,
     configurable: true,

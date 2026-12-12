@@ -1,6 +1,7 @@
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
-import { Keyboard, Platform, Pressable, View, useWindowDimensions } from "react-native";
+import { Keyboard, Platform, Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { CONTROL_HEIGHT, SELECTION_METRICS, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
@@ -23,7 +24,7 @@ export function NetPaySettingDate({
   readonly month: string;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const [visible, setVisible] = useState(false);
   const [draft, setDraft] = useState(new Date(1990, 0, 15, 12));
   const maximumDate = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1, 12);

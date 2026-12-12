@@ -1,4 +1,4 @@
-import { Text } from "@/ui/text";
+import { Text, useCompactTextScale } from "@/ui/text";
 import { memo, useEffect, useMemo, useRef } from "react";
 import {
   findNodeHandle,
@@ -45,9 +45,10 @@ import { calendarChipPalette } from "@/theme/color-contrast";
 import { MOTION } from "@/theme/motion";
 import { usePalette } from "@/theme/palette";
 import { COMPACT_TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { CORNER_CURVE, CALENDAR_METRICS, SPACING } from "@/theme/tokens";
+import { CORNER_CURVE, CALENDAR_METRICS, RADII, SPACING } from "@/theme/tokens";
 import { usePressMotion } from "@/ui/press-motion";
 import { ShiftSymbol } from "@/ui/shift-symbol";
+import { CalendarAppointmentDot } from "./calendar-appointment-label";
 import { useMorphDayStyle, useCalendarMorphMeasurement } from "./calendar-morph-measurement";
 import { CalendarBackground } from "./calendar-background";
 const WEEKDAYS = ["M", "D", "M", "D", "F", "S", "S"];
@@ -100,13 +101,11 @@ const EntryMark = memo(function EntryMark({
           flexDirection: "row",
           alignItems: "center",
           gap: 2,
-          paddingHorizontal: 0,
+          paddingHorizontal: SPACING.none,
           backgroundColor: "transparent",
         }}
       >
-        <View
-          style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: palette.textMuted }}
-        />
+        <CalendarAppointmentDot />
         <Text
           adjustsFontSizeToFit
           maxFontSizeMultiplier={COMPACT_TEXT_MAX_SCALE}
@@ -138,7 +137,7 @@ const EntryMark = memo(function EntryMark({
       style={{
         minHeight: detail ? CALENDAR_METRICS.entryRowHeight * 2 : CALENDAR_METRICS.entryRowHeight,
         overflow: "hidden",
-        borderRadius: 4,
+        borderRadius: CALENDAR_METRICS.compactEntryRadius,
         borderCurve: CORNER_CURVE,
       }}
     >
@@ -147,7 +146,7 @@ const EntryMark = memo(function EntryMark({
           height: CALENDAR_METRICS.entryRowHeight,
           justifyContent: "center",
           backgroundColor: colors.main,
-          paddingHorizontal: 3,
+          paddingHorizontal: CALENDAR_METRICS.compactEntryInset,
         }}
       >
         {labelMode === "SYMBOL" ? (
@@ -176,7 +175,7 @@ const EntryMark = memo(function EntryMark({
             height: CALENDAR_METRICS.entryRowHeight,
             justifyContent: "center",
             backgroundColor: colors.detail,
-            paddingHorizontal: 3,
+            paddingHorizontal: CALENDAR_METRICS.compactEntryInset,
           }}
         >
           <Text
@@ -256,13 +255,13 @@ const DayCell = memo(
     const palette = usePalette();
     const pressMotion = usePressMotion(1, 0.985);
     const cellRef = useRef<View>(null);
-    const { fontScale } = useWindowDimensions();
+    const dayNumberScale = useCompactTextScale();
     const dayNumberRef = useCalendarMorphMeasurement(
       {
         kind: "DAY",
         month: cell.date.slice(0, 7),
         date: cell.date,
-        fontSize: CALENDAR_METRICS.dayNumberFontSize * Math.min(fontScale, COMPACT_TEXT_MAX_SCALE),
+        fontSize: CALENDAR_METRICS.dayNumberFontSize * dayNumberScale,
         color: isSelected
           ? palette.onCalendarSelection
           : cell.weekend
@@ -323,7 +322,7 @@ const DayCell = memo(
             marginVertical: 0,
             opacity: 1,
             overflow: "hidden",
-            borderRadius: 0,
+            borderRadius: RADII.none,
             backgroundColor: pressed
               ? palette.primarySoft
               : holidayName || specialDayName
@@ -331,7 +330,7 @@ const DayCell = memo(
                 : cell.weekend
                   ? calendarDayTints(palette).weekend
                   : "transparent",
-            paddingHorizontal: 5,
+            paddingHorizontal: CALENDAR_METRICS.monthCellInset,
             paddingTop: 8,
           })}
         >
@@ -362,7 +361,7 @@ const DayCell = memo(
                     : isSelected
                       ? palette.calendarSelection
                       : "transparent",
-                  paddingHorizontal: 4,
+                  paddingHorizontal: SPACING.xxs,
                 },
                 dayNumberStyle,
               ]}
@@ -397,7 +396,7 @@ const DayCell = memo(
               opacity: cell.inMonth ? 1 : 0.3,
               gap: 1,
               overflow: "hidden",
-              borderRadius: 4,
+              borderRadius: CALENDAR_METRICS.compactEntryRadius,
               borderCurve: CORNER_CURVE,
               pointerEvents: "box-none",
             }}
@@ -427,7 +426,7 @@ const DayCell = memo(
                 maxFontSizeMultiplier={COMPACT_TEXT_MAX_SCALE}
                 style={{
                   color: palette.textMuted,
-                  fontSize: 9,
+                  fontSize: CALENDAR_METRICS.overflowFontSize,
                   fontWeight: "600",
                   textAlign: "center",
                 }}
@@ -678,7 +677,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: CALENDAR_METRICS.compactEntryRadius,
     borderCurve: CORNER_CURVE,
   },
 });

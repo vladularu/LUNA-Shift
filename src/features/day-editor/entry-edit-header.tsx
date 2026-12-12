@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 import {
   entryEditDurationLabel,
@@ -42,7 +43,7 @@ export function EntryEditHeader({
   readonly busy: boolean;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const heading = (
     <>
       <View style={[styles.badge, { backgroundColor: `${headerColor}18` }]}>{headerLeading}</View>

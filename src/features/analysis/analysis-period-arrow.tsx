@@ -1,5 +1,6 @@
 import Ionicons from "@/ui/icon";
-import { Pressable, useWindowDimensions } from "react-native";
+import { Pressable } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { CORNER_CURVE, MINIMUM_TOUCH_TARGET, RADII } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
@@ -16,7 +17,7 @@ export function PeriodArrow({
   readonly alignTop?: boolean;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const previous = direction === "back";
   return (
     <Pressable

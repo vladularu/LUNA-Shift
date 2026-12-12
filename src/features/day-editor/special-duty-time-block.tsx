@@ -1,4 +1,5 @@
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { dutyClock, type DutyPart } from "@/domain/special-duty";
 import { SPACING } from "@/theme/tokens";
 import { TimePickerField } from "@/ui/form-controls";
@@ -34,7 +35,7 @@ export function DutyTimeBlock({
     readonly onPauseChange: (value: string) => void;
   };
 }) {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const startDay = Number.isFinite(value.start) ? Math.floor(value.start / 1440) : 0;
   const endDay = Number.isFinite(value.end) ? Math.floor(value.end / 1440) : 0;
   const options = Array.from({ length: maxDay + 1 }, (_, day) => ({

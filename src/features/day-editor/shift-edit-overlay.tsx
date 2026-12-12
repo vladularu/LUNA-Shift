@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "center",
     ...CONTROL_CORNERS,
-    paddingHorizontal: 0,
+    paddingHorizontal: SPACING.none,
   },
   pauseValueText: {
     fontSize: TYPOGRAPHY.body.fontSize,

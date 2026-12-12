@@ -5,7 +5,8 @@ import { Text, TextInput } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Keyboard, Platform, Pressable, View, useWindowDimensions } from "react-native";
+import { Keyboard, Platform, Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import Animated, { FadeInDown, FadeOut } from "react-native-reanimated";
 
 import {
@@ -99,7 +100,7 @@ function CompactActionRow({
   readonly value?: string;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.6;
 
   return (

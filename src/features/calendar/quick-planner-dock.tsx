@@ -1,6 +1,6 @@
 import Ionicons from "@/ui/icon";
 import { memo, useCallback, useEffect, useState } from "react";
-import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 import Animated, {
@@ -28,8 +28,10 @@ import {
 import { QUICK_PLANNER_METRICS } from "@/features/calendar/quick-planner-appearance";
 import { MOTION } from "@/theme/motion";
 import { useInversePalette, usePalette } from "@/theme/palette";
-import { CORNER_CURVE, SHADOWS, CALENDAR_METRICS } from "@/theme/tokens";
+import { CORNER_CURVE, SHADOWS, CALENDAR_METRICS, SCREEN_LAYOUT } from "@/theme/tokens";
+import { TYPOGRAPHY } from "@/theme/typography";
 import { AnimatedPressable, usePressMotion } from "@/ui/press-motion";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 const CONTROL_SIDE_INSET = 8;
 const CLOSED_SCREEN_RIGHT = 22;
@@ -38,9 +40,10 @@ const IOS_NATIVE_TAB_OVERLAY_DROP = 46;
 const CLOSE_INNER_INSET =
   (QUICK_PLANNER_METRICS.closeTargetSize - QUICK_PLANNER_METRICS.closeVisualSize) / 2;
 const CLOSE_TARGET_GAP = QUICK_PLANNER_METRICS.closeVisualGap - CLOSE_INNER_INSET;
-const CONTROL_HEIGHT =
-  QUICK_PLANNER_METRICS.closeTargetSize + CLOSE_TARGET_GAP + QUICK_PLANNER_METRICS.dockHeight;
-const CLOSED_TARGET_SIZE = Math.max(44, CALENDAR_METRICS.floatingActionSize + 8);
+const CLOSED_TARGET_SIZE = Math.max(
+  QUICK_PLANNER_METRICS.closeTargetSize,
+  CALENDAR_METRICS.floatingActionSize + 8,
+);
 const CLOSED_TARGET_INSET = (CLOSED_TARGET_SIZE - CALENDAR_METRICS.floatingActionSize) / 2;
 const CLOSED_TARGET_RIGHT = CLOSED_SCREEN_RIGHT - CONTROL_SIDE_INSET - CLOSED_TARGET_INSET;
 const CLOSE_CENTER_OFFSET = (CLOSED_TARGET_SIZE - QUICK_PLANNER_METRICS.closeTargetSize) / 2;
@@ -73,7 +76,30 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
   const dockPalette = useInversePalette();
   const palette = usePalette();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
+  const largeText = fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
+  const layoutKey = JSON.stringify([width, fontScale, actions.map((action) => action.label)]);
+  const [tileMeasurement, setTileMeasurement] = useState<{ key: string; height: number }>();
+  const onMeasureTileHeight = useCallback(
+    (height: number) => {
+      setTileMeasurement((previous) =>
+        previous?.key === layoutKey && previous.height >= height
+          ? previous
+          : { key: layoutKey, height },
+      );
+    },
+    [layoutKey],
+  );
+  const scaledLineHeight = TYPOGRAPHY.micro.lineHeight * fontScale;
+  const dockHeight = largeText
+    ? Math.max(
+        QUICK_PLANNER_METRICS.dockHeight,
+        Math.ceil(QUICK_PLANNER_METRICS.badgeRingSize + 2 + scaledLineHeight + 16),
+        Math.ceil(scaledLineHeight * 2 + 20),
+        tileMeasurement?.key === layoutKey ? Math.ceil(tileMeasurement.height + 16) : 0,
+      )
+    : QUICK_PLANNER_METRICS.dockHeight;
+  const controlHeight = QUICK_PLANNER_METRICS.closeTargetSize + CLOSE_TARGET_GAP + dockHeight;
   const reduceMotion = useReducedMotion();
   const [closing, setClosing] = useState(false);
   const internalProgress = useSharedValue(open ? 1 : 0);
@@ -93,6 +119,8 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
     Math.max(0, (QUICK_PLANNER_METRICS.closeVisualSize - CALENDAR_METRICS.floatingActionSize) / 2);
   const closedVisualBottom = Math.max(floatingActionBottom, minimumVisualBottom);
   const closedBottomWithinControl = closedVisualBottom - openBottom;
+  const closeBottomWithinControl =
+    closedBottomWithinControl + (dockHeight - QUICK_PLANNER_METRICS.dockHeight);
   const { tileWidth } = calculateQuickPlannerLayout(width);
 
   useEffect(() => () => cancelAnimation(progress), [progress]);
@@ -129,13 +157,8 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
   }, [closing, finishClose, open, progress, reduceMotion]);
 
   const dockMotionStyle = useAnimatedStyle(
-    () =>
-      quickPlannerDockMotion(
-        progress.get(),
-        reduceMotion,
-        QUICK_PLANNER_METRICS.dockHeight + MOTION.distance.scene,
-      ),
-    [reduceMotion],
+    () => quickPlannerDockMotion(progress.get(), reduceMotion, dockHeight + MOTION.distance.scene),
+    [dockHeight, reduceMotion],
   );
 
   const pencilMorphStyle = useAnimatedStyle(
@@ -158,7 +181,7 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
     >
       <View
         pointerEvents="box-none"
-        style={[styles.stack, { bottom: openBottom, height: CONTROL_HEIGHT }]}
+        style={[styles.stack, { bottom: openBottom, height: controlHeight }]}
         testID="quick-planner-stack"
       >
         <Animated.View
@@ -168,6 +191,7 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
           style={[
             styles.dockSurface,
             {
+              height: dockHeight,
               backgroundColor: dockPalette.surface,
               borderColor: dockPalette.separator,
               boxShadow: SHADOWS.overlay,
@@ -183,6 +207,8 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
             busy={busy || closing}
             onSelectAction={onSelectAction}
             tileWidth={tileWidth}
+            tileHeight={Math.max(QUICK_PLANNER_METRICS.tileHeight, dockHeight - 8)}
+            onMeasureHeight={largeText ? onMeasureTileHeight : undefined}
           />
         </Animated.View>
 
@@ -232,7 +258,7 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
             styles.closeAnchor,
             {
               right: CLOSED_TARGET_RIGHT + CLOSE_CENTER_OFFSET,
-              bottom: closedBottomWithinControl - CLOSED_TARGET_INSET + CLOSE_CENTER_OFFSET,
+              bottom: closeBottomWithinControl - CLOSED_TARGET_INSET + CLOSE_CENTER_OFFSET,
             },
             closeMorphStyle,
           ]}
@@ -294,12 +320,11 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    height: QUICK_PLANNER_METRICS.dockHeight,
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: QUICK_PLANNER_METRICS.dockRadius,
     borderCurve: CORNER_CURVE,
-    paddingHorizontal: 5,
+    paddingHorizontal: QUICK_PLANNER_METRICS.dockInset,
     paddingVertical: 4,
   },
   pencilAnchor: {
