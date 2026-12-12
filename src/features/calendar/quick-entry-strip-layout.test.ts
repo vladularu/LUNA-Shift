@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { quickEntryCenteredOffset, quickEntryStripLayout } from "./quick-entry-strip-layout";
 import { QUICK_PLANNER_METRICS } from "./quick-planner-appearance";
-import { TEXT_MAX_SCALE } from "@/theme/typography";
 
 describe("five-place sizing with individual-service scrolling", () => {
   it.each([304, 360, 374, 414])(
@@ -64,13 +63,23 @@ describe("five-place sizing with individual-service scrolling", () => {
       activeIndex: 2,
       fontScale: 2,
     });
-    expect(layout.detailWidth).toBeGreaterThanOrEqual(
-      QUICK_PLANNER_METRICS.activeDetailWidth * Math.min(2, TEXT_MAX_SCALE),
-    );
+    expect(layout.detailWidth).toBeGreaterThanOrEqual(QUICK_PLANNER_METRICS.activeDetailWidth * 2);
     expect(layout.detailWidth / layout.slotWidth).toBe(
       Math.round(layout.detailWidth / layout.slotWidth),
     );
-    expect(layout.slotWidth * 5).toBe(304);
+    expect(layout.slotWidth * 2).toBe(304);
+  });
+
+  it("keeps both the label and its detail within the viewport at the largest iOS font scale", () => {
+    const layout = quickEntryStripLayout({
+      viewportWidth: 294,
+      actionCount: 6,
+      activeIndex: 5,
+      fontScale: 3.2,
+    });
+    expect(layout.slotWidth).toBe(147);
+    expect(layout.detailWidth + layout.slotWidth).toBe(294);
+    expect(quickEntryCenteredOffset({ layout, activeIndex: 5, expanded: true })).toBe(735);
   });
 
   it("keeps fallback measurements finite and ignores a missing active template", () => {

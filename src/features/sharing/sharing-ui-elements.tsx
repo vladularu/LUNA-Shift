@@ -5,7 +5,8 @@ import {
   AppleAuthenticationButtonType,
 } from "expo-apple-authentication";
 import { useRef, useState } from "react";
-import { ActivityIndicator, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -98,7 +99,7 @@ export function SignInActions({
   readonly busy: boolean;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const height = Math.max(48, Math.ceil(24 * fontScale) + 16);
   function signIn(provider: "apple" | "google") {
     if (!busy)

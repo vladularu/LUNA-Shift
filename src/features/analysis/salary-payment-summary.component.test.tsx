@@ -1,7 +1,7 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { router } from "expo-router";
-import { describe, expect, it, jest } from "@jest/globals";
-import { Text } from "react-native";
+import { afterEach, describe, expect, it, jest } from "@jest/globals";
+import { Platform, Text } from "react-native";
 import type { ReactNode } from "react";
 import type { AnalysisCardId } from "@/domain/analysis-view";
 import {
@@ -95,6 +95,10 @@ function view(lag: 0 | 1 | 2, entries = context.entries) {
 }
 
 describe("separate earned and payout salary cards", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it("shows the recorded and paid substitution amounts in their respective cards for manual pay", async () => {
     const profile = { ...forecastProfile, tariff: null, manualMonthlyGrossCents: 350_000 };
     const entries = [
@@ -207,9 +211,22 @@ describe("separate earned and payout salary cards", () => {
     push.mockRestore();
   });
 
-  it.each([0, 1, 2] as const)(
-    "keeps readiness cash visible in the earned month at lag %i",
-    async (lag) => {
+  it.each([
+    { platform: "ios", lag: 0, fontScale: 1, reservesInfo: true },
+    { platform: "ios", lag: 1, fontScale: 1, reservesInfo: true },
+    { platform: "ios", lag: 2, fontScale: 1, reservesInfo: true },
+    { platform: "ios", lag: 2, fontScale: 2, reservesInfo: true },
+    { platform: "android", lag: 2, fontScale: 2, reservesInfo: false },
+  ] as const)(
+    "keeps readiness cash visible on $platform in the earned month at lag $lag and font scale $fontScale",
+    async ({ platform, lag, fontScale, reservesInfo }) => {
+      jest.replaceProperty(Platform, "OS", platform);
+      jest
+        .spyOn(
+          jest.requireActual<typeof import("react-native")>("react-native"),
+          "useWindowDimensions",
+        )
+        .mockReturnValue({ width: 390, height: 844, fontScale, scale: 3 });
       const shift = forecastShift({
         id: "earned-standby",
         date: "2026-10-06",
@@ -267,7 +284,11 @@ describe("separate earned and payout salary cards", () => {
       expect(screen.queryByText("Erarbeitet im Oktober 2026")).toBeNull();
       const earnedCard = screen.getByTestId("analysis-card-body-Zuschläge erarbeitet").parent!;
       const card = within(earnedCard);
-      expect(card.getByTestId("card-info-zone").props.style.minHeight).toBeGreaterThanOrEqual(44);
+      if (reservesInfo) {
+        expect(card.getByTestId("card-info-zone").props.style.minHeight).toBeGreaterThanOrEqual(44);
+      } else {
+        expect(card.queryByTestId("card-info-zone")).toBeNull();
+      }
       expect(card.queryByTestId("analysis-card-caption")).toBeNull();
     },
   );

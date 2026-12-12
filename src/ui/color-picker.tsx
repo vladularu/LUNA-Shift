@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { SHIFT_COLOR_PAIRS, usePalette } from "@/theme/palette";
 import { SHIFT_PRESET_COLOR_PAIRS } from "@/theme/shift-colors";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { SPACING } from "@/theme/tokens";
+import { RADII, SPACING } from "@/theme/tokens";
 import { ShiftColorPickerSheet } from "@/ui/shift-color-picker-sheet";
 
 export function ColorPicker({
@@ -109,13 +109,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderRadius: 25,
+    borderRadius: RADII.pill,
   },
   pairCircle: {
     width: 42,
     height: 42,
     overflow: "hidden",
-    borderRadius: 21,
+    borderRadius: RADII.pill,
     transform: [{ rotate: "-45deg" }],
   },
   multiColorCircle: {
@@ -124,6 +124,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     overflow: "hidden",
-    borderRadius: 21,
+    borderRadius: RADII.pill,
   },
 });

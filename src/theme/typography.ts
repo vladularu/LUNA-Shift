@@ -1,9 +1,19 @@
 import type { TextStyle } from "react-native";
 
-// React Native uses 0 to mean that no maximum font multiplier is applied.
+// LUNA's iOS text and layout share the same bounds. Calendar glyphs stay fixed.
+export const IOS_TEXT_SCALE = { min: 1, max: 1.12 } as const;
+
+// Native multipliers for platforms using system scaling (0 means unlimited).
 export const TEXT_MAX_SCALE = 0;
 // Dense calendar glyphs are redundant with complete accessibility labels.
 export const COMPACT_TEXT_MAX_SCALE = 2;
+
+// Keep native text metrics in the accessibility sizes. These thresholds
+// change layout only, never the user's chosen text size.
+export const DYNAMIC_TYPE = {
+  nativeLineMetrics: 1.3,
+  fullWidthLabels: 2,
+} as const;
 
 export const TYPOGRAPHY = {
   // Shared metrics accompany the native system font across screens and submenus.

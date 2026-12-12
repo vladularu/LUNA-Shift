@@ -1,6 +1,7 @@
 import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
+import { Platform } from "react-native";
 import { AnnualDetailsScreen } from "./annual-details-screen";
 import { WorktimeDetailsScreen } from "./worktime-details-screen";
 import { ComplianceDetailsScreen } from "./compliance-details-screen";
@@ -488,6 +489,12 @@ async function openAnalysisMode(screen: Awaited<ReturnType<typeof render>>, labe
 
 describe("reviewed Generation 1 rule coverage in analysis screens", () => {
   beforeEach(() => {
+    jest
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
+      .mockReturnValue({ width: 390, height: 844, fontScale: 1, scale: 3 });
     mockPaymentPreferences = mockSameMonthPaymentPreferences;
     mockSalaryInputsStatus = "ready";
     mockPreparedSalaryPending = false;
@@ -514,6 +521,52 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     mockActiveMonthCoordinator.setMonth.mockClear();
     mockActiveMonthCoordinator.analysisRequests.setMonth.mockClear();
   });
+
+  afterEach(() => {
+    jest
+      .mocked(jest.requireActual<typeof import("react-native")>("react-native").useWindowDimensions)
+      .mockRestore();
+  });
+
+  it.each([
+    { width: 390, height: 844, fontScale: 0.82, year: false },
+    { width: 390, height: 844, fontScale: 1.12, year: false },
+    { width: 320, height: 480, fontScale: 3.53, year: true },
+  ])(
+    "keeps the fixed iOS period controls and complete report at font scale $fontScale",
+    async ({ width, height, fontScale, year }) => {
+      const dimensions = jest.requireActual<typeof import("react-native")>("react-native");
+      jest
+        .mocked(dimensions.useWindowDimensions)
+        .mockReturnValue({ width, height, fontScale, scale: 3 });
+      expect(Platform.OS).toBe("ios");
+      mockRouteMonth = "2026-12";
+      const screen = await render(<AnalysisScreen />);
+      const initialHeader = screen.getByTestId("analysis-month-toolbar");
+      expect(within(initialHeader).getByLabelText(/^Vorheriger Monat/)).toBeTruthy();
+      expect(within(initialHeader).getByLabelText(/^Nächster Monat/)).toBeTruthy();
+      expect(screen.getByText("Arbeitszeit")).toBeTruthy();
+      expect(screen.getByTestId("worktime-values")).toHaveStyle({ flexDirection: "row" });
+      expect(screen.getByTestId("analysis-card-body-Zuschläge erarbeitet")).toBeTruthy();
+      expect(screen.getByTestId("analysis-card-body-Schichten")).toBeTruthy();
+      expect(
+        within(screen.getByTestId("report-period-scroll")).queryByTestId("analysis-month-toolbar", {
+          includeHiddenElements: true,
+        }),
+      ).toBeNull();
+      expect(screen.queryByTestId("report-scrolling-header")).toBeNull();
+
+      if (year) {
+        await openAnalysisMode(screen, "Jahresauswertung öffnen");
+        const annualHeader = screen.getByTestId("analysis-year-toolbar");
+        expect(within(annualHeader).getByLabelText(/^Vorheriges Jahr/)).toBeTruthy();
+        expect(within(annualHeader).getByLabelText(/^Nächstes Jahr/)).toBeTruthy();
+        await openAnalysisMode(screen, "Monatsauswertung öffnen");
+        expect(screen.getByText("Arbeitszeit")).toBeTruthy();
+        expect(screen.queryByTestId("report-scrolling-header")).toBeNull();
+      }
+    },
+  );
 
   it("retains the complete payout card through input loading and projection preparation after returning", async () => {
     mockRouteMonth = "2026-10";

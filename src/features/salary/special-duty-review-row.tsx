@@ -8,7 +8,7 @@ import { dayEditorRoute } from "@/navigation/routes";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { SalaryNavigationRow } from "./salary-ui";
 import { AnalysisValueRow } from "@/features/analysis/analysis-list-card";
-import { usePalette } from "@/theme/palette";
+import { WarningSymbol } from "@/ui/warning-symbol";
 
 /** The same compact recovery action in the overview, statement and annual reference. */
 export function SpecialDutyReviewRow({
@@ -24,7 +24,6 @@ export function SpecialDutyReviewRow({
   readonly inline?: boolean;
   readonly footer?: boolean;
 }) {
-  const palette = usePalette();
   const [open, setOpen] = useState(false);
   const pending = useRef<SpecialDutyReview | null>(null);
   const visit = (duty: SpecialDutyReview) =>
@@ -33,13 +32,17 @@ export function SpecialDutyReviewRow({
   const countLabel = duties.length === 1 ? "1 Dienst prüfen" : `${duties.length} Dienste prüfen`;
   const review = () => (duties.length === 1 ? visit(duties[0]) : setOpen(true));
   const message = duties.length === 1 ? duties[0].message : countLabel;
+  const hint =
+    duties.length === 1
+      ? "Öffnet die Abrechnungsdetails dieses Dienstes."
+      : "Zeigt die betroffenen Dienste zur Auswahl. Wähle einen Dienst, um seine Abrechnungsdetails zu öffnen.";
   return (
     <>
       {footer ? (
         <AnalysisCardWarning
           testID="duty-review-footer"
           label={message}
-          hint="Öffnet die betroffene Einstellung"
+          hint={hint}
           onPress={review}
           disabled={disabled}
         />
@@ -47,8 +50,7 @@ export function SpecialDutyReviewRow({
         <AnalysisValueRow
           label={message}
           value=""
-          icon="alert-circle-outline"
-          iconColor={palette.danger}
+          leading={<WarningSymbol />}
           onPress={disabled ? undefined : review}
         />
       ) : analysis ? (

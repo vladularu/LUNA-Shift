@@ -3,7 +3,7 @@ import { Text } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
 import { memo } from "react";
 import { today } from "@/engine/calendar";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   LayoutAnimationConfig,
   useAnimatedStyle,
@@ -15,7 +15,7 @@ import { usePalette } from "@/theme/palette";
 import { calendarImageLabelColor } from "@/theme/calendar-image";
 import { useCalendarBackground } from "@/features/settings/calendar-background-context";
 import { CALENDAR_METRICS, CORNER_CURVE, RADII } from "@/theme/tokens";
-import { TYPOGRAPHY } from "@/theme/typography";
+import { COMPACT_TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import type { SharedCalendarDayEntry } from "./shared-calendar-display";
 import type { CalendarEntry } from "@/domain/types";
 import { combinedCalendarPreview } from "./combined-calendar-preview";
@@ -235,6 +235,7 @@ export const PrototypeYear = memo(function PrototypeYear({
           <Text
             pointerEvents="none"
             accessible={false}
+            allowFontScaling={Platform.OS === "ios" ? false : undefined}
             style={[
               styles.title,
               {
@@ -375,7 +376,16 @@ export function PrototypeMonthContent({
               backgroundColor: i >= 5 ? weekendTint : "transparent",
             }}
           >
-            <Text style={{ color: i >= 5 ? palette.danger : palette.text }}>{label}</Text>
+            <Text
+              maxFontSizeMultiplier={COMPACT_TEXT_MAX_SCALE}
+              style={{
+                color: i >= 5 ? palette.danger : palette.text,
+                fontSize: TYPOGRAPHY.small.fontSize,
+                lineHeight: styles.weekdays.height / COMPACT_TEXT_MAX_SCALE,
+              }}
+            >
+              {label}
+            </Text>
           </View>
         ))}
       </View>

@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { Text, TextInput } from "@/ui/text";
 import { ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
 import { SPACING, CONTROL_HEIGHT } from "@/theme/tokens";
@@ -24,7 +25,7 @@ export function OnboardingWorkTime({
   readonly error?: string;
 }) {
   const p = useOnboardingPalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const percentage = weeklyPercentage(hours, basis);
   return (
     <View style={s.root}>

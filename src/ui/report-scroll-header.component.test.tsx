@@ -1,4 +1,4 @@
-import { afterEach, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -101,6 +101,12 @@ async function measureScroll(screen: Screen, index: number) {
     nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 800 } },
   });
 }
+
+beforeEach(() => {
+  jest
+    .spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useWindowDimensions")
+    .mockReturnValue({ width: 390, height: 844, fontScale: 1, scale: 3 });
+});
 
 afterEach(() => {
   jest.restoreAllMocks();

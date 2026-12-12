@@ -550,6 +550,74 @@ describe("work profile draft flow", () => {
     expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
     expect(mockUpdate).not.toHaveBeenCalled();
   });
+  it("uses a visible reference wage when saving a percentage premium", async () => {
+    mockSection = "TARIFF";
+    mockProfile = { ...mockProfile, tariff: null, manualMonthlyGrossCents: 350000 };
+    const screen = await render(<SettingsEditorTestFlow />);
+    await fireEvent.press(screen.getByRole("button", { name: "Sonntag einrichten" }));
+    await fireEvent.changeText(screen.getByLabelText("Zuschlag in Prozent"), "25");
+    await fireEvent.changeText(screen.getByLabelText("Bezugsstundenlohn in Euro"), "20");
+    await fireEvent.press(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
+    await openSave(screen);
+    await whole(screen);
+    expect(mockUpdate.mock.calls[0][0].ownRemuneration).toMatchObject({
+      percentageBasisHourlyCents: 2000,
+      timePremiums: {
+        rules: [{ type: "sunday", rate: { kind: "percent", basisPoints: 2500 } }],
+      },
+    });
+  });
+  it.each(["30,00", "20,"])(
+    "keeps Sunday's percentage basis after switching a night premium to euros with draft %s",
+    async (editedBasis) => {
+      mockSection = "TARIFF";
+      mockProfile = {
+        ...mockProfile,
+        tariff: null,
+        manualMonthlyGrossCents: 350000,
+        ownRemuneration: {
+          base: { kind: "monthly", personalCents: 350000, partialMonth: "unconfirmed" },
+          percentageBasisHourlyCents: 2000,
+          timePremiums: {
+            combination: "highest",
+            rules: [
+              {
+                id: "sunday",
+                type: "sunday",
+                window: null,
+                rate: { kind: "percent", basisPoints: 2500 },
+              },
+            ],
+          },
+          fixedAllowances: [],
+          specialPayments: [],
+          overtime: null,
+        },
+      };
+      const screen = await render(<SettingsEditorTestFlow />);
+      await fireEvent.press(screen.getByRole("button", { name: "Nacht einrichten" }));
+      const explanation = "Der Bezugslohn gilt für alle deine Prozentzuschläge.";
+      expect(screen.getByText(explanation)).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText("Bezugsstundenlohn in Euro"), editedBasis);
+      await fireEvent.press(screen.getByRole("radio", { name: "€/Std." }));
+      expect(screen.queryByText(explanation)).toBeNull();
+      await fireEvent.changeText(screen.getByLabelText("Zuschlag in Euro pro Stunde"), "4");
+      await fireEvent.press(screen.getByRole("button", { name: "Übernehmen" }));
+      await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
+      await openSave(screen);
+      await whole(screen);
+      expect(mockUpdate.mock.calls[0][0].ownRemuneration).toMatchObject({
+        percentageBasisHourlyCents: 2000,
+        timePremiums: {
+          rules: [
+            { type: "sunday", rate: { kind: "percent", basisPoints: 2500 } },
+            { type: "night", rate: { kind: "hourly", centsPerHour: 400 } },
+          ],
+        },
+      });
+    },
+  );
   it("keeps the premium columns at fixed widths while the empty amount is edited", async () => {
     const nativeModule = jest.requireActual<typeof import("react-native")>("react-native");
     const dimensions = jest.spyOn(nativeModule, "useWindowDimensions").mockReturnValue({
@@ -697,5 +765,146 @@ describe("work profile draft flow", () => {
     } finally {
       alert.mockRestore();
     }
+  });
+  it("restores unsaved TVoED-P details after a manual gross roundtrip", async () => {
+    mockSection = "TARIFF";
+    const screen = await render(<SettingsEditorTestFlow />);
+    await select(screen, "Stufe", "Stufe 2");
+    await fireEvent.press(screen.getByRole("radio", { name: "Eigenes Brutto" }));
+    await fireEvent.changeText(screen.getByLabelText("Monatliches Brutto in Euro"), "3900,50");
+    await fireEvent.press(screen.getByRole("radio", { name: "Nach Tarif" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Eigenes Brutto" }));
+    expect(screen.getByLabelText("Monatliches Brutto in Euro").props.value).toBe("3900,50");
+    await fireEvent.press(screen.getByRole("radio", { name: "Nach Tarif" }));
+
+    await openSave(screen);
+    await whole(screen);
+
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tariff: expect.objectContaining({ payGroup: "P5", payLevel: 2, sector: "BT_K" }),
+        manualMonthlyGrossCents: null,
+        validity: expect.objectContaining({ fields: expect.arrayContaining(["tariff"]) }),
+      }),
+    );
+  });
+
+  it("keeps monthly and hourly gross drafts separate and saves the selected hourly basis", async () => {
+    mockSection = "TARIFF";
+    mockProfile = { ...mockProfile, tariff: null, manualMonthlyGrossCents: 350000 };
+    const screen = await render(<SettingsEditorTestFlow />);
+    const monthly = screen.getByLabelText("Monatliches Brutto in Euro");
+    expect(monthly.props.value).toBe("3500,00");
+    await fireEvent.changeText(monthly, "4200,75");
+    await fireEvent.press(screen.getByRole("radio", { name: "Stündlich" }));
+    const hourly = screen.getByLabelText("Bruttostundenlohn in Euro");
+    expect(hourly.props.value).toBe("");
+    await fireEvent.changeText(hourly, "24,50");
+    await fireEvent.press(screen.getByRole("radio", { name: "Monatlich" }));
+    expect(screen.getByLabelText("Monatliches Brutto in Euro").props.value).toBe("4200,75");
+    await fireEvent.press(screen.getByRole("radio", { name: "Stündlich" }));
+    expect(screen.getByLabelText("Bruttostundenlohn in Euro").props.value).toBe("24,50");
+
+    await openSave(screen);
+    await whole(screen);
+
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        manualMonthlyGrossCents: null,
+        ownRemuneration: expect.objectContaining({
+          base: expect.objectContaining({ kind: "hourly", centsPerHour: 2450 }),
+        }),
+      }),
+    );
+  });
+
+  it("saves a fixed allowance and percentage premium together with manual monthly pay", async () => {
+    mockSection = "TARIFF";
+    mockProfile = { ...mockProfile, tariff: null, manualMonthlyGrossCents: 350000 };
+    const screen = await render(<SettingsEditorTestFlow />);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Zulage hinzufügen" }));
+    await fireEvent.changeText(screen.getByLabelText("Bezeichnung"), "Fachzulage");
+    await fireEvent.changeText(screen.getByLabelText("Betrag pro Monat in Euro"), "250");
+    await fireEvent.press(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
+
+    await fireEvent.press(screen.getByRole("button", { name: "Sonntag einrichten" }));
+    await fireEvent.changeText(screen.getByLabelText("Zuschlag in Prozent"), "25");
+    await fireEvent.changeText(screen.getByLabelText("Bezugsstundenlohn in Euro"), "20");
+    await fireEvent.press(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
+
+    await openSave(screen);
+    await whole(screen);
+
+    expect(mockUpdate.mock.calls[0][0].ownRemuneration).toMatchObject({
+      base: { kind: "monthly", personalCents: 350000 },
+      percentageBasisHourlyCents: 2000,
+      timePremiums: {
+        rules: [{ type: "sunday", rate: { kind: "percent", basisPoints: 2500 } }],
+      },
+      fixedAllowances: [expect.objectContaining({ title: "Fachzulage", monthlyCents: 25000 })],
+    });
+  });
+
+  it("saves edited work hours, federal state, and regional holiday setting together", async () => {
+    mockSection = "WORK";
+    const screen = await render(<SettingsEditorTestFlow />);
+    await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "30");
+    await select(screen, "Bundesland", "Bayern");
+    await select(screen, "Regionale Feiertage", "Stadt Augsburg");
+
+    await openSave(screen);
+    await whole(screen);
+
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        federalState: "BY",
+        holidayRegion: "BY_AUGSBURG",
+        weeklyMinutes: 1800,
+        validity: expect.objectContaining({
+          fields: expect.arrayContaining(["federalState", "holidayRegion", "weeklyMinutes"]),
+        }),
+      }),
+    );
+  });
+
+  it("saves personal name and employer without rewriting work or tariff fields", async () => {
+    mockSection = "PERSONAL";
+    const screen = await render(<SettingsEditorTestFlow />);
+    await fireEvent.changeText(screen.getByLabelText("Name"), "Alexandra");
+    await fireEvent.changeText(screen.getByLabelText("Arbeitgeber"), "Vitos Klinikum");
+    await fireEvent.press(screen.getByRole("button", { name: "Speichern und schließen" }));
+
+    expect(mockUpdate).toHaveBeenCalledTimes(1);
+    expect(mockUpdate.mock.calls[0][0]).toMatchObject({
+      displayName: "Alexandra",
+      employerName: "Vitos Klinikum",
+      weeklyMinutes: 2310,
+      tariff: { payGroup: "P5", payLevel: 1 },
+    });
+  });
+
+  it("blocks an hourly gross above the allowed range before asking for a period", async () => {
+    mockSection = "TARIFF";
+    mockProfile = { ...mockProfile, tariff: null, manualMonthlyGrossCents: 350000 };
+    const screen = await render(<SettingsEditorTestFlow />);
+    await fireEvent.press(screen.getByRole("radio", { name: "Stündlich" }));
+    await fireEvent.changeText(screen.getByLabelText("Bruttostundenlohn in Euro"), "10000,01");
+
+    await openSave(screen);
+
+    expect(screen.queryByText("Ab wann gilt die Änderung?")).toBeNull();
+    expect(
+      screen.getAllByText("Bitte einen Stundenlohn zwischen 0,01 € und 10.000 € angeben."),
+    ).toHaveLength(1);
+    await fireEvent.changeText(screen.getByLabelText(/^Bruttostundenlohn in Euro/), "9999,00");
+    expect(
+      screen.queryByText("Bitte einen Stundenlohn zwischen 0,01 € und 10.000 € angeben."),
+    ).toBeNull();
+    await openSave(screen);
+    expect(screen.getByText("Ab wann gilt die Änderung?")).toBeTruthy();
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 });

@@ -3,9 +3,12 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { COMPACT_TEXT_MAX_SCALE, TEXT_MAX_SCALE } from "@/theme/typography";
+import { COMPACT_TEXT_MAX_SCALE, IOS_TEXT_SCALE, TEXT_MAX_SCALE } from "@/theme/typography";
 
 const COMPACT_SCALE_ALLOWLIST = new Set([
+  // Shared text and measurement policy for those compact calendar glyphs.
+  "ui/text.tsx",
+  "features/calendar/calendar-prototype-canvas.tsx",
   "features/calendar/month-card.tsx",
   "features/calendar/year-overview.tsx",
   "ui/shift-symbol.tsx",
@@ -55,9 +58,21 @@ describe("font scaling policy", () => {
     expect(source).toContain("accessibilityLabel={title}");
     expect(source).toContain("TYPOGRAPHY.hero.lineHeight * fontScale");
   });
-  it("leaves semantic text unlimited and permits 200% for compact glyphs", () => {
+  it("bounds iOS typography centrally and preserves native multipliers on other platforms", () => {
+    expect(IOS_TEXT_SCALE).toEqual({ min: 1, max: 1.12 });
     expect(TEXT_MAX_SCALE).toBe(0);
     expect(COMPACT_TEXT_MAX_SCALE).toBeGreaterThanOrEqual(2);
+  });
+
+  it("uses the same bounded font scale in responsive layouts as in labels", () => {
+    for (const root of ["src", "app"]) {
+      for (const file of sourceFiles(join(process.cwd(), root))) {
+        const source = readFileSync(file, "utf8");
+        expect(source, relative(process.cwd(), file)).not.toMatch(
+          /\{[^{}]*\bfontScale\b[^{}]*\}\s*=\s*useWindowDimensions\(\)|useWindowDimensions\(\)\.fontScale|PixelRatio\.getFontScale\(\)/,
+        );
+      }
+    }
   });
 
   it("does not introduce restrictive literal font caps", () => {

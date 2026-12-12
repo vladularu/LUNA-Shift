@@ -1,5 +1,6 @@
 import type { Ref } from "react";
-import { View, useWindowDimensions, type TextInputProps } from "react-native";
+import { View, type TextInputProps } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 import { usePalette } from "@/theme/palette";
 import { CONTROL_HEIGHT, SPACING } from "@/theme/tokens";
@@ -28,7 +29,7 @@ export function CompactInputRow({
   readonly value: string;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.6;
 
   return (

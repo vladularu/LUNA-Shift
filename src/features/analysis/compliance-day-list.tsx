@@ -1,4 +1,4 @@
-import Ionicons from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
 import { useMemo } from "react";
 import { View } from "react-native";
 import type { MonthlyComplianceResult, ShiftEntry } from "@/domain/types";
@@ -69,12 +69,7 @@ export function ComplianceDayList({
           testID="check-limited"
           style={{ padding: SPACING.lg, gap: SPACING.sm, backgroundColor: palette.warning + "0D" }}
         >
-          <Ionicons
-            name="alert-circle-outline"
-            color={palette.warning}
-            size={24}
-            accessibilityElementsHidden
-          />
+          <WarningSymbol />
           <Text
             accessibilityRole="header"
             style={{ color: palette.warningText, ...TYPOGRAPHY.sectionTitle }}

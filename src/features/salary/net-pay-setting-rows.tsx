@@ -1,5 +1,6 @@
 import { useRef, useState, type ComponentProps, type PropsWithChildren } from "react";
-import { Keyboard, Pressable, View, useWindowDimensions } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { CONTROL_HEIGHT, RADII, SELECTION_METRICS, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -59,7 +60,7 @@ export function NetPaySettingField({
 }) {
   const palette = usePalette();
   const input = useRef<TextInput>(null);
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked =
     fontScale > SELECTION_METRICS.stackFontScale || width < SELECTION_METRICS.narrowWidth;
   if (!compact) return <Field {...props} />;
@@ -208,7 +209,7 @@ export function NetPaySettingAmount({
   const palette = usePalette();
   const input = useRef<TextInput>(null);
   const [focused, setFocused] = useState(false);
-  const { fontScale, width } = useWindowDimensions();
+  const { fontScale, width } = useLunaWindowDimensions();
   const stacked =
     fontScale > SELECTION_METRICS.stackFontScale || width < SELECTION_METRICS.narrowWidth;
   const trimmed = value.trim();

@@ -9,6 +9,7 @@ import { TYPOGRAPHY } from "@/theme/typography";
 import { SurfaceCard } from "@/ui/design-system";
 import { GlassActionButton } from "@/ui/glass-action-button";
 import Ionicons from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { Text } from "@/ui/text";
 import { TariffCheckDetails } from "./tariff-check-details";
@@ -124,11 +125,13 @@ export function CheckPrerequisitesCard({
           opacity: pressed ? 0.7 : 1,
         })}
       >
-        {compact ? (
+        {accented ? (
+          <WarningSymbol />
+        ) : compact ? (
           <Ionicons
-            name={accented ? "alert-circle-outline" : "information-circle-outline"}
+            name="information-circle-outline"
             size={18}
-            color={accented ? palette.warning : palette.textMuted}
+            color={palette.textMuted}
             accessibilityElementsHidden
             importantForAccessibility="no"
           />

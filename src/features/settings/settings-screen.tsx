@@ -3,7 +3,8 @@ import { router } from "expo-router";
 import { CHECK_TITLE } from "@/features/analysis/check-copy";
 import { useSQLiteContext } from "expo-sqlite";
 import { useEffect, useState, type ComponentProps } from "react";
-import { Alert, Platform, View, useWindowDimensions } from "react-native";
+import { Alert, Platform, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 import { AccountSummaryCard } from "@/features/account/account-summary-card";
 import { PRODUCT_NAME } from "@/brand";
@@ -36,7 +37,7 @@ import { useThemeStatusBar } from "@/ui/use-theme-status-bar";
 
 export function SettingsScreen() {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const subtitleBelow = fontScale >= 1.3;
   useThemeStatusBar();
   const db = useSQLiteContext();

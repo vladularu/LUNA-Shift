@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { FadeIn, FadeOut } from "react-native-reanimated";
 
@@ -13,7 +13,43 @@ const SAFE_AREA_METRICS = {
 };
 
 describe("screen layout", () => {
-  it.each([1, 1.4, 2])(
+  it("uses the native title height for oversized visible and hidden month titles", async () => {
+    const platform = jest.replaceProperty(Platform, "OS", "android");
+    const dimensions = jest
+      .spyOn(
+        jest.requireActual<typeof import("react-native")>("react-native"),
+        "useWindowDimensions",
+      )
+      .mockReturnValue({ width: 393, height: 852, scale: 3, fontScale: 3.1 });
+    try {
+      const props = {
+        testID: "month",
+        title: "Dezember",
+        stableTitle: true,
+        titleHeightMode: "content",
+      } as const;
+      const screen = await render(<TabScreenHeader {...props} />);
+      const geometry = { height: undefined, minHeight: undefined, lineHeight: undefined };
+      expect(screen.getByRole("header")).toHaveStyle(geometry);
+      await screen.rerender(<TabScreenHeader {...props} titleHidden />);
+      expect(screen.queryByRole("header")).toBeNull();
+      expect(
+        screen.getByTestId("month-title-placeholder", { includeHiddenElements: true }),
+      ).toHaveStyle({ ...geometry, opacity: 0 });
+      await screen.rerender(<TabScreenHeader title="Mehr" />);
+      const header = screen.getByRole("header");
+      expect(header).toHaveStyle(geometry);
+      expect(header.props.numberOfLines).toBeUndefined();
+      await screen.rerender(<TabScreenHeader title={"Dienst\u00advorlagen"} />);
+      expect(screen.getByRole("header", { name: "Dienstvorlagen" })).toHaveTextContent(
+        "Dienst\u00advorlagen",
+      );
+    } finally {
+      platform.restore();
+      dimensions.mockRestore();
+    }
+  });
+  it.each([0.8, 1, 1.118, 1.4, 3.1])(
     "keeps calendar title geometry stable at font scale %s",
     async (fontScale) => {
       const dimensions = jest
@@ -31,12 +67,24 @@ describe("screen layout", () => {
             accessory={<Text>Buttons</Text>}
           />,
         );
-        const height = Math.ceil(41 * fontScale);
+        const effective = Math.max(1, Math.min(1.12, fontScale));
+        const height = Math.ceil(41 * effective);
+        expect(screen.getByRole("header")).toHaveStyle({
+          fontSize: 34 * effective,
+          lineHeight: 41 * effective,
+        });
+        expect(screen.getByRole("header").props.allowFontScaling).toBe(false);
         expect(screen.getByRole("header", { name: "September 2027" })).toHaveStyle({ height });
         await screen.rerender(
           <TabScreenHeader transparent stableTitle title="2027" accessory={<Text>Buttons</Text>} />,
         );
         expect(screen.getByRole("header", { name: "2027" })).toHaveStyle({ height });
+        await screen.rerender(
+          <TabScreenHeader testID="month" stableTitle titleHidden title="2027" />,
+        );
+        expect(
+          screen.getByTestId("month-title-placeholder", { includeHiddenElements: true }),
+        ).toHaveStyle({ height });
         await screen.unmount();
       } finally {
         dimensions.mockRestore();

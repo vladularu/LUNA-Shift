@@ -2,6 +2,13 @@ import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 
 import type { MonthlyPayEstimate } from "@/domain/types";
+import { colorContrastRatio } from "@/theme/color-contrast";
+import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette";
+import {
+  analysisSeverityIconName,
+  analysisSeverityLabel,
+  analysisSeverityVisual,
+} from "./analysis-severity";
 import {
   AnalysisMonthHeader,
   AnalysisYearHeader,
@@ -13,6 +20,11 @@ import {
 } from "@/features/analysis/analysis-overview-cards";
 import type { MonthlyShiftTypeAnalysis } from "@/features/analysis/analysis-metrics";
 import { CheckListCard } from "./dashboard-cards";
+
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: 390, height: 844, scale: 3, fontScale: 1 }),
+}));
 
 jest.mock("@/ui/shift-symbol", () => {
   const React = jest.requireActual<typeof import("react")>("react");
@@ -56,6 +68,35 @@ const pay: MonthlyPayEstimate = {
 };
 
 describe("analysis overview cards", () => {
+  it.each([
+    { mode: "light", palette: LIGHT_PALETTE },
+    { mode: "dark", palette: DARK_PALETTE },
+  ])(
+    "uses explicit critical and warning severity with readable fills in $mode mode",
+    ({ palette }) => {
+      const warning = analysisSeverityVisual("warning", palette.warning, palette);
+      const critical = analysisSeverityVisual("critical", palette.dangerAction, palette);
+
+      expect(palette.warning).toBe("#B91C1C");
+      expect(analysisSeverityIconName("critical")).toBe("alert-circle-outline");
+      expect(analysisSeverityIconName("warning")).toBe("alert-circle-outline");
+      expect(analysisSeverityIconName("info")).toBe("information-circle-outline");
+      expect(analysisSeverityLabel("critical")).toBe("Kritische Meldung enthalten");
+      expect(analysisSeverityLabel("warning")).toBe("Warnung enthalten");
+      expect(warning.badgeBorderWidth).toBe(1);
+      expect(critical.badgeBorderWidth).toBe(2);
+
+      for (const visual of [warning, critical]) {
+        expect(
+          colorContrastRatio(visual.badgeTextColor, visual.badgeBackgroundColor) ?? 0,
+        ).toBeGreaterThanOrEqual(3);
+        expect(
+          colorContrastRatio(visual.iconColor, visual.iconBackgroundColor) ?? 0,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
   it.each([true, false])(
     "keeps check counts and navigation without a weekend panel (planning %s)",
     async (showPlanning) => {

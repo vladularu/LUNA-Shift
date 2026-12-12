@@ -1,5 +1,5 @@
 import { QUICK_PLANNER_METRICS } from "./quick-planner-appearance";
-import { TEXT_MAX_SCALE } from "@/theme/typography";
+import { SCREEN_LAYOUT } from "@/theme/tokens";
 
 export const QUICK_ENTRY_VISIBLE_SLOTS = 5;
 
@@ -15,15 +15,17 @@ export function quickEntryStripLayout({
   readonly fontScale: number;
 }) {
   const width = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : 320;
-  const slotWidth = width / QUICK_ENTRY_VISIBLE_SLOTS;
-  const scale = Number.isFinite(fontScale) ? Math.max(1, Math.min(fontScale, TEXT_MAX_SCALE)) : 1;
-  const detailSlots = Math.ceil((QUICK_PLANNER_METRICS.activeDetailWidth * scale) / slotWidth);
+  const scale = Number.isFinite(fontScale) ? Math.max(1, fontScale) : 1;
+  const preferredWidth = QUICK_PLANNER_METRICS.activeDetailWidth * scale;
+  const visibleSlots =
+    scale >= SCREEN_LAYOUT.headerAccessoryStackFontScale
+      ? Math.max(2, Math.min(QUICK_ENTRY_VISIBLE_SLOTS, Math.floor(width / preferredWidth)))
+      : QUICK_ENTRY_VISIBLE_SLOTS;
+  const slotWidth = width / visibleSlots;
+  const detailSlots = Math.min(visibleSlots - 1, Math.ceil(preferredWidth / slotWidth));
   const detailWidth = detailSlots * slotWidth;
   const active = activeIndex >= 0 && activeIndex < actionCount;
-  const overflowSlots = Math.max(
-    0,
-    actionCount + (active ? detailSlots : 0) - QUICK_ENTRY_VISIBLE_SLOTS,
-  );
+  const overflowSlots = Math.max(0, actionCount + (active ? detailSlots : 0) - visibleSlots);
   // Reserve disclosure space before it animates. Native content bounds therefore
   // stay fixed when selecting/deselecting and cannot clamp the user's offset.
   return {

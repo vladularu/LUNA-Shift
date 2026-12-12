@@ -4,7 +4,7 @@ import { SelectionControl } from "@/ui/selection-control";
 import { SelectionChip, SelectionRow } from "@/ui/selection-option";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { Text, TextInput } from "@/ui/text";
-import { CORNER_CURVE, RADII } from "@/theme/tokens";
+import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
 import { INTER_FONTS } from "@/theme/shadcn";
 import Ionicons from "@/ui/icon";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -57,7 +57,7 @@ function SheetShell({
             style={{
               flex: 1,
               backgroundColor: palette.sheetBackground,
-              paddingHorizontal: 20,
+              paddingHorizontal: SPACING.dialog,
             }}
           >
             <SoftScrollScope>

@@ -1,15 +1,22 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 
 import { TemplatesManagerScreen } from "@/features/templates/templates-manager-screen";
 import { LIGHT_PALETTE } from "@/theme/palette-values";
 import { RADII } from "@/theme/tokens";
 import { FeedbackProvider } from "@/ui/feedback";
+import { DynamicTypeProvider } from "@/ui/text";
 
 const mockMoveTemplate = jest.fn<() => Promise<void>>();
 const mockRemoveTemplate = jest.fn<() => Promise<void>>();
+let mockFontScale = 1;
+
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({ width: 390, height: 844, scale: 3, fontScale: mockFontScale }),
+}));
 
 jest.mock("expo-router", () => ({
   router: { push: jest.fn() },
@@ -57,6 +64,7 @@ const mockPush = jest.mocked(router.push);
 
 describe("TemplatesManagerScreen", () => {
   beforeEach(() => {
+    mockFontScale = 1;
     mockPush.mockClear();
     mockMoveTemplate.mockClear();
     mockRemoveTemplate.mockClear();
@@ -167,6 +175,80 @@ describe("TemplatesManagerScreen", () => {
     expect(mockMoveTemplate).toHaveBeenCalledWith(expect.objectContaining({ id: "early" }), 1);
     await fireEvent.press(screen.getByRole("button", { name: "Sortieren beenden" }));
     expect(screen.getByTestId("template-manager-add-row")).toBeVisible();
+  });
+
+  it("reserves wrapped text height for sortable rows at large Dynamic Type sizes", async () => {
+    mockFontScale = 3.1;
+    const os = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      const screen = await render(
+        <FeedbackProvider>
+          <DynamicTypeProvider>
+            <TemplatesManagerScreen />
+          </DynamicTypeProvider>
+        </FeedbackProvider>,
+      );
+
+      await fireEvent.press(screen.getByRole("button", { name: "Vorlagen sortieren" }));
+
+      const rowHeight = StyleSheet.flatten(
+        screen.getByTestId("template-manager-sort-row-early").props.style,
+      ).minHeight;
+      expect(rowHeight).toBeGreaterThan(68);
+      expect(screen.getByText("Früh", { includeHiddenElements: true })).toHaveProp(
+        "maxFontSizeMultiplier",
+        0,
+      );
+    } finally {
+      os.restore();
+    }
+  });
+
+  it("keeps regular template rows intrinsically sized at large Dynamic Type sizes", async () => {
+    mockFontScale = 3.1;
+    const os = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      const screen = await render(
+        <FeedbackProvider>
+          <DynamicTypeProvider>
+            <TemplatesManagerScreen />
+          </DynamicTypeProvider>
+        </FeedbackProvider>,
+      );
+
+      const row = screen.getByTestId("template-manager-row-early");
+      expect(row).toHaveStyle({ minHeight: 68 });
+      expect(row).not.toHaveStyle({ height: 68 });
+      for (const text of [
+        screen.getByText("Früh"),
+        screen.getByText("06:00–14:00 · 30 Min. Pause"),
+      ]) {
+        expect(StyleSheet.flatten(text.props.style).lineHeight).toBeUndefined();
+        expect(text).toHaveProp("maxFontSizeMultiplier", 0);
+      }
+    } finally {
+      os.restore();
+    }
+  });
+
+  it("keeps sortable row estimates at the supported iOS font bound", async () => {
+    mockFontScale = 1.12;
+    const os = jest.replaceProperty(Platform, "OS", "ios");
+    try {
+      const screen = await render(
+        <FeedbackProvider>
+          <DynamicTypeProvider>
+            <TemplatesManagerScreen />
+          </DynamicTypeProvider>
+        </FeedbackProvider>,
+      );
+
+      await fireEvent.press(screen.getByRole("button", { name: "Vorlagen sortieren" }));
+
+      expect(screen.getByTestId("template-manager-sort-row-early")).toHaveStyle({ minHeight: 68 });
+    } finally {
+      os.restore();
+    }
   });
 
   it("has one editing action per template row without inline deletion", async () => {

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
+import { Platform } from "react-native";
 import { PrivateCloudContext } from "@/features/private-cloud/private-cloud-context";
 import { AccountSummaryCard } from "./account-summary-card";
 import type { SharingAuthUser } from "@/infrastructure/auth/sharing-auth";
@@ -80,13 +81,31 @@ describe("More Cloud account card", () => {
   });
   it("keeps the account name and sync status available with large text", async () => {
     mockFontScale = 2;
-    const screen = await render(
-      <Card user={{ id: "a", displayName: "Vlad Ularu" }} phase="synced" />,
-    );
-    expect(screen.getByText("Vlad Ularu")).toBeTruthy();
-    expect(screen.getByHintText("Vlad Ularu. Cloud: Aktiv")).toBeTruthy();
-    expect(screen.queryByText("VU")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Konto" }));
-    expect(router.push).toHaveBeenCalledWith("/account");
+    const os = jest.replaceProperty(Platform, "OS", "android");
+    try {
+      const screen = await render(
+        <Card user={{ id: "a", displayName: "Vlad Ularu" }} phase="synced" />,
+      );
+      expect(screen.getByText("Vlad Ularu")).toBeTruthy();
+      expect(screen.getByHintText("Vlad Ularu. Cloud: Aktiv")).toBeTruthy();
+      expect(screen.queryByText("VU")).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: "Konto" }));
+      expect(router.push).toHaveBeenCalledWith("/account");
+    } finally {
+      os.restore();
+    }
+  });
+  it("keeps the iOS account layout at its supported font bound", async () => {
+    mockFontScale = 1.12;
+    const os = jest.replaceProperty(Platform, "OS", "ios");
+    try {
+      const screen = await render(
+        <Card user={{ id: "a", displayName: "Vlad Ularu" }} phase="synced" />,
+      );
+      expect(screen.getByText("Vlad Ularu")).toBeTruthy();
+      expect(screen.getByText("VU")).toBeTruthy();
+    } finally {
+      os.restore();
+    }
   });
 });

@@ -1,7 +1,9 @@
 import { Text } from "@/ui/text";
 import { useEffect, useRef } from "react";
 import Ionicons from "@/ui/icon";
-import { Alert, Pressable, View, useWindowDimensions } from "react-native";
+import { WarningSymbol } from "@/ui/warning-symbol";
+import { Alert, Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { router } from "expo-router";
 import { Temporal } from "@js-temporal/polyfill";
 import type { ComplianceIssue, ShiftEntry } from "@/domain/types";
@@ -19,6 +21,7 @@ import {
 } from "@/navigation/check-issue-session";
 import { PlanningHintDetails } from "./planning-hint-details";
 import { planningHintPresentation } from "./planning-hint-presentation";
+import { analysisSeverityIconName, AnalysisSeveritySymbol } from "./analysis-severity";
 import { affectedWeekendWindows } from "./weekend-assessment-summary";
 import { TariffCheckDetails, tariffCheckStatus } from "./tariff-check-details";
 import { complianceTimeline, restDuration } from "./compliance-timeline";
@@ -417,6 +420,7 @@ export function ComplianceIssueDetails(input: CheckIssueInput) {
 export function CheckInboxRow({
   title,
   subtitle,
+  alert,
   icon,
   accent,
   stripe,
@@ -427,6 +431,7 @@ export function CheckInboxRow({
 }: {
   title: string;
   subtitle: string;
+  alert?: "warning" | "critical";
   icon: import("react").ComponentProps<typeof Ionicons>["name"];
   accent: string;
   stripe?: string;
@@ -459,24 +464,34 @@ export function CheckInboxRow({
         backgroundColor: pressed ? palette.surfaceMuted : palette.surface,
       })}
     >
-      <View
-        style={{
-          width: 35,
-          height: 35,
-          borderRadius: RADII.control,
-          backgroundColor: palette.surfaceMuted,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Ionicons
-          name={icon}
-          size={18}
-          color={accent}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
+      {alert ? (
+        <AnalysisSeveritySymbol
+          severity={alert}
+          name={analysisSeverityIconName(alert)}
+          containerSize={35}
+          iconSize={18}
+          testID={testID && `check-alert-${alert}-${testID}`}
         />
-      </View>
+      ) : (
+        <View
+          style={{
+            width: 35,
+            height: 35,
+            borderRadius: RADII.control,
+            backgroundColor: palette.surfaceMuted,
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <Ionicons
+            name={icon}
+            size={18}
+            color={accent}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
+        </View>
+      )}
       <View style={{ flex: 1, minWidth: 0, gap: SPACING.xxs }}>
         <Text style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}>{title}</Text>
         <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>{subtitle}</Text>
@@ -510,7 +525,7 @@ export function ComplianceIssueContent({
   readonly inbox?: boolean;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.3 || width < 360;
   const openedSession = useRef<string | null>(null);
   useEffect(
@@ -570,6 +585,12 @@ export function ComplianceIssueContent({
           ? palette.warning
           : palette.primary;
   const textColor = color === palette.warning ? palette.warningText : color;
+  const alert =
+    !planning &&
+    !needsTariffReview &&
+    (issue.severity === "critical" || issue.severity === "warning")
+      ? issue.severity
+      : undefined;
   if (inbox) {
     const category = checkCategory(issue);
     const accent =
@@ -606,6 +627,7 @@ export function ComplianceIssueContent({
         testID={`check-details-${occurrence?.key ?? issue.id}`}
         title={rowTitle}
         subtitle={subtitle}
+        alert={alert}
         accent={accent}
         stripe={category === "planning" ? undefined : accent}
         label={`Details ansehen: ${rowTitle}${grouped ? `, ${groupLabel}` : ""}`}
@@ -692,21 +714,17 @@ export function ComplianceIssueContent({
             testID={`check-issue-card-heading-${issue.id}`}
             style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.sm }}
           >
-            <Ionicons
-              name={
-                planning
-                  ? planningHintIcon(issue.rule)
-                  : !needsTariffReview && issue.severity === "critical"
-                    ? "alert-circle-outline"
-                    : !needsTariffReview && issue.severity === "warning"
-                      ? "warning-outline"
-                      : "information-circle-outline"
-              }
-              size={18}
-              color={color}
-              accessibilityElementsHidden
-              importantForAccessibility="no"
-            />
+            {alert ? (
+              <WarningSymbol />
+            ) : (
+              <Ionicons
+                name={planning ? planningHintIcon(issue.rule) : "information-circle-outline"}
+                size={18}
+                color={color}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              />
+            )}
             <Text
               accessibilityLabel={`${title}, ${checkCategoryLabel(issue)}, ${issueSeverity(issue)}${grouped ? `, ${groupLabel}` : ""}`}
               maxFontSizeMultiplier={TEXT_MAX_SCALE}

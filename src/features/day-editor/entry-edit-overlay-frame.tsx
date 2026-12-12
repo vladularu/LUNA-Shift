@@ -664,13 +664,13 @@ const styles = StyleSheet.create({
     minWidth: 44,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.lg,
     paddingVertical: 8,
   },
   scrollContent: {
     flex: 1,
     justifyContent: "flex-end",
-    paddingHorizontal: 0,
+    paddingHorizontal: SPACING.none,
   },
   shell: { width: "100%", alignSelf: "center", flexShrink: 1 },
   stagedShell: { maxHeight: "100%" },
@@ -679,7 +679,7 @@ const styles = StyleSheet.create({
   nativeShell: { flex: 1 },
   // Override the fallback's explicit flexGrow: 0; flex: 1 alone cannot override it.
   fillFields: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
-  nativeCard: { flex: 1, borderRadius: 0, borderWidth: 0, boxShadow: "none" },
+  nativeCard: { flex: 1, borderRadius: RADII.none, borderWidth: 0, boxShadow: "none" },
   stagedCard: { flex: 1, borderWidth: 0 },
   footer: { paddingHorizontal: SPACING.md, paddingTop: SPACING.xs, flexShrink: 0 },
   overviewCard: {
@@ -690,7 +690,10 @@ const styles = StyleSheet.create({
   detachedFooter: { paddingTop: SPACING.sm, paddingHorizontal: OVERVIEW_SIDE_INSET },
   fields: { flexGrow: 0, flexShrink: 1 },
   typingContent: { paddingBottom: FOCUSED_FIELD_CLEARANCE },
-  keyboardDockedCard: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+  keyboardDockedCard: {
+    borderBottomLeftRadius: RADII.none,
+    borderBottomRightRadius: RADII.none,
+  },
   card: {
     flexShrink: 1,
     position: "relative",
@@ -706,11 +709,11 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
     width: 34,
     height: 4,
-    borderRadius: 2,
+    borderRadius: RADII.indicator,
     opacity: 0.62,
   },
   errorText: {
-    paddingHorizontal: 8,
+    paddingHorizontal: SPACING.sm,
     fontFamily: INTER_FONTS.regular,
     fontSize: TYPOGRAPHY.small.fontSize,
     lineHeight: TYPOGRAPHY.small.lineHeight,

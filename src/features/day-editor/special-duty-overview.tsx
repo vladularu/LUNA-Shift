@@ -12,6 +12,7 @@ import { CONTROL_HEIGHT, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { ResponsiveFieldRow } from "@/ui/form-controls";
 import Ionicons from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
 import { Text } from "@/ui/text";
 
 const premiumLabels: Record<SfnPremiumCategory, string> = {
@@ -114,14 +115,7 @@ export function SpecialDutyOverview({
   const metric = (
     <>
       <View style={styles.metricValue}>
-        {amount === null ? (
-          <Ionicons
-            accessible={false}
-            name="alert-circle-outline"
-            size={17}
-            color={palette.warning}
-          />
-        ) : null}
+        {amount === null ? <WarningSymbol /> : null}
         <Text
           style={{
             ...TYPOGRAPHY.screenTitle,
@@ -181,12 +175,7 @@ export function SpecialDutyOverview({
       ) : null}
       {note && review ? (
         <Pressable accessibilityRole="button" onPress={review} style={styles.recovery}>
-          <Ionicons
-            accessible={false}
-            name="alert-circle-outline"
-            size={17}
-            color={palette.warning}
-          />
+          <WarningSymbol />
           <Text style={{ ...TYPOGRAPHY.small, color: palette.warningText, flex: 1 }}>{note}</Text>
           <Ionicons accessible={false} name="chevron-forward" size={15} color={palette.warning} />
         </Pressable>

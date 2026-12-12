@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
 import { usePalette } from "@/theme/palette";
@@ -99,7 +100,7 @@ export function ManualSalaryExtras({
   const [edit, setEdit] = useState<Edit | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [basis, setBasis] = useState("");
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stackFields =
     width < SELECTION_METRICS.narrowWidth || fontScale > SELECTION_METRICS.stackFontScale;
   const numericColumn = stackFields ? undefined : { width: PREMIUM_FIELD_WIDTH, flexShrink: 0 };
@@ -131,7 +132,7 @@ export function ManualSalaryExtras({
       next.premiums = next.premiums.filter((rule) => rule.id !== edit.rule.id);
       if (!remove) {
         next.premiums = [...next.premiums, edit.rule];
-        next.percentageBasis = basis;
+        if (showPercentageBasis) next.percentageBasis = basis;
       }
     } else {
       next.allowances = remove
@@ -330,7 +331,11 @@ export function ManualSalaryExtras({
                     accessibilityLabel="Berechnung"
                     value={edit.rule.rate.kind}
                     items={rateOptions}
-                    onChange={(kind) => editPremium({ rate: { kind, amount: "" } })}
+                    onChange={(kind) => {
+                      if (kind === edit.rule.rate.kind) return;
+                      setError(null);
+                      editPremium({ rate: { kind, amount: "" } });
+                    }}
                   />
                   <View
                     style={{
@@ -371,6 +376,11 @@ export function ManualSalaryExtras({
                       </View>
                     ) : null}
                   </View>
+                  {showPercentageBasis ? (
+                    <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
+                      Der Bezugslohn gilt für alle deine Prozentzuschläge.
+                    </Text>
+                  ) : null}
                 </>
               ) : edit.kind === "allowance" ? (
                 <>

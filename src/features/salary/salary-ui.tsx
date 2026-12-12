@@ -1,8 +1,10 @@
 import { useContext, type ComponentProps, type PropsWithChildren, type ReactNode } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { SafeAreaInsetsContext, SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import Ionicons from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
 import { Text } from "@/ui/text";
 import { SurfaceCard, CardSeparator, RowButton } from "@/ui/design-system";
 import {
@@ -72,7 +74,7 @@ export function SalaryPage({
   readonly showBackFooter?: boolean;
 }>) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = !largeTitle && fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
   const insets = useContext(SafeAreaInsetsContext);
   return (
@@ -197,7 +199,7 @@ export function SalarySectionCard({
   readonly embedded?: boolean;
 }>) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = amount !== undefined && (width < 360 || fontScale >= 1.4);
   const Container = embedded ? View : SurfaceCard;
   return (
@@ -270,7 +272,7 @@ export function SalaryAmountRow({
   readonly chevronPlacement?: "value" | "label";
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = width < 360 || fontScale >= 1.4;
   const labelContent = (
     <Text
@@ -336,14 +338,7 @@ export function SalaryAmountRow({
         >
           {value}
         </Text>
-        {attention ? (
-          <Ionicons
-            name="alert-circle-outline"
-            size={17}
-            color={palette.danger}
-            accessibilityElementsHidden
-          />
-        ) : null}
+        {attention ? <WarningSymbol /> : null}
         {chevronPlacement === "value" ? chevron : null}
       </View>
     </View>
@@ -451,7 +446,7 @@ export function SalaryPremiumCard({
   readonly grouped?: boolean;
 }) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const stacked = width < 360 || fontScale >= 1.4;
   const amount = totalCents === null ? "Noch offen" : netPayEuro(totalCents);
   if (grouped)

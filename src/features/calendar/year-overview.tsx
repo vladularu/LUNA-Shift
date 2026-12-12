@@ -1,4 +1,4 @@
-import { Text } from "@/ui/text";
+import { Text, useCompactTextScale } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
 import { memo, useCallback, useContext, useEffect, useMemo, useRef } from "react";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
@@ -16,6 +16,7 @@ import type { UserProfile } from "@/domain/types";
 import { createMonthGrid, today } from "@/engine/calendar";
 import { yearMonths } from "@/features/calendar/calendar-display";
 import { usePalette } from "@/theme/palette";
+import { SPACING } from "@/theme/tokens";
 import { COMPACT_TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { CalendarMorphMotion, useCalendarMorphMeasurement } from "./calendar-morph-measurement";
 import { MINI_MONTH_MOTION_METRICS } from "./calendar-morph-geometry";
@@ -81,11 +82,11 @@ const MiniMonth = memo(function MiniMonth({
       ],
     };
   });
-  const { fontScale } = useWindowDimensions();
+  const dayNumberScale = useCompactTextScale();
   const gridRef = useCalendarMorphMeasurement({
     kind: "MINI",
     month,
-    fontSize: MINI_MONTH_MOTION_METRICS.fontSize * Math.min(fontScale, COMPACT_TEXT_MAX_SCALE),
+    fontSize: MINI_MONTH_MOTION_METRICS.fontSize * dayNumberScale,
     color: palette.text,
     mutedColor: palette.textMuted,
     today: currentDate,
@@ -104,7 +105,7 @@ const MiniMonth = memo(function MiniMonth({
           width: "100%",
           minWidth: 0,
           opacity: pressed ? 0.55 : 1,
-          paddingHorizontal: 8,
+          paddingHorizontal: SPACING.sm,
           paddingVertical: 10,
         })}
       >

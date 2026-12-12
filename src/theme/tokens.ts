@@ -1,14 +1,20 @@
 export const SPACING = {
+  none: 0,
   xxs: 4,
   xs: 6,
   sm: 8,
   md: 12,
+  inset: 14,
   lg: 16,
+  dialog: 20,
+  location: 22,
   xl: 24,
   xxl: 32,
 } as const;
 
 export const RADII = {
+  none: 0,
+  indicator: 2,
   small: 8,
   control: 16,
   card: 24,
@@ -93,6 +99,10 @@ export const SHADOWS = {
 export const CALENDAR_METRICS = {
   headerActionHeight: ACTION_METRICS.size,
   chipRadius: 2,
+  compactEntryRadius: 4,
+  compactEntryInset: 3,
+  monthCellInset: 5,
+  overflowFontSize: 9,
   dayRadius: 3,
   dayNumberRadius: 12,
   chipGap: 1,

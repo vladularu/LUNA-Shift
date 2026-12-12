@@ -6,6 +6,12 @@ import { usePalette } from "@/theme/palette";
 import { RADII, SPACING } from "@/theme/tokens";
 import { CardFooterLine, CardSeparator, RowButton, SurfaceCard } from "@/ui/design-system";
 import Icon from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
+import {
+  analysisSeverityIconName,
+  AnalysisSeveritySymbol,
+  checkAlertSeverity,
+} from "./analysis-severity";
 import { AnalysisCardHeader, AnalysisValueRow } from "./analysis-list-card";
 import { CHECK_NOT_ASSESSABLE, CHECK_TITLE, LEGAL_TARIFF_TITLE } from "./check-copy";
 import { checkDisplayProjection } from "./check-display-groups";
@@ -19,6 +25,13 @@ import {
 
 function hintCount(count: number) {
   return `${count} ${count === 1 ? "Hinweis" : "Hinweise"}`;
+}
+
+function openChecksLabel(total: number, alert: ReturnType<typeof checkAlertSeverity>) {
+  if (total > 1) return alert ? `Alle ${total} Meldungen` : `Alle ${hintCount(total)}`;
+  if (alert === "critical") return "1 kritische Meldung ansehen";
+  if (alert === "warning") return "1 Warnung ansehen";
+  return "1 Hinweis ansehen";
 }
 
 export function MonthlyCheckCard({
@@ -40,13 +53,15 @@ export function MonthlyCheckCard({
     const projection = checkDisplayProjection(compliance);
     const legal = projection.issues.filter((issue) => issue.kind !== "PLANNING");
     const planning = projection.issues.filter((issue) => issue.kind === "PLANNING");
+    const counts = {
+      criticalCount: legal.filter(({ severity }) => severity === "critical").length,
+      warningCount: legal.filter(({ severity }) => severity === "warning").length,
+      infoCount: legal.filter(({ severity }) => severity === "info").length,
+    };
     return {
       legalCount: legal.length,
-      legalValue: checkCountLabel({
-        criticalCount: legal.filter(({ severity }) => severity === "critical").length,
-        warningCount: legal.filter(({ severity }) => severity === "warning").length,
-        infoCount: legal.filter(({ severity }) => severity === "info").length,
-      }),
+      legalValue: checkCountLabel(counts),
+      legalAlert: checkAlertSeverity(counts),
       legalTypes: new Set(legal.map(checkCategory)),
       planningCount: planning.reduce(
         (count, issue) => count + Math.max(1, planningWeekendWindowsForIssue(issue).length),
@@ -93,7 +108,8 @@ export function MonthlyCheckCard({
   const total = activeRows.reduce((sum, row) => sum + row.count, 0);
   const summary = status ?? (findings?.limited ? CHECK_NOT_ASSESSABLE : undefined);
   const statusLabel = summary ?? "Keine Auffälligkeiten";
-  const allLabel = total === 1 ? "1 Hinweis ansehen" : `Alle ${hintCount(total)}`;
+  const legalAlert = status ? null : (findings?.legalAlert ?? null);
+  const allLabel = openChecksLabel(total, legalAlert);
 
   const limited = summary === CHECK_NOT_ASSESSABLE;
   const statusRow =
@@ -104,18 +120,16 @@ export function MonthlyCheckCard({
         accessibilityLabel={`${CHECK_TITLE}, ${statusLabel}`}
         accessibilityState={{ busy: loading }}
         leading={
-          <Icon
-            name={
-              limited
-                ? "alert-circle-outline"
-                : summary
-                  ? "information-circle-outline"
-                  : "checkmark-circle-outline"
-            }
-            size={18}
-            color={limited ? p.warning : p.textMuted}
-            accessibilityElementsHidden
-          />
+          limited ? (
+            <WarningSymbol />
+          ) : (
+            <Icon
+              name={summary ? "information-circle-outline" : "checkmark-circle-outline"}
+              size={18}
+              color={p.textMuted}
+              accessibilityElementsHidden
+            />
+          )
         }
         onPress={() => onOpen()}
       />
@@ -134,23 +148,32 @@ export function MonthlyCheckCard({
                 value={value ?? hintCount(count)}
                 onPress={() => onOpen(area)}
                 leading={
-                  <View
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    style={{ flexDirection: "row", gap: SPACING.xxs }}
-                  >
-                    {colors.map((color) => (
-                      <View
-                        key={color}
-                        style={{
-                          width: SPACING.xs,
-                          height: SPACING.xs,
-                          borderRadius: RADII.pill,
-                          backgroundColor: color,
-                        }}
-                      />
-                    ))}
-                  </View>
+                  area === "legal" && legalAlert ? (
+                    <AnalysisSeveritySymbol
+                      severity={legalAlert}
+                      name={analysisSeverityIconName(legalAlert)}
+                      testID={`monthly-check-${legalAlert}`}
+                      containerSize={24}
+                    />
+                  ) : (
+                    <View
+                      accessibilityElementsHidden
+                      importantForAccessibility="no-hide-descendants"
+                      style={{ flexDirection: "row", gap: SPACING.xxs }}
+                    >
+                      {colors.map((color) => (
+                        <View
+                          key={color}
+                          style={{
+                            width: SPACING.xs,
+                            height: SPACING.xs,
+                            borderRadius: RADII.pill,
+                            backgroundColor: color,
+                          }}
+                        />
+                      ))}
+                    </View>
+                  )
                 }
               />
             </View>

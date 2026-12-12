@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import {
@@ -68,6 +68,10 @@ function Harness() {
 const read = (screen: Awaited<ReturnType<typeof render>>) =>
   JSON.parse(screen.getByTestId("state").props.children) as AnalysisViewPreferences;
 describe("analysis view preferences", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   beforeEach(() => {
     mockFontScale = 1;
     mockLoad.mockReset().mockResolvedValue(DEFAULT_ANALYSIS_VIEW);
@@ -328,42 +332,51 @@ describe("analysis view preferences", () => {
     },
   );
 
-  it.each([1, 3.1])("supports native customization at scale %s", async (fontScale) => {
-    mockFontScale = fontScale;
-    const screen = await render(
-      <AnalysisViewProvider>
-        <Harness />
-        <AnalysisViewControls />
-      </AnalysisViewProvider>,
-    );
-    await waitFor(() => expect(screen.getByText("ready")).toBeTruthy());
-    await fireEvent.press(screen.getByRole("button", { name: "Ansicht anpassen" }));
-    expect(screen.getByTestId("analysis-setting-WORK")).toHaveStyle({
-      flexDirection: fontScale >= 1.3 ? "column" : "row",
-    });
-    expect(screen.getByLabelText("Gehalt anzeigen").props.hitSlop).toBe(8);
-    await fireEvent(screen.getByLabelText("Gehalt anzeigen"), "valueChange", false);
-    expect(screen.queryByRole("button", { name: "Schichten nach oben" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Reihenfolge ändern" }));
-    expect(screen.queryByLabelText("Gehalt anzeigen")).toBeNull();
-    await waitFor(() => expect(mockSave).toHaveBeenCalled());
-    await fireEvent(screen.getByTestId("analysis-sort-row-SHIFTS"), "accessibilityAction", {
-      nativeEvent: { actionName: "decrement" },
-    });
-    expect(read(screen)).toMatchObject({
-      hidden: ["PAY"],
-      order: ["WORK", "CHECK", "PREMIUM", "PAY", "SHIFTS", "NET"],
-    });
-    expect(screen.queryByRole("button", { name: "Standard wiederherstellen" })).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Auswahl anzeigen" }));
-    expect(screen.getByLabelText("Gehalt anzeigen")).toBeTruthy();
-    expect(read(screen)).toMatchObject({
-      hidden: ["PAY"],
-      order: ["WORK", "CHECK", "PREMIUM", "PAY", "SHIFTS", "NET"],
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));
-    expect(screen.queryByText("Deine Karten für Monat und Jahr.")).toBeNull();
-  });
+  it.each([
+    { platform: "ios", fontScale: 1.12, direction: "row" },
+    { platform: "ios", fontScale: 3.53, direction: "row" },
+    { platform: "android", fontScale: 1, direction: "row" },
+    { platform: "android", fontScale: 3.1, direction: "column" },
+  ] as const)(
+    "supports native customization on $platform at scale $fontScale",
+    async ({ platform, fontScale, direction }) => {
+      jest.replaceProperty(Platform, "OS", platform);
+      mockFontScale = fontScale;
+      const screen = await render(
+        <AnalysisViewProvider>
+          <Harness />
+          <AnalysisViewControls />
+        </AnalysisViewProvider>,
+      );
+      await waitFor(() => expect(screen.getByText("ready")).toBeTruthy());
+      await fireEvent.press(screen.getByRole("button", { name: "Ansicht anpassen" }));
+      expect(screen.getByTestId("analysis-setting-WORK")).toHaveStyle({
+        flexDirection: direction,
+      });
+      expect(screen.getByLabelText("Gehalt anzeigen").props.hitSlop).toBe(8);
+      await fireEvent(screen.getByLabelText("Gehalt anzeigen"), "valueChange", false);
+      expect(screen.queryByRole("button", { name: "Schichten nach oben" })).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: "Reihenfolge ändern" }));
+      expect(screen.queryByLabelText("Gehalt anzeigen")).toBeNull();
+      await waitFor(() => expect(mockSave).toHaveBeenCalled());
+      await fireEvent(screen.getByTestId("analysis-sort-row-SHIFTS"), "accessibilityAction", {
+        nativeEvent: { actionName: "decrement" },
+      });
+      expect(read(screen)).toMatchObject({
+        hidden: ["PAY"],
+        order: ["WORK", "CHECK", "PREMIUM", "PAY", "SHIFTS", "NET"],
+      });
+      expect(screen.queryByRole("button", { name: "Standard wiederherstellen" })).toBeNull();
+      await fireEvent.press(screen.getByRole("button", { name: "Auswahl anzeigen" }));
+      expect(screen.getByLabelText("Gehalt anzeigen")).toBeTruthy();
+      expect(read(screen)).toMatchObject({
+        hidden: ["PAY"],
+        order: ["WORK", "CHECK", "PREMIUM", "PAY", "SHIFTS", "NET"],
+      });
+      await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));
+      expect(screen.queryByText("Deine Karten für Monat und Jahr.")).toBeNull();
+    },
+  );
   it.each([false, true])(
     "persists a multi-slot drag or rolls back a failed write (%s)",
     async (fail) => {

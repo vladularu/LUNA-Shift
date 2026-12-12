@@ -1,4 +1,5 @@
-import { Alert, View, useWindowDimensions } from "react-native";
+import { Alert, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { SharingContentRights } from "@/domain/sharing-content";
 import type { SharingController } from "./sharing-ui-contract";
 import { usePalette } from "@/theme/palette";
@@ -27,7 +28,7 @@ export function CalendarAccessScreen({
   readonly onBack: () => void;
 }) {
   const palette = usePalette();
-  const { height, fontScale } = useWindowDimensions();
+  const { height, fontScale } = useLunaWindowDimensions();
   const compact = height < 880 || fontScale > 1.1;
   const pillStyle = {
     borderRadius: RADII.pill,

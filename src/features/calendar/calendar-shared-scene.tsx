@@ -373,6 +373,7 @@ const SharedMonthBody = memo(function SharedMonthBody({
             month={month}
             referenceMonth={scene.referenceMonth ?? currentDate.slice(0, 7)}
             accessible={visible}
+            plannerActive={stampMode}
           />
         </Animated.View>
       ) : null}

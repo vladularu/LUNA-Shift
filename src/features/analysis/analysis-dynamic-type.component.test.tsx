@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { StyleSheet } from "react-native";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { Platform, StyleSheet } from "react-native";
 
 import { ShiftAnalysisDetails } from "./shift-analysis-details";
 import { AnalysisMonthHeader, AnalysisYearHeader } from "./analysis-period-header";
@@ -21,10 +21,15 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => ({ width: mockWindowWidth, height: 932, scale: 3, fontScale: mockFontScale }),
 }));
 
-describe("analysis Dynamic Type layout", () => {
+describe("analysis Dynamic Type layout on Android", () => {
   beforeEach(() => {
+    jest.replaceProperty(Platform, "OS", "android");
     mockFontScale = 1;
     mockWindowWidth = 430;
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   it("keeps counts and hours together through width and text changes without a metric toggle", async () => {

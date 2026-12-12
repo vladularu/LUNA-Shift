@@ -11,6 +11,7 @@ import { PeriodSwipeScroll } from "@/ui/period-swipe-scroll";
 import {
   useReportScrollHeaderBinding,
   useReportScrollHeaderEnabled,
+  useReportScrollingHeader,
 } from "@/ui/report-scroll-header";
 
 type ReportScrollProps = PropsWithChildren<{
@@ -21,9 +22,10 @@ type ReportScrollProps = PropsWithChildren<{
 
 export function ReportScrollView(props: ReportScrollProps) {
   const hasScrollEdge = useReportScrollHeaderEnabled();
+  const scrollingHeader = useReportScrollingHeader();
   // The pager already keys each page by period. The resume key only changes
   // which page owns the saved scroll position.
-  const key = hasScrollEdge ? "analysis-scroll" : (props.resumeKey ?? "default");
+  const key = hasScrollEdge || scrollingHeader ? "analysis-scroll" : (props.resumeKey ?? "default");
   return <ReportScrollContent key={key} {...props} />;
 }
 
@@ -35,39 +37,42 @@ function ReportScrollContent({
 }: ReportScrollProps) {
   const scrollRef = useRef<ScrollView>(null);
   const header = useReportScrollHeaderBinding(scrollRef);
+  const scrollingHeader = useReportScrollingHeader();
+  const hasScrollingHeader = Boolean(scrollingHeader);
+  const managedInsets = header.enabled || hasScrollingHeader;
   const [initialY] = useState(() => {
     const saved = appResumeStore.current();
     return saved && saved.href === resumeKey ? saved.scrollY : 0;
   });
   const restore = useRef({
     y: initialY,
-    pending: !header.enabled || initialY > 0,
+    pending: !managedInsets || initialY > 0,
     height: 0,
     contentHeight: 0,
   });
   const restoreScroll = () => {
     const position = restore.current;
     if (!resumeKey || !position.pending || !position.height) return;
-    const viewport = position.height - (header.enabled ? header.bottom : 0);
+    const viewport = position.height - (managedInsets ? header.bottom : 0);
     const canRestore = position.contentHeight >= position.y + viewport;
-    if (header.enabled && !canRestore) return;
+    if (managedInsets && !canRestore) return;
     scrollRef.current?.scrollTo({ y: position.y, animated: false });
     if (canRestore) position.pending = false;
   };
   // Header measurements affect layout only. UIKit treats a changed
   // contentOffset prop as a command even on a mounted ScrollView.
-  const contentStyle = useMemo(
-    () =>
-      header.enabled ? { paddingTop: SCREEN_LAYOUT.contentTopPadding + header.height } : undefined,
-    [header.enabled, header.height],
-  );
+  const contentStyle = useMemo(() => {
+    if (hasScrollingHeader) return { paddingTop: 0 };
+    if (header.enabled) return { paddingTop: SCREEN_LAYOUT.contentTopPadding + header.height };
+    return undefined;
+  }, [hasScrollingHeader, header.enabled, header.height]);
   const bottomInset = useMemo(
-    () => (header.enabled ? { bottom: header.bottom } : undefined),
-    [header.enabled, header.bottom],
+    () => (managedInsets ? { bottom: header.bottom } : undefined),
+    [managedInsets, header.bottom],
   );
   const indicatorInsets = useMemo(
-    () => (header.enabled ? { top: header.height, bottom: header.bottom } : undefined),
-    [header.enabled, header.height, header.bottom],
+    () => (managedInsets ? { top: header.height, bottom: header.bottom } : undefined),
+    [managedInsets, header.height, header.bottom],
   );
   const startOffset = useMemo(() => ({ x: 0, y: initialY }), [initialY]);
 
@@ -78,12 +83,13 @@ function ReportScrollContent({
         surface={surface}
         bottomPadding={bottomPadding}
         scrollRef={scrollRef}
-        contentOffset={header.enabled || resumeKey ? startOffset : undefined}
+        contentOffset={managedInsets || resumeKey ? startOffset : undefined}
         contentContainerStyle={contentStyle}
-        contentInsetAdjustmentBehavior={header.enabled ? "never" : undefined}
-        automaticallyAdjustContentInsets={header.enabled ? false : undefined}
+        contentGap={hasScrollingHeader ? SCREEN_LAYOUT.contentTopPadding : undefined}
+        contentInsetAdjustmentBehavior={managedInsets ? "never" : undefined}
+        automaticallyAdjustContentInsets={managedInsets ? false : undefined}
         contentInset={bottomInset}
-        automaticallyAdjustsScrollIndicatorInsets={header.enabled ? false : undefined}
+        automaticallyAdjustsScrollIndicatorInsets={managedInsets ? false : undefined}
         scrollIndicatorInsets={indicatorInsets}
         onContentSizeChange={(_, height) => {
           restore.current.contentHeight = height;
@@ -102,7 +108,7 @@ function ReportScrollContent({
             ? (event) => {
                 if (!restore.current.pending) {
                   const y = event.nativeEvent.contentOffset.y;
-                  appResumeStore.scroll(resumeKey, header.enabled ? Math.max(0, y) : y);
+                  appResumeStore.scroll(resumeKey, managedInsets ? Math.max(0, y) : y);
                 }
               }
             : undefined
@@ -115,6 +121,14 @@ function ReportScrollContent({
           if (resumeKey) void appResumeStore.flush();
         }}
       >
+        {scrollingHeader ? (
+          <View
+            testID="report-scrolling-header"
+            style={{ marginHorizontal: -SCREEN_LAYOUT.horizontalPadding }}
+          >
+            {scrollingHeader}
+          </View>
+        ) : null}
         {children}
       </ScreenScrollView>
     </PeriodSwipeScroll>

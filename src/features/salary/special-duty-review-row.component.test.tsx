@@ -3,6 +3,7 @@ import { Pressable, Text } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
+import { MINIMUM_TOUCH_TARGET } from "@/theme/tokens";
 import type { SpecialDutyReview } from "@/domain/special-duty-review";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { newStandbyAgreement } from "@/domain/standby-agreement";
@@ -206,6 +207,43 @@ describe("compact LUNA special-duty recovery", () => {
       pathname: "/shift-editor",
       params: { date: second.date, mode: "SHIFT", entryId: second.shiftId, focus: "BILLING" },
     });
+  });
+
+  it("describes the direct single-duty billing action and wraps long warning text", async () => {
+    const longDuty = {
+      ...first,
+      message:
+        "Die Abrechnung dieses Bereitschaftsdienstes benötigt noch eine geprüfte tarifliche Grundlage.",
+    };
+    const screen = await render(<SpecialDutyReviewRow duties={[longDuty]} footer />);
+    const action = screen.getByTestId("duty-review-footer");
+
+    expect(action).toHaveProp(
+      "accessibilityHint",
+      "Öffnet die Abrechnungsdetails dieses Dienstes.",
+    );
+    expect(action).toHaveStyle({ minHeight: MINIMUM_TOUCH_TARGET });
+    expect(
+      within(action).getByTestId("warning-symbol", { includeHiddenElements: true }),
+    ).toHaveStyle({ width: 24, height: 24 });
+    expect(screen.getByText(longDuty.message).props.numberOfLines).toBeUndefined();
+    await fireEvent.press(action);
+    expect(router.push).toHaveBeenLastCalledWith({
+      pathname: "/shift-editor",
+      params: { date: first.date, mode: "SHIFT", entryId: first.shiftId, focus: "BILLING" },
+    });
+  });
+
+  it("explains that multiple-duty review opens a choice list", async () => {
+    const screen = await render(<SpecialDutyReviewRow duties={[first, second]} footer />);
+    const action = screen.getByTestId("duty-review-footer");
+
+    expect(action).toHaveProp(
+      "accessibilityHint",
+      "Zeigt die betroffenen Dienste zur Auswahl. Wähle einen Dienst, um seine Abrechnungsdetails zu öffnen.",
+    );
+    await fireEvent.press(action);
+    expect(screen.getByTestId("luna-review-sheet")).toBeVisible();
   });
 
   it("opens billing immediately and explains a saved tariff mismatch without changing data", async () => {

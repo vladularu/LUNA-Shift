@@ -21,7 +21,7 @@ import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scr
 import { usePalette } from "@/theme/palette";
 import { MOTION } from "@/theme/motion";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
+import { MINIMUM_TOUCH_TARGET, RADII, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { scheduleAccessibilityFocus } from "@/ui/accessibility-focus";
 import { InlineNotice } from "@/ui/design-system";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
@@ -241,11 +241,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
   },
   closeButton: {
-    width: 44,
-    height: 44,
+    width: MINIMUM_TOUCH_TARGET,
+    height: MINIMUM_TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 22,
+    borderRadius: RADII.pill,
   },
   navigationTitleWrap: {
     minWidth: 0,
@@ -263,8 +263,8 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   navigationPlaceholder: {
-    width: 44,
-    height: 44,
+    width: MINIMUM_TOUCH_TARGET,
+    height: MINIMUM_TOUCH_TARGET,
   },
   content: {
     width: "100%",

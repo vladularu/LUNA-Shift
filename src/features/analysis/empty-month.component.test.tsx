@@ -103,7 +103,7 @@ describe("empty month presentation", () => {
       for (const [name, area] of [
         ["Gesetz & Tarif: 1 Warnung", "legal"],
         ["Betriebsregeln: 3 Hinweise", "workplace"],
-        ["Dienstplan-Check, Alle 4 Hinweise", undefined],
+        ["Dienstplan-Check, Alle 4 Meldungen", undefined],
       ] as const) {
         await fireEvent.press(screen.getByRole("button", { name }));
         expect(mockPush).toHaveBeenLastCalledWith({
@@ -112,6 +112,28 @@ describe("empty month presentation", () => {
         });
       }
       mockWorkplaceCount = 0;
+      await screen.rerender(view(data, compliance));
+      expect(
+        screen.getByTestId("monthly-check-warning", { includeHiddenElements: true }),
+      ).toBeTruthy();
+      expect(screen.getByText("1 Warnung ansehen")).toBeVisible();
+      await screen.rerender(
+        view(data, {
+          ...compliance,
+          issues: [{ ...compliance.issues[0], severity: "critical" }],
+        }),
+      );
+      expect(
+        screen.getByTestId("monthly-check-critical", { includeHiddenElements: true }),
+      ).toBeTruthy();
+      expect(screen.queryByText("1 Hinweis ansehen")).toBeNull();
+      await fireEvent.press(
+        screen.getByRole("button", { name: "Dienstplan-Check, 1 kritische Meldung ansehen" }),
+      );
+      expect(mockPush).toHaveBeenLastCalledWith({
+        pathname: "/compliance-details",
+        params: { month },
+      });
       await screen.rerender(view(data, emptyChecks));
       expect(screen.getAllByText("Keine Auffälligkeiten")).toHaveLength(1);
       expect(screen.queryByText("Gesetz & Tarif")).toBeNull();

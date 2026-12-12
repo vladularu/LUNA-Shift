@@ -96,32 +96,35 @@ describe("shared selection family", () => {
     });
   });
 
-  it("stacks large text without shrinking labels or expanding touch areas over adjacent options", async () => {
-    jest
-      .spyOn(nativeModule, "useWindowDimensions")
-      .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 2 });
-    const screen = await render(
-      <SelectionControl
-        items={items}
-        value="tariff"
-        onChange={jest.fn()}
-        testID="large-selection"
-      />,
-    );
-    expect(screen.getByTestId("large-selection")).toHaveStyle({
-      flexDirection: "column",
-      borderRadius: 24,
-    });
-    for (const item of items) {
-      const option = screen.getByRole("radio", { name: item.label });
-      expect(option).toHaveStyle({ minHeight: 48, borderRadius: 999 });
-      expect(option.props.hitSlop).toBeUndefined();
-      const text = screen.getByText(item.label);
-      expect(text.props.numberOfLines).toBeUndefined();
-      expect(text.props.maxFontSizeMultiplier).toBe(0);
-      expect(text.props.adjustsFontSizeToFit).not.toBe(true);
-    }
-  });
+  it.each(["ios", "android"] as const)(
+    "keeps large %s selection labels and touch targets separate",
+    async (os) => {
+      jest.replaceProperty(nativeModule.Platform, "OS", os);
+      jest
+        .spyOn(nativeModule, "useWindowDimensions")
+        .mockReturnValue({ width: 320, height: 640, scale: 2, fontScale: 2 });
+      const screen = await render(
+        <SelectionControl
+          items={items}
+          value="tariff"
+          onChange={jest.fn()}
+          testID="large-selection"
+        />,
+      );
+      expect(screen.getByTestId("large-selection")).toHaveStyle(
+        os === "ios" ? { flexDirection: "row" } : { flexDirection: "column", borderRadius: 24 },
+      );
+      for (const item of items) {
+        const option = screen.getByRole("radio", { name: item.label });
+        expect(option).toHaveStyle({ minHeight: 48, borderRadius: 999 });
+        expect(option.props.hitSlop).toBeUndefined();
+        const text = screen.getByText(item.label);
+        expect(text.props.numberOfLines).toBeUndefined();
+        expect(text.props.maxFontSizeMultiplier).toBe(0);
+        expect(text.props.adjustsFontSizeToFit).not.toBe(true);
+      }
+    },
+  );
 
   it.each([LIGHT_PALETTE, DARK_PALETTE])(
     "uses semantic selection colors for dark=$dark",

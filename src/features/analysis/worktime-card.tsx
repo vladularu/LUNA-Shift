@@ -1,5 +1,6 @@
 import { Text } from "@/ui/text";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { cardTextStyle } from "@/theme/card-typography";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -33,7 +34,7 @@ export function WorktimeCard({
   readonly footer?: ReactNode;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.3;
   const withUnit = (value: string) => (/[0-9]/u.test(value) ? value + " h" : value);
   const values = [
@@ -52,8 +53,8 @@ export function WorktimeCard({
         testID="worktime-values"
         style={{
           flexDirection: stacked ? "column" : "row",
-          paddingTop: CARD_METRICS.contentTopPadding,
-          paddingBottom: CARD_METRICS.rowPaddingVertical,
+          paddingTop: stacked ? 0 : CARD_METRICS.contentTopPadding,
+          paddingBottom: stacked ? SPACING.xs : CARD_METRICS.rowPaddingVertical,
         }}
       >
         {values.map((item, index) => (
@@ -64,7 +65,7 @@ export function WorktimeCard({
             style={{
               minWidth: 0,
               flex: stacked ? undefined : 1,
-              gap: SPACING.xs,
+              gap: stacked ? SPACING.xxs : SPACING.xs,
               borderLeftWidth: !stacked && index > 0 ? 1 : 0,
               borderLeftColor: palette.cardSeparator,
               borderTopWidth: stacked && index > 0 ? 1 : 0,
@@ -99,7 +100,9 @@ export function WorktimeCard({
       {children ? (
         <View style={{ paddingHorizontal: CARD_METRICS.contentInset }}>{children}</View>
       ) : null}
-      <CardFooterLine caption={caption}>{footer}</CardFooterLine>
+      {!stacked || caption || footer ? (
+        <CardFooterLine caption={caption}>{footer}</CardFooterLine>
+      ) : null}
     </SurfaceCard>
   );
 }

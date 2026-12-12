@@ -1,5 +1,6 @@
 import { Text } from "@/ui/text";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 import { SHIFT_TYPE_LABELS } from "@/domain/types";
 import { formatMinutes } from "@/engine/working-time";
@@ -35,7 +36,7 @@ function ShiftTypeReportCard({
   const palette = usePalette();
   const secondaryText = palette.textMuted;
   const items = analysis.items.filter((item) => mode === "COUNT" || item.minutes > 0);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.3;
   const totalValue =
     mode === "COUNT" ? String(analysis.totalCount) : `${formatMinutes(analysis.totalMinutes)} h`;

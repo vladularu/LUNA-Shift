@@ -1,5 +1,6 @@
 import { Text } from "@/ui/text";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { SHIFT_TYPE_LABELS } from "@/domain/types";
 import type { SpecialDutyTimeCredit } from "@/domain/special-duty-pay";
 import { formatMinutes } from "@/engine/working-time";
@@ -28,8 +29,9 @@ export function ShiftAnalysisDetails({
   readonly timeCredits?: readonly SpecialDutyTimeCredit[];
 }) {
   const p = usePalette();
-  const { fontScale, width } = useWindowDimensions();
-  const stacked = fontScale >= 1.3 || width < 360;
+  const { fontScale, width } = useLunaWindowDimensions();
+  const largeText = fontScale >= 1.3;
+  const stacked = largeText || width < 360;
   const creditById = new Map(timeCredits.map((line) => [line.shiftId, line]));
   const groups =
     analysis.groups ??
@@ -82,6 +84,7 @@ export function ShiftAnalysisDetails({
   return (
     <AnalysisListCard
       title="Schichten"
+      compactAtLargeText
       onPress={onPress}
       caption={
         caption ??
@@ -121,8 +124,8 @@ export function ShiftAnalysisDetails({
                 testID={`shift-detail-${row.key}`}
                 style={{
                   minHeight: CARD_METRICS.rowMinHeight,
-                  paddingVertical: CARD_METRICS.rowPaddingVertical,
-                  gap: SPACING.sm,
+                  paddingVertical: largeText ? SPACING.sm : CARD_METRICS.rowPaddingVertical,
+                  gap: largeText ? SPACING.xs : SPACING.sm,
                   flexDirection: stacked ? "column" : "row",
                   alignItems: stacked ? "stretch" : "center",
                   borderTopWidth: !stacked || index > 0 ? StyleSheet.hairlineWidth : 0,
@@ -167,7 +170,7 @@ export function ShiftAnalysisDetails({
                       style={{
                         width: stacked ? undefined : metric.width,
                         flex: stacked && fontScale < 2 ? 1 : undefined,
-                        gap: SPACING.xs,
+                        gap: largeText ? SPACING.xxs : SPACING.xs,
                       }}
                     >
                       {stacked ? (

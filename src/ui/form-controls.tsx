@@ -1,14 +1,8 @@
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { Text, TextInput } from "@/ui/text";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Children, useId, type PropsWithChildren, type Ref } from "react";
-import {
-  Pressable,
-  View,
-  useWindowDimensions,
-  type StyleProp,
-  type TextInputProps,
-  type ViewStyle,
-} from "react-native";
+import { Pressable, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
 
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -23,7 +17,7 @@ export function ResponsiveFieldRow({
   children,
   style,
 }: PropsWithChildren<{ readonly style?: StyleProp<ViewStyle> }>) {
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const stacked = fontScale >= 1.6;
 
   return (

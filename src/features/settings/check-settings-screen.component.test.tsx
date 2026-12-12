@@ -133,11 +133,14 @@ it("keeps legacy planning findings out of monthly and annual results", async () 
       />
     </>,
   );
-  await waitFor(() =>
-    expect(screen.getAllByRole("button", { name: "Dienstplan-Check, 2 Meldungen" })).toHaveLength(
-      2,
-    ),
-  );
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "Dienstplan-Check, 2 Meldungen" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: "Dienstplan-Check, 2 Meldungen, Kritische Meldung enthalten",
+      }),
+    ).toBeTruthy();
+  });
   expect(screen.queryByText("Freiwilliger Testhinweis")).toBeNull();
   expect(screen.getByText("Gesetzlicher Testhinweis")).toBeTruthy();
   expect(screen.getByText("Fehlende Angaben")).toBeTruthy();

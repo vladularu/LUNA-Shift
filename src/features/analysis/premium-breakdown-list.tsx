@@ -2,7 +2,8 @@ import { SelectionChip } from "@/ui/selection-option";
 import { Text } from "@/ui/text";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { MonthlyPayEstimate, ShiftEntry } from "@/domain/types";
 import { formatDateTitle, formatMonthTitle } from "@/engine/calendar";
 import { formatMinutes } from "@/engine/working-time";
@@ -23,7 +24,7 @@ export function PremiumBreakdownList({
   readonly shifts: readonly ShiftEntry[];
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const [filter, setFilter] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const data = buildPremiumBreakdown(pay.shiftBreakdowns, shifts, filter);

@@ -348,7 +348,7 @@ function DevToolsContent() {
         >
           Testlabor
         </Text>
-        <Text style={{ color: palette.textMuted, lineHeight: 20 }}>
+        <Text style={{ color: palette.textMuted, lineHeight: TYPOGRAPHY.small.lineHeight }}>
           Komplette Monate in wenigen Sekunden prüfen.
         </Text>
       </View>

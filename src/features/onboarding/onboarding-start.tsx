@@ -6,9 +6,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   AppleAuthenticationButton,
@@ -49,7 +49,7 @@ export function OnboardingStart({
 }) {
   const p = useOnboardingPalette();
   const insets = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const cloud = usePrivateCloud();
   const auth = useMemo(() => createSharingAuthPort(), []);
   const [appleAvailable, setAppleAvailable] = useState<boolean | null>(null);

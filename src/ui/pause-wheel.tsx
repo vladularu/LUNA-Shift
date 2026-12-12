@@ -85,16 +85,17 @@ function AnimatedPauseOption({
       onPress={onPress}
       style={styles.item}
     >
-      <Animated.Text
-        maxFontSizeMultiplier={TEXT_MAX_SCALE}
-        style={[
-          styles.animatedText,
-          { color: palette.text, fontWeight: selected ? "600" : "400" },
-          motionStyle,
-        ]}
-      >
-        {minutes} Min.
-      </Animated.Text>
+      <Animated.View style={motionStyle}>
+        <Text
+          maxFontSizeMultiplier={TEXT_MAX_SCALE}
+          style={[
+            styles.animatedText,
+            { color: palette.text, fontWeight: selected ? "600" : "400" },
+          ]}
+        >
+          {minutes} Min.
+        </Text>
+      </Animated.View>
     </Pressable>
   );
 }

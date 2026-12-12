@@ -190,6 +190,7 @@ describe("TV-H in the existing simple salary form", () => {
     mockSection = "EMPLOYMENT";
     const screen = await render(editor());
     await fireEvent.changeText(screen.getByLabelText("Wochenarbeitszeit in Stunden"), "40");
+    expect(screen.getByText("40 Std.")).toBeTruthy();
     await saveSettingsChoice(screen);
     expect(mockUpdateProfile).not.toHaveBeenCalled();
     expect(screen.getByText(/Wochenstunden liegen über der tariflichen Vollzeit/)).toBeTruthy();

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { Text } from "@/ui/text";
 import { ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
 import { SPACING, RADII, CONTROL_HEIGHT, CORNER_CURVE } from "@/theme/tokens";
@@ -67,7 +68,7 @@ export function OnboardingTariffPicker({
   readonly onChange: (mode: OnboardingTariffMode) => void;
 }) {
   const p = useOnboardingPalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const [training, setTraining] = useState(isTrainingTariff(selected));
   const options = SALARY_BASIS_OPTIONS.filter(
     (option) =>

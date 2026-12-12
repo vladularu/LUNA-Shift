@@ -1,6 +1,7 @@
 import { Text } from "@/ui/text";
 import { AnalysisViewControls } from "./analysis-view-controls";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 
 import { usePalette } from "@/theme/palette";
 import { GlassToolbar, GlassToolbarButton, GlassToolbarSeparator } from "@/ui/glass-toolbar";
@@ -11,9 +12,12 @@ import {
   ReportScrollEdge,
   ReportScrollHeader,
   useReportScrollHeaderEnabled,
+  useReportScrollingHeader,
 } from "@/ui/report-scroll-header";
 import { PeriodArrow } from "./analysis-period-arrow";
 export { formatMonthRangeLabel } from "@/ui/report-period-labels";
+
+export const ANALYSIS_PERIOD_STACK_FONT_SCALE = 1.3;
 
 export function AnalysisMonthHeader({
   label,
@@ -90,9 +94,10 @@ function AnalysisPeriodHeader({
   readonly onToggle: () => void;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
-  const largeText = fontScale >= 1.3;
+  const { fontScale } = useLunaWindowDimensions();
+  const largeText = fontScale >= ANALYSIS_PERIOD_STACK_FONT_SCALE;
   const hasScrollEdge = useReportScrollHeaderEnabled();
+  const scrollingHeader = useReportScrollingHeader();
   const periodLabel = (
     <View
       style={{
@@ -136,6 +141,7 @@ function AnalysisPeriodHeader({
             <AnalysisViewControls inToolbar />
           </GlassToolbar>
         }
+        safeTopOverride={scrollingHeader ? 0 : undefined}
         surface="groupedBackground"
         title="Auswertung"
         toolbarSpacing={largeText ? SPACING.xs : 0}

@@ -1,5 +1,6 @@
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { ComponentProps } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
 import { usePalette } from "@/theme/palette";
@@ -47,7 +48,7 @@ export function SelectionControl<T extends string>({
   testID,
 }: SelectionControlProps<T>) {
   const palette = usePalette();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   const vertical =
     stacked ||
     fontScale > SELECTION_METRICS.stackFontScale ||

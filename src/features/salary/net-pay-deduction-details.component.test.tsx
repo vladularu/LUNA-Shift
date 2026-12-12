@@ -4,6 +4,8 @@ import * as Native from "react-native";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import { DEFAULT_SALARY_PAYMENT_PREFERENCES } from "@/domain/salary-payment";
 import type { NetPayResult } from "@/domain/net-pay";
+import { TYPOGRAPHY } from "@/theme/typography";
+import { DynamicTypeProvider } from "@/ui/text";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { calculateAutomaticNetPayForecast } from "@/engine/net-pay-automatic-forecast";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
@@ -158,27 +160,45 @@ describe("separate employee deductions page", () => {
       ),
     ).toBeTruthy();
   });
-  it("retains complete positive money at narrow widths and large type", async () => {
-    const dimensions = jest
-      .spyOn(Native, "useWindowDimensions")
-      .mockReturnValue({ width: 320, height: 568, scale: 2, fontScale: 1.8 });
-    try {
-      const pay = payroll();
-      const screen = await render(
-        <NetPayDeductionDetails pay={pay} month="2026-07" pensionOmitted={false} />,
-      );
-      expect(
-        screen.getByLabelText(
-          `Krankenversicherung: ${netPayEuro(pay.socialInsurance.healthCents)}`,
-        ),
-      ).toBeTruthy();
-      expect(
-        screen.getByLabelText(
+  it.each([
+    { platform: "ios", width: 390, fontScale: 0.82, scale: 1, compact: false },
+    { platform: "ios", width: 390, fontScale: 1.12, scale: 1.12, compact: false },
+    { platform: "ios", width: 390, fontScale: 3.53, scale: 1.12, compact: false },
+    { platform: "ios", width: 320, fontScale: 1.8, scale: 1.12, compact: true },
+    { platform: "android", width: 390, fontScale: 1.8, scale: 1, compact: true },
+  ] as const)(
+    "retains complete positive money at $width points and font scale $fontScale on $platform",
+    async ({ platform, width, fontScale, scale, compact }) => {
+      const os = jest.replaceProperty(Native.Platform, "OS", platform);
+      const dimensions = jest
+        .spyOn(
+          jest.requireActual<typeof import("react-native")>("react-native"),
+          "useWindowDimensions",
+        )
+        .mockReturnValue({ width, height: 568, scale: 2, fontScale });
+      try {
+        const pay = payroll();
+        const screen = await render(
+          <DynamicTypeProvider>
+            <NetPayDeductionDetails pay={pay} month="2026-07" pensionOmitted={false} />
+          </DynamicTypeProvider>,
+        );
+        expect(
+          screen.getByLabelText(
+            `Krankenversicherung: ${netPayEuro(pay.socialInsurance.healthCents)}`,
+          ),
+        ).toBeTruthy();
+        const total = screen.getByLabelText(
           `Abzüge insgesamt: ${netPayEuro(pay.amounts.grossCents - pay.netCents)}, Juli 2026`,
-        ),
-      ).toBeTruthy();
-    } finally {
-      dimensions.mockRestore();
-    }
-  });
+        );
+        const size = compact
+          ? TYPOGRAPHY.highlightCount.fontSize
+          : TYPOGRAPHY.highlightValue.fontSize;
+        expect(total).toHaveStyle({ fontSize: size * scale });
+      } finally {
+        dimensions.mockRestore();
+        os.restore();
+      }
+    },
+  );
 });

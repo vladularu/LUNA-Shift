@@ -39,6 +39,12 @@ import {
 import { AnalysisDetailSummaryCard } from "./analysis-detail-layout";
 import { CheckPeriod } from "./check-summary-card";
 import { CheckPrerequisitesCard } from "./check-prerequisites-card";
+import {
+  analysisSeverityIconName,
+  analysisSeverityLabel,
+  AnalysisSeveritySymbol,
+  type AnalysisSeverity,
+} from "./analysis-severity";
 import type { AnnualDetailSection } from "@/navigation/routes";
 import { SHIFT_TYPE_COLORS, usePalette } from "@/theme/palette";
 import { MOTION } from "@/theme/motion";
@@ -303,7 +309,7 @@ function AnnualTestBadge({ count }: { readonly count: number }) {
         alignSelf: "center",
         borderRadius: RADII.pill,
         backgroundColor: palette.primarySoft,
-        paddingHorizontal: 11,
+        paddingHorizontal: SPACING.md,
         paddingVertical: SPACING.xs,
       }}
     >
@@ -387,14 +393,19 @@ function AnnualCheckDetails({
               .filter(Boolean)
               .join(" · ") || "Prüfung eingeschränkt";
           const monthLabel = formatMonthTitle(item.month);
-          const severity =
+          const severityKind: AnalysisSeverity =
             item.criticalCount > 0
-              ? "Kritische Meldung enthalten"
+              ? "critical"
               : item.warningCount > 0
-                ? "Warnung enthalten"
-                : isCheckLimited(item)
-                  ? "Prüfgrundlage unvollständig"
-                  : "Hinweis enthalten";
+                ? "warning"
+                : count > 0 || workplaceCount > 0
+                  ? "info"
+                  : "neutral";
+          const symbolSeverity: AnalysisSeverity =
+            severityKind === "neutral" ? "info" : severityKind;
+          const severity =
+            analysisSeverityLabel(severityKind) ??
+            (isCheckLimited(item) ? "Prüfgrundlage unvollständig" : "Hinweis enthalten");
           return (
             <View key={item.month}>
               {index > 0 ? <CardSeparator inset={0} /> : null}
@@ -420,24 +431,12 @@ function AnnualCheckDetails({
                     {monthLabel.replace(` ${report.year}`, "")}
                   </Text>
                   <View style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.xs }}>
-                    <Ionicons
-                      name={
-                        item.criticalCount > 0
-                          ? "alert-circle-outline"
-                          : item.warningCount > 0
-                            ? "warning-outline"
-                            : "information-circle-outline"
-                      }
-                      size={15}
-                      color={
-                        item.criticalCount > 0
-                          ? palette.danger
-                          : item.warningCount > 0
-                            ? palette.warning
-                            : palette.primary
-                      }
-                      accessibilityElementsHidden
-                      importantForAccessibility="no"
+                    <AnalysisSeveritySymbol
+                      name={analysisSeverityIconName(symbolSeverity)}
+                      severity={symbolSeverity}
+                      containerSize={24}
+                      iconSize={15}
+                      testID={`analysis-month-severity-${item.month}`}
                     />
                     <Text
                       maxFontSizeMultiplier={TEXT_MAX_SCALE}
@@ -807,7 +806,7 @@ function DistributionList({
                   style={{
                     width: 9,
                     height: 9,
-                    borderRadius: 5,
+                    borderRadius: RADII.pill,
                     backgroundColor: SHIFT_TYPE_COLORS[type],
                   }}
                 />
@@ -880,7 +879,7 @@ function DistributionList({
                     borderRadius: RADII.control,
                     borderCurve: CORNER_CURVE,
                     backgroundColor: palette.surfaceRaised,
-                    paddingHorizontal: 12,
+                    paddingHorizontal: SPACING.md,
                     paddingVertical: 10,
                   }}
                 >
@@ -888,7 +887,7 @@ function DistributionList({
                     style={{
                       width: 9,
                       height: 9,
-                      borderRadius: 5,
+                      borderRadius: RADII.pill,
                       backgroundColor: SHIFT_TYPE_COLORS[type],
                     }}
                   />

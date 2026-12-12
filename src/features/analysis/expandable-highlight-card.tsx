@@ -1,21 +1,25 @@
 import { Text } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import type { ComponentProps, ReactNode } from "react";
-import { Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { AnalysisCardDetails } from "@/features/analysis/analysis-card-details";
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
-import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
+import { SPACING } from "@/theme/tokens";
 import { cardHeaderFrame } from "@/theme/card-layout";
 import { cardTextStyle } from "@/theme/card-typography";
 import { CardFooterLine, CardSeparator, SurfaceCard } from "@/ui/design-system";
 import { AnalysisCountBadge } from "./analysis-count-badge";
+import { AnalysisSeveritySymbol, type AnalysisSeverity } from "./analysis-severity";
 
 export function ExpandableHighlightCard({
   title,
   value,
   countBadge,
   summary,
+  accessibilitySeverityLabel,
+  severity = "neutral",
   icon,
   accent,
   expanded,
@@ -26,6 +30,8 @@ export function ExpandableHighlightCard({
   readonly value: string;
   readonly countBadge?: number;
   readonly summary?: string;
+  readonly accessibilitySeverityLabel?: string;
+  readonly severity?: AnalysisSeverity;
   readonly icon: ComponentProps<typeof Ionicons>["name"];
   readonly accent: string;
   readonly expanded: boolean;
@@ -33,7 +39,7 @@ export function ExpandableHighlightCard({
   readonly children: ReactNode;
 }) {
   const palette = usePalette();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale } = useLunaWindowDimensions();
   const largeText = fontScale >= 1.3;
   const accessibleValue = countBadge === undefined ? value : `${countBadge} ${value}`;
   return (
@@ -41,7 +47,9 @@ export function ExpandableHighlightCard({
       <SurfaceCard>
         <Pressable
           accessibilityHint={expanded ? "Blendet die Details aus" : "Blendet die Details ein"}
-          accessibilityLabel={[title, accessibleValue, summary].filter(Boolean).join(", ")}
+          accessibilityLabel={[title, accessibleValue, accessibilitySeverityLabel, summary]
+            .filter(Boolean)
+            .join(", ")}
           accessibilityRole="button"
           accessibilityState={{ expanded }}
           onPress={onToggle}
@@ -55,20 +63,7 @@ export function ExpandableHighlightCard({
           })}
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}>
-            <View
-              accessibilityElementsHidden
-              style={{
-                borderCurve: CORNER_CURVE,
-                width: 28,
-                height: 28,
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: RADII.control,
-                backgroundColor: `${accent}1F`,
-              }}
-            >
-              <Ionicons color={accent} name={icon} size={15} />
-            </View>
+            <AnalysisSeveritySymbol accent={accent} name={icon} severity={severity} />
             <Text
               maxFontSizeMultiplier={TEXT_MAX_SCALE}
               selectable
@@ -104,7 +99,7 @@ export function ExpandableHighlightCard({
                   gap: SPACING.md,
                 }}
               >
-                <AnalysisCountBadge count={countBadge} accent={accent} />
+                <AnalysisCountBadge count={countBadge} accent={accent} severity={severity} />
                 <Text
                   maxFontSizeMultiplier={TEXT_MAX_SCALE}
                   selectable

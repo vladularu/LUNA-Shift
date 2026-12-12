@@ -1,5 +1,6 @@
 import { Text } from "@/ui/text";
 import Ionicons from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
 import { Temporal } from "@js-temporal/polyfill";
 import { useMemo, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
@@ -237,14 +238,9 @@ function ComplianceIssueList({
           const tariffReview =
             !tariffDeviation &&
             group.issues.some((item) => item.tariff && item.tariff.status !== "DEVIATION");
-          const accent =
-            planning || tariffReview
-              ? palette.textMuted
-              : group.severity === "critical"
-                ? palette.danger
-                : group.severity === "warning"
-                  ? palette.warning
-                  : palette.primary;
+          const advisory = planning || tariffReview;
+          const alert =
+            !advisory && (group.severity === "critical" || group.severity === "warning");
           const displayTitle = formatComplianceGroupTitle(group);
           const tariffOnly = group.issues.every((item) => !!item.tariff);
           const tariffGroups = tariffOnly
@@ -307,21 +303,17 @@ function ComplianceIssueList({
                   paddingVertical: SPACING.lg,
                 })}
               >
-                <Ionicons
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                  color={accent}
-                  name={
-                    planning || tariffReview
-                      ? "information-circle-outline"
-                      : group.severity === "critical"
-                        ? "alert-circle-outline"
-                        : group.severity === "warning"
-                          ? "warning-outline"
-                          : "information-circle-outline"
-                  }
-                  size={20}
-                />
+                {alert ? (
+                  <WarningSymbol />
+                ) : (
+                  <Ionicons
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                    color={advisory ? palette.textMuted : palette.primary}
+                    name="information-circle-outline"
+                    size={20}
+                  />
+                )}
                 <View style={{ minWidth: 0, flex: 1 }}>
                   <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>
                     {issueCategory(

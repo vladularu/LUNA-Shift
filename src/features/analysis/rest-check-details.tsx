@@ -5,7 +5,7 @@ import type { RuleResolver } from "@/rules/rule-resolver";
 import { usePalette } from "@/theme/palette";
 import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import { CHECK_REFERENCE_TYPOGRAPHY, TYPOGRAPHY } from "@/theme/typography";
-import Ionicons from "@/ui/icon";
+import { WarningSymbol } from "@/ui/warning-symbol";
 import { Text } from "@/ui/text";
 import { CheckRestTimeline, formatCheckRestDuration } from "./check-rest-timeline";
 import { complianceTimeline, restDuration, type RestTimeline } from "./compliance-timeline";
@@ -108,12 +108,7 @@ export function RestCheckDetails({ model }: { readonly model: RestCheckDetailMod
           </Text>
         ) : (
           <View style={{ flexDirection: "row", gap: SPACING.sm }}>
-            <Ionicons
-              name="alert-circle-outline"
-              color={palette.legalCheckBorder}
-              size={22}
-              accessibilityElementsHidden
-            />
+            <WarningSymbol />
             <View style={{ flex: 1, gap: SPACING.xs }}>
               <Text style={{ ...heading, color: palette.legalCheckBorder }}>
                 Prüfmaßstab unterschritten

@@ -24,7 +24,10 @@ export function usePopupEntryDeletion({
   readonly date: string;
   readonly removeEntry?: (entry: CalendarEntry) => Promise<void>;
 }) {
-  const [error, setError] = useState<{ readonly message: string } | null>(null);
+  const [error, setError] = useState<{
+    readonly entry: CalendarEntry;
+    readonly message: string;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = useRef<{ confirmed: boolean } | null>(null);
   const view = useMemo(() => ({ active, date }), [active, date]);
@@ -38,14 +41,8 @@ export function usePopupEntryDeletion({
   }, [view, entries]);
   useEffect(() => setError(null), [view]);
 
-  useEffect(() => {
-    if (!error) return;
-    const timer = setTimeout(() => setError(null), 5000);
-    return () => clearTimeout(timer);
-  }, [error]);
-
   return {
-    error: active ? error?.message : undefined,
+    error: active ? error : null,
     busy,
     request(entry: CalendarEntry) {
       if (
@@ -91,7 +88,7 @@ export function usePopupEntryDeletion({
           } catch (reason) {
             if (latest.current?.view === view) {
               const message = userFacingErrorMessage(reason, "Löschen fehlgeschlagen.");
-              setError({ message });
+              setError({ entry, message });
               AccessibilityInfo.announceForAccessibility(message);
             }
           } finally {

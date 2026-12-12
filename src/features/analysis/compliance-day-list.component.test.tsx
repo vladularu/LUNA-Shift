@@ -544,6 +544,16 @@ describe("visible check timelines", () => {
       }),
     ).toBeTruthy();
     expect(screen.getByTestId("check-details-rest").props.accessibilityHint).toContain("Kritisch");
+    expect(
+      screen.getByTestId("check-alert-critical-check-details-rest", {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByTestId("check-alert-warning-check-details-planning", {
+        includeHiddenElements: true,
+      }),
+    ).toBeNull();
     await screen.rerender(list(findings, [shift, early], false));
     expect(screen.queryByTestId("check-details-planning")).toBeNull();
     expect(screen.getAllByTestId(/^check-inbox-/)).toHaveLength(1);

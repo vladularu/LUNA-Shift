@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     gap: 16,
     borderRadius: RADII.control,
     borderCurve: CORNER_CURVE,
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACING.md,
   },
   wheelColumn: { flex: 1, overflow: "hidden" },
   wheelSelection: {
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     height: WHEEL_ITEM_HEIGHT,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 6,
+    paddingHorizontal: SPACING.xs,
   },
   wheelItemText: {
     fontFamily: INTER_FONTS.regular,

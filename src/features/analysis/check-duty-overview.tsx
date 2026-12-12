@@ -1,5 +1,6 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import type { ShiftEntry } from "@/domain/types";
 import { usePalette } from "@/theme/palette";
 import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
@@ -66,7 +67,7 @@ export function CheckDutyOverview({
 }) {
   const palette = usePalette();
   const reference = useCheckReferenceDetail();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useLunaWindowDimensions();
   let cells: DutyCell[], period: string | null;
   try {
     const ordered = shifts

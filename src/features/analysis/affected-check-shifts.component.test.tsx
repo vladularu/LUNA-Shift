@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, within } from "@testing-library/react-native";
+import { Platform } from "react-native";
 import type { ShiftEntry } from "@/domain/types";
 import { newSpecialDuty } from "@/domain/special-duty";
 import * as DesignSystem from "@/ui/design-system";
@@ -130,40 +131,46 @@ describe("compact affected duties", () => {
       mockFontScale = 1;
     }
   });
-  it("keeps seven equal columns with an incomplete final row at standard and large font sizes", async () => {
-    const entries = Array.from({ length: 10 }, (_, index) =>
-      duty(`2026-11-${String(index + 1).padStart(2, "0")}`),
-    );
-    mockWidth = 393;
-    try {
-      const screen = await render(<AffectedCheckShifts shifts={entries} />);
-      const first = screen.getByTestId("check-affected-shifts-2026-11-01");
-      const lastRow = screen.getByTestId("check-affected-shifts-2026-11-08");
-      expect(first).toHaveStyle({ flex: 1, minWidth: 0 });
-      expect(lastRow).toHaveStyle({ flex: 1, minWidth: 0 });
-      expect(first.parent?.children).toHaveLength(7);
-      expect(lastRow.parent?.children).toHaveLength(7);
-      expect(
-        screen.getAllByTestId(/^check-affected-shifts-spacer-/, { includeHiddenElements: true }),
-      ).toHaveLength(4);
-      for (const spacer of screen.getAllByTestId(/^check-affected-shifts-spacer-/, {
-        includeHiddenElements: true,
-      })) {
-        expect(spacer).toHaveStyle({ flex: 1, minWidth: 0 });
-        expect(spacer.props.accessibilityElementsHidden).toBe(true);
+  it.each([
+    { platform: "ios", minWidth: 0 },
+    { platform: "android", minWidth: 52 * 1.7 },
+  ] as const)(
+    "keeps seven equal columns with an incomplete final row on $platform",
+    async ({ platform, minWidth }) => {
+      const os = jest.replaceProperty(Platform, "OS", platform);
+      const entries = Array.from({ length: 10 }, (_, index) =>
+        duty(`2026-11-${String(index + 1).padStart(2, "0")}`),
+      );
+      mockWidth = 393;
+      try {
+        const screen = await render(<AffectedCheckShifts shifts={entries} />);
+        const first = screen.getByTestId("check-affected-shifts-2026-11-01");
+        const lastRow = screen.getByTestId("check-affected-shifts-2026-11-08");
+        expect(first).toHaveStyle({ flex: 1, minWidth: 0 });
+        expect(lastRow).toHaveStyle({ flex: 1, minWidth: 0 });
+        expect(first.parent?.children).toHaveLength(7);
+        expect(lastRow.parent?.children).toHaveLength(7);
+        expect(
+          screen.getAllByTestId(/^check-affected-shifts-spacer-/, { includeHiddenElements: true }),
+        ).toHaveLength(4);
+        for (const spacer of screen.getAllByTestId(/^check-affected-shifts-spacer-/, {
+          includeHiddenElements: true,
+        })) {
+          expect(spacer).toHaveStyle({ flex: 1, minWidth: 0 });
+          expect(spacer.props.accessibilityElementsHidden).toBe(true);
+        }
+        mockFontScale = 1.7;
+        await screen.rerender(<AffectedCheckShifts shifts={entries} />);
+        expect(screen.getByTestId("check-affected-shifts-2026-11-01")).toHaveStyle({ minWidth });
+        expect(screen.getByTestId("check-affected-shifts-2026-11-08")).toHaveStyle({ minWidth });
+        const scroll = screen.queryByLabelText("Betroffene Tage, horizontal scrollbar");
+        if (platform === "android") expect(scroll).toBeVisible();
+        else expect(scroll).toBeNull();
+      } finally {
+        os.restore();
+        mockWidth = 320;
+        mockFontScale = 1;
       }
-      mockFontScale = 1.7;
-      await screen.rerender(<AffectedCheckShifts shifts={entries} />);
-      expect(screen.getByTestId("check-affected-shifts-2026-11-01")).toHaveStyle({
-        minWidth: 52 * 1.7,
-      });
-      expect(screen.getByTestId("check-affected-shifts-2026-11-08")).toHaveStyle({
-        minWidth: 52 * 1.7,
-      });
-      expect(screen.getByLabelText("Betroffene Tage, horizontal scrollbar")).toBeVisible();
-    } finally {
-      mockWidth = 320;
-      mockFontScale = 1;
-    }
-  });
+    },
+  );
 });

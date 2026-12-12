@@ -3,16 +3,22 @@ import { usePalette } from "@/theme/palette";
 import { View } from "react-native";
 import { RADII, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
+import {
+  analysisSeverityVisual,
+  type AnalysisSeverity,
+} from "@/features/analysis/analysis-severity";
 
 export function AnalysisCountBadge({
   count,
   accent,
+  severity = "neutral",
 }: {
   readonly count: number;
   readonly accent: string;
+  readonly severity?: AnalysisSeverity;
 }) {
   const palette = usePalette();
-  const warning = accent === palette.warning;
+  const visual = analysisSeverityVisual(severity, accent, palette);
   return (
     <View
       accessibilityElementsHidden
@@ -23,16 +29,16 @@ export function AnalysisCountBadge({
         paddingVertical: SPACING.xxs,
         alignItems: "center",
         justifyContent: "center",
-        borderWidth: 1,
-        borderColor: warning ? accent : `${accent}52`,
+        borderWidth: visual.badgeBorderWidth,
+        borderColor: visual.badgeBorderColor,
         borderRadius: RADII.pill,
-        backgroundColor: warning ? accent : `${accent}1F`,
+        backgroundColor: visual.badgeBackgroundColor,
       }}
     >
       <Text
         maxFontSizeMultiplier={TEXT_MAX_SCALE}
         style={{
-          color: warning ? palette.onDanger : accent,
+          color: visual.badgeTextColor,
           ...TYPOGRAPHY.highlightCount,
           fontVariant: ["tabular-nums"],
         }}
