@@ -1,5 +1,7 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import type { ShiftEntry } from "@/domain/types";
@@ -14,13 +16,14 @@ jest.mock("@/application/pflegeshift-provider", () => ({
   usePflegeShiftEntries: () => ({ entries: mockEntries }),
   usePflegeShiftProfile: () => ({ profile: { timeZone: "Europe/Berlin" } }),
 }));
-function setup(seed?: WorkplaceData) {
+function setup(seed?: WorkplaceData, written?: (saved: WorkplaceData) => void) {
   let row: { value: string } | null = seed ? { value: JSON.stringify(seed) } : null;
   const db = {
     getFirstAsync: async () => row,
     execAsync: async () => {},
     runAsync: async (_sql: string, _key: string, value: string) => {
       row = { value };
+      written?.(JSON.parse(value));
     },
   } as unknown as SQLiteDatabase;
   return function renderPanel(period?: string) {
@@ -77,14 +80,16 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     expect(await s.findByText("Mindestens 9 Stunden · Ausgleich offen")).toBeVisible();
     await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
     expect(s.queryByText(/Erlaubt eure Betriebs- oder Dienstvereinbarung/)).toBeNull();
+    await fireEvent.press(s.getByText("Angaben & Ausgleich"));
     expect(s.getByText("Kennst du die Regel zum Ausgleich?")).toBeVisible();
-    await fireEvent.press(s.getByText("Weitere Angaben (freiwillig)"));
     expect(s.getByText("Wo ist das vereinbart? (falls bekannt)")).toBeVisible();
     expect(s.queryByText("So wird die kürzere Ruhezeit ausgeglichen (falls bekannt)")).toBeNull();
+    await fireEvent.press(s.getByText("Fertig"));
     await fireEvent.press(s.getByText("Änderung speichern"));
     expect(await s.findByText("Mindestens 9 Stunden · Ausgleich offen")).toBeVisible();
     await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
-    expect(s.getByRole("radio", { name: "Ja, das ist vereinbart", checked: true })).toBeTruthy();
+    await fireEvent.press(s.getByText("Verbindlichkeit"));
+    expect(s.getByRole("radio", { name: "Verbindlich vereinbart", checked: true })).toBeTruthy();
   });
   it("opens an ordinary weekend finding from either check and returns to the list", async () => {
     mockEntries = ["2026-11-14", "2026-11-21"].map(
@@ -177,7 +182,7 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
       const second = await render(panel());
       expect((await second.findByLabelText(label)).props.accessibilityState.checked).toBe(false);
       await fireEvent.press(second.getByText("Regeln bearbeiten"));
-      expect(await second.findByText("Sonderregelungen in deinem Betrieb")).toBeVisible();
+      expect(await second.findByText("Deine Betriebsregeln")).toBeVisible();
       expect(second.getByText(/Jedes zweite Wochenende/)).toBeVisible();
       await second.unmount();
 
@@ -196,15 +201,24 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     const s = await render(setup()());
     await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     await fireEvent.press(s.getByText("Arbeitstage pro Woche"));
-    expect(
-      s.getByText("Gibt es bei euch eine Obergrenze für Arbeitstage pro Woche?"),
-    ).toBeVisible();
-    expect(s.getByText("Hier zählt die Woche von Montag bis Sonntag.")).toBeVisible();
-    await fireEvent.press(s.getByText("Feste Höchstzahl für jede Woche"));
+    expect(s.getByText("Gibt es eine Obergrenze für Arbeitstage pro Woche?")).toBeVisible();
+    expect(s.getByText("Zähle die Tage von Montag bis Sonntag.")).toBeVisible();
+    await fireEvent.press(s.getByText("Feste Grenze pro Woche"));
     await fireEvent.press(s.getByText("Weiter"));
-    expect(
-      s.getByText("Wie viele Arbeitstage sind von Montag bis Sonntag höchstens vorgesehen?"),
-    ).toBeVisible();
+    expect(s.getByText("Wie viele Tage pro Woche?")).toBeVisible();
+    expect(s.getByText("Fest vereinbart")).toBeVisible();
+    expect(s.queryByText("Weitere Angaben")).toBeNull();
+    await fireEvent.press(s.getByText("Verbindlichkeit"));
+    await fireEvent.press(s.getByText("So planen wir üblicherweise"));
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId("selection-sheet-header-drag"), [
+        { state: State.BEGAN, translationY: 0, velocityY: 0 },
+        { state: State.ACTIVE, translationY: 105, velocityY: 0 },
+        { state: State.END, translationY: 105, velocityY: 0 },
+      ]);
+    });
+    expect(await s.findByText("Fest vereinbart")).toBeVisible();
+    expect(s.queryByTestId("dropdown-modal-content")).toBeNull();
     await fireEvent.press(s.getByLabelText("Anzahl erhöhen"));
     expect(s.getByDisplayValue("1")).toBeVisible();
     expect(s.getByLabelText("Anzahl verringern")).toBeDisabled();
@@ -218,8 +232,10 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
   it("skips once and can later edit a single rule under Mehr", async () => {
     const panel = setup(),
       first = await render(panel("2026-11"));
-    expect(await first.findByText("Welche Regeln gelten bei euch im Betrieb?")).toBeVisible();
-    await fireEvent.press(first.getByText("Direkt zum Dienstplan-Check"));
+    expect(await first.findByText("Wie plant ihr eure Dienste?")).toBeVisible();
+    await fireEvent.press(first.getByText("Fragen starten"));
+    await fireEvent.press(first.getByText("Später"));
+    await fireEvent.press(first.getByText("Später fortsetzen"));
     await waitFor(() => expect(first.queryByText("Fragen starten")).toBeNull());
     await first.unmount();
     const s = await render(panel("2026"));
@@ -228,16 +244,20 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     for (const group of ["Dienstplanung", "Nachtarbeit", "Arbeits- und Ruhezeit"])
       expect(s.getByText(group)).toBeVisible();
     await fireEvent.press(s.getByText("Arbeitstage pro Woche"));
-    await fireEvent.press(s.getByText("Beispiel aus der Pflege"));
+    await fireEvent.press(s.getByText("Pflegebeispiel"));
     await fireEvent.press(await s.findByText("Beispiel als eigene Regel übernehmen"));
-    await fireEvent.press(s.getByText("Ja, das ist vereinbart"));
+    await fireEvent.press(s.getByText("Verbindlichkeit"));
+    await fireEvent.press(s.getByText("Verbindlich vereinbart"));
+    await fireEvent.press(s.getByText("Fertig"));
     await fireEvent.press(s.getByText("Änderung speichern"));
     expect(await s.findByText("Ø 5 Tage über 4 Wochen")).toBeVisible();
     await fireEvent.press(s.getByText("Arbeitstage pro Woche"));
-    expect(s.getByText("Einzelne Wochen können mehr Arbeitstage haben.")).toBeVisible();
+    expect(s.getByText(/Einzelne Wochen können mehr Arbeitstage haben/)).toBeVisible();
+    await fireEvent.press(s.getByText("Angaben"));
     expect(s.getByText("Höchstens so viele Arbeitstage pro Woche im Schnitt")).toBeVisible();
     expect(s.getByDisplayValue("5")).toBeVisible();
     expect(s.getByDisplayValue("4")).toBeVisible();
+    await fireEvent.press(s.getByText("Fertig"));
     await fireEvent.press(s.getByLabelText("Zurück"));
     expect(s.getAllByText("Noch offen")).toHaveLength(7);
   });
@@ -245,28 +265,94 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     const s = await render(setup()());
     await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
-    await fireEvent.press(
-      s.getByText("Krankenhaus oder Pflegeeinrichtung · verkürzt auf 10 Stunden mit Ausgleich"),
-    );
+    await fireEvent.press(s.getByText("10 Stunden mit Ausgleich in der Pflege"));
     await fireEvent.press(s.getByText("Weiter"));
     expect(s.queryByText("Wo ist das vereinbart? (falls bekannt)")).toBeNull();
-    await fireEvent.press(s.getByText("So wird bei uns üblicherweise geplant"));
-    const allDates = { name: "Für den gesamten Zeitraum", checked: true };
+    await fireEvent.press(s.getByText("Verbindlichkeit"));
+    await fireEvent.press(s.getByText("So planen wir üblicherweise"));
+    await fireEvent.press(s.getByText("Fertig"));
+    const allDates = { name: "Gesamter Zeitraum", checked: true };
+    await fireEvent.press(s.getByText("Gültigkeit"));
     expect(s.getByRole("radio", allDates)).toBeTruthy();
     expect(s.queryByLabelText("Gültig ab")).toBeNull();
-    await fireEvent.press(s.getByText("Weitere Angaben (freiwillig)"));
-    const requestPicker = "workplace-native-options:Ausnahme auf eigenen Wunsch";
-    expect(s.getByTestId(requestPicker)).toHaveProp("selection", "false");
-    await fireEvent(s.getByTestId(requestPicker), "selectionChange", {
-      nativeEvent: { selection: "true" },
-    });
-    expect(s.getByTestId(requestPicker)).toHaveProp("selection", "true");
+    await fireEvent.press(s.getByText("Fertig"));
+    expect(s.queryByText("Weitere Angaben")).toBeNull();
     await fireEvent.press(s.getByText("Änderung speichern"));
     expect(await s.findByText("Mindestens 10 Stunden")).toBeVisible();
     await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
+    await fireEvent.press(s.getByText("Gültigkeit"));
     expect(s.getByRole("radio", allDates)).toBeTruthy();
-    await fireEvent.press(s.getByText("Weitere Angaben (freiwillig)"));
-    expect(s.getByTestId(requestPicker)).toHaveProp("selection", "true");
+    await fireEvent.press(s.getByText("Fertig"));
+
+    expect(s.getByText("Übliche Planung")).toBeVisible();
+  });
+  it("keeps existing exceptions, the selected source and hidden rule metadata when editing a limit", async () => {
+    const seed: WorkplaceData = {
+      handled: true,
+      exceptions: ["saved"],
+      history: [
+        {
+          from: "0001-01-01",
+          rules: {
+            week: { mode: "limit", source: "usual", count: 5, onRequest: true },
+            rest: {
+              mode: "rest",
+              source: "agreed",
+              minutes: 540,
+              duty: "regular",
+              basis: "Vereinbarung",
+              compensation: "Alt",
+              onRequest: true,
+              makeup: { minutes: 720, days: 20 },
+              agreementConfirmed: true,
+            },
+          },
+        },
+      ],
+    };
+    const saved = jest.fn();
+    const s = await render(setup(seed, saved)());
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
+    expect(s.queryByText(/Tippe auf eine Regel/)).toBeNull();
+    expect(s.getByTestId("back-footer-surface")).toBeTruthy();
+    await fireEvent.press(s.getByText("Arbeitstage pro Woche"));
+    expect(s.getByText("Übliche Planung")).toBeVisible();
+    expect(s.queryByText("Weitere Angaben")).toBeNull();
+    await fireEvent.press(s.getByLabelText("Anzahl erhöhen"));
+    await fireEvent.press(s.getByText("Änderung speichern"));
+    await fireEvent.press(s.getByText("Zeiträume ersetzen"));
+    expect(await s.findByText("Deine Betriebsregeln")).toBeVisible();
+    expect(saved).toHaveBeenLastCalledWith({
+      ...seed,
+      history: [
+        {
+          from: "0001-01-01",
+          rules: {
+            ...seed.history[0]!.rules,
+            week: { mode: "limit", source: "usual", count: 6, onRequest: true },
+          },
+        },
+      ],
+    });
+  });
+  it("requires a deliberate choice for a new custom short rest", async () => {
+    const s = await render(setup()());
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
+    await fireEvent.press(s.getByText("Ruhezeit zwischen Diensten"));
+    await fireEvent.press(s.getByText("Eine andere Ruhezeit"));
+    await fireEvent.press(s.getByText("Weiter"));
+    await fireEvent.press(s.getByText("Angaben"));
+    await fireEvent.changeText(s.getByLabelText("Mindestruhezeit in Stunden"), "11");
+    await fireEvent.changeText(s.getByLabelText("Mindestruhezeit in Stunden"), "9");
+    await fireEvent.press(s.getByText("Fertig"));
+    expect(s.getByText("Auswählen")).toBeVisible();
+    await fireEvent.press(s.getByText("Änderung speichern"));
+    expect(s.getByText("Wähle die Verbindlichkeit der Regel aus.")).toBeVisible();
+    await fireEvent.press(s.getByText("Verbindlichkeit"));
+    await fireEvent.press(s.getByText("Verbindlich vereinbart"));
+    await fireEvent.press(s.getByText("Fertig"));
+    await fireEvent.press(s.getByText("Angaben & Ausgleich"));
+    expect(s.getByText("Kennst du die Regel zum Ausgleich?")).toBeVisible();
   });
   it("keeps dated rules in date mode when editing a history with multiple periods", async () => {
     const s = await render(
@@ -287,12 +373,28 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     );
     await fireEvent.press(await s.findByText("Regeln bearbeiten"));
     await fireEvent.press(s.getAllByText("Arbeitstage pro Woche")[0]);
-    expect(s.getByRole("radio", { name: "Ab Datum", checked: true })).toBeTruthy();
+    await fireEvent.press(s.getByText("Gültigkeit"));
+    expect(s.getByRole("radio", { name: "Ab einem Datum", checked: true })).toBeTruthy();
+    await fireEvent.press(s.getByText("Fertig"));
     await fireEvent.press(s.getByText("Änderung speichern"));
     expect(await s.findByText("Ab 03.02.2099")).toBeVisible();
     await fireEvent.press(s.getAllByText("Arbeitstage pro Woche")[1]);
-    expect(s.getByRole("radio", { name: "Ab Datum", checked: true })).toBeTruthy();
+    await fireEvent.press(s.getByText("Gültigkeit"));
+    expect(s.getByRole("radio", { name: "Ab einem Datum", checked: true })).toBeTruthy();
     expect(s.getByLabelText("Gültig ab")).toBeTruthy();
+    await fireEvent.press(s.getByText("Gesamter Zeitraum"));
+    await fireEvent.press(s.getByLabelText("Schließen"));
+    expect(await s.findByText("Ab 03.02.2099")).toBeVisible();
+    await fireEvent.press(s.getByText("Gültigkeit"));
+    await fireEvent.press(s.getByText("Gesamter Zeitraum"));
+    await fireEvent.press(s.getByText("Fertig"));
+    await fireEvent.press(s.getByText("Änderung speichern"));
+    expect(s.getByText("Alle Zeiträume ersetzen?")).toBeVisible();
+    await fireEvent.press(s.getByText("Abbrechen"));
+    await fireEvent.press(s.getByText("Änderung speichern"));
+    await fireEvent.press(s.getByText("Zeiträume ersetzen"));
+    expect(await s.findByText(/Höchstens 4 Tage/)).toBeVisible();
+    expect(s.queryByText("Ab 03.02.2099")).toBeNull();
   });
   it("shows six topics, bypasses recovery for non-night workers and completes into the check", async () => {
     const panel = setup(),
@@ -304,9 +406,11 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     }
     await fireEvent.press(s.getByText("Ich arbeite keine Nachtdienste"));
     await fireEvent.press(s.getByText("Weiter"));
-    await fireEvent.press(s.getByText("So wird bei uns üblicherweise geplant"));
-    await fireEvent.press(s.getByText("Weiter"));
-    expect(await s.findByText("Thema 5 von 6 · Ruhezeit zwischen Diensten")).toBeVisible();
+    await fireEvent.press(s.getByText("Verbindlichkeit"));
+    await fireEvent.press(s.getByText("So planen wir üblicherweise"));
+    await fireEvent.press(s.getByText("Fertig"));
+    await fireEvent.press(s.getByText("Übernehmen"));
+    expect(await s.findByText("Thema 5 von 6 · Frage 1 von 2")).toBeVisible();
     for (const option of ["Keine betriebliche Sonderregel", "Weiß ich nicht"]) {
       await fireEvent.press(s.getByText(option));
       await fireEvent.press(s.getByText("Weiter"));
@@ -314,6 +418,6 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     await fireEvent.press(s.getByText("Weiß ich nicht"));
     await fireEvent.press(s.getByText("Zum Dienstplan-Check"));
     await waitFor(() => expect(s.queryByText("Fragen starten")).toBeNull());
-    expect(s.queryByText("Sonderregelungen in deinem Betrieb")).toBeNull();
+    expect(s.queryByText("Deine Betriebsregeln")).toBeNull();
   });
 });

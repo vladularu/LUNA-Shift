@@ -20,9 +20,13 @@ jest.mock("@/ui/native-scroll-edge", () => {
       ScrollEdgeEffect: ({
         edge,
         effect,
+        style,
         children,
-      }: PropsWithChildren<{ edge: string; effect: string }>) =>
-        React.createElement(View, { testID: edge + "-" + effect }, children),
+      }: PropsWithChildren<{
+        edge: string;
+        effect: string;
+        style?: import("react-native").ViewProps["style"];
+      }>) => React.createElement(View, { testID: edge + "-" + effect, style }, children),
     },
   };
 });
@@ -49,11 +53,13 @@ it("adds an overview back action on the bottom soft edge and keeps the header ar
   const screen = await render(
     <SafeAreaInsetsContext.Provider value={{ top: 59, bottom: 34, left: 0, right: 0 }}>
       <FlowPage title="Dienstplan-Check" pageKey="overview" onBack={onBack} backInFooter>
-        <Text>Sonderregelungen in deinem Betrieb</Text>
+        <Text>Deine Betriebsregeln</Text>
       </FlowPage>
     </SafeAreaInsetsContext.Provider>,
   );
 
+  expect(screen.getByTestId("top-soft")).toHaveStyle({ position: "absolute", top: 0 });
+  expect(screen.getByTestId("bottom-soft")).toHaveStyle({ position: "absolute", bottom: 0 });
   const header = within(screen.getByTestId("top-soft"));
   const footer = within(screen.getByTestId("bottom-soft"));
   await fireEvent.press(header.getByRole("button", { name: "Zurück" }));
