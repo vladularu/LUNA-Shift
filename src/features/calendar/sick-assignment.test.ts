@@ -112,8 +112,8 @@ describe("Krank über Vorlage und Schnelleinfügen", () => {
       { ...plan, type: "VACATION" as const },
       { ...plan, ...absence },
       { ...plan, ...asSickOutage(plan) },
-      { ...plan, type: "TRAINING" as const },
-      { ...plan, allDay: true },
+      { ...plan, type: "TRAINING" as const, endTime: null },
+      { ...plan, allDay: true, startTime: null },
     ])
       expect(() => resolveSickAssignment(absence, [entry])).toThrow(SickConflictError);
     expect(alert).not.toHaveBeenCalled();
@@ -141,6 +141,43 @@ describe("Krank über Vorlage und Schnelleinfügen", () => {
     });
     return { stamp: () => queue.stamp(action, date), save, remove, failed, completed };
   }
+  it.each(["TRAINING", "VACATION", "FREE", "CUSTOM"] as const)(
+    "marks and restores %s in the same record",
+    async (type) => {
+      const training = type === "TRAINING" || type === "CUSTOM";
+      const entry = {
+        ...plan,
+        type,
+        title: type,
+        allDay: type !== "TRAINING",
+        startTime: training ? "08:00" : null,
+        endTime: training ? "16:00" : null,
+        breakMinutes: type === "TRAINING" ? 30 : 0,
+        absencePay: type === "VACATION" ? { ...EMPTY_ABSENCE_PAY, dailyRateCents: 1442 } : null,
+      };
+      const { stamp, save, remove, failed } = stampHarness([entry]);
+      choose(0);
+      expect(await Promise.all([stamp(), stamp()])).toEqual([true, true]);
+      const sick = save.mock.calls[0][0];
+      expect(sick).toMatchObject({
+        id: plan.id,
+        type: "SICK",
+        absencePay: { day: type === "FREE" ? "FREE" : type === "VACATION" ? "AUTO" : "PAID" },
+      });
+      expect(alert.mock.calls[0][1]).not.toContain("null");
+      expect(() => validateAbsencePay(sick.absencePay, "SICK", date)).not.toThrow();
+      expect(save.mock.calls[1][0]).toMatchObject({
+        id: plan.id,
+        type,
+        expectedRevision: 4,
+        startTime: entry.startTime,
+        allDay: entry.allDay,
+        absencePay: entry.absencePay,
+      });
+      expect(remove).not.toHaveBeenCalled();
+      expect(failed).not.toHaveBeenCalled();
+    },
+  );
   it("deletes a standalone sickness on a second stamp even before provider refresh", async () => {
     const { stamp, save, remove, failed } = stampHarness([]);
     expect(await Promise.all([stamp(), stamp()])).toEqual([true, true]);

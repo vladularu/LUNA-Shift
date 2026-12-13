@@ -23,7 +23,7 @@ export function useShiftSaveDraft(
   const holidayPremiumMode = savedShift?.holidayPremiumMode ?? "WITH_TIME_OFF";
   const shiftIsAbsence = ["VACATION", "SICK", "FREE"].includes(shiftType);
   const shiftIsTimed = !shiftIsAbsence && !shiftAllDay;
-  const canMarkOutage = shiftIsTimed && !specialDuty && canMarkSickOutage(shiftType);
+  const canMarkOutage = !specialDuty && canMarkSickOutage(shiftType);
 
   function shiftInput(): SaveShiftInput {
     const overtime = shiftIsTimed ? Number(draft.overtimeMinutes[0]) : 0;
@@ -40,7 +40,7 @@ export function useShiftSaveDraft(
           : confirmed
             ? overtimeReferenceFacts(draft.rosteredOvertime[0])
             : null,
-      templateId: shiftIsTimed ? draft.selectedTemplateId[0] : null,
+      templateId: shiftType === "SICK" ? null : draft.selectedTemplateId[0],
       title: draft.shiftTitle[0],
       type: shiftType,
       allDay: shiftIsAbsence || shiftAllDay,
@@ -82,7 +82,7 @@ export function useShiftSaveDraft(
     },
     read() {
       const input = shiftInput();
-      return outagePay ? asSickOutage(input) : input;
+      return outagePay ? { ...asSickOutage(input), absencePay: outagePay } : input;
     },
   };
 }

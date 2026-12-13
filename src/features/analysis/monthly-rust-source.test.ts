@@ -47,6 +47,21 @@ it("prepares the loaded calendar window while rejecting changed revisions inside
     expect(projected.plannedShift).toEqual(missed.absencePay?.plannedShift);
     expect(projected).not.toHaveProperty("sickRestore");
     expect(missed.absencePay?.sickRestore).toBeDefined();
+    const school = await saveShift(
+      adapter.db,
+      asSickOutage({
+        ...shift({ date: "2026-12-14", type: "TRAINING", startTime: "08:00", endTime: "16:00" }),
+        id: undefined,
+      }),
+    );
+    const next = await read({ ...request, entries: [current, missed, school] });
+    const nextRows = next.sources.CALENDAR_ENTRIES as typeof rows;
+    const native = JSON.parse(
+      nextRows.shiftRows.find((row) => row.id === school.id)!.absence_pay_json,
+    );
+    expect(native.plannedShift).toEqual({ ...school.absencePay?.plannedShift, type: "CUSTOM" });
+    expect(native).not.toHaveProperty("sickRestore");
+    expect(school.absencePay?.plannedShift?.type).toBe("TRAINING");
     await saveShift(adapter.db, { ...shift({ date: "2020-01-10" }), id: undefined });
     expect((await read(request)).sources.CALENDAR_ENTRIES).toEqual(
       initial.sources.CALENDAR_ENTRIES,

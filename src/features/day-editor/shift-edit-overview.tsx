@@ -102,11 +102,10 @@ export function ShiftEditOverview({
       >
         {timeLabel}
       </Text>
-      {showHours ? (
+      {showHours || outage ? (
         <Text style={[TYPOGRAPHY.small, styles.centered, { color: palette.textMuted }]}>
-          {outage ? "Krankheitsausfall · " : null}
-          {endLabel}
-          {shift.breakMinutes} Min. Pause
+          {outage ? "Krankheitsausfall" : null}
+          {showHours ? `${outage ? " · " : ""}${endLabel}${shift.breakMinutes} Min. Pause` : null}
         </Text>
       ) : null}
       {specialDuty && specialDuty.kind !== "SPLIT" ? (

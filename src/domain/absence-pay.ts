@@ -1,5 +1,11 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { NOTIFICATION_UNITS, type CalendarEntry, type ShiftEntry, type UserProfile } from "./types";
+import {
+  NOTIFICATION_UNITS,
+  type CalendarEntry,
+  type ShiftEntry,
+  type TimedShiftType,
+  type UserProfile,
+} from "./types";
 import { employmentProfileAt } from "./employment-history";
 import { UserFacingError } from "./errors";
 
@@ -94,7 +100,13 @@ export interface AbsencePayFacts {
       | "alarm"
       | "alarmEnabled"
     >
-  > & { readonly rosteredOvertime?: boolean };
+  > & {
+    readonly rosteredOvertime?: boolean;
+    readonly allDayPlan?:
+      | { readonly type: "VACATION"; readonly absencePay: AbsencePayFacts | null }
+      | { readonly type: "FREE" }
+      | { readonly type: TimedShiftType; readonly startTime: string; readonly endTime: string };
+  };
   readonly day: "AUTO" | "PAID" | "FREE" | "UNPAID" | "EXCUSED_UNPAID";
   readonly dailyRateCents: number | null;
   readonly workdaysPerWeek: number | null;
@@ -123,11 +135,16 @@ export function overtimeReferenceFacts(answer: boolean | undefined): AbsencePayF
   return answer === undefined ? null : { ...EMPTY_ABSENCE_PAY, rosteredOvertime: answer };
 }
 
-function validRestore(value: unknown): value is NonNullable<AbsencePayFacts["sickRestore"]> {
+function validRestore(
+  value: unknown,
+  date: string,
+): value is NonNullable<AbsencePayFacts["sickRestore"]> {
   if (!value || typeof value !== "object") return false;
   const hasPlan = Object.hasOwn(value, "rosteredOvertime");
-  if (Object.keys(value).length !== (hasPlan ? 7 : 6)) return false;
+  const allDay = Object.hasOwn(value, "allDayPlan");
+  if (Object.keys(value).length !== (hasPlan ? 7 : 6) + Number(allDay)) return false;
   const {
+    allDayPlan,
     overtimeMinutes,
     tariffOvertimeConfirmed,
     substitutionBonusCents: bonus,
@@ -135,6 +152,30 @@ function validRestore(value: unknown): value is NonNullable<AbsencePayFacts["sic
     alarm,
     alarmEnabled,
   } = value as NonNullable<AbsencePayFacts["sickRestore"]>;
+  if (allDay) {
+    if (!allDayPlan || hasPlan) return false;
+    if (allDayPlan.type === "FREE") {
+      if (Object.keys(allDayPlan).length !== 1) return false;
+    } else if (allDayPlan.type === "VACATION") {
+      if (
+        Object.keys(allDayPlan).length !== 2 ||
+        !("absencePay" in allDayPlan) ||
+        allDayPlan.absencePay === undefined
+      )
+        return false;
+      // VACATION cannot contain another restore snapshot.
+      validateAbsencePay(allDayPlan.absencePay, "VACATION", date);
+    } else if (
+      !["EARLY", "LATE", "NIGHT", "DAY", "CUSTOM", "TRAINING"].includes(allDayPlan.type) ||
+      !("startTime" in allDayPlan) ||
+      Object.keys(allDayPlan).length !== 3 ||
+      allDayPlan.startTime === allDayPlan.endTime ||
+      ![allDayPlan.startTime, allDayPlan.endTime].every(
+        (t) => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t),
+      )
+    )
+      return false;
+  }
   return (
     Number.isInteger(overtimeMinutes) &&
     overtimeMinutes >= 0 &&
@@ -213,7 +254,10 @@ export function validateAbsencePay(
     const p = plannedShift as Record<string, unknown>;
     if (
       Object.keys(p).length !== 4 ||
-      !["EARLY", "LATE", "NIGHT", "DAY", "CUSTOM"].includes(String(p.type)) ||
+      !(
+        ["EARLY", "LATE", "NIGHT", "DAY", "CUSTOM"].includes(String(p.type)) ||
+        (p.type === "TRAINING" && type === "SICK" && item.sickRestore !== undefined)
+      ) ||
       ![p.startTime, p.endTime].every(
         (t) => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t),
       ) ||
@@ -229,7 +273,11 @@ export function validateAbsencePay(
   const restore = item.sickRestore;
   if (
     restore !== undefined &&
-    (type !== "SICK" || !plannedShift || day !== "PAID" || !validRestore(restore))
+    (type !== "SICK" ||
+      !validRestore(restore, date) ||
+      (restore.allDayPlan
+        ? !!plannedShift || (restore.allDayPlan.type === "FREE" && day !== "FREE")
+        : !plannedShift || day !== "PAID"))
   )
     return fail();
   if (

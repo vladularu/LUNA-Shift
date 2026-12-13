@@ -292,12 +292,12 @@ export function DayEditorForm({
     const shiftDate = initialShift?.date ?? date;
     const standalone = shiftType === "SICK" && !absencePay?.plannedShift;
     const durationMinutes =
-      standalone && effectiveProfile
+      (standalone || outagePay?.sickRestore?.allDayPlan) && effectiveProfile
         ? standaloneSickMinutes(
             shiftDate,
             effectiveProfile,
             ruleResolver,
-            absencePay?.day ?? "AUTO",
+            outagePay?.day ?? absencePay?.day ?? "AUTO",
           )
         : editorDutyDuration(
             shiftIsTimed,

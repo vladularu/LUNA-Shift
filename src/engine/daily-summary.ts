@@ -213,7 +213,7 @@ export function calculateDailyWorkCredit(
   // Never top it up with the weekday estimate or allocate its minutes twice.
   let sickMinutes = timed.minutesByType.SICK ?? 0;
   let vacationMinutes = 0;
-  if (!active.some(isSickOutage)) {
+  if (!active.some(isTimedOutage)) {
     const absences = active
       .filter((entry) => entry.type === "SICK" || entry.type === "VACATION")
       .sort((a, b) => a.id.localeCompare(b.id));
@@ -259,6 +259,10 @@ export function calculateDailyWorkCredit(
   });
 }
 
+function isTimedOutage(entry: ShiftEntry) {
+  return isSickOutage(entry) && !!entry.absencePay?.plannedShift;
+}
+
 export function calculateTimedDailyWorkCredit(
   date: string,
   entries: readonly ShiftEntry[],
@@ -276,7 +280,7 @@ export function calculateTimedDailyWorkCredit(
   const training = creditTimedEntries(trainingEntries, profile.timeZone, work.coverage, onCredit);
   // Real work and training take precedence. Charge only uncovered planned intervals
   // to the original SICK entries, so reports retain their individual allocations.
-  const missed = active.filter(isSickOutage);
+  const missed = active.filter(isTimedOutage);
   const outages = missed.length
     ? creditTimedEntries(missed, profile.timeZone, training.coverage, onCredit)
     : null;

@@ -1,4 +1,4 @@
-import { overtimeReferenceFacts } from "@/domain/absence-pay";
+import { EMPTY_ABSENCE_PAY, overtimeReferenceFacts } from "@/domain/absence-pay";
 import { describe, expect, it } from "vitest";
 import {
   asSickOutage,
@@ -28,6 +28,53 @@ const night = {
 };
 
 describe("Krankheitsausfall in der Tageskarte", () => {
+  it.each(["VACATION", "TRAINING", "FREE"] as const)(
+    "stellt %s nach Sicherung und erneutem Öffnen vollständig wieder her",
+    async (type) => {
+      const source = await setupTvlShiftWork();
+      const target = await setupTvlShiftWork();
+      try {
+        const fullDay = type !== "TRAINING";
+        const saved = await saveShift(source.db, {
+          ...forecastShift({
+            date: "2026-12-14",
+            type,
+            allDay: fullDay,
+            startTime: fullDay ? null : "08:00",
+            endTime: fullDay ? null : "16:00",
+            breakMinutes: fullDay ? 0 : 30,
+          }),
+          id: undefined,
+          absencePay:
+            type === "VACATION"
+              ? { ...EMPTY_ABSENCE_PAY, dailyRateCents: 1901, eventStart: "2026-12-07" }
+              : null,
+        });
+        const off = await saveShift(
+          source.db,
+          asSickOutage({ ...saved, expectedRevision: saved.revision }),
+        );
+        expect(off.absencePay?.dailyRateCents).toBeNull();
+        expect(off.absencePay?.eventStart).toBeNull();
+        const file = await exportTvlBackup(source);
+        await restoreLocalBackup(target.db, await validateTvlBackup(file.serialized));
+        const entry = (await listCalendarEntries(target.db)).find((row) => row.id === off.id);
+        if (!entry || entry.kind !== "SHIFT") throw Error("Eintrag fehlt");
+        const restored = await saveShift(target.db, {
+          ...restoreSickOutage(entry),
+          expectedRevision: entry.revision,
+        });
+        expect(restored).toEqual({
+          ...saved,
+          revision: restored.revision,
+          updatedAt: restored.updatedAt,
+        });
+      } finally {
+        source.adapter.database.close();
+        target.adapter.database.close();
+      }
+    },
+  );
   it("sichert Plan und pausierte Angaben und stellt denselben Dienst nach Backup wieder her", async () => {
     const source = await setupTvlShiftWork();
     const target = await setupTvlShiftWork();
