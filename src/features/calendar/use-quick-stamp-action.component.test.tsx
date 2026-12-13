@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { AccessibilityInfo, Pressable, Text } from "react-native";
+import { AccessibilityInfo, Alert, Pressable, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { CalendarEntry, ShiftEntry, ShiftTemplate } from "@/domain/types";
@@ -123,6 +123,44 @@ describe("useQuickStampAction", () => {
     );
     expect(screen.queryByText("Tag eingetragen.")).toBeNull();
     expect(calendarPerformance.report().events).toEqual([]);
+  });
+
+  it("asks before assigning a planned duty to a standalone sick entry", async () => {
+    const prompt = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+    const sick: ShiftEntry = {
+      ...entry("sick"),
+      templateId: "sick",
+      title: "Krank",
+      type: "SICK",
+      allDay: true,
+      startTime: null,
+      endTime: null,
+      breakMinutes: 0,
+    };
+    const screen = await render(
+      <TestProvider>
+        <Harness entries={[sick]} />
+      </TestProvider>,
+    );
+    await fireEvent.press(screen.getByRole("button", { name: "Tag anwenden" }));
+    await waitFor(() => expect(prompt).toHaveBeenCalledTimes(1));
+    expect(mockUpsertShift).not.toHaveBeenCalled();
+    expect(screen.getByTestId("stamp-entry-count")).toHaveTextContent("1");
+    const button = prompt.mock.lastCall?.[2]?.find(
+      (item) => item.text === "Als ausgefallen markieren",
+    );
+    await act(async () => button?.onPress?.());
+    await waitFor(() =>
+      expect(mockUpsertShift).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "sick",
+          expectedRevision: 1,
+          type: "SICK",
+          templateId: "day",
+        }),
+      ),
+    );
+    prompt.mockRestore();
   });
 
   it("removes a matching service silently without offering undo", async () => {

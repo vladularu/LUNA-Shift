@@ -78,6 +78,8 @@ function needsCalendarShiftCredit(entries: readonly CalendarEntry[], from: strin
       entry.deletedAt === null &&
       entry.date >= from &&
       entry.date <= to &&
-      ((entry.substitutionBonusCents ?? 0) > 0 || isSickOutage(entry)),
+      ((entry.substitutionBonusCents ?? 0) > 0 ||
+        isSickOutage(entry) ||
+        (entry.type === "SICK" && entry.absencePay != null && entry.absencePay.day !== "AUTO")),
   );
 }

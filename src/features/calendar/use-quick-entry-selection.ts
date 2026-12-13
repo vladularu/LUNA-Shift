@@ -4,10 +4,11 @@ import type { CalendarEntry, SaveShiftInput, ShiftEntry } from "@/domain/types";
 import { userFacingErrorMessage } from "@/domain/errors";
 import {
   matchingQuickEntries,
-  saveQuickEntryAction,
+  quickEntryShiftInput,
   type QuickEntryStampAction,
 } from "@/features/calendar/quick-entry-actions";
 import { successFeedback, warningFeedback } from "@/ui/haptics";
+import { resolveSickAssignment } from "./sick-assignment";
 
 export function useQuickEntrySelection({
   entries,
@@ -31,7 +32,9 @@ export function useQuickEntrySelection({
       onError("");
       try {
         if (matchingQuickEntries(action, date, entries).length === 0) {
-          await saveQuickEntryAction(action, date, upsertShift);
+          const input = await resolveSickAssignment(quickEntryShiftInput(action, date), entries);
+          if (!input) return false;
+          await upsertShift(input);
         }
         completed.current = true;
         successFeedback();

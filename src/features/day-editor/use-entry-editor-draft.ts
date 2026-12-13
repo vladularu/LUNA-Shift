@@ -1,4 +1,4 @@
-import { plannedAbsence } from "@/domain/absence-pay";
+import { EMPTY_ABSENCE_PAY, plannedAbsence } from "@/domain/absence-pay";
 import { resolveShiftTypePreset } from "./shift-type-preset";
 import { selectionFeedback } from "@/ui/haptics";
 import { decimalFormValue, parseNetPayDecimal } from "@/features/salary/net-pay-form-values";
@@ -110,7 +110,7 @@ export function useEntryEditorDraft(
             shiftType[0],
             type,
             !shiftAllDay[0] && !["VACATION", "SICK", "FREE"].includes(shiftType[0]),
-          ),
+          ) ?? (type === "SICK" ? { ...EMPTY_ABSENCE_PAY, day: "PAID" } : null),
         );
       shiftType[1](type);
       shiftAllDay[1](preset.allDay);

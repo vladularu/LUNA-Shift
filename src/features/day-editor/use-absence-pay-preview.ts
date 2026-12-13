@@ -48,6 +48,8 @@ export function useAbsencePayPreview({
     } catch {
       return { value: "Eingabe prüfen" };
     }
+    if (type === "SICK" && value?.day === "FREE")
+      return { value: "Kein Aufschlag", detail: "An diesem Tag war kein Dienst geplant." };
     const month = date.slice(0, 7);
     if (testMonths.includes(month)) return { value: "Testmonat" };
     const draft: ShiftEntry = {

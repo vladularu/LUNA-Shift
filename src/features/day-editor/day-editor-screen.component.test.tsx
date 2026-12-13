@@ -16,7 +16,7 @@ import type {
   ShiftEntry,
   UserProfile,
 } from "@/domain/types";
-import { SickConflictError } from "@/domain/sick-outage";
+import { asSickOutage, SickConflictError } from "@/domain/sick-outage";
 import { EMPTY_ABSENCE_PAY } from "@/domain/absence-pay";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { newStandbyAgreement } from "@/domain/standby-agreement";
@@ -193,6 +193,76 @@ describe("DayEditorScreen", () => {
       expect(reopened.queryByText("Im Dienstplan vorgesehen?")).toBeNull();
     },
   );
+  it("credits a standalone Sunday and allows an explicit roster-free day", async () => {
+    mockProfile = forecastProfile;
+    const entry = forecastShift({
+      id: "sick-sunday",
+      date: "2026-12-13",
+      type: "SICK",
+      allDay: true,
+      title: "Krank",
+      startTime: null,
+      endTime: null,
+      breakMinutes: 0,
+      absencePay: { ...EMPTY_ABSENCE_PAY, day: "PAID", dailyRateCents: 1442 },
+    });
+    mockEntries = [entry];
+    mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+    const screen = await render(deletionScreen());
+    const overview = within(screen.getByTestId("shift-edit-overview"));
+    expect(overview.getByText("7 h 42 min")).toBeTruthy();
+    expect(overview.getByText(/14,42.*€/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+    const toggle = () => screen.getByRole("switch", { name: "Dienst war geplant" });
+    await fireEvent.press(toggle());
+    expect(screen.getByText("0 h 0 min")).toBeTruthy();
+    expect(screen.getByText("Kein Aufschlag")).toBeTruthy();
+    await fireEvent.press(toggle());
+    expect(screen.getByText(/14,42.*€/)).toBeTruthy();
+    await fireEvent.press(toggle());
+    await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
+    await waitFor(() =>
+      expect(mockUpsertShift.mock.calls[0]?.[0]).toMatchObject({
+        id: entry.id,
+        type: "SICK",
+        absencePay: { day: "FREE", dailyRateCents: 1442 },
+      }),
+    );
+  });
+
+  it("restores the original shift when removing a sick outage", async () => {
+    mockProfile = forecastProfile;
+    const night = forecastShift({
+      id: "restore-night",
+      date: "2026-12-12",
+      allDay: false,
+      substitutionBonusCents: 7500,
+    });
+    mockEntries = [{ ...night, ...asSickOutage(night) }];
+    mockRouteParams = { date: night.date, mode: "SHIFT", entryId: night.id };
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const screen = await render(deletionScreen());
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst löschen" }));
+    const confirm = alert.mock.calls
+      .at(-1)?.[2]
+      ?.find((button) => button.text === "Dienst wiederherstellen");
+    expect(confirm).toBeDefined();
+    await act(async () => {
+      confirm?.onPress?.();
+    });
+    await waitFor(() =>
+      expect(mockUpsertShift.mock.calls[0]?.[0]).toMatchObject({
+        id: night.id,
+        expectedRevision: night.revision,
+        type: "NIGHT",
+        substitutionBonusCents: 7500,
+        startTime: night.startTime,
+        endTime: night.endTime,
+      }),
+    );
+    alert.mockRestore();
+  });
+
   it("marks one planned night sick and restores its bonus and alerts after reopening", async () => {
     mockProfile = forecastProfile;
     const night = forecastShift({

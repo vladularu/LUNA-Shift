@@ -1,3 +1,4 @@
+import { removeOrRestore } from "@/features/day-editor/entry-removal";
 import { calendarDataMonths } from "./calendar-render-data";
 import { useCalendarMonthRenderer } from "./use-calendar-month-renderer";
 import type { SharedCalendarDayEntry } from "./shared-calendar-display";
@@ -39,6 +40,7 @@ import { CalendarHeader } from "@/features/calendar/calendar-header";
 import { CalendarHeaderNotices } from "@/features/calendar/calendar-header-notices";
 import { CalendarMonthBackground } from "./calendar-background";
 import { SharedCalendarScene } from "./calendar-shared-scene";
+import { SickOutageTemplateProvider } from "./sick-outage-badge";
 import { CalendarStablePager } from "./calendar-stable-pager";
 import { calendarPageTarget } from "./calendar-page-window";
 import { useCalendarController } from "./use-calendar-controller";
@@ -520,7 +522,7 @@ export function CalendarScreen() {
   if (ready && error) return <LoadFailureView message={error} onRetry={() => void reload()} />;
   if (profile === null) return <LoadingView />;
 
-  return (
+  const calendar = (
     <View
       testID="calendar-screen"
       style={{ flex: 1, backgroundColor: palette.background }}
@@ -633,7 +635,7 @@ export function CalendarScreen() {
             onClose={closeQuickPopup}
             highlightOpacity={dayHighlightOpacity}
             onOpenEntry={openEntry}
-            onDeleteEntry={removeEntry}
+            onDeleteEntry={removeOrRestore(removeEntry, upsertShift)}
             onOpenShiftPicker={openShiftPicker}
             onSelectAction={selectPopupAction}
           />
@@ -655,4 +657,5 @@ export function CalendarScreen() {
       </CalendarQuickOverlay>
     </View>
   );
+  return <SickOutageTemplateProvider templates={templates}>{calendar}</SickOutageTemplateProvider>;
 }

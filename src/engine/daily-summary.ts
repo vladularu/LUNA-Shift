@@ -1,10 +1,14 @@
 import { isSickOutage, restoreSickOutage } from "@/domain/sick-outage";
+import type { AbsencePayFacts } from "@/domain/absence-pay";
 import { projectDutyCalendarDays } from "./special-duty";
 import { employmentProfileAt } from "@/domain/employment-history";
 import { Temporal } from "@js-temporal/polyfill";
 
 import type { ShiftEntry, ShiftType, UserProfile } from "@/domain/types";
-import type { WorkingTimeTargetContext } from "@/domain/working-time-target";
+import type {
+  WorkingTimeTargetContext,
+  WorkingTimeTargetProfile,
+} from "@/domain/working-time-target";
 import {
   calculateMonthlyWorkingTimeTarget,
   requireTargetMinutes,
@@ -12,8 +16,9 @@ import {
 import { calculateTimedShiftBounds } from "@/engine/working-time";
 import { bundledRuleResolver, type RuleResolver } from "@/rules/rule-resolver";
 
-type ProfileForTime = Pick<UserProfile, "federalState" | "weeklyMinutes" | "timeZone"> &
-  Partial<Pick<UserProfile, "holidayRegion" | "employmentTimeline">>;
+type ProfileForTime = WorkingTimeTargetProfile &
+  Pick<UserProfile, "timeZone"> &
+  Partial<Pick<UserProfile, "employmentTimeline">>;
 
 interface MinuteInterval {
   readonly start: number;
@@ -153,6 +158,44 @@ function creditTimedEntries(
   });
 }
 
+// Vacation and historical AUTO entries retain the weekday / holiday rule.
+function weekdayAbsenceMinutes(date: string, profile: ProfileForTime, ruleResolver: RuleResolver) {
+  const plainDate = Temporal.PlainDate.from(date);
+  const reference = calculateMonthlyWorkingTimeTarget(
+    plainDate.toPlainYearMonth().toString(),
+    {
+      federalState: profile.federalState,
+      holidayRegion: profile.holidayRegion,
+      weeklyMinutes: profile.weeklyMinutes,
+    },
+    ruleResolver,
+  );
+  return plainDate.dayOfWeek <= 5 &&
+    !reference.adjustments.some(
+      (adjustment) => adjustment.date === date && adjustment.kind === "STATUTORY_HOLIDAY",
+    )
+    ? Math.round(profile.weeklyMinutes / 5)
+    : 0;
+}
+
+/** Daily reference before subtracting work already credited on the same day. */
+export function standaloneSickMinutes(
+  date: string,
+  profile: ProfileForTime,
+  resolver: RuleResolver = bundledRuleResolver,
+  day: AbsencePayFacts["day"] = "PAID",
+): number {
+  if (day !== "AUTO" && day !== "PAID") return 0;
+  if (profile.employmentTimeline) profile = employmentProfileAt(profile as UserProfile, date);
+  if (day === "AUTO") return weekdayAbsenceMinutes(date, profile, resolver);
+  const period = profile.workingTimeTarget?.context?.periods.find(
+    (p) => p.validFrom <= date && (!p.validTo || date <= p.validTo),
+  );
+  const model = period?.model;
+  const days = model?.kind === "FIXED_WEEK" ? model.weekdayMinutes.filter((m) => m > 0).length : 5;
+  return Math.round((period?.weeklyMinutes ?? profile.weeklyMinutes) / (days || 5));
+}
+
 export function calculateDailyWorkCredit(
   date: string,
   entries: readonly ShiftEntry[],
@@ -166,50 +209,41 @@ export function calculateDailyWorkCredit(
   );
   const timed = calculateTimedDailyWorkCredit(date, active, profile, onCredit);
   const targetMinutes = calculateDailyTargetMinutes(date, profile, ruleResolver);
-  // Preserve the established absence-credit rule. Target rounding or a tariff
-  // reduction is not a change to paid absence or to actually worked minutes.
-  const plainDate = Temporal.PlainDate.from(date);
-  const reference = calculateMonthlyWorkingTimeTarget(
-    plainDate.toPlainYearMonth().toString(),
-    {
-      federalState: profile.federalState,
-      holidayRegion: profile.holidayRegion,
-      weeklyMinutes: profile.weeklyMinutes,
-    },
-    ruleResolver,
-  );
-  const absenceReferenceMinutes =
-    plainDate.dayOfWeek <= 5 &&
-    !reference.adjustments.some(
-      (adjustment) => adjustment.date === date && adjustment.kind === "STATUTORY_HOLIDAY",
-    )
-      ? Math.round(profile.weeklyMinutes / 5)
-      : 0;
   // A missed planned duty already has an exact credit, including on weekends.
   // Never top it up with the weekday estimate or allocate its minutes twice.
-  const absenceMinutes =
-    !active.some(isSickOutage) &&
-    active.some((entry) => entry.type === "VACATION" || entry.type === "SICK")
-      ? Math.max(0, absenceReferenceMinutes - timed.actualMinutes)
-      : 0;
-  const sickMinutes =
-    timed.minutesByType.SICK ??
-    (active.some((entry) => entry.type === "SICK") ? absenceMinutes : 0);
-  const vacationMinutes =
-    sickMinutes === 0 && active.some((entry) => entry.type === "VACATION") ? absenceMinutes : 0;
-  const actualMinutes = timed.actualMinutes + absenceMinutes;
+  let sickMinutes = timed.minutesByType.SICK ?? 0;
+  let vacationMinutes = 0;
+  if (!active.some(isSickOutage)) {
+    const absences = active
+      .filter((entry) => entry.type === "SICK" || entry.type === "VACATION")
+      .sort((a, b) => a.id.localeCompare(b.id));
+    const paid = absences.find(
+      (entry) =>
+        entry.type === "SICK" && entry.absencePay?.day === "PAID" && !entry.absencePay.plannedShift,
+    );
+    const sick =
+      paid ??
+      absences.find(
+        (entry) =>
+          entry.type === "SICK" && [undefined, "AUTO", "PAID"].includes(entry.absencePay?.day),
+      );
+    const owner = sick ?? absences.find((entry) => entry.type === "VACATION");
+    if (owner) {
+      const reference = paid
+        ? standaloneSickMinutes(date, profile, ruleResolver)
+        : weekdayAbsenceMinutes(date, profile, ruleResolver);
+      const remaining = Math.max(0, reference - timed.actualMinutes);
+      if (sick) sickMinutes = remaining;
+      else vacationMinutes = remaining;
+      if (remaining > 0) onCredit?.(owner, remaining);
+    }
+  }
+  const actualMinutes = timed.workMinutes + timed.trainingMinutes + sickMinutes + vacationMinutes;
   const minutesByType: Partial<Record<ShiftType, number>> = {
     ...timed.minutesByType,
   };
   if (sickMinutes > 0) minutesByType.SICK = sickMinutes;
   if (vacationMinutes > 0) minutesByType.VACATION = vacationMinutes;
-  if (absenceMinutes > 0 && onCredit) {
-    const absenceType = sickMinutes > 0 ? "SICK" : "VACATION";
-    const owner = active
-      .filter((entry) => entry.type === absenceType)
-      .sort((left, right) => left.id.localeCompare(right.id))[0];
-    if (owner) onCredit(owner, absenceMinutes);
-  }
 
   return Object.freeze({
     date,

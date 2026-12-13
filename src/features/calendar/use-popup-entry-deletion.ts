@@ -1,3 +1,4 @@
+import { isSickOutage } from "@/domain/sick-outage";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
 
@@ -66,8 +67,17 @@ export function usePopupEntryDeletion({
         if (latest.current) setBusy(false);
       };
 
+      const outage = isSickOutage(entry);
       confirmDestructiveAction({
-        title: entry.kind === "APPOINTMENT" ? "Termin löschen?" : "Dienst löschen?",
+        ...(outage && {
+          confirmLabel: "Dienst wiederherstellen",
+          message: "Der ursprünglich geplante Dienst wird wiederhergestellt.",
+        }),
+        title: outage
+          ? "Krankheitsausfall entfernen?"
+          : entry.kind === "APPOINTMENT"
+            ? "Termin löschen?"
+            : "Dienst löschen?",
         onCancel: () => {
           if (!request.confirmed) finish();
         },
@@ -83,7 +93,9 @@ export function usePopupEntryDeletion({
             await removeEntry(entry);
             deletionFeedback();
             if (latest.current?.view === view) {
-              AccessibilityInfo.announceForAccessibility(`${entry.title} gelöscht.`);
+              AccessibilityInfo.announceForAccessibility(
+                outage ? "Dienst wiederhergestellt." : `${entry.title} gelöscht.`,
+              );
             }
           } catch (reason) {
             if (latest.current?.view === view) {

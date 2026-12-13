@@ -1,7 +1,9 @@
 import { calendarDayTints } from "@/theme/calendar-day-tints";
 import { Text } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
-import { memo } from "react";
+import { memo, use } from "react";
+import { isSickOutage } from "@/domain/sick-outage";
+import { SickOutageTemplate } from "./sick-outage-badge";
 import { today } from "@/engine/calendar";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
@@ -210,6 +212,7 @@ export const PrototypeYear = memo(function PrototypeYear({
   pastelColors?: boolean;
 }) {
   const palette = usePalette();
+  const sick = use(SickOutageTemplate);
   const motion = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, motion]}>
@@ -273,7 +276,10 @@ export const PrototypeYear = memo(function PrototypeYear({
                       width: 3,
                       height: 3,
                       borderRadius: RADII.pill,
-                      backgroundColor: shiftDisplayColor(entry.color, pastelColors),
+                      backgroundColor: shiftDisplayColor(
+                        isSickOutage(entry) ? sick.color : entry.color,
+                        pastelColors,
+                      ),
                     }}
                   />
                 ))}

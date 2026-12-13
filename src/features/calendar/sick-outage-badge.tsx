@@ -1,50 +1,18 @@
-import { StyleSheet, View } from "react-native";
-import { CALENDAR_METRICS, CORNER_CURVE } from "@/theme/tokens";
-import { Text } from "@/ui/text";
+import { createContext, useMemo, type ReactNode } from "react";
+import type { ShiftTemplate } from "@/domain/types";
+import { resolveShiftTypePreset } from "@/features/day-editor/shift-type-preset";
 
-// The label replaces the planned title, never the weekday or the planned time.
-export function SickOutageBadge({
-  height,
-  detail,
-  colors,
+// Match the editor's first active regular template and built-in fallback. The
+// underlying shift keeps its own template, times and color for the second row.
+export const SickOutageTemplate = createContext(resolveShiftTypePreset("SICK", []));
+
+export function SickOutageTemplateProvider({
+  templates,
+  children,
 }: {
-  height: number;
-  detail: string | null;
-  colors: { detail: string; onDetail: string };
+  templates: readonly ShiftTemplate[];
+  children: ReactNode;
 }) {
-  const row = {
-    height,
-    lineHeight: height,
-    fontSize: Math.min(CALENDAR_METRICS.entryFontSize, height - 1),
-  };
-  return (
-    <View style={styles.chip} testID="calendar-sick-outage-badge">
-      <Text allowFontScaling={false} style={[styles.label, row]}>
-        Krank
-      </Text>
-      {detail && (
-        <Text
-          allowFontScaling={false}
-          style={[styles.detail, row, { color: colors.onDetail, backgroundColor: colors.detail }]}
-        >
-          {detail}
-        </Text>
-      )}
-    </View>
-  );
+  const preset = useMemo(() => resolveShiftTypePreset("SICK", templates), [templates]);
+  return <SickOutageTemplate value={preset}>{children}</SickOutageTemplate>;
 }
-const styles = StyleSheet.create({
-  chip: {
-    width: "100%",
-    overflow: "hidden",
-    borderRadius: CALENDAR_METRICS.chipRadius,
-    borderCurve: CORNER_CURVE,
-  },
-  label: {
-    textAlign: "center",
-    fontWeight: "700",
-    color: CALENDAR_METRICS.sickOutageText,
-    backgroundColor: CALENDAR_METRICS.sickOutageBackground,
-  },
-  detail: { textAlign: "center", fontWeight: "500", fontVariant: ["tabular-nums"] },
-});

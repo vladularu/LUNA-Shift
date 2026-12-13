@@ -1,4 +1,5 @@
 import { plannedSpecialDuty } from "@/domain/special-duty";
+import { EMPTY_ABSENCE_PAY } from "@/domain/absence-pay";
 import { isSickOutage } from "@/domain/sick-outage";
 import { type SaveShiftInput, type ShiftEntry, type ShiftTemplate } from "@/domain/types";
 
@@ -104,6 +105,7 @@ export function quickEntryShiftInputFromTemplate(
     templateId: template.id,
     title: template.name,
     type: template.type,
+    ...(template.type === "SICK" && { absencePay: { ...EMPTY_ABSENCE_PAY, day: "PAID" as const } }),
     allDay: template.allDay,
     ...(template.specialDuty ? { specialDuty: plannedSpecialDuty(template.specialDuty) } : {}),
     startTime: template.startTime,
