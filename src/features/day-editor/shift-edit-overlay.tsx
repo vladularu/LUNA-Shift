@@ -282,8 +282,11 @@ export function ShiftEditOverlay({
                   </View>
                   {outage && (
                     <>
-                      <ValueRow label="Geplant" value={`${startTime} – ${endTime}`} />
-                      <ValueRow label="Pause" value={`${breakMinutes} Min.`} />
+                      <ValueRow
+                        label="Geplant"
+                        value={shiftIsTimed ? `${startTime} – ${endTime}` : "Ganztägig"}
+                      />
+                      {shiftIsTimed && <ValueRow label="Pause" value={`${breakMinutes} Min.`} />}
                       <ValueRow
                         label="Zeitgutschrift"
                         value={
@@ -300,8 +303,11 @@ export function ShiftEditOverlay({
                           padding: SPACING.md,
                         }}
                       >
-                        Zeitzuschläge und Einspringzulage entfallen. Wecker und Erinnerung
-                        pausieren.
+                        {shiftType === "VACATION"
+                          ? "Dieser Tag zählt in LUNA als krank. Schalte den Krankheitsausfall aus, um den Urlaub wiederherzustellen."
+                          : shiftType === "FREE"
+                            ? "Der Tag bleibt dienstfrei. Es gibt keine Zeitgutschrift und keinen U/K-Aufschlag."
+                            : "Zeitzuschläge und Einspringzulage entfallen. Wecker und Erinnerung pausieren."}
                       </Text>
                     </>
                   )}

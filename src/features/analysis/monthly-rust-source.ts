@@ -88,6 +88,10 @@ export function createStoredMonthlyRustInputReader(
         // Absence months use the calendar salary path. Other native months
         // must not receive the new reference fact on regular work days.
         if (typeof facts.rosteredOvertime === "boolean") return { ...row, absence_pay_json: null };
+        // The installed engine only accepts regular types for timed plans.
+        // Keep the original training type in the calendar and its backup.
+        if (facts.sickRestore && facts.plannedShift?.type === "TRAINING")
+          facts.plannedShift.type = "CUSTOM";
         delete facts.sickRestore;
         return { ...row, absence_pay_json: JSON.stringify(facts) };
       }),

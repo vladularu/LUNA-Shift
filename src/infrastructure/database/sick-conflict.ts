@@ -16,14 +16,17 @@ function overlaps(a: Plan, b: Plan) {
 
 export async function checkSickConflict(db: SQLiteDatabase, input: SaveShiftInput) {
   const sick = input.type === "SICK";
-  if (!sick && (input.allDay || input.specialDuty || !canMarkSickOutage(input.type))) return;
+  if (!sick && (input.specialDuty || !canMarkSickOutage(input.type))) return;
   const plan = input.absencePay?.sickRestore ? input.absencePay.plannedShift : null;
   const rows = await db.getAllAsync<
-    Pick<ShiftRow, "id" | "type" | "template_id" | "start_time" | "end_time" | "absence_pay_json">
+    Pick<
+      ShiftRow,
+      "id" | "type" | "all_day" | "template_id" | "start_time" | "end_time" | "absence_pay_json"
+    >
   >(
-    `SELECT id,type,template_id,start_time,end_time,absence_pay_json FROM shift_entries
+    `SELECT id,type,all_day,template_id,start_time,end_time,absence_pay_json FROM shift_entries
      WHERE date=? AND deleted_at IS NULL AND (type='SICK' OR
-       (?=1 AND all_day=0 AND special_duty_json IS NULL AND type IN ('EARLY','LATE','DAY','NIGHT','CUSTOM')))`,
+       (?=1 AND special_duty_json IS NULL))`,
     input.date,
     sick ? 1 : 0,
   );
@@ -34,6 +37,16 @@ export async function checkSickConflict(db: SQLiteDatabase, input: SaveShiftInpu
       ? (JSON.parse(row.absence_pay_json) as AbsencePayFacts)
       : null;
     const other = facts?.sickRestore ? facts.plannedShift : null;
+    if (
+      (!sick && input.allDay) ||
+      (row.type !== "SICK" && row.all_day) ||
+      facts?.sickRestore?.allDayPlan ||
+      input.absencePay?.sickRestore?.allDayPlan
+    ) {
+      throw new SickConflictError(
+        "Bitte prüfe den ganztägigen Eintrag, bevor du einen weiteren Dienst oder Krankheitsausfall einträgst.",
+      );
+    }
     if (sick && row.type === "SICK" && (!plan || !other)) {
       if (preservingSick && !other) continue;
       throw new SickConflictError(

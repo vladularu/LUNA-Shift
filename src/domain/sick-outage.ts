@@ -1,10 +1,22 @@
 import { EMPTY_ABSENCE_PAY, overtimeReferenceFacts } from "./absence-pay";
 import { UserFacingError } from "./errors";
-import type { CalendarEntry, SaveShiftInput, ShiftEntry, ShiftType } from "./types";
+import {
+  SHIFT_TYPES,
+  type CalendarEntry,
+  type SaveShiftInput,
+  type ShiftEntry,
+  type ShiftType,
+} from "./types";
 import { calculateTimedShiftMinutes } from "@/engine/working-time";
 
 export function canMarkSickOutage(type: string) {
-  return ["EARLY", "LATE", "NIGHT", "DAY", "CUSTOM"].includes(type);
+  return type !== "SICK" && SHIFT_TYPES.includes(type as ShiftType);
+}
+
+export function isSickPlan(input: SaveShiftInput) {
+  if (input.specialDuty || !canMarkSickOutage(input.type)) return false;
+  if (input.type === "VACATION" || input.type === "FREE") return !input.startTime && !input.endTime;
+  return !!input.startTime && !!input.endTime;
 }
 
 // Older type changes also have a plannedShift, but no reversible editor state.
@@ -13,17 +25,17 @@ export function isSickOutage(entry: CalendarEntry): boolean {
 }
 
 export function asSickOutage(input: SaveShiftInput): SaveShiftInput {
-  if (
-    !canMarkSickOutage(input.type) ||
-    input.allDay ||
-    input.specialDuty ||
-    !input.startTime ||
-    !input.endTime
-  ) {
-    throw new UserFacingError(
-      "Für den Krankheitsausfall fehlt ein geplanter Dienst mit Uhrzeiten.",
-    );
+  if (input.type === "SICK" || !isSickPlan(input)) {
+    throw new UserFacingError("Bitte prüfe die Dienstart und die geplanten Zeiten.");
   }
+  const vacation = input.type === "VACATION";
+  const allDayPlan = vacation
+    ? { type: "VACATION" as const, absencePay: input.absencePay ?? null }
+    : input.type === "FREE"
+      ? { type: "FREE" as const }
+      : input.allDay
+        ? { type: input.type, startTime: input.startTime!, endTime: input.endTime! }
+        : undefined;
   return {
     ...input,
     type: "SICK",
@@ -39,14 +51,17 @@ export function asSickOutage(input: SaveShiftInput): SaveShiftInput {
     alarmEnabled: false,
     absencePay: {
       ...EMPTY_ABSENCE_PAY,
-      day: "PAID",
-      plannedShift: {
-        type: input.type,
-        startTime: input.startTime,
-        endTime: input.endTime,
-        breakMinutes: input.breakMinutes ?? 0,
-      },
+      day: input.type === "FREE" ? "FREE" : vacation ? (input.absencePay?.day ?? "AUTO") : "PAID",
+      plannedShift: allDayPlan
+        ? null
+        : {
+            type: input.type,
+            startTime: input.startTime!,
+            endTime: input.endTime!,
+            breakMinutes: input.breakMinutes ?? 0,
+          },
       sickRestore: {
+        ...(allDayPlan && { allDayPlan }),
         ...(input.absencePay?.rosteredOvertime !== undefined && {
           rosteredOvertime: input.absencePay.rosteredOvertime,
         }),
@@ -64,8 +79,18 @@ export function asSickOutage(input: SaveShiftInput): SaveShiftInput {
 export function restoreSickOutage(entry: ShiftEntry): ShiftEntry {
   const plan = entry.absencePay?.plannedShift;
   const restore = entry.absencePay?.sickRestore;
-  if (entry.type !== "SICK" || !plan || !restore) return entry;
-  const { rosteredOvertime, ...fields } = restore;
+  if (entry.type !== "SICK" || !restore) return entry;
+  const { rosteredOvertime, allDayPlan, ...fields } = restore;
+  if (allDayPlan)
+    return {
+      ...entry,
+      ...fields,
+      ...allDayPlan,
+      type: allDayPlan.type,
+      allDay: true,
+      absencePay: "absencePay" in allDayPlan ? allDayPlan.absencePay : null,
+    };
+  if (!plan) return entry;
   return {
     ...entry,
     ...plan,

@@ -1,6 +1,6 @@
 import {
   asSickOutage,
-  canMarkSickOutage,
+  isSickPlan as isPlan,
   isSickOutage,
   restoreSickOutage,
   SickConflictError,
@@ -8,17 +8,9 @@ import {
 import type { CalendarEntry, SaveShiftInput, ShiftEntry } from "@/domain/types";
 
 import { getSickAssignmentAlert } from "./sick-assignment-native-alert";
-function isPlan(entry: SaveShiftInput) {
-  return (
-    canMarkSickOutage(entry.type) &&
-    !entry.specialDuty &&
-    !entry.allDay &&
-    !!entry.startTime &&
-    !!entry.endTime
-  );
-}
 
 function planLabel(plan: SaveShiftInput) {
+  if (plan.allDay || !plan.startTime) return plan.title + " · Ganztägig";
   return `${plan.title} · ${plan.startTime}–${plan.endTime}`;
 }
 
@@ -32,12 +24,16 @@ async function confirmOutage(
   const { Alert, Platform } = getSickAssignmentAlert();
   const date = absence.date.split("-").reverse().join(".");
   const details = [
-    existingSick?.absencePay?.day === "FREE"
+    existingSick?.absencePay?.day === "FREE" && !plans[0]?.allDay
       ? "Der Tag ist als dienstfrei markiert. Mit der Zuordnung wird er zum geplanten Arbeitstag."
       : "",
     restore.length
       ? "Wähle den Dienst aus, für den du „Krank“ entfernen oder eintragen möchtest."
-      : "Nur vollständig ausgefallene Dienste auswählen. Die geplante Zeit wird gutgeschrieben, Dienstzuschläge entfallen.",
+      : plans[0]?.type === "VACATION"
+        ? "Der Tag zählt in LUNA als krank. Wenn du „Krank“ entfernst, wird der Urlaub wiederhergestellt."
+        : plans[0]?.type === "FREE"
+          ? "Dieser Tag bleibt dienstfrei. Du erhältst keine Zeitgutschrift und keinen U/K-Aufschlag."
+          : "Nur vollständig ausgefallene Dienste auswählen. Die geplante Zeit wird gutgeschrieben, Dienstzuschläge entfallen.",
     !restore.length && plans.length > 1 ? "Für einen weiteren Dienst „Krank“ erneut wählen." : "",
   ]
     .filter(Boolean)
@@ -98,7 +94,7 @@ async function confirmOutage(
     absencePay: {
       ...outage.absencePay!,
       ...absence.absencePay,
-      day: "PAID",
+      day: outage.absencePay!.day,
       plannedShift: outage.absencePay!.plannedShift,
       sickRestore: outage.absencePay!.sickRestore,
     },
@@ -132,9 +128,12 @@ export function resolveSickAssignment(
       ? restore[0]
       : confirmOutage(plans, input, undefined, restore);
   }
-  if (input.type === "VACATION" || day.some((entry) => entry.type === "VACATION"))
+  if (
+    (input.type !== "SICK" && input.allDay && (!standalone || day.length !== 1)) ||
+    day.some((entry) => entry.type !== "SICK" && entry.allDay && day.length !== 1)
+  )
     throw new SickConflictError(
-      "Urlaub und Krankheit überschneiden sich. Bitte prüfe zuerst den Urlaubseintrag.",
+      "Bitte prüfe zuerst den ganztägigen Eintrag und die weiteren Dienste an diesem Tag.",
     );
   if (input.type !== "SICK" && !standalone && isPlan(input)) return input;
   if (
@@ -142,7 +141,7 @@ export function resolveSickAssignment(
     (input.type !== "SICK" && !isPlan(input))
   )
     throw new SickConflictError(
-      "Bitte prüfe den vorhandenen Eintrag. Nur reguläre Dienste mit Uhrzeiten können als ausgefallen markiert werden.",
+      "Bitte prüfe die Dienstzeiten. Sonderdienste können hier nicht als ausgefallen markiert werden.",
     );
   if (input.type === "SICK") {
     if (standalone) throw new SickConflictError("Für diesen Tag ist bereits „Krank“ eingetragen.");
@@ -152,7 +151,7 @@ export function resolveSickAssignment(
         throw new SickConflictError("Der Krankheitsausfall ist bereits eingetragen.");
       return input;
     }
-    if (input.absencePay?.day === "FREE")
+    if (input.absencePay?.day === "FREE" && plans[0].type !== "FREE")
       throw new SickConflictError(
         "An diesem Tag ist ein Dienst eingetragen. Prüfe bitte, ob du dienstfrei hattest.",
       );

@@ -24,6 +24,28 @@ function missed(overrides: Partial<ShiftEntry> = {}): ShiftEntry {
 }
 
 describe("Krankheitsausfall", () => {
+  it.each([
+    ["TRAINING", 450],
+    ["VACATION", 462],
+    ["FREE", 0],
+  ] as const)("credits %s once as sick and never as vacation or training", (type, minutes) => {
+    const fullDay = type !== "TRAINING";
+    const entry = missed({
+      date: monday,
+      type,
+      allDay: fullDay,
+      startTime: fullDay ? null : "08:00",
+      endTime: fullDay ? null : "16:00",
+      breakMinutes: fullDay ? 0 : 30,
+    });
+    expect(calculateDailyWorkCredit(monday, [entry], profile)).toMatchObject({
+      actualMinutes: minutes,
+      sickMinutes: minutes,
+      vacationMinutes: 0,
+      trainingMinutes: 0,
+      workMinutes: 0,
+    });
+  });
   it.each([saturday, monday, "2026-12-25"])(
     "credits the planned net night on %s without worked minutes",
     (date) => {

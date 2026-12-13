@@ -9059,8 +9059,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "50ab65eed0caa2012f5feb8e198960d57f9eb8520fdaed19a761939c6ddd59e3",
-      "reason": "iOS Preview. Neue Kennung für die Berechnung von Krank-Tagen verhindert veraltete Auswertungen im lokalen Cache."
+      "sha256": "8848de928c9b58bff55e0d16cbbc37b1405fb0578dc726089034c796fe9bf665",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9539,8 +9539,8 @@
     {
       "path": "src/features/analysis/monthly-rust-source.ts",
       "kind": "added",
-      "sha256": "6fd9aea679ce13ae4100cf15974829869e77499778f984ae20481e361b3c46c4",
-      "reason": "Preview Rust net package 2, 2026-11-15: Extract the existing coherent SQLite raw-source reader for both month and net calls; preserve every query and stored schema without writes. iPhone package-2 acceptance remains pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Read the requested calendar snapshot and validate revisions of its live entries. iOS Preview. Projiziert Plan- und Wiederherstellungsdaten nur für den älteren nativen Leser aus der Eingabekopie heraus."
+      "sha256": "8b977b90a1dd1036e2560021552fc6a4658a0cdaf83190c602a49f548c48ff18",
+      "reason": "Projiziert zeitgebundene Fortbildung nur im nativen Lesemodell als benutzerdefinierten Plan für die installierte Runtime."
     },
     {
       "path": "src/features/analysis/monthly-rust-sql.ts",
@@ -9995,8 +9995,8 @@
     {
       "path": "src/features/day-editor/day-editor-form.tsx",
       "kind": "modified",
-      "sha256": "b8d1e25944a67e0a42331ec46a94b3559ba1bdb80b8c3a3cb5e379e63dc9e9bb",
-      "reason": "iOS Preview. Tageskarte mit Krank-Schalter, Zeitgutschrift und Wiederherstellung des geplanten Dienstes."
+      "sha256": "e4b3654b396bed4da00c16a9ce99a2a998127af6e94478aed6fef05ad5336209",
+      "reason": "Zeigt bei ganztägigen Ausfällen die Zeitgutschrift nach Tagesstatus an."
     },
     {
       "path": "src/features/day-editor/day-editor-screen.tsx",
@@ -10049,8 +10049,8 @@
     {
       "path": "src/features/day-editor/shift-edit-overlay.tsx",
       "kind": "modified",
-      "sha256": "4aa6cf3572f90b33d6681f174e9a01d4c6da018be57313c1370b1b1a2a161e6e",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst. iOS Preview 65. Diensteditor bezieht den bündigen horizontalen Abschluss aus der zentralen Abstandsregel. iOS Preview. Bindet Krankheitsausfall und die Frage zur Planung für reguläre und geteilte Dienste ein."
+      "sha256": "fa04d5c88be82dd7d919e652b094537f2122affe37fed4c79852243eda45b49a",
+      "reason": "Erklärt die Folgen bei Urlaub und Frei ohne erfundene Uhrzeiten oder Pausen."
     },
     {
       "path": "src/features/day-editor/shift-notification-overlay.tsx",
@@ -11147,8 +11147,8 @@
     {
       "path": "src/features/day-editor/shift-edit-overview.tsx",
       "kind": "added",
-      "sha256": "41889c034d880c417a3cb46950ab12056a96ce2c79942209de8d4e5ac431175a",
-      "reason": "iOS Preview. Zeigt die gutgeschriebene Krankheitszeit getrennt von geleisteter Arbeit."
+      "sha256": "425bd0effceb6da52c7e602851220a70d6ce7b97bee0d1241d33207ed8612e21",
+      "reason": "Kennzeichnet den Krankheitsausfall in der Tageskarte auch bei ganztägigen Einträgen."
     },
     {
       "path": "src/features/location/location-preview.tsx",
@@ -11279,8 +11279,8 @@
     {
       "path": "src/domain/absence-pay.ts",
       "kind": "added",
-      "sha256": "c6702d2fadab409ec2475717b883cbd8f58ac581b1c3c813f8cd93bfb77e1d4d",
-      "reason": "VKA-Preview § 21: Prüft Tarifzuordnung, Angaben aus der Abrechnung und den erhaltenen ursprünglich geplanten Dienst. Preview Build 57, U/K-Automatik: Wählt die Monats- und Jahresprognose anhand aktiver VKA-Abwesenheiten. Preview Build 57: Selects the dated work-profile agreement for sick leave and vacation. iOS Preview. Validiert die Planangabe für die U/K-Referenz und die pausierten Einstellungen bei Ausfall."
+      "sha256": "450ced9db2589e911964b94ae6556832d7ab242ab7f847ac56a6663dfc553313",
+      "reason": "Validiert die gespeicherten Angaben zur Wiederherstellung von Urlaub, Frei und Fortbildung und sperrt verschachtelte Ausfälle."
     },
     {
       "path": "src/domain/salary-payment.ts",
@@ -11747,14 +11747,14 @@
     {
       "path": "src/domain/sick-outage.ts",
       "kind": "added",
-      "sha256": "033f85a0102f2d1aa2ac3514b0823375df6474989b5a17634b4b0b8fabc99ee1",
-      "reason": "iOS Preview. Erhält Plan, Überstundenangabe, Wecker und Zulagen beim reversiblen Markieren eines Dienstes."
+      "sha256": "d5f13d91d88b8ab0d733e20906ef6ad79b9243d831b168581d1d0ed331d67da9",
+      "reason": "Bewahrt den ganztägigen Ursprung und Urlaubsdaten beim Krankmelden. Frei bleibt ohne bezahlten Ausfall."
     },
     {
       "path": "src/engine/daily-summary.ts",
       "kind": "modified",
-      "sha256": "70ce016f684ec29b151467ca757a80f37b1054fbf348b1431d948ec2f1decc55",
-      "reason": "iOS Preview. Gutschrift für eigenständiges Krank aus geplantem Arbeitstag und Arbeitsmodell, vorhandene Arbeit nur einmal berücksichtigen."
+      "sha256": "19311b2a12f139ea512353643e2c429ee43d6541c4938667f3d0da5458b7c914",
+      "reason": "Trennt geplante Stunden von ganztägiger Krankheit. Verhindert eine doppelte Gutschrift für Fortbildung oder Urlaub."
     },
     {
       "path": "src/features/analysis/analysis-metrics.ts",
@@ -11783,8 +11783,8 @@
     {
       "path": "src/features/day-editor/use-shift-save-draft.ts",
       "kind": "added",
-      "sha256": "bf275e50b955ea7acb23c6aeb0b1283d4ad28d3145ca32e2549f9df219da1cfe",
-      "reason": "iOS Preview. Speichert Dienstplanangabe und reversiblen Ausfall pro Eintrag."
+      "sha256": "28e04ebd475759188143a04a9b13f9f1d687b728cdf4d90d3c9c2494bffababe",
+      "reason": "Bietet den Schalter für alle Dienstarten außer Krank an und erhält Vorlagen-ID und gespeicherte Abwesenheitsangaben."
     },
     {
       "path": "src/features/report-export/report-entry-data.ts",
@@ -11795,8 +11795,8 @@
     {
       "path": "src/infrastructure/database/sick-conflict.ts",
       "kind": "added",
-      "sha256": "a6f334adc3457f00ddd893438158bfb6cdb894797b9c45ee0a12ba6342d06b81",
-      "reason": "iOS Preview. Schützt vor doppelter Krankheit und überschneidenden Plandiensten."
+      "sha256": "53cfd889d3dfd75079b5d0c88dc727cc19b56d5f003fe1476c4096f2c4a279b2",
+      "reason": "Bezieht Fortbildung und ganztägige Einträge in den Datenbankabgleich für kollidierende Krankmeldungen ein."
     },
     {
       "path": "assets/brand/lunashift/mondglas.png",
@@ -11849,8 +11849,8 @@
     {
       "path": "src/features/calendar/sick-assignment.ts",
       "kind": "added",
-      "sha256": "5dfc43f206bee96a48da8581549c60ad424eddb52723700a00a2237baee68b8f",
-      "reason": "iOS Preview. Beim Schnelleinfügen verknüpfte Krankheitsausfälle wiederherstellen und bei mehreren Diensten gezielt auswählen."
+      "sha256": "7cc3c7bfe205a7f38be4a9c9e3a153c543c0074c3a47ee40fa0573cb940633f7",
+      "reason": "Ordnet Krank per Schnelleinfügen auch Fortbildung, Urlaub und Frei zu und stellt den ursprünglichen Eintrag wieder her."
     },
     {
       "path": "src/features/calendar/use-quick-entry-selection.ts",

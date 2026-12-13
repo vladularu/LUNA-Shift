@@ -621,10 +621,57 @@ describe("DayEditorScreen", () => {
       expect(card.queryByText("Zuschlag gesamt")).toBeNull();
       await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
       expect(screen.getByText(rate)).toBeTruthy();
-      expect(screen.queryByRole("switch", { name: "Krankheitsausfall" })).toBeNull();
+      if (type === "VACATION")
+        expect(screen.getByRole("switch", { name: "Krankheitsausfall" })).toBeTruthy();
+      else expect(screen.queryByRole("switch", { name: "Krankheitsausfall" })).toBeNull();
     },
   );
 
+  it.each(["FREE", "VACATION", "TRAINING"] as const)(
+    "marks and restores %s in the day editor",
+    async (type) => {
+      mockProfile = forecastProfile;
+      const fullDay = type !== "TRAINING";
+      const entry = forecastShift({
+        id: "planned",
+        templateId: "original",
+        date: "2026-10-12",
+        type,
+        allDay: fullDay,
+        startTime: fullDay ? null : "08:00",
+        endTime: fullDay ? null : "16:00",
+        breakMinutes: fullDay ? 0 : 30,
+      });
+      mockEntries = [entry];
+      mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+      const screen = await render(deletionScreen());
+      await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+      await fireEvent.press(screen.getByRole("switch", { name: "Krankheitsausfall" }));
+      expect(
+        screen.getByText(type === "FREE" ? "0 h 0 min" : fullDay ? "7 h 42 min" : "7 h 30 min"),
+      ).toBeTruthy();
+      if (fullDay) expect(screen.queryByText("08:00 – 16:00")).toBeNull();
+      if (type === "FREE") expect(screen.getByText("Kein Aufschlag")).toBeTruthy();
+      await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
+      await waitFor(() => expect(mockUpsertShift).toHaveBeenCalledTimes(1));
+      const input = mockUpsertShift.mock.calls[0][0];
+      expect(input).toMatchObject({ type: "SICK", id: entry.id, templateId: "original" });
+      await screen.unmount();
+      mockEntries = [{ ...entry, ...input, revision: entry.revision + 1 }];
+      const reopened = await render(deletionScreen());
+      await fireEvent.press(reopened.getByRole("button", { name: "Dienst bearbeiten" }));
+      await fireEvent.press(reopened.getByRole("switch", { name: "Krankheitsausfall" }));
+      await fireEvent.press(reopened.getByRole("button", { name: "Speichern" }));
+      await waitFor(() => expect(mockUpsertShift).toHaveBeenCalledTimes(2));
+      expect(mockUpsertShift.mock.calls[1][0]).toMatchObject({
+        type,
+        id: entry.id,
+        templateId: "original",
+        allDay: fullDay,
+        startTime: entry.startTime,
+      });
+    },
+  );
   it("shows a duty-free absence without a payment month", async () => {
     mockProfile = forecastProfile;
     const entry = forecastShift({
