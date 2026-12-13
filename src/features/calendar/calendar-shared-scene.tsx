@@ -40,6 +40,7 @@ import {
 } from "./quick-planner-control-motion";
 
 import { CalendarMonthTitle } from "./calendar-month-title";
+import { calendarEntryLabel } from "./calendar-display";
 import { calendarMonthRows } from "./calendar-render-data";
 import { combinedCalendarPreview } from "./combined-calendar-preview";
 
@@ -411,7 +412,7 @@ const SharedMonthBody = memo(function SharedMonthBody({
             accessibilityHint={
               stampMode ? stampDayAccessibilityHint(stampToolLabel ?? null) : "Tagesfenster öffnen"
             }
-            accessibilityLabel={`${day.date}, ${holidays.get(day.date)?.name ?? specialDays.get(day.date)?.label ?? ""} ${[...(entriesByDate.get(day.date) ?? []).map((entry) => entry.title), ...(sharedEntriesByDate?.get(day.date) ?? []).map((row) => `${row.calendarName}: ${row.entry.title}`)].join(", ")}${reviewDates.has(day.date) ? ", offene Dienstangaben" : ""}`}
+            accessibilityLabel={`${day.date}, ${holidays.get(day.date)?.name ?? specialDays.get(day.date)?.label ?? ""} ${[...(entriesByDate.get(day.date) ?? []).map(calendarEntryLabel), ...(sharedEntriesByDate?.get(day.date) ?? []).map((row) => `${row.calendarName}: ${row.entry.title}`)].join(", ")}${reviewDates.has(day.date) ? ", offene Dienstangaben" : ""}`}
             accessibilityState={{ selected: selectedDate === day.date }}
             onTouchStart={
               stampMode

@@ -28,7 +28,7 @@ export function reportEntries(
     return entry.specialDuty.kind === "SPLIT" ? parts : [entry, ...parts];
   });
   const shifts = entries.filter((entry): entry is ShiftEntry => entry.kind === "SHIFT");
-  const credits = new Map<string, ReturnType<typeof calculateDailyWorkCredit> | null>();
+  const credits = new Map<string, Map<string, number> | null>();
   return entries.map((entry) => {
     const absence = entry.kind === "SHIFT" && ["VACATION", "SICK", "FREE"].includes(entry.type);
     const allDay = Boolean(entry.allDay || absence || !entry.startTime || !entry.endTime);
@@ -36,24 +36,20 @@ export function reportEntries(
     if (entry.kind === "SHIFT" && ["VACATION", "SICK"].includes(entry.type)) {
       if (!credits.has(entry.date)) {
         try {
-          credits.set(entry.date, calculateDailyWorkCredit(entry.date, shifts, profile, resolver));
+          const allocated = new Map<string, number>();
+          calculateDailyWorkCredit(entry.date, shifts, profile, resolver, (owner, minutes) => {
+            if (owner.type === "VACATION" || owner.type === "SICK")
+              allocated.set(owner.id, minutes);
+          });
+          credits.set(entry.date, allocated);
         } catch (error) {
           if (!(error instanceof RuleResolutionError) && !(error instanceof WorkingTimeTargetError))
             throw error;
           credits.set(entry.date, null);
         }
       }
-      const credit = credits.get(entry.date);
-      // A day's absence credit is assigned once, with the same sick-before-vacation priority as the engine.
-      const credited = shifts.find(
-        (shift) =>
-          shift.date === entry.date && shift.type === (credit?.sickMinutes ? "SICK" : "VACATION"),
-      );
-      creditMinutes = credit
-        ? credited?.id === entry.id
-          ? credit.sickMinutes + credit.vacationMinutes
-          : 0
-        : null;
+      const allocated = credits.get(entry.date);
+      creditMinutes = allocated ? (allocated.get(entry.id) ?? 0) : null;
     }
     return {
       date: entry.date,

@@ -1,3 +1,4 @@
+import { asSickOutage } from "@/domain/sick-outage";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { useSharedValue } from "react-native-reanimated";
@@ -229,6 +230,26 @@ const holidayShift: ShiftEntry = {
   deletedAt: null,
 };
 
+it("marks only the missed shift in orange and keeps its planned time until restored", async () => {
+  const sick = { ...holidayShift, ...asSickOutage(holidayShift) };
+  const month = (entries: CalendarEntry[]) => (
+    <Month month="2026-10" entriesByDate={new Map([[holidayShift.date, entries]])} />
+  );
+  const screen = await render(month([sick, { ...holidayShift, id: "second" }]));
+  const day = screen.getByTestId("calendar-combined-day-2026-10-03");
+  const badge = within(day).getByTestId("calendar-sick-outage-badge");
+  expect(within(badge).getByText("Krank")).toHaveStyle({
+    backgroundColor: CALENDAR_METRICS.sickOutageBackground,
+  });
+  expect(within(badge).getByText("13:18")).toBeTruthy();
+  expect(within(day).getByText("Spät")).toBeTruthy();
+  expect(within(day).queryByText("K")).toBeNull();
+  expect(day.props.accessibilityLabel).toContain("Spät, Krankheitsausfall");
+  await screen.rerender(month([holidayShift]));
+  expect(screen.queryByTestId("calendar-sick-outage-badge")).toBeNull();
+  await screen.rerender(month([{ ...holidayShift, type: "SICK", title: "Krank" }]));
+  expect(screen.queryByTestId("calendar-sick-outage-badge")).toBeNull();
+});
 it("updates only the changed day during quick add, remove and save confirmation", async () => {
   const preview = jest.spyOn(calendarPreview, "combinedCalendarPreview");
   const layout = calendarPrototypeLayout("2026-10", 430, 640);

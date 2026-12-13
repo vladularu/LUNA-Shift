@@ -43,6 +43,7 @@ import {
 import {
   buildMonthlyShiftTypeAnalysisSteps,
   combineShiftTypeAnalyses,
+  countSickDays,
   type MonthlyShiftTypeAnalysis,
   buildMonthlyTimedShiftTypeAnalysisSteps,
 } from "@/features/analysis/analysis-metrics";
@@ -133,13 +134,13 @@ export function* buildAnnualCoreReportSteps(
       .filter((item) => item.type !== "TRAINING" && !ABSENCE_TYPES.has(item.type))
       .reduce((sum, item) => sum + item.minutes, 0);
     const monthTrainingMinutes = timed.items.find((item) => item.type === "TRAINING")?.minutes ?? 0;
-    const monthActualMinutes = monthWorkMinutes + monthTrainingMinutes;
+    const monthActualMinutes = timed.totalMinutes;
 
     actualMinutes += monthActualMinutes;
     workMinutes += monthWorkMinutes;
     trainingMinutes += monthTrainingMinutes;
     vacationDays += shifts.filter((shift) => shift.type === "VACATION").length;
-    sickDays += shifts.filter((shift) => shift.type === "SICK").length;
+    sickDays += countSickDays(shifts);
     freeDays += shifts.filter((shift) => shift.type === "FREE").length;
     entryCount += monthEntries.length;
     if (monthEntries.length > 0) activeMonthCount += 1;

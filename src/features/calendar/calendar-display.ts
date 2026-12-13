@@ -1,4 +1,5 @@
 import { specialDutyDescription } from "@/engine/special-duty";
+import { isSickOutage, restoreSickOutage } from "@/domain/sick-outage";
 import type { CalendarEntry, ShiftEntry } from "@/domain/types";
 import { calculateTimedShiftMinutes, formatMinutes } from "@/engine/working-time";
 
@@ -68,6 +69,10 @@ export function calendarDayPressAction(
   return hasStampTool ? "STAMP" : "AWAIT_TOOL";
 }
 
+export function calendarEntryLabel(entry: CalendarEntry): string {
+  return isSickOutage(entry) ? entry.title + ", Krankheitsausfall" : entry.title;
+}
+
 export function calendarShiftDetail(
   entry: ShiftEntry,
   options: {
@@ -76,6 +81,7 @@ export function calendarShiftDetail(
     readonly timeZone: string;
   },
 ): string | null {
+  if (isSickOutage(entry)) entry = restoreSickOutage(entry);
   if (entry.specialDuty) return specialDutyDescription(entry);
   if (isAllDayShift(entry)) {
     return options.showShiftTimes || options.showShiftDuration ? "GT" : null;

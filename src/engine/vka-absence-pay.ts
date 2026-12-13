@@ -43,15 +43,27 @@ const adjustments = {
 } as const;
 const vkaChanges = ["2025-04-01", "2026-05-01"];
 
-function referenceMoney(pay: MonthlyPayEstimate, tariff: Tariff): number | null {
+function referenceMoney(
+  pay: MonthlyPayEstimate,
+  tariff: Tariff,
+  overtimePlans: ReadonlyMap<string, boolean>,
+): number | null {
   if (!pay.available) return null;
-  // The TV-UK excludes additional overtime pay. For the other families a rostered
-  // overtime payment counts, but a confirmed overtime balance alone does not prove scheduling.
-  if (
-    tariff !== "TVUK" &&
-    (pay.overtimeAmount || pay.shiftBreakdowns.some((b) => b.overtimePremiumAmount !== 0))
-  )
-    return null;
+  // A plan answer changes only the absence reference, never the original pay.
+  let plannedCents = 0;
+  if (tariff !== "TVUK") {
+    let accountedCents = 0;
+    for (const shift of pay.shiftBreakdowns) {
+      const cents =
+        Math.round(100 * shift.overtimeBaseAmount) + Math.round(100 * shift.overtimePremiumAmount);
+      if (!cents) continue;
+      const planned = overtimePlans.get(shift.shiftId);
+      if (planned === undefined) return null;
+      if (planned) plannedCents += cents;
+      accountedCents += cents;
+    }
+    if (accountedCents !== Math.round(100 * pay.overtimeAmount)) return null;
+  }
   if (
     tariff === "VKA" &&
     pay.specialDutyBreakdowns?.some(
@@ -64,6 +76,7 @@ function referenceMoney(pay: MonthlyPayEstimate, tariff: Tariff): number | null 
   );
   const priorDays = tariff === "VKA" || tariff === "TVH" ? (pay.absencePayAmount ?? 0) : 0;
   return (
+    plannedCents +
     Math.round(100 * pay.timePremiumAmount) +
     Math.round(100 * (monthly ? 0 : pay.allowanceAmount)) +
     Math.round(100 * (pay.specialDutyAmount ?? 0)) +
@@ -94,7 +107,18 @@ export function withTariffAbsencePay(
   const period = (date: string) =>
     context?.periods.find((p) => p.validFrom <= date && (!p.validTo || date <= p.validTo));
   const byDate = new Map<string, ShiftEntry[]>();
+  const overtimePlans = new Map<string, boolean>();
   for (const entry of entries) {
+    if (
+      entry.kind === "SHIFT" &&
+      entry.deletedAt === null &&
+      entry.tariffOvertimeConfirmed &&
+      entry.overtimeMinutes &&
+      entry.absencePay?.rosteredOvertime !== undefined
+    ) {
+      const id = entry.specialDuty?.kind === "SPLIT" ? entry.id + ":part:0" : entry.id;
+      overtimePlans.set(id, entry.absencePay.rosteredOvertime);
+    }
     if (
       entry.kind !== "SHIFT" ||
       (entry.type !== "VACATION" && entry.type !== "SICK") ||
@@ -184,7 +208,7 @@ export function withTariffAbsencePay(
               ([d, paid]) => paid !== false && d >= bound && d < start && d.startsWith(claim),
             );
           const source = previousPay(claim, { from: bound, before: start, includeEarlierAbsences });
-          const amount = source && referenceMoney(source, tariff);
+          const amount = source && referenceMoney(source, tariff, overtimePlans);
           if (amount == null)
             return "Für den Zeitraum seit Eintritt oder Arbeitszeitwechsel fehlen anrechenbare Bezüge.";
           sum += adjusted(amount, claim, start, tariff);
@@ -260,7 +284,7 @@ export function withTariffAbsencePay(
               ...(tariff === "TVUK" ? { tvUkRateDate: start } : {}),
             })
           : previousPay(claim);
-      const amount = src && referenceMoney(src, tariff);
+      const amount = src && referenceMoney(src, tariff, overtimePlans);
       if (amount == null && src?.absencePayNotes?.length)
         return (
           "Im Referenzmonat " + formatMonthTitle(claim) + " ist ein früherer U/K-Aufschlag offen."
@@ -331,7 +355,11 @@ export function withTariffAbsencePay(
         target.status === "loading"
           ? "Der Dienstplan wird geladen."
           : "Der Dienstplan konnte nicht geladen werden.";
-    if (active.length > 1) reason = "Mehrere Abwesenheiten. Bezahlten Ausfall eindeutig zuordnen.";
+    if (
+      active.length > 1 &&
+      !active.every((entry) => entry.type === "SICK" && entry.absencePay?.sickRestore)
+    )
+      reason = "Mehrere Abwesenheiten. Bezahlten Ausfall eindeutig zuordnen.";
     const paid = f.day === "PAID" || isDay(shift);
     if (!reason && paid === false) continue;
     if (!reason && paid == null) reason = "Der Feiertagskalender für diesen Tag fehlt.";

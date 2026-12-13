@@ -1,3 +1,4 @@
+import { isSickOutage, restoreSickOutage } from "@/domain/sick-outage";
 import { projectDutyCalendarDays } from "./special-duty";
 import { employmentProfileAt } from "@/domain/employment-history";
 import { Temporal } from "@js-temporal/polyfill";
@@ -102,7 +103,13 @@ function creditTimedEntries(
   readonly minutesByType: Readonly<Partial<Record<ShiftType, number>>>;
 } {
   const candidates = entries
-    .map((entry) => ({ entry, bounds: calculateTimedShiftBounds(entry, timeZone) }))
+    .map((entry) => ({
+      entry,
+      bounds: calculateTimedShiftBounds(
+        entry.type === "SICK" ? restoreSickOutage(entry) : entry,
+        timeZone,
+      ),
+    }))
     .filter(
       (
         candidate,
@@ -178,10 +185,16 @@ export function calculateDailyWorkCredit(
     )
       ? Math.round(profile.weeklyMinutes / 5)
       : 0;
-  const absenceMinutes = active.some((entry) => entry.type === "VACATION" || entry.type === "SICK")
-    ? Math.max(0, absenceReferenceMinutes - timed.actualMinutes)
-    : 0;
-  const sickMinutes = active.some((entry) => entry.type === "SICK") ? absenceMinutes : 0;
+  // A missed planned duty already has an exact credit, including on weekends.
+  // Never top it up with the weekday estimate or allocate its minutes twice.
+  const absenceMinutes =
+    !active.some(isSickOutage) &&
+    active.some((entry) => entry.type === "VACATION" || entry.type === "SICK")
+      ? Math.max(0, absenceReferenceMinutes - timed.actualMinutes)
+      : 0;
+  const sickMinutes =
+    timed.minutesByType.SICK ??
+    (active.some((entry) => entry.type === "SICK") ? absenceMinutes : 0);
   const vacationMinutes =
     sickMinutes === 0 && active.some((entry) => entry.type === "VACATION") ? absenceMinutes : 0;
   const actualMinutes = timed.actualMinutes + absenceMinutes;
@@ -227,10 +240,17 @@ export function calculateTimedDailyWorkCredit(
   const trainingEntries = active.filter((entry) => entry.type === "TRAINING");
   const work = creditTimedEntries(workEntries, profile.timeZone, [], onCredit);
   const training = creditTimedEntries(trainingEntries, profile.timeZone, work.coverage, onCredit);
-  const timedMinutes = work.minutes + training.minutes;
+  // Real work and training take precedence. Charge only uncovered planned intervals
+  // to the original SICK entries, so reports retain their individual allocations.
+  const missed = active.filter(isSickOutage);
+  const outages = missed.length
+    ? creditTimedEntries(missed, profile.timeZone, training.coverage, onCredit)
+    : null;
+  const timedMinutes = work.minutes + training.minutes + (outages?.minutes ?? 0);
   const minutesByType: Partial<Record<ShiftType, number>> = {
     ...work.minutesByType,
     ...training.minutesByType,
+    ...outages?.minutesByType,
   };
 
   return Object.freeze({
@@ -238,7 +258,7 @@ export function calculateTimedDailyWorkCredit(
     actualMinutes: timedMinutes,
     workMinutes: work.minutes,
     trainingMinutes: training.minutes,
-    overlapMinutes: work.overlapMinutes + training.overlapMinutes,
+    overlapMinutes: work.overlapMinutes + training.overlapMinutes + (outages?.overlapMinutes ?? 0),
     minutesByType: Object.freeze(minutesByType),
   });
 }

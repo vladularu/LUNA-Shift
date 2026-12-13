@@ -1,4 +1,5 @@
 import { hasTariffAbsenceInMonth, hasTariffAbsenceInPayrollYear } from "@/domain/absence-pay";
+import { isSickOutage } from "@/domain/sick-outage";
 import { employmentProfileAt } from "@/domain/employment-history";
 import type { CalendarEntry, UserProfile } from "@/domain/types";
 import { dutyCalendarDates } from "@/engine/special-duty";
@@ -45,7 +46,7 @@ export function needsCalendarSalaryInMonth(
 ) {
   return (
     hasOwnSalaryMonth(profile, month) ||
-    hasSubstitutionBonus(entries, month + "-01", month + "-31") ||
+    needsCalendarShiftCredit(entries, month + "-01", month + "-31") ||
     hasTariffAbsenceInMonth(month, entries, profile) ||
     needsEmployerRegion(profile, month + "-01", month + "-31") ||
     needsSpecialDutyBilling(entries, month + "-01", month + "-31")
@@ -62,20 +63,21 @@ export function needsCalendarSalaryInYear(
       `${year - 1}-12`,
       ...Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`),
     ].some((month) => hasOwnSalaryMonth(profile, month)) ||
-    hasSubstitutionBonus(entries, year - 1 + "-11-01", year + "-12-31") ||
+    needsCalendarShiftCredit(entries, year - 1 + "-11-01", year + "-12-31") ||
     hasTariffAbsenceInPayrollYear(year, entries, profile) ||
     needsEmployerRegion(profile, year - 1 + "-11-01", year + "-12-31") ||
     needsSpecialDutyBilling(entries, year - 1 + "-11-01", year + "-12-31")
   );
 }
 
-function hasSubstitutionBonus(entries: readonly CalendarEntry[], from: string, to: string) {
+// The installed engine uses weekday averages for sick leave and lacks per-shift bonuses.
+function needsCalendarShiftCredit(entries: readonly CalendarEntry[], from: string, to: string) {
   return entries.some(
     (entry) =>
       entry.kind === "SHIFT" &&
       entry.deletedAt === null &&
       entry.date >= from &&
       entry.date <= to &&
-      (entry.substitutionBonusCents ?? 0) > 0,
+      ((entry.substitutionBonusCents ?? 0) > 0 || isSickOutage(entry)),
   );
 }

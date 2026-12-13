@@ -1,6 +1,9 @@
 import { render } from "@testing-library/react-native";
+import { CALENDAR_METRICS } from "@/theme/tokens";
 import { describe, expect, it, jest } from "@jest/globals";
 import type { ShiftEntry } from "@/domain/types";
+import { asSickOutage } from "@/domain/sick-outage";
+import { calendarEntryLabel } from "./calendar-display";
 import { PrototypeEntryContent } from "./prototype-entry-content";
 import {
   accessibleChipBackgroundColor,
@@ -31,6 +34,31 @@ const shift: ShiftEntry = {
   deletedAt: null,
 };
 describe("prototype real shift content", () => {
+  it.each(["FULL", "SHORT", "SYMBOL"] as const)(
+    "shows Krank in %s and restores the original label after recovery",
+    async (labelMode) => {
+      const outage = { ...shift, ...asSickOutage(shift) };
+      const content = (entry: ShiftEntry) => (
+        <PrototypeEntryContent
+          entry={entry}
+          display={{ labelMode, showShiftTimes: false, showShiftDuration: true }}
+          timeZone="Europe/Berlin"
+        />
+      );
+      const screen = await render(content(outage));
+      expect(screen.getByText("Krank")).toHaveStyle({
+        backgroundColor: CALENDAR_METRICS.sickOutageBackground,
+        color: CALENDAR_METRICS.sickOutageText,
+      });
+      expect(screen.queryByText("K")).toBeNull();
+      expect(calendarEntryLabel(outage)).toBe("Früh, Krankheitsausfall");
+      if (labelMode !== "SYMBOL") expect(screen.getByText("7:30 h")).toBeTruthy();
+      await screen.rerender(content(shift));
+      expect(screen.queryByTestId("calendar-sick-outage-badge")).toBeNull();
+      if (labelMode === "SYMBOL") expect(screen.getByTestId("calendar-symbol-badge")).toBeTruthy();
+      else expect(screen.getByText(labelMode === "FULL" ? "Früh" : "F")).toBeTruthy();
+    },
+  );
   it.each([false, true])(
     "follows later preset and custom edits in pastel mode, dark=%s",
     async (dark) => {
@@ -177,6 +205,7 @@ describe("prototype real shift content", () => {
     );
     expect(screen.getByText("Früh")).toBeTruthy();
     expect(screen.getByText("GT")).toBeTruthy();
+    expect(screen.queryByTestId("calendar-sick-outage-badge")).toBeNull();
     expect(screen.queryByText(/07:00|7:30/)).toBeNull();
   });
 });

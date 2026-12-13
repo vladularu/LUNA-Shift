@@ -1,5 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
-import type { CalendarEntry, ShiftEntry, UserProfile } from "./types";
+import { NOTIFICATION_UNITS, type CalendarEntry, type ShiftEntry, type UserProfile } from "./types";
 import { employmentProfileAt } from "./employment-history";
 import { UserFacingError } from "./errors";
 
@@ -76,7 +76,25 @@ export function plannedAbsence(
     },
   };
 }
+export function supportsRosteredOvertime(profile: UserProfile | null | undefined, date: string) {
+  const tariff = profile && absencePayTariffAt(profile, date);
+  return tariff === "VKA" || tariff === "TVL" || tariff === "TVH";
+}
+
 export interface AbsencePayFacts {
+  /** Worked shift's contribution to a later average. Missing means unknown. */
+  readonly rosteredOvertime?: boolean;
+  readonly sickRestore?: Required<
+    Pick<
+      ShiftEntry,
+      | "overtimeMinutes"
+      | "tariffOvertimeConfirmed"
+      | "substitutionBonusCents"
+      | "notification"
+      | "alarm"
+      | "alarmEnabled"
+    >
+  > & { readonly rosteredOvertime?: boolean };
   readonly day: "AUTO" | "PAID" | "FREE" | "UNPAID" | "EXCUSED_UNPAID";
   readonly dailyRateCents: number | null;
   readonly workdaysPerWeek: number | null;
@@ -101,6 +119,51 @@ export const EMPTY_ABSENCE_PAY: AbsencePayFacts = {
   eventStart: null,
 };
 
+export function overtimeReferenceFacts(answer: boolean | undefined): AbsencePayFacts | null {
+  return answer === undefined ? null : { ...EMPTY_ABSENCE_PAY, rosteredOvertime: answer };
+}
+
+function validRestore(value: unknown): value is NonNullable<AbsencePayFacts["sickRestore"]> {
+  if (!value || typeof value !== "object") return false;
+  const hasPlan = Object.hasOwn(value, "rosteredOvertime");
+  if (Object.keys(value).length !== (hasPlan ? 7 : 6)) return false;
+  const {
+    overtimeMinutes,
+    tariffOvertimeConfirmed,
+    substitutionBonusCents: bonus,
+    notification: n,
+    alarm,
+    alarmEnabled,
+  } = value as NonNullable<AbsencePayFacts["sickRestore"]>;
+  return (
+    Number.isInteger(overtimeMinutes) &&
+    overtimeMinutes >= 0 &&
+    overtimeMinutes <= 1440 &&
+    typeof tariffOvertimeConfirmed === "boolean" &&
+    (!hasPlan ||
+      (tariffOvertimeConfirmed &&
+        overtimeMinutes > 0 &&
+        typeof (value as { rosteredOvertime: unknown }).rosteredOvertime === "boolean")) &&
+    (bonus === null || (Number.isSafeInteger(bonus) && bonus >= 0 && bonus <= 10000000)) &&
+    typeof alarmEnabled === "boolean" &&
+    (alarm === null ||
+      (!!alarm &&
+        alarmEnabled &&
+        Object.keys(alarm).length === 1 &&
+        typeof alarm.time === "string" &&
+        /^([01]\d|2[0-3]):[0-5]\d$/.test(alarm.time))) &&
+    (n === null ||
+      (!!n &&
+        Object.keys(n).length === 4 &&
+        Number.isInteger(n.amount) &&
+        n.amount >= 0 &&
+        n.amount <= 365 &&
+        NOTIFICATION_UNITS.includes(n.unit) &&
+        (n.direction === "BEFORE" || n.direction === "AFTER") &&
+        (n.reference === "START" || n.reference === "END")))
+  );
+}
+
 export function validateAbsencePay(
   value: unknown,
   type: string,
@@ -110,10 +173,19 @@ export function validateAbsencePay(
   const fail = () => {
     throw new UserFacingError("Bitte die Angaben zum Abwesenheitsaufschlag prüfen.");
   };
-  if ((type !== "VACATION" && type !== "SICK") || typeof value !== "object" || Array.isArray(value))
-    return fail();
+  if (typeof value !== "object" || Array.isArray(value)) return fail();
   const item = value as Record<string, unknown>;
-  const optional = ["referenceCents", "referenceDays", "plannedShift"];
+  if (type !== "VACATION" && type !== "SICK") {
+    if (type === "FREE" || typeof item.rosteredOvertime !== "boolean") return fail();
+    const expected = overtimeReferenceFacts(item.rosteredOvertime)!;
+    if (
+      Object.keys(item).length !== Object.keys(expected).length ||
+      Object.entries(expected).some(([key, field]) => item[key] !== field)
+    )
+      return fail();
+    return expected;
+  }
+  const optional = ["referenceCents", "referenceDays", "plannedShift", "sickRestore"];
   if (
     Object.keys(item).some((k) => !Object.hasOwn(EMPTY_ABSENCE_PAY, k) && !optional.includes(k)) ||
     !Object.keys(EMPTY_ABSENCE_PAY).every((key) => Object.hasOwn(item, key))
@@ -154,6 +226,12 @@ export function validateAbsencePay(
       return fail();
   }
   const { day, dailyRateCents, workdaysPerWeek, historyComplete, eventStart } = item;
+  const restore = item.sickRestore;
+  if (
+    restore !== undefined &&
+    (type !== "SICK" || !plannedShift || day !== "PAID" || !validRestore(restore))
+  )
+    return fail();
   if (
     !["AUTO", "PAID", "FREE", "UNPAID", "EXCUSED_UNPAID"].includes(day as string) ||
     typeof historyComplete !== "boolean"
@@ -185,6 +263,7 @@ export function validateAbsencePay(
     }
   }
   return {
+    ...(restore === undefined ? {} : { sickRestore: restore }),
     ...(referenceCents == null ? {} : { referenceCents }),
     ...(referenceDays == null ? {} : { referenceDays }),
     ...(plannedShift == null

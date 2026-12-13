@@ -1,4 +1,5 @@
 import { plannedSpecialDuty } from "@/domain/special-duty";
+import { isSickOutage } from "@/domain/sick-outage";
 import { type SaveShiftInput, type ShiftEntry, type ShiftTemplate } from "@/domain/types";
 
 export interface QuickEntryStampAction {
@@ -131,6 +132,7 @@ export function matchingQuickEntries(
         entry.kind === "SHIFT" &&
         entry.deletedAt === null &&
         entry.date === date &&
+        !isSickOutage(entry) &&
         (entry.templateId === action.template.id ||
           (entry.templateId === null &&
             isAbsenceTemplate(action.template) &&

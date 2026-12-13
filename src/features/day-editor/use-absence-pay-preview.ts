@@ -13,7 +13,10 @@ import { netPayEuro } from "@/features/salary/net-pay-format";
 import { salaryMonthInput } from "@/features/salary/salary-month-input";
 import { captureRuleComputation } from "@/features/analysis/rule-computation";
 
+import { absenceOvertimeComparison } from "./absence-overtime-comparison";
+
 interface DayPreview {
+  readonly comparison?: ReturnType<typeof absenceOvertimeComparison>;
   readonly value: string;
   readonly label?: string;
   readonly reason?: string;
@@ -26,7 +29,9 @@ export function useAbsencePayPreview({
   date,
   type,
   value,
+  expanded = false,
 }: {
+  expanded?: boolean;
   profile: UserProfile;
   original: ShiftEntry | null;
   date: string;
@@ -67,6 +72,7 @@ export function useAbsencePayPreview({
       endTime: null,
       breakMinutes: 0,
       overtimeMinutes: 0,
+      ...(value?.sickRestore && { substitutionBonusCents: null, tariffOvertimeConfirmed: false }),
       specialDuty: null,
     };
     const saved = original && entries.find((entry) => entry.id === original.id);
@@ -141,7 +147,31 @@ export function useAbsencePayPreview({
         " bis " +
         formatMonthTitle(addSalaryPaymentMonths(reference, -1)) +
         ". Ohne festgelegte Arbeitstage schätzt LUNA mit Montag bis Freitag.";
-    if (note) return { value: "Offen", reason: note.slice(13), detail };
+    if (note) {
+      const reason = note.slice(13);
+      if (
+        (tariff === "VKA" || tariff === "TVL" || tariff === "TVH") &&
+        reason.includes("welche Mehrarbeit laut Dienstplan vorgesehen war")
+      ) {
+        return {
+          value: "Offen",
+          reason,
+          detail:
+            detail +
+            " Für den Durchschnitt zählt bei Mehrarbeit nur der im Dienstplan vorgesehene Anteil.",
+          comparison: expanded
+            ? absenceOvertimeComparison(date, reference, reason, profile, {
+                entries: calendar,
+                tariffDecisions,
+                workPatternSettings,
+                testMonths,
+                resolver,
+              })
+            : undefined,
+        };
+      }
+      return { value: "Offen", reason, detail };
+    }
     if (day)
       return {
         value: (day.manual ? "" : "ca. ") + netPayEuro(day.dailyRateCents),
@@ -153,6 +183,7 @@ export function useAbsencePayPreview({
   }, [
     date,
     entries,
+    expanded,
     original,
     profile,
     resolver,

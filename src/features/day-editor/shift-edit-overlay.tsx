@@ -33,6 +33,7 @@ import {
 import { PauseChoiceMenu } from "@/ui/pause-picker";
 import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
 import { ShiftSymbol } from "@/ui/shift-symbol";
+import { Switch } from "@/ui/switch";
 import { ResponsiveFieldRow } from "@/ui/form-controls";
 import { ShiftEditOverview } from "./shift-edit-overview";
 import { SubstitutionBonusFields } from "./substitution-bonus-fields";
@@ -84,6 +85,7 @@ function PauseRow({ onPress, value }: { readonly onPress: () => void; readonly v
 export function ShiftEditOverlay({
   specialDutyFields,
   substitutionBonus,
+  sickOutage,
   specialDutyKind,
   specialDuty,
   overview,
@@ -123,6 +125,7 @@ export function ShiftEditOverlay({
   shiftType,
   startTime,
   tariffOvertimeConfirmed,
+  rosteredOvertime,
   endTime,
 }: ShiftEditOverlayProps) {
   const palette = usePalette();
@@ -137,6 +140,7 @@ export function ShiftEditOverlay({
   const serviceLabel = shiftType === "CUSTOM" ? shiftTitle : SHIFT_TYPE_LABELS[shiftType];
   const entryType = DAY_EDITOR_SHIFT_TYPES.includes(shiftType) ? shiftType : "CUSTOM";
   const showingOverview = overview !== undefined && overviewStage?.expanded === false;
+  const outage = sickOutage?.[0];
 
   const openNotificationPicker = useCallback(() => {
     if (Platform.OS !== "ios") {
@@ -157,6 +161,7 @@ export function ShiftEditOverlay({
       cardContent={
         showingOverview ? (
           <ShiftEditOverview
+            outage={outage}
             durationMinutes={durationMinutes}
             onOpenBilling={() => {
               onOpenBilling?.();
@@ -177,8 +182,8 @@ export function ShiftEditOverlay({
         ) : (
           <>
             <View style={styles.body}>
-              {specialDutyFields}
-              {!specialDutyKind ? (
+              {!outage && specialDutyFields}
+              {!specialDutyKind && !outage ? (
                 <EntryEditGroup testID="shift-edit-time-group">
                   {shiftIsTimed ? (
                     <>
@@ -213,6 +218,7 @@ export function ShiftEditOverlay({
                       </View>
                       {Number(overtimeMinutes) > 0 ? (
                         <ShiftOvertimeConfirmation
+                          rosteredOvertime={rosteredOvertime}
                           confirmed={tariffOvertimeConfirmed}
                           onConfirmedChange={onTariffOvertimeConfirmedChange}
                         />
@@ -244,38 +250,86 @@ export function ShiftEditOverlay({
                   />
                   {Number(overtimeMinutes) > 0 ? (
                     <ShiftOvertimeConfirmation
+                      rosteredOvertime={rosteredOvertime}
                       confirmed={tariffOvertimeConfirmed}
                       onConfirmedChange={onTariffOvertimeConfirmedChange}
                     />
                   ) : null}
                 </EntryEditGroup>
               ) : null}
-              {substitutionBonus && (
+              {substitutionBonus && !outage && (
                 <SubstitutionBonusFields
                   busy={busy}
                   value={substitutionBonus[0]}
                   onChange={substitutionBonus[1]}
                 />
               )}
-              <EntryEditGroup testID="shift-edit-reminder-group">
-                <ValueRow
-                  label="Erinnerung"
-                  onPress={openNotificationPicker}
-                  separator={shiftIsTimed}
-                  value={notificationLabel(notification)}
-                />
-                {shiftIsTimed ? (
+              {sickOutage && (
+                <EntryEditGroup testID="shift-edit-sick-outage">
+                  <View style={ENTRY_EDIT_FIELD_STYLES.row}>
+                    <Text
+                      maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                      style={[ENTRY_EDIT_FIELD_STYLES.label, { color: palette.text }]}
+                    >
+                      Krankheitsausfall
+                    </Text>
+                    <Switch
+                      accessibilityLabel="Krankheitsausfall"
+                      disabled={busy}
+                      value={!!outage}
+                      onValueChange={sickOutage[1]}
+                    />
+                  </View>
+                  {outage && (
+                    <>
+                      <ValueRow label="Geplant" value={`${startTime} – ${endTime}`} />
+                      <ValueRow label="Pause" value={`${breakMinutes} Min.`} />
+                      <ValueRow
+                        label="Zeitgutschrift"
+                        value={
+                          durationMinutes === null
+                            ? "–"
+                            : `${Math.floor(durationMinutes / 60)} h ${durationMinutes % 60} min`
+                        }
+                        separator={false}
+                      />
+                      <Text
+                        style={{
+                          ...TYPOGRAPHY.small,
+                          color: palette.textMuted,
+                          padding: SPACING.md,
+                        }}
+                      >
+                        Zeitzuschläge und Einspringzulage entfallen. Wecker und Erinnerung
+                        pausieren.
+                      </Text>
+                    </>
+                  )}
+                </EntryEditGroup>
+              )}
+              {outage ? (
+                specialDutyFields
+              ) : (
+                <EntryEditGroup testID="shift-edit-reminder-group">
                   <ValueRow
-                    label="Wecker"
-                    separator={false}
-                    onPress={() => {
-                      setTypePickerOpen(false);
-                      onAlarmPress();
-                    }}
-                    value={alarmTime ?? (alarmEnabled ? "Zum Dienstbeginn" : "Aus")}
+                    label="Erinnerung"
+                    onPress={openNotificationPicker}
+                    separator={shiftIsTimed}
+                    value={notificationLabel(notification)}
                   />
-                ) : null}
-              </EntryEditGroup>
+                  {shiftIsTimed ? (
+                    <ValueRow
+                      label="Wecker"
+                      separator={false}
+                      onPress={() => {
+                        setTypePickerOpen(false);
+                        onAlarmPress();
+                      }}
+                      value={alarmTime ?? (alarmEnabled ? "Zum Dienstbeginn" : "Aus")}
+                    />
+                  ) : null}
+                </EntryEditGroup>
+              )}
               <EntryEditNotesLocation
                 emptyLocationLabel="Kein Ort"
                 location={location}
@@ -350,7 +404,7 @@ export function ShiftEditOverlay({
       headerAccessibilityLabel={`Dienst: ${serviceLabel}`}
       headerLeading={<ShiftSymbol color={headerColor} size={22} value={shiftSymbol} />}
       headerSubtitleControl={
-        Platform.OS === "ios" && !showingOverview
+        Platform.OS === "ios" && !showingOverview && !outage
           ? (disabled) => (
               <LunaChoiceMenu
                 disabled={disabled}
@@ -371,7 +425,7 @@ export function ShiftEditOverlay({
           : undefined
       }
       onHeaderPress={
-        Platform.OS !== "ios" && !showingOverview
+        Platform.OS !== "ios" && !showingOverview && !outage
           ? () => setTypePickerOpen((open) => !open)
           : undefined
       }

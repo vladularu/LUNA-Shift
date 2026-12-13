@@ -9,6 +9,7 @@ import type {
   SaveShiftInput,
   ShiftEntry,
 } from "@/domain/types";
+import { checkSickConflict } from "./sick-conflict";
 import { createId, validateAppointment, validateShift } from "@/domain/validation";
 import { sortCalendarEntries } from "@/engine/calendar-entry-order";
 import { requireChanged, serializeJson } from "@/infrastructure/database/repository-shared";
@@ -50,6 +51,7 @@ export async function listCalendarEntries(
 
 export async function saveShift(db: SQLiteDatabase, rawInput: SaveShiftInput): Promise<ShiftEntry> {
   const input = validateShift(rawInput);
+  await checkSickConflict(db, input);
   const id = input.id ?? createId("shift");
   const now = new Date().toISOString();
 

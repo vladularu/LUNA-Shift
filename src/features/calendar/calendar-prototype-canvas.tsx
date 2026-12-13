@@ -19,6 +19,7 @@ import { COMPACT_TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import type { SharedCalendarDayEntry } from "./shared-calendar-display";
 import type { CalendarEntry } from "@/domain/types";
 import { combinedCalendarPreview } from "./combined-calendar-preview";
+import { calendarEntryLabel } from "./calendar-display";
 import { CalendarOverflowDots } from "./calendar-overflow-dots";
 import { shiftDisplayColor } from "@/theme/shift-colors";
 import { SharedCalendarEntryContent } from "./shared-calendar-entry-content";
@@ -477,7 +478,7 @@ const CombinedDayContent = memo(function CombinedDayContent({
         day.date +
         ", " +
         ([
-          ...entries.map((e) => e.title),
+          ...entries.map(calendarEntryLabel),
           ...shared.map((r) => r.calendarName + ": " + r.entry.title),
         ].join(", ") || "Keine Einträge") +
         (holiday ? ", " + holiday : specialDay ? ", " + specialDay : "") +

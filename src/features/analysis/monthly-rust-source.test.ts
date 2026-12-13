@@ -1,4 +1,6 @@
+import { overtimeReferenceFacts } from "@/domain/absence-pay";
 import { it, expect } from "vitest";
+import { asSickOutage } from "@/domain/sick-outage";
 import { TariffAnnualTestDatabase } from "@/infrastructure/database/tariff-annual-test-database";
 import { saveShift } from "@/infrastructure/database/calendar-entry-repository";
 import { work, shift } from "@/engine/remuneration-test-fixtures";
@@ -17,11 +19,34 @@ it("prepares the loaded calendar window while rejecting changed revisions inside
     });
     const current = await saveShift(adapter.db, {
       ...shift({ date: "2026-11-20" }),
+      overtimeMinutes: 30,
+      tariffOvertimeConfirmed: true,
+      absencePay: overtimeReferenceFacts(false),
       id: undefined,
     });
     const request = { entries: [current], profile: work };
     const initial = await read(request);
-    expect(initial.sources.CALENDAR_ENTRIES).toMatchObject({ shiftRows: [{ id: current.id }] });
+    expect(initial.sources.CALENDAR_ENTRIES).toMatchObject({
+      shiftRows: [{ id: current.id, absence_pay_json: null }],
+    });
+    expect(current.absencePay?.rosteredOvertime).toBe(false);
+    const missed = await saveShift(
+      adapter.db,
+      asSickOutage({
+        ...shift({ date: "2026-12-12", type: "NIGHT", startTime: "21:00", endTime: "07:00" }),
+        id: undefined,
+      }),
+    );
+    const window = await read({ ...request, entries: [current, missed] });
+    const rows = window.sources.CALENDAR_ENTRIES as {
+      shiftRows: { id: string; absence_pay_json: string }[];
+    };
+    const projected = JSON.parse(
+      rows.shiftRows.find((row) => row.id === missed.id)!.absence_pay_json,
+    );
+    expect(projected.plannedShift).toEqual(missed.absencePay?.plannedShift);
+    expect(projected).not.toHaveProperty("sickRestore");
+    expect(missed.absencePay?.sickRestore).toBeDefined();
     await saveShift(adapter.db, { ...shift({ date: "2020-01-10" }), id: undefined });
     expect((await read(request)).sources.CALENDAR_ENTRIES).toEqual(
       initial.sources.CALENDAR_ENTRIES,

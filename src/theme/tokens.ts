@@ -109,6 +109,8 @@ export const CALENDAR_METRICS = {
   sharedCalendarStripeWidth: 6,
   chipHorizontalInset: 1,
   chipTextColor: "#FFFFFF",
+  sickOutageBackground: "#FFBB70",
+  sickOutageText: "#301D12",
   horizontalInset: 0,
   weekdayHeight: 30,
   weekdayFontSize: 12,

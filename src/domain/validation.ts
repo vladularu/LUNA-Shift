@@ -483,6 +483,12 @@ export function validateShift(input: SaveShiftInput): SaveShiftInput {
   if (input.alarmEnabled !== undefined && typeof input.alarmEnabled !== "boolean") {
     throw new ValidationError("Die Weckereinstellung ist ungültig.");
   }
+  if (
+    input.absencePay?.rosteredOvertime !== undefined &&
+    (!base.tariffOvertimeConfirmed || !base.overtimeMinutes || input.allDay)
+  ) {
+    throw new ValidationError("Die Dienstplanangabe braucht bestätigte Überstunden.");
+  }
   if (typeof base.tariffOvertimeConfirmed !== "boolean") {
     throw new ValidationError("Die Bestätigung der Tarifüberstunden ist ungültig.");
   }

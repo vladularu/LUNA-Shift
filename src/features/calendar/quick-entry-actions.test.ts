@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { ShiftEntry, ShiftTemplate } from "@/domain/types";
+import { asSickOutage } from "@/domain/sick-outage";
 import {
   buildQuickEntryActions,
   isQuickEntryStampAction,
@@ -161,8 +162,14 @@ describe("shared quick-entry actions", () => {
       updatedAt: "2026-01-01T00:00:00Z",
       deletedAt: null,
     });
+    const shift = existing("outage", "2026-08-14", "early");
+    const outage = { ...shift, ...asSickOutage(shift) };
+    const sick = buildQuickEntryActions([absenceTemplate])[0];
+    if (!isQuickEntryStampAction(sick)) throw new Error("Expected stamp action");
+    expect(matchingQuickEntries(sick, shift.date, [{ ...outage, templateId: null }])).toEqual([]);
     expect(
       matchingQuickEntries(action, "2026-08-14", [
+        outage,
         existing("first", "2026-08-14", "early"),
         existing("duplicate", "2026-08-14", "early"),
         existing("other-day", "2026-08-15", "early"),

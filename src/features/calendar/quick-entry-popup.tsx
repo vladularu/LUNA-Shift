@@ -37,6 +37,7 @@ import { SharedShiftSymbol } from "@/ui/shared-shift-symbol";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QuickEntrySwipeRow } from "./quick-entry-swipe-row";
 import { usePopupEntryDeletion } from "./use-popup-entry-deletion";
+import { isSickOutage, restoreSickOutage } from "@/domain/sick-outage";
 
 const HOLIDAY_HEADER_HEIGHT = 28;
 const ENTRY_ROW_HEIGHT = 60;
@@ -158,17 +159,19 @@ export const QuickEntryPopup = memo(function QuickEntryPopup({
   }, [active, date]);
   const popupRows = [
     ...entries.map((entry) => {
-      const time = entryTime(entry);
+      const outage = isSickOutage(entry);
+      const plan = outage && entry.kind === "SHIFT" ? restoreSickOutage(entry) : entry;
+      const time = entryTime(plan);
       const location = entry.location?.name;
       return {
         key: entry.kind + ":" + entry.id,
-        title: entry.title,
+        title: outage ? entry.title + " · Krankheitsausfall" : entry.title,
         color: entry.color,
         symbol: entry.kind === "SHIFT" ? entry.symbol : null,
         time,
         calendarName: "Eigener Kalender",
         subtitle: location ? `${time} · ${location}` : time,
-        duration: entryDuration(entry, timeZone),
+        duration: entryDuration(plan, timeZone),
         readOnly: false,
         localEntry: entry,
         onPress: () => onOpenEntry(entry),
