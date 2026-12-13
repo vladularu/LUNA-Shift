@@ -1,3 +1,4 @@
+import { MONDGLAS as M, ONBOARDING_INSET, useOnboardingPalette } from "@/theme/onboarding";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,26 +16,26 @@ import {
   AppleAuthenticationButtonStyle,
   AppleAuthenticationButtonType,
 } from "expo-apple-authentication";
-import { ChevronRight, Smartphone } from "lucide-react-native";
+import { Smartphone } from "lucide-react-native";
 import { usePrivateCloud } from "@/features/private-cloud/private-cloud-context";
 import {
   createSharingAuthPort,
   isSharingAppleSignInAvailable,
 } from "@/infrastructure/auth/sharing-auth";
 import { userFacingErrorMessage } from "@/domain/errors";
-import { useOnboardingPalette } from "@/theme/onboarding";
 import { MOTION } from "@/theme/motion";
 import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
-import { GlassActionButton } from "@/ui/glass-action-button";
 import { Text } from "@/ui/text";
 import { FieldError } from "./onboarding-controls";
-import { GoogleMark, SyncIllustration } from "./onboarding-start-art";
+import { LunaHint, MondglasBackground } from "./onboarding-mondglas";
 import { s } from "./onboarding-screen.styles";
 import { OnboardingHeader } from "./onboarding-header";
 
 export function OnboardingStart({
   testMode,
   preview = false,
+  loginOnly = false,
+  onClose,
   reducedMotion,
   onBack,
   onFinish,
@@ -42,6 +43,8 @@ export function OnboardingStart({
 }: {
   readonly testMode: boolean;
   readonly preview?: boolean;
+  readonly loginOnly?: boolean;
+  readonly onClose?: () => void;
   readonly reducedMotion: boolean;
   readonly onBack: () => void;
   readonly onFinish: () => Promise<void>;
@@ -91,7 +94,7 @@ export function OnboardingStart({
   }, []);
 
   async function start(provider?: "apple" | "google") {
-    if (working.current) return;
+    if (working.current || (loginOnly && !provider && !cloud.user)) return;
     working.current = true;
     setBusy(true);
     setAuthError(undefined);
@@ -115,13 +118,29 @@ export function OnboardingStart({
       if (mounted.current) setBusy(false);
     }
   }
-  const existing = !!cloud.user && !testMode;
+  const existing = !!cloud.user && (!testMode || loginOnly);
   const unavailable =
     cloud.initializationError ||
     (!auth.isConfigured ? "Dein LUNA-Konto ist gerade nicht erreichbar." : undefined);
   const authDisabled = busy || !cloud.ready || !!unavailable;
   const buttonHeight = Math.max(52, Math.ceil(24 * fontScale) + SPACING.xl);
-  const divider = <View style={[styles.divider, { backgroundColor: p.control }]} />;
+  const hint = preview
+    ? "Hier kannst du alles ausprobieren."
+    : loginOnly
+      ? "Melde dich wie gewohnt an."
+      : "Dein Plan ist bereit!";
+  const title = preview
+    ? "Du bist im Test"
+    : loginOnly || existing
+      ? "Willkommen zurück."
+      : "Wie möchtest du starten?";
+  const description = cloud.user
+    ? "Du bist bereits mit deinem LUNA-Konto angemeldet."
+    : preview
+      ? "Apple und Google melden dich auch im Test mit deinem echten Konto an. Deine Testangaben werden verworfen."
+      : loginOnly
+        ? "Wähle die Anmeldemethode deines LUNA-Kontos."
+        : "Als Gast bleibt dein Plan auf diesem Gerät. Mit Konto kannst du ihn synchronisieren.";
   return (
     <View
       style={[
@@ -129,13 +148,18 @@ export function OnboardingStart({
         { backgroundColor: p.canvas, paddingLeft: insets.left, paddingRight: insets.right },
       ]}
     >
+      <MondglasBackground tone="ready" />
       <OnboardingHeader
+        title={preview ? "Testmodus" : "Startauswahl"}
         onBack={onBack}
         busy={busy}
-        onClose={testMode ? () => void start() : undefined}
+        onClose={testMode ? (loginOnly ? onClose : () => void start()) : undefined}
       />
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(insets.bottom, SPACING.xl) + 6 },
+        ]}
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
         automaticallyAdjustContentInsets={false}
@@ -157,10 +181,21 @@ export function OnboardingStart({
               ],
             },
           ]}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
         >
-          <SyncIllustration />
+          <LunaHint size="end" text={hint} />
+          <Text accessibilityRole="header" style={[s.title, styles.title, { color: p.text }]}>
+            {title}
+          </Text>
+          <Text
+            style={[
+              s.body,
+              styles.description,
+              { color: p.muted },
+              (loginOnly || preview) && styles.narrow,
+            ]}
+          >
+            {description}
+          </Text>
         </Animated.View>
         <Animated.View
           testID="onboarding-start-sheet"
@@ -179,25 +214,33 @@ export function OnboardingStart({
                 },
               ],
             },
-            {
-              backgroundColor: p.surface,
-              borderColor: p.control,
-              paddingBottom: Math.max(insets.bottom, SPACING.xl),
-            },
           ]}
         >
-          <Text accessibilityRole="header" style={[s.title, { color: p.text }]}>
-            Mit Konto starten
-          </Text>
-          <Text style={[s.body, { color: p.muted, marginBottom: SPACING.sm }]}>
-            {cloud.user
-              ? "Du bist bereits mit deinem LUNA-Konto angemeldet."
-              : preview
-                ? "Apple und Google melden dich auch im Test mit deinem echten Konto an. Deine Testangaben werden verworfen."
-                : "Melde dich an, um deine Daten zu synchronisieren."}
-          </Text>
+          {(existing || (!loginOnly && !preview)) && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={() => void start()}
+              style={({ pressed }) => [
+                styles.primary,
+                { backgroundColor: p.accent, opacity: pressed || busy ? 0.6 : 1 },
+              ]}
+            >
+              {!existing && <Smartphone accessible={false} size={20} color={p.onAccent} />}
+              <Text style={[s.buttonText, styles.buttonText, { color: p.onAccent }]}>
+                {existing ? "Mit diesem Konto fortfahren" : "Als Gast starten"}
+              </Text>
+            </Pressable>
+          )}
           {!existing && (
             <>
+              <Text style={[s.caption, styles.caption, { color: p.muted }]}>
+                {preview
+                  ? "Anmeldung im Test"
+                  : loginOnly
+                    ? "Mit Konto anmelden"
+                    : "oder mit Konto"}
+              </Text>
               {appleAvailable === null && Platform.OS === "ios" && (
                 <View
                   testID="onboarding-apple-placeholder"
@@ -227,34 +270,38 @@ export function OnboardingStart({
                   />
                 </View>
               )}
-              <GlassActionButton
-                label="Mit Google fortfahren"
-                icon={<GoogleMark />}
-                backgroundColor={p.rose}
-                foregroundColor={p.text}
-                minHeight={buttonHeight}
+              <Pressable
+                accessibilityRole="button"
                 disabled={authDisabled}
                 onPress={() => void start("google")}
-              />
-              <View style={styles.or}>
-                {divider}
-                <Text style={[s.caption, { color: p.muted }]}>oder</Text>
-                {divider}
-              </View>
+                style={({ pressed }) => [
+                  styles.google,
+                  {
+                    minHeight: buttonHeight,
+                    borderColor: p.text + "38",
+                    backgroundColor: p.canvas,
+                    opacity: pressed || authDisabled ? 0.5 : 1,
+                  },
+                ]}
+              >
+                <Text style={[s.buttonText, styles.buttonText, { color: p.text }]}>
+                  Mit Google fortfahren
+                </Text>
+              </Pressable>
             </>
           )}
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            onPress={() => void start()}
-            style={styles.guest}
-          >
-            <Smartphone accessible={false} size={26} color={p.text} />
-            <Text style={[s.buttonText, { color: p.text, flex: 1 }]}>
-              {existing ? "Mit diesem Konto fortfahren" : "Als Gast starten"}
-            </Text>
-            <ChevronRight accessible={false} size={18} color={p.muted} />
-          </Pressable>
+          {(loginOnly || preview) && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={loginOnly ? onBack : () => void start()}
+              style={({ pressed }) => [styles.secondary, { opacity: pressed || busy ? 0.5 : 1 }]}
+            >
+              <Text style={[styles.secondaryText, { color: p.text }]}>
+                {loginOnly ? "Zurück zur Einrichtung" : "Als Gast testen und beenden"}
+              </Text>
+            </Pressable>
+          )}
           {(busy || (!existing && !cloud.ready && !unavailable)) && (
             <ActivityIndicator
               accessibilityLabel={busy ? "Einrichtung läuft" : "Konto wird geladen"}
@@ -268,23 +315,47 @@ export function OnboardingStart({
   );
 }
 const styles = StyleSheet.create({
-  content: { flexGrow: 1 },
-  hero: { flexGrow: 1, minHeight: 160, justifyContent: "center", alignItems: "center" },
-  sheet: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    paddingTop: SPACING.xl,
-    paddingHorizontal: SPACING.xl,
-    gap: SPACING.md,
+  content: { flexGrow: 1, paddingHorizontal: ONBOARDING_INSET },
+  hero: {
+    flexGrow: 1,
+    paddingVertical: SPACING.xl,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  or: { flexDirection: "row", alignItems: "center", gap: SPACING.md },
-  divider: { flex: 1, height: StyleSheet.hairlineWidth },
-  guest: {
-    minHeight: MINIMUM_TOUCH_TARGET,
+  title: { textAlign: "center", fontWeight: "800", letterSpacing: -1.35 },
+  description: {
+    textAlign: "center",
+    maxWidth: 330,
+    marginTop: SPACING.sm,
+    fontSize: M.font.body,
+    lineHeight: M.line.body,
+  },
+  narrow: { maxWidth: 268 },
+  sheet: { gap: 10 },
+  caption: {
+    textAlign: "center",
+    fontSize: M.font.caption,
+    lineHeight: M.line.caption,
+    marginVertical: 5,
+  },
+  primary: {
+    minHeight: 56,
+    borderRadius: M.radius.pill,
     flexDirection: "row",
     alignItems: "center",
-    gap: SPACING.md,
-    paddingHorizontal: SPACING.sm,
+    justifyContent: "center",
+    gap: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
   },
+  google: {
+    borderRadius: M.radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: SPACING.md,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  buttonText: { flexShrink: 1, textAlign: "center", fontSize: M.font.action, fontWeight: "600" },
+  secondary: { minHeight: MINIMUM_TOUCH_TARGET, justifyContent: "center", alignItems: "center" },
+  secondaryText: { textAlign: "center", fontSize: M.font.option, fontWeight: "500" },
 });

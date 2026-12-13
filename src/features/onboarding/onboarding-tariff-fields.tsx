@@ -1,9 +1,9 @@
 import { TVAL_WORKPLACE_OPTIONS } from "@/features/settings/tval-workplace-choice";
-import { Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
+import { FormInfo } from "./onboarding-form";
 import { TARIFF_REGION_LABELS, type FederalState } from "@/domain/types";
 import { SALARY_BASIS_OPTIONS } from "@/features/settings/salary-basis-options";
-import { SPACING } from "@/theme/tokens";
-import { ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
 import { SelectField, FieldError } from "./onboarding-controls";
 import {
   EMPTY_TARIFF_SELECTION,
@@ -29,7 +29,8 @@ export function OnboardingTariffFields({
   readonly federalState: FederalState | null;
   readonly showTariffSelector?: boolean;
 }) {
-  const p = useOnboardingPalette();
+  const { width, fontScale } = useLunaWindowDimensions();
+  const sideBySide = width / fontScale >= 350;
   const set = <K extends keyof OnboardingTariffSelection>(
     key: K,
     value: OnboardingTariffSelection[K],
@@ -42,7 +43,7 @@ export function OnboardingTariffFields({
   }));
   const mismatch = onboardingTariffRegionMismatch(selection.mode, federalState);
   return (
-    <View style={{ gap: SPACING.lg }}>
+    <View style={s.fields}>
       {showTariffSelector ? (
         <SelectField
           label="Tarifvertrag"
@@ -60,44 +61,48 @@ export function OnboardingTariffFields({
               value={selection.trainingYear}
               options={([1, 2, 3] as const).map((value) => ({
                 value,
-                label: `${value}. Ausbildungsjahr`,
+                label: String(value),
               }))}
               error={errors.year}
               onChange={(value) => set("trainingYear", value)}
             />
           ) : (
-            <>
-              <SelectField
-                label="Entgeltgruppe"
-                value={selection.group}
-                options={onboardingTariffGroups(selection.mode).map((value) => ({
-                  value,
-                  label: value,
-                }))}
-                error={errors.group}
-                onChange={(group) =>
-                  onChange({
-                    ...selection,
-                    group,
-                    level:
-                      selection.level !== null &&
-                      onboardingTariffLevels(selection.mode, group).includes(selection.level)
-                        ? selection.level
-                        : null,
-                  })
-                }
-              />
-              <SelectField
-                label="Stufe"
-                value={selection.level}
-                options={onboardingTariffLevels(selection.mode, selection.group).map((value) => ({
-                  value,
-                  label: `Stufe ${value}`,
-                }))}
-                error={errors.level}
-                onChange={(value) => set("level", value)}
-              />
-            </>
+            <View style={sideBySide ? s.duo : s.fields}>
+              <View style={sideBySide && s.column}>
+                <SelectField
+                  label="Entgeltgruppe"
+                  value={selection.group}
+                  options={onboardingTariffGroups(selection.mode).map((value) => ({
+                    value,
+                    label: value,
+                  }))}
+                  error={errors.group}
+                  onChange={(group) =>
+                    onChange({
+                      ...selection,
+                      group,
+                      level:
+                        selection.level !== null &&
+                        onboardingTariffLevels(selection.mode, group).includes(selection.level)
+                          ? selection.level
+                          : null,
+                    })
+                  }
+                />
+              </View>
+              <View style={sideBySide && s.column}>
+                <SelectField
+                  label="Stufe"
+                  value={selection.level}
+                  options={onboardingTariffLevels(selection.mode, selection.group).map((value) => ({
+                    value,
+                    label: String(value),
+                  }))}
+                  error={errors.level}
+                  onChange={(value) => set("level", value)}
+                />
+              </View>
+            </View>
           )}
           {["TVOED_P", "TVOED_E", "TVAOED_PFLEGE"].includes(selection.mode) ? (
             <>
@@ -106,7 +111,7 @@ export function OnboardingTariffFields({
                 value={selection.sector}
                 options={
                   [
-                    { value: "BT_K", label: "Krankenhäuser · BT-K" },
+                    { value: "BT_K", label: "Krankenhaus · BT-K" },
                     { value: "BT_B", label: "Pflege und Betreuung · BT-B" },
                   ] as const
                 }
@@ -161,12 +166,15 @@ export function OnboardingTariffFields({
               onChange={(value) => set("fullTime", value)}
             />
           ) : null}
-          {mismatch ? (
-            <Text style={{ color: p.muted, ...ONBOARDING_TYPOGRAPHY.caption }}>{mismatch}</Text>
-          ) : null}
+          {mismatch ? <FormInfo text={mismatch} /> : null}
           <FieldError message={errors.hours} />
         </>
       ) : null}
     </View>
   );
 }
+const s = StyleSheet.create({
+  fields: { gap: 16 },
+  duo: { flexDirection: "row", gap: 10 },
+  column: { flex: 1 },
+});

@@ -14,6 +14,7 @@ import {
   pickerStyle,
   tag,
 } from "@expo/ui/swift-ui/modifiers";
+import { useOnboardingPalette } from "@/theme/onboarding";
 import { usePalette } from "@/theme/palette";
 import { CONTROL_HEIGHT, MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -34,7 +35,19 @@ export function LunaChoiceMenu<T extends string>({
   testPrefix = compact ? "net-pay-native" : "salary-payment-native",
   field,
 }: LunaChoiceMenuProps<T>) {
-  const palette = usePalette();
+  const base = usePalette();
+  const onboard = useOnboardingPalette();
+  const palette = field?.onboarding
+    ? {
+        ...base,
+        dark: false,
+        text: onboard.text,
+        textMuted: onboard.muted,
+        surface: onboard.surface,
+        border: onboard.control,
+        danger: onboard.error,
+      }
+    : base;
   const selected = options.find((option) => option.value === value);
   const selectedLabel =
     displayValue ?? selected?.label ?? (compact || field ? "Bitte auswählen" : "Auswählen");
@@ -70,7 +83,7 @@ export function LunaChoiceMenu<T extends string>({
             : {
                 borderColor: palette.border,
                 borderWidth: 1,
-                borderRadius: RADII.control,
+                borderRadius: field?.onboarding ? RADII.pill : RADII.control,
               }),
           ...(field && {
             backgroundColor: palette.surface,

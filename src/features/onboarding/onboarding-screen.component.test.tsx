@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import type { SQLiteDatabase } from "expo-sqlite";
-import { AccessibilityInfo, Animated } from "react-native";
+import { numberScrollOffset } from "./onboarding-form";
+import { AccessibilityInfo, Animated, DeviceEventEmitter, Keyboard } from "react-native";
 import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import OnboardingRoute from "../../../app/onboarding";
@@ -103,7 +104,7 @@ async function method(screen: Screen, mode: "TARIFF" | "MANUAL" | "LATER") {
     await press(screen, "Später einrichten");
     return;
   }
-  const name = mode === "TARIFF" ? "Nach Tarif" : "Brutto eingeben";
+  const name = mode === "TARIFF" ? "Nach Tarif" : "Fester Betrag";
   if (!screen.queryByRole("button", { name })) await press(screen, "Gehaltsgrundlage");
   await press(screen, name);
 }
@@ -163,12 +164,12 @@ async function summary(screen: Screen) {
     now: 4,
   });
 }
-async function pTariff(screen: Screen, group = "P8", level = "Stufe 4") {
+async function pTariff(screen: Screen, group = "P8", level = "4") {
   await method(screen, "TARIFF");
   await select(screen, "Tarifvertrag", "TVöD-P");
   await select(screen, "Entgeltgruppe", group);
   await select(screen, "Stufe", level);
-  await select(screen, "Tarifbereich", "Krankenhäuser · BT-K");
+  await select(screen, "Tarifbereich", "Krankenhaus · BT-K");
   await select(screen, "Tarifgebiet", TARIFF_REGION_LABELS.OTHER);
 }
 beforeEach(() => {
@@ -254,9 +255,7 @@ describe("Arbeitsmodell", () => {
 describe("short onboarding with contextual salary", () => {
   it("starts with working time for hospital nursing and keeps the action outside scrolling", async () => {
     const screen = await render(onboarding());
-    expect(screen.getByRole("header", { name: "Wie viel arbeitest du?" })).toHaveStyle({
-      textAlign: "left",
-    });
+    expect(screen.getByRole("header", { name: /Wie viele Stunden/ })).toBeVisible();
     expect(screen.getByText("Schichtdienst ist kompliziert genug.")).toBeTruthy();
     expect(screen.getByText("Dein Dienstplan sollte es nicht sein.")).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: "Schritt 1 von 4" })).toHaveAccessibilityValue({
@@ -324,7 +323,7 @@ describe("short onboarding with contextual salary", () => {
     async (group) => {
       const screen = await render(onboarding());
       await salary(screen);
-      await pTariff(screen, group, "Stufe 1");
+      await pTariff(screen, group, "1");
       await press(screen, "Weiter");
       await answerWorkModel(
         screen,
@@ -352,13 +351,13 @@ describe("short onboarding with contextual salary", () => {
   it("clears an incompatible stage after changing group and preserves choices on back", async () => {
     const screen = await render(onboarding());
     await salary(screen);
-    await pTariff(screen, "P5", "Stufe 1");
+    await pTariff(screen, "P5", "1");
     await select(screen, "Entgeltgruppe", "P7");
     await press(screen, "Weiter");
     expect(screen.getByText("Bitte wähle deine Stufe.")).toBeTruthy();
     await press(screen, /^Stufe:/);
-    expect(screen.queryByRole("radio", { name: "Stufe 1" })).toBeNull();
-    await fireEvent.press(screen.getByRole("radio", { name: "Stufe 2" }));
+    expect(screen.queryByRole("radio", { name: "1" })).toBeNull();
+    await fireEvent.press(screen.getByRole("radio", { name: "2" }));
     await returnToWork(screen);
     expect(screen.getByTestId("onboarding-weekly-hours")).toHaveDisplayValue("38,5");
     await press(screen, "Weiter");
@@ -377,35 +376,35 @@ describe("short onboarding with contextual salary", () => {
     {
       label: "TVöD VKA · E-Tabelle",
       group: "E8",
-      level: "Stufe 4",
+      level: "4",
       sector: true,
       region: TARIFF_REGION_LABELS.OTHER,
       key: "vkaETariff",
     },
-    { label: "TV-L Pflege", group: "KR8", level: "Stufe 4", region: "West", key: "tvlKrTariff" },
+    { label: "TV-L Pflege", group: "KR8", level: "4", region: "West", key: "tvlKrTariff" },
     {
       label: "TV-H Pflege · Hessen",
       group: "KR5",
-      level: "Stufe 1a",
+      level: "1a",
       fulltime: true,
       key: "tvhKrTariff",
     },
     {
       label: "TV-UK Pflege · Baden-Württemberg",
       group: "PUK8",
-      level: "Stufe 7",
+      level: "7",
       key: "tvUkNursingTariff",
     },
     {
       label: "TVAöD Pflege · Ausbildung",
-      year: "2. Ausbildungsjahr",
+      year: "2",
       sector: true,
       region: TARIFF_REGION_LABELS.OTHER,
       key: "nursingTrainingTariff",
     },
     {
       label: "TVA-L Pflege · Ausbildung",
-      year: "3. Ausbildungsjahr",
+      year: "3",
       region: "Ost",
       key: "tvalPflegeTariff",
     },
@@ -417,7 +416,7 @@ describe("short onboarding with contextual salary", () => {
     if (choice.group) await select(screen, "Entgeltgruppe", choice.group);
     if (choice.level) await select(screen, "Stufe", choice.level);
     if (choice.year) await select(screen, "Ausbildungsjahr", choice.year);
-    if (choice.sector) await select(screen, "Tarifbereich", "Krankenhäuser · BT-K");
+    if (choice.sector) await select(screen, "Tarifbereich", "Krankenhaus · BT-K");
     if (choice.region) await select(screen, "Tarifgebiet", choice.region);
     if (choice.fulltime) await select(screen, "Tarifliche Vollzeit", "38,5 h");
     await summary(screen);
@@ -460,7 +459,7 @@ describe("short onboarding with contextual salary", () => {
     expect(screen.getByRole("button", { name: "Stufe: Bitte auswählen" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Tarifbereich:/ })).toBeNull();
     await select(screen, "Entgeltgruppe", "KR8");
-    await select(screen, "Stufe", "Stufe 4");
+    await select(screen, "Stufe", "4");
     await select(screen, "Tarifgebiet", "West");
     await summary(screen);
     await press(screen, "Zum Kalender");
@@ -646,7 +645,7 @@ describe("short onboarding with contextual salary", () => {
     await method(screen, "TARIFF");
     await select(screen, "Tarifvertrag", "TV-H Pflege · Hessen");
     await select(screen, "Entgeltgruppe", "KR5");
-    await select(screen, "Stufe", "Stufe 1a");
+    await select(screen, "Stufe", "1a");
     await select(screen, "Tarifliche Vollzeit", "38,5 h");
     await summary(screen);
     await press(screen, "Arbeitszeit bearbeiten");
@@ -691,22 +690,19 @@ describe("short onboarding with contextual salary", () => {
   });
   it("preserves real hours, percentage baseline and values across live themes", async () => {
     const screen = await render(onboarding(true));
-    await select(screen, "100 % entsprechen", "40 h");
-    const slider = screen.getByTestId("onboarding-percentage-slider");
-    await fireEvent(slider, "layout", { nativeEvent: { layout: { width: 90 } } });
-    await fireEvent(slider, "responderGrant", { nativeEvent: { locationX: 65, pageX: 65 } });
-    await fireEvent(slider, "responderRelease", {});
+    await select(screen, "Wochenstunden bei Vollzeit", "40");
+    await press(screen, "75 Prozent auswählen");
     expect(screen.getByTestId("onboarding-weekly-hours")).toHaveDisplayValue("30");
-    await select(screen, "100 % entsprechen", "38,5 h");
+    await select(screen, "Wochenstunden bei Vollzeit", "38,5");
     expect(screen.getByTestId("onboarding-weekly-hours")).toHaveDisplayValue("28,88");
     expect(screen.getByTestId("onboarding-percentage-value")).toHaveTextContent("75 %");
     for (const palette of [DARK_PALETTE, LIGHT_PALETTE]) {
       mockPalette = palette;
       await screen.rerender(onboarding(true));
-      expect(screen.getByTestId("onboarding-primary-action").parent).toHaveStyle({
-        backgroundColor: palette.accent,
+      expect(screen.getByTestId("onboarding-primary-action")).toHaveStyle({
+        backgroundColor: "#101015",
       });
-      expect(screen.getByText("Weiter")).toHaveStyle({ color: palette.onAccent });
+      expect(screen.getByText("Weiter")).toHaveStyle({ color: "#ffffff" });
       expect(screen.getByTestId("onboarding-weekly-hours")).toHaveDisplayValue("28,88");
     }
     expect(mockUpdateProfile).not.toHaveBeenCalled();
@@ -763,7 +759,7 @@ describe("short onboarding with contextual salary", () => {
     await salary(screen, "30");
     await method(screen, "TARIFF");
     await select(screen, "Tarifvertrag", "TVA-L Pflege · Ausbildung");
-    await select(screen, "Ausbildungsjahr", "2. Ausbildungsjahr");
+    await select(screen, "Ausbildungsjahr", "2");
     await select(screen, "Tarifgebiet", "West");
     await select(screen, "Arbeitsbereich", "Krankenhaus / ärztliche Behandlung");
     await summary(screen);
@@ -780,6 +776,13 @@ describe("short onboarding with contextual salary", () => {
   });
 });
 
+async function answerDialog(screen: Screen, answers = ["Nein", "Ja", "Ja", "Dauerhaft"]) {
+  for (const [index, label] of answers.entries()) {
+    expect(screen.getByText(`Frage ${index + 1} von 4`)).toBeVisible();
+    await fireEvent.press(screen.getByRole("radio", { name: label }));
+    await press(screen, index === 3 ? "Arbeitsmodell übernehmen" : "Weiter");
+  }
+}
 describe("Einrichtungsplan", () => {
   beforeEach(() => {
     jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
@@ -787,6 +790,143 @@ describe("Einrichtungsplan", () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
+  it("emphasizes Luna's key phrases while keeping each full hint accessible", async () => {
+    const screen = await render(appScreen(<OnboardingScreen setupPlan />));
+    const bold = (word: string) =>
+      expect(screen.getByText(word)).toHaveStyle({ fontFamily: "Inter-Bold" });
+    bold("Luna");
+    await press(screen, "Jetzt starten");
+    bold("Schritt für Schritt");
+    await press(screen, "Dienstplan prüfen");
+    const hints = [
+      ["Denk an die Regeln für deinen Arbeitsplatz.", "Regeln", "Arbeitsplatz"],
+      ["Denk auch an regelmäßige Wechsel zwischen Tag und Nacht.", "regelmäßige Wechsel"],
+      ["Hier zählt der ganze Bereich, auch wenn du nur tagsüber arbeitest.", "ganze Bereich"],
+      ["Bist du fest eingeteilt oder springst du manchmal ein?", "fest eingeteilt", "manchmal"],
+    ];
+    for (const [index, [text, ...words]] of hints.entries()) {
+      expect(screen.getByLabelText(text)).toHaveTextContent(text);
+      words.forEach(bold);
+      if (index < 3) {
+        await fireEvent.press(screen.getByRole("radio", { name: "Ja" }));
+        await press(screen, "Weiter");
+      }
+    }
+    await press(screen, "Arbeitsmodell übernehmen");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Wähle eine Antwort oder „Weiß ich nicht“.",
+    );
+    bold("eine Antwort");
+  });
+  it.each([
+    ["Arbeitszeit festlegen", "onboarding-weekly-hours", "30,5", "Weiter"],
+    ["Gehalt schätzen", "onboarding-manual-gross", "3450,50", "Betrag übernehmen"],
+  ])("closes just the light decimal keyboard for %s", async (topic, field, value, action) => {
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    const screen = await render(appScreen(<OnboardingScreen setupPlan />));
+    await press(screen, "Jetzt starten");
+    expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
+    await press(screen, topic);
+    if (topic === "Gehalt schätzen") await method(screen, "MANUAL");
+    const input = screen.getByTestId(field);
+    expect(input).toHaveProp("keyboardAppearance", "light");
+    expect(input).toHaveProp("keyboardType", "decimal-pad");
+    expect(input).toHaveProp("selectTextOnFocus", true);
+    expect(input).not.toHaveProp("returnKeyType", "done");
+    expect(input.props.inputAccessoryViewID).toBeUndefined();
+    expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
+    const scroll = screen.getByTestId("onboarding-scroll-content");
+    expect(scroll).toHaveProp("keyboardDismissMode", "interactive");
+    expect(scroll).toHaveProp("keyboardShouldPersistTaps", "handled");
+    const show = async () => {
+      await fireEvent(screen.getByTestId(field), "focus");
+      await act(async () => {
+        DeviceEventEmitter.emit("keyboardWillShow", {
+          duration: 0,
+          endCoordinates: { screenY: 500, height: 300, width: 390, screenX: 0 },
+        });
+      });
+      expect(screen.getByTestId("onboarding-dismiss-keyboard")).toBeVisible();
+    };
+    const close = async () => {
+      await press(screen, "Tastatur schließen");
+      await fireEvent(screen.getByTestId(field), "blur");
+      await act(async () => {
+        DeviceEventEmitter.emit("keyboardWillHide", {});
+      });
+      expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
+    };
+    await show();
+    await fireEvent.changeText(input, value);
+    await close();
+    await show();
+    await close();
+    expect(dismiss).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId(field)).toHaveDisplayValue(value);
+    expect(screen.getByRole("button", { name: action })).toBeVisible();
+    expect(screen.queryByRole("alert")).toBeNull();
+    await press(screen, "Themen");
+    expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
+    await press(screen, topic);
+    if (topic === "Gehalt schätzen") await method(screen, "MANUAL");
+    await show();
+    await close();
+  });
+
+  it("softens option presses without delaying the choice or moving the page", async () => {
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
+    const screen = await render(appScreen(<OnboardingScreen setupPlan />));
+    await press(screen, "Jetzt starten");
+    const timing = jest.spyOn(Animated, "timing");
+    const item = screen.getByRole("button", { name: "Dienstplan prüfen" });
+    await fireEvent(item, "pressIn");
+    expect(timing).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        toValue: 1,
+        duration: MOTION.duration.instant,
+        useNativeDriver: true,
+      }),
+    );
+    await fireEvent(item, "pressOut");
+    expect(timing).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        toValue: 0,
+        duration: MOTION.duration.fast,
+        useNativeDriver: true,
+      }),
+    );
+    expect(screen.getByText("Womit möchtest du anfangen?")).toBeVisible();
+    await fireEvent.press(item);
+    const yes = screen.getByRole("radio", { name: "Ja" });
+    await fireEvent(yes, "pressIn");
+    await fireEvent.press(yes);
+    await fireEvent(yes, "pressOut");
+    expect(screen.getByRole("radio", { name: "Ja", checked: true })).toBeVisible();
+  });
+
+  it("uses only opacity feedback when motion is reduced", async () => {
+    const screen = await render(appScreen(<OnboardingScreen setupPlan />));
+    await press(screen, "Jetzt starten");
+    await press(screen, "Arbeitszeit festlegen");
+    const preset = screen.getByRole("button", { name: "75 Prozent auswählen" });
+    const timing = jest.spyOn(Animated, "timing");
+    await fireEvent(preset, "pressIn");
+    expect(preset).toHaveStyle({ opacity: 0.84 });
+    await fireEvent(preset, "pressOut");
+    expect(preset).toHaveStyle({ opacity: 1 });
+    expect(timing).not.toHaveBeenCalled();
+    await fireEvent.press(preset);
+    expect(screen.getByTestId("onboarding-weekly-hours")).toHaveDisplayValue("28,88");
+  });
+
+  it("keeps the number and presets visible and prioritizes the input on short screens", () => {
+    expect(numberScrollOffset(200, 190, 420)).toBe(0);
+    expect(numberScrollOffset(200, 190, 300)).toBe(90);
+    expect(numberScrollOffset(200, 240, 170)).toBe(200);
+  });
+
   it.each([
     { build: "Production", devToolsAvailable: false, previewParameter: undefined, testMode: false },
     {
@@ -806,28 +946,27 @@ describe("Einrichtungsplan", () => {
       const storage = workplaceDatabase();
       const screen = await render(appScreen(<OnboardingRoute />, storage.db));
       expect(screen.getByTestId("onboarding-brand-image")).toBeVisible();
-      expect(screen.getByRole("header", { name: "Willkommen bei LUNA Shift" })).toBeVisible();
-      await press(screen, "Los geht’s");
+      expect(screen.getByText("Hi, ich bin Luna!")).toBeVisible();
+      await press(screen, "Jetzt starten");
       expect(screen.queryByTestId("onboarding-brand-image")).toBeNull();
-      await press(screen, "Arbeitsmodell");
-      await answerWorkModel(
+      await press(screen, "Dienstplan prüfen");
+      await press(screen, "Weiter");
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Wähle eine Antwort oder „Weiß ich nicht“.",
+      );
+      await answerDialog(
         screen,
         workModelFields.map(() => "Weiß ich nicht"),
       );
-      expect(
-        screen.getByRole("progressbar", { name: "1 von 3 Bereichen eingerichtet" }),
-      ).toBeVisible();
-      await press(screen, "Arbeitszeit einrichten");
-      await press(screen, "Übernehmen");
+      await press(screen, "Weiter");
       expect(screen.getByText("Bitte wähle das Bundesland deines Arbeitsorts.")).toBeOnTheScreen();
-      await select(screen, "Bundesland deines Arbeitsorts", "Nordrhein-Westfalen");
-      await press(screen, "Übernehmen");
-      await press(screen, "Weiter zum Gehalt");
-      await press(screen, "Später einrichten");
-      await press(screen, "Zur Zusammenfassung");
+      await select(screen, "Bundesland am Arbeitsort", "Nordrhein-Westfalen");
+      await press(screen, "Weiter");
+      await press(screen, "Ohne Gehalt weiter");
+      expect(screen.getByText("4 Angaben offen")).toBeVisible();
       expect(storage.write).not.toHaveBeenCalled();
-      await press(screen, "Weiter zur Startauswahl");
-      await press(screen, "Als Gast starten");
+      await press(screen, "Weiter zum Start");
+      await press(screen, testMode ? "Als Gast testen und beenden" : "Als Gast starten");
       expect(mockApple).not.toHaveBeenCalled();
       expect(mockGoogle).not.toHaveBeenCalled();
       if (testMode) {
@@ -852,22 +991,21 @@ describe("Einrichtungsplan", () => {
   it("returns to the plan on cancel and offers workplace rules in the first Dienstplan-Check", async () => {
     const storage = workplaceDatabase();
     const screen = await render(appScreen(<OnboardingScreen setupPlan />, storage.db));
-    await press(screen, "Los geht’s");
-    await press(screen, "Gehalt");
+    await press(screen, "Jetzt starten");
+    await press(screen, "Gehalt schätzen");
     await method(screen, "MANUAL");
     await fireEvent.changeText(screen.getByTestId("onboarding-manual-gross"), "3500");
-    await press(screen, "Übernehmen");
-    await press(screen, "Arbeitsmodell");
-    await answerWorkModel(screen);
-    await press(screen, "Arbeitszeit & Arbeitsort");
-    await select(screen, "Bundesland deines Arbeitsorts", "Nordrhein-Westfalen");
-    await press(screen, "Übernehmen");
-    await press(screen, "Arbeitszeit & Arbeitsort");
+    await press(screen, "Betrag übernehmen");
+    await select(screen, "Bundesland am Arbeitsort", "Nordrhein-Westfalen");
+    await press(screen, "Weiter");
+    await press(screen, "Themen");
+    await press(screen, "Arbeitszeit festlegen");
     await fireEvent.changeText(screen.getByTestId("onboarding-weekly-hours"), "12");
     await press(screen, "Zurück");
     await waitFor(() => expect(screen.getByText(/38,5 h · Nordrhein-Westfalen/)).toBeVisible());
-    await press(screen, "Zur Zusammenfassung");
-    await press(screen, "Weiter zur Startauswahl");
+    await press(screen, "Weiter zum Arbeitsmodell");
+    await answerDialog(screen);
+    await press(screen, "Weiter zum Start");
     await press(screen, "Als Gast starten");
     await waitFor(() =>
       expect(mockUpdateProfile).toHaveBeenCalledWith(
@@ -892,39 +1030,35 @@ describe("Einrichtungsplan", () => {
     };
     const storage = workplaceDatabase(seed);
     const screen = await render(appScreen(<OnboardingScreen setupPlan />, storage.db));
-    await press(screen, "Los geht’s");
+    await press(screen, "Jetzt starten");
     expect(screen.queryByText("Sonderregelungen in deinem Betrieb")).toBeNull();
-    await press(screen, "Arbeitszeit einrichten");
-    await select(screen, "Bundesland deines Arbeitsorts", "Nordrhein-Westfalen");
-    await press(screen, "Übernehmen");
-    await press(screen, "Weiter zum Gehalt");
-    await press(screen, "Später einrichten");
-    await press(screen, "Weiter zum Arbeitsmodell");
-    await answerWorkModel(screen);
+    await press(screen, "Mit der Arbeitszeit starten");
+    await select(screen, "Bundesland am Arbeitsort", "Nordrhein-Westfalen");
+    await press(screen, "Weiter");
+    await answerDialog(screen);
+    await press(screen, "Ohne Gehalt weiter");
     const header = screen.getByTestId("onboarding-header");
     const viewport = screen.getByTestId("onboarding-scroll-content");
     const footer = screen.getByTestId("onboarding-fixed-footer");
     expect(header).toHaveStyle({ paddingTop: metrics.insets.top });
-    await press(screen, "Zur Zusammenfassung");
     expect(screen.getByTestId("onboarding-header")).toBe(header);
     expect(screen.getByTestId("onboarding-scroll-content")).toBe(viewport);
     expect(screen.getByTestId("onboarding-fixed-footer")).toBe(footer);
     await press(screen, "Zurück");
     expect(screen.getByTestId("onboarding-header")).toBe(header);
-    await press(screen, "Zur Zusammenfassung");
+    await press(screen, "Ohne Gehalt weiter");
     const backStyle = screen.getByRole("button", { name: "Zurück" }).props.style;
     expect(screen.getByRole("button", { name: "Zurück" })).toHaveStyle({ width: 48, height: 48 });
-    await press(screen, "Weiter zur Startauswahl");
+    await press(screen, "Weiter zum Start");
     expect(screen.getByTestId("onboarding-header")).toHaveStyle({ paddingTop: metrics.insets.top });
     expect(screen.getByRole("button", { name: "Zurück" }).props.style).toEqual(backStyle);
     await press(screen, "Zurück");
     await press(screen, "Arbeitsmodell bearbeiten");
-    expect(
-      screen.getByRole("button", { name: "Zuordnung zum Schichtmodell: Dauerhaft" }),
-    ).toBeOnTheScreen();
-    await select(screen, "Zuordnung zum Schichtmodell", "Gelegentlich");
-    await press(screen, "Übernehmen");
-    await press(screen, "Weiter zur Startauswahl");
+    for (let i = 0; i < 3; i++) await press(screen, "Weiter");
+    expect(screen.getByRole("radio", { name: "Dauerhaft" })).toBeChecked();
+    await fireEvent.press(screen.getByRole("radio", { name: "Gelegentlich" }));
+    await press(screen, "Arbeitsmodell übernehmen");
+    await press(screen, "Weiter zum Start");
     await press(screen, "Als Gast starten");
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
     expect(storage.write).not.toHaveBeenCalled();
@@ -942,21 +1076,22 @@ describe("Einrichtungsplan", () => {
       const screen = await render(
         appScreen(<OnboardingScreen setupPlan preview={preview} />, storage.db),
       );
-      await press(screen, "Los geht’s");
+      await press(screen, "Jetzt starten");
       await press(screen, "Zurück");
-      await press(screen, "Los geht’s");
-      await press(screen, "Arbeitszeit einrichten");
-      await select(screen, "Bundesland deines Arbeitsorts", "Hessen");
-      await press(screen, "Übernehmen");
-      await press(screen, "Weiter zum Gehalt");
-      await press(screen, "Später einrichten");
-      await press(screen, "Weiter zum Arbeitsmodell");
-      await answerWorkModel(screen);
-      await press(screen, "Zur Zusammenfassung");
-      await press(screen, "Weiter zur Startauswahl");
+      await press(screen, "Jetzt starten");
+      await press(screen, "Arbeitszeit festlegen");
+      await select(screen, "Bundesland am Arbeitsort", "Hessen");
+      await press(screen, "Weiter");
+      await answerDialog(screen);
+      await press(screen, "Ohne Gehalt weiter");
+      await press(screen, "Weiter zum Start");
       await press(screen, "Zurück");
-      await press(screen, "Weiter zur Startauswahl");
-      expect(screen.getByRole("header", { name: "Mit Konto starten" })).toBeVisible();
+      await press(screen, "Weiter zum Start");
+      expect(
+        screen.getByRole("header", {
+          name: preview ? "Du bist im Test" : "Wie möchtest du starten?",
+        }),
+      ).toBeVisible();
       expect(screen.queryByTestId("onboarding-brand-image")).toBeNull();
       expect(mockUpdateProfile).not.toHaveBeenCalled();
       const login = provider === "Apple" ? mockApple : mockGoogle;
@@ -967,7 +1102,11 @@ describe("Einrichtungsplan", () => {
       expect(mockRefreshAccount).not.toHaveBeenCalled();
       expect(router.back).not.toHaveBeenCalled();
       expect(router.replace).not.toHaveBeenCalled();
-      expect(screen.getByRole("button", { name: "Als Gast starten" })).toBeEnabled();
+      expect(
+        screen.getByRole("button", {
+          name: preview ? "Als Gast testen und beenden" : "Als Gast starten",
+        }),
+      ).toBeEnabled();
       await press(screen, button);
       expect(login).toHaveBeenCalledTimes(2);
       expect(mockRefreshAccount).toHaveBeenCalledTimes(1);
@@ -984,6 +1123,18 @@ describe("Einrichtungsplan", () => {
       expect(storage.write).not.toHaveBeenCalled();
     },
   );
+  it("offers sign-in from welcome without creating a default profile", async () => {
+    const screen = await render(appScreen(<OnboardingScreen setupPlan />));
+    await press(screen, "Schon ein Konto? Anmelden");
+    expect(screen.getByRole("header", { name: "Willkommen zurück." })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Als Gast starten" })).toBeNull();
+    await press(screen, "Zurück");
+    await press(screen, "Schon ein Konto? Anmelden");
+    await press(screen, "Mit Google fortfahren");
+    expect(mockRefreshAccount).toHaveBeenCalledTimes(1);
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    expect(screen.getByText("Womit möchtest du anfangen?")).toBeVisible();
+  });
   it("shows the test note only in the explicit onboarding preview", async () => {
     const props = {
       testMode: true,
@@ -994,7 +1145,11 @@ describe("Einrichtungsplan", () => {
     const note = /Deine Testangaben werden verworfen/;
     const screen = await render(appScreen(<OnboardingStart {...props} />));
     expect(screen.queryByText(note)).toBeNull();
-    expect(screen.getByText("Melde dich an, um deine Daten zu synchronisieren.")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Als Gast bleibt dein Plan auf diesem Gerät. Mit Konto kannst du ihn synchronisieren.",
+      ),
+    ).toBeVisible();
     await screen.rerender(appScreen(<OnboardingStart {...props} preview />));
     expect(screen.getByText(note)).toBeVisible();
     await screen.rerender(appScreen(<OnboardingStart {...props} testMode={false} />));
