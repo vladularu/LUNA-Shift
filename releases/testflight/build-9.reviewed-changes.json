@@ -10133,32 +10133,32 @@
     {
       "path": "src/features/onboarding/onboarding-brand.tsx",
       "kind": "modified",
-      "sha256": "565dd1fbd8ddeba43d8635afb95bf1cfcd4bcc6141f8ca8fb83fc34b9815113c",
-      "reason": "Center the current LUNA logo on the dedicated Preview welcome page."
+      "sha256": "cc16a28585b2f47026964127e7480c9e64f021eae2bef4885266c8725bc38b38",
+      "reason": "Center the current LUNA logo on the dedicated Preview welcome page. Mondglas-Onboarding. Verkleinert die helle Wortmarke auf der Begrüßungsseite."
     },
     {
       "path": "src/features/onboarding/onboarding-controls.tsx",
       "kind": "modified",
-      "sha256": "4ac7e6da42cf7a4d786f0f11d984451a35561ae4995a154aeac483bc0a6c58f4",
-      "reason": "Use the shared native iOS menu for simple onboarding selections, preserve numeric and string values, and retain the existing modal on other platforms. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
+      "sha256": "a80adfb04db95c9ac1a06d932612de9976e269d4bdbb6f0e734acabbd666b2f7",
+      "reason": "Use the shared native iOS menu for simple onboarding selections, preserve numeric and string values, and retain the existing modal on other platforms. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Mondglas-Onboarding. Ergänzt zugängliche Auswahlpillen und gestaltet die Auswahlfelder passend zum Dialog. Gibt beim Antippen von Auswahlzeilen und Formularoptionen sanftes Feedback."
     },
     {
       "path": "src/features/onboarding/onboarding-header.tsx",
       "kind": "added",
-      "sha256": "5363368a6eb04cec4d35d1bdd0def3df4b469f9e0a958256588812009395f450",
-      "reason": "Render consistent back and close actions at the measured safe-area position across onboarding. Preview-Kandidat für Build 64. Zurück und Schließen nutzen die Glasaktionen. Im ersten Schritt bleibt die Zurück-Aktion ausgeblendet und deaktiviert. iPhone-Abnahme ausstehend."
+      "sha256": "52181d2c8b42316a8da0a189789c4a1da9014d5b94c4978280fd0dca31ee785b",
+      "reason": "Render consistent back and close actions at the measured safe-area position across onboarding. Preview-Kandidat für Build 64. Zurück und Schließen nutzen die Glasaktionen. Im ersten Schritt bleibt die Zurück-Aktion ausgeblendet und deaktiviert. iPhone-Abnahme ausstehend. Mondglas-Onboarding. Platziert Zurück, Themen und Testabschluss in einem festen Kopfbereich."
     },
     {
       "path": "src/features/onboarding/onboarding-motion.tsx",
       "kind": "modified",
-      "sha256": "c6dac37dfa94f1f4d5eb0520afb9a7f0b8ce31a9b51daab8b1b2caa0d714f307",
-      "reason": "Start each reveal at its intended opacity and keep regular page transitions readable and stationary."
+      "sha256": "722335a7c3ef726103542e1cebfcbab203672e6ca643a902056df95a1a199f94",
+      "reason": "Start each reveal at its intended opacity and keep regular page transitions readable and stationary. Teilt die kurze Druckanimation mit 3 % Verkleinerung im Onboarding und berücksichtigt reduzierte Bewegung."
     },
     {
       "path": "src/features/onboarding/onboarding-salary.tsx",
       "kind": "modified",
-      "sha256": "6595c3712ee1d8b259aa16f91ff063788ab817ebd940b65cf5355470ccf4061b",
-      "reason": "Use the stationary page reveal when switching salary views."
+      "sha256": "cfc5ba85bf179adb86ec5ceb474d83f709c2dfaeb6a655a7a4aecd7e6dfe6039",
+      "reason": "Use the stationary page reveal when switching salary views. Mondglas-Onboarding. Führt mit LUNA durch Tarifwahl oder Bruttoeingabe bei unverändert optionaler Gehaltsangabe. Markiert den Bruttowert beim Fokussieren und hält die Monatsangabe zusammen mit dem Feld sichtbar."
     },
     {
       "path": "src/features/onboarding/onboarding-screen.styles.ts",
@@ -10169,8 +10169,8 @@
     {
       "path": "src/features/onboarding/onboarding-screen.tsx",
       "kind": "modified",
-      "sha256": "9cc2e46700dab80acca77ae8494bf5063c88fe47de8c6c429722d077920153b8",
-      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding mit den vorhandenen Farben und Sperrzuständen. Führt vier kurze Fragen zum Arbeitsmodell im am iPhone abgenommenen Onboarding ein. Zeigt offene Antworten in der Zusammenfassung und speichert sie unverfälscht."
+      "sha256": "046b5e482fcd7918d67adfbce8f22df87aeb78a8218f1d8bbae42bbee2b18560",
+      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding mit den vorhandenen Farben und Sperrzuständen. Führt vier kurze Fragen zum Arbeitsmodell im am iPhone abgenommenen Onboarding ein. Zeigt offene Antworten in der Zusammenfassung und speichert sie unverfälscht. Mondglas-Onboarding. Verknüpft die Themen mit den vier einzelnen Fragen, dem Entwurf, der Bearbeitung, Übersicht und Kontoauswahl. Übernimmt weiterhin erst am Ende das Profil. Koppelt die Tastaturleiste an die aktive Zahleneingabe und berücksichtigt Kopfzeile und feste Aktionen beim Scrollen. Hält das Glas-Häkchen direkt über der Tastatur im festen Onboarding-Rahmen."
     },
     {
       "path": "src/features/onboarding/onboarding-start-art.tsx",
@@ -10181,8 +10181,8 @@
     {
       "path": "src/features/onboarding/onboarding-start.tsx",
       "kind": "added",
-      "sha256": "db8cd11766692a7e9706e8073c06fcbb6b35239444893dc9fa899a5f1b1ca146",
-      "reason": "Show direct Apple and Google sign-in and the guest action on the iOS Preview final page. Preserve the draft on cancellation and avoid repeat sign-in for an existing session. Reveal the sync illustration first, then lift the sign-in sheet, reserving the iOS Apple button height to avoid a layout jump. Use the shared navigation header and the same already measured modal insets on the sign-in page. Show the test disclosure only in the explicit onboarding preview and preserve the standard sign-in copy and account actions. Rundet den nativen Apple-Knopf und verwendet die passende Glasfläche mit den bestehenden Onboarding-Farben für Google. iOS Preview. Nutzt die effektive Textgröße im Einstieg."
+      "sha256": "6605e261370d23cbf5d61b45ff8297314487adc8bfefd2718a2b6a63d45076e7",
+      "reason": "Show direct Apple and Google sign-in and the guest action on the iOS Preview final page. Preserve the draft on cancellation and avoid repeat sign-in for an existing session. Reveal the sync illustration first, then lift the sign-in sheet, reserving the iOS Apple button height to avoid a layout jump. Use the shared navigation header and the same already measured modal insets on the sign-in page. Show the test disclosure only in the explicit onboarding preview and preserve the standard sign-in copy and account actions. Rundet den nativen Apple-Knopf und verwendet die passende Glasfläche mit den bestehenden Onboarding-Farben für Google. iOS Preview. Nutzt die effektive Textgröße im Einstieg. Mondglas-Onboarding. Integriert die Begrüßung bei bestehendem Konto und die Startauswahl mit nativer Anmeldung, Gastzugang und Testhinweis."
     },
     {
       "path": "src/features/onboarding/percentage-slider.tsx",
@@ -10895,8 +10895,8 @@
     {
       "path": "src/theme/onboarding.ts",
       "kind": "modified",
-      "sha256": "3297acbeb2a6ed5260cc9d05d8910d56db35de7f5bdd5274238c530128eaffa8",
-      "reason": "Die Fortschrittskarte im Einrichtungsplan verwendet die helle und dunkle Farbfläche des getesteten Entwurfs. Define the sync illustration and Google brand colors for the account-first Preview page. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
+      "sha256": "7cd535e25dbeb9c808c3e482c841bfcbf428b7b99b7b01644ce386aa161c40ba",
+      "reason": "Die Fortschrittskarte im Einrichtungsplan verwendet die helle und dunkle Farbfläche des getesteten Entwurfs. Define the sync illustration and Google brand colors for the account-first Preview page. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Mondglas-Onboarding. Definiert die helle Palette und Ränder für die Einrichtung unabhängig vom Systemdesign."
     },
     {
       "path": "src/theme/palette-values.ts",
@@ -10991,14 +10991,14 @@
     {
       "path": "src/ui/luna-choice-menu.ios.tsx",
       "kind": "added",
-      "sha256": "3c3d78131a1029363fe2c0fa7019f253a8493f9ebc5eb8043358c768562fb555",
-      "reason": "Preserve the Preview native iOS choice menu and give every visible option a stable automation identifier."
+      "sha256": "2e52dabed11a71994360acc6a6e72ee70a2020bd691a44230600351e1ba8bb39",
+      "reason": "Preserve the Preview native iOS choice menu and give every visible option a stable automation identifier. Mondglas-Onboarding. Verwendet nur für die Einrichtung helle iOS-Menüs mit Kapselrahmen."
     },
     {
       "path": "src/ui/luna-choice-menu.tsx",
       "kind": "added",
-      "sha256": "941c027566aeeb1276f9878acff67144b52aa696015294b8276a80cc5a4578b2",
-      "reason": "Preserve the verified Preview shared API and platform fallback for the choice menu."
+      "sha256": "7072c598de5a9215c5cbc5bbab4fe7b41b21dae8bc75087776bf0d5185585d65",
+      "reason": "Preserve the verified Preview shared API and platform fallback for the choice menu. Mondglas-Onboarding. Erlaubt ein optionales Erscheinungsbild für Auswahlfelder im Onboarding."
     },
     {
       "path": "src/ui/month-navigator.tsx",
@@ -11675,14 +11675,14 @@
     {
       "path": "src/features/onboarding/onboarding-tariff-picker.tsx",
       "kind": "modified",
-      "sha256": "2ec64a44776120b5a5cbd04756f8b702273c9e571b79e74aba30050e3aaa53c6",
-      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Tarifauswahl."
+      "sha256": "eb14edae379e983018b24d38e05d702036cd9c5759c91fedf131853389f2fd16",
+      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Tarifauswahl. Mondglas-Onboarding. Zeigt Beruf und Ausbildung mit einzeln wählbaren Tarifzeilen. Lässt die Auswahl für Beruf und Ausbildung bei Berührung leicht nachgeben."
     },
     {
       "path": "src/features/onboarding/onboarding-work-time.tsx",
       "kind": "modified",
-      "sha256": "8e2b5384da2b01b77ccc743274d01291aee65ef0276183d7f012a2e7a5c7d210",
-      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Arbeitszeitangaben."
+      "sha256": "5231742a3bcc73d9c1eb209739f4c8fae26e5d41d943fe452fbfad095a97f84a",
+      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Arbeitszeitangaben. Mondglas-Onboarding. Ersetzt den Schieberegler durch Stundeneingabe, Prozentpillen und zugängliche Feinschritte. Hält Wochenstunden und Prozentwahl bei der iOS-Eingabe zusammen und markiert den Wert beim Fokussieren. Verwendet dieselbe dezente Rückmeldung für Prozentoptionen."
     },
     {
       "path": "src/features/sharing/calendar-access-screen.tsx",
@@ -11797,6 +11797,36 @@
       "kind": "added",
       "sha256": "a6f334adc3457f00ddd893438158bfb6cdb894797b9c45ee0a12ba6342d06b81",
       "reason": "iOS Preview. Schützt vor doppelter Krankheit und überschneidenden Plandiensten."
+    },
+    {
+      "path": "assets/brand/lunashift/mondglas.png",
+      "kind": "added",
+      "sha256": "f4f31fec15d2d1cc35588d220b06ac3e8859b7fe3aa22fce9c92ae9d9226b326",
+      "reason": "Mondglas-Onboarding. Enthält die freigegebene lokale Mondillustration für die Einrichtung."
+    },
+    {
+      "path": "src/features/onboarding/onboarding-dialog.tsx",
+      "kind": "added",
+      "sha256": "1bc07e15e4726a09f143dd4fb9fa679360c4e209177b06e92692e551e65dfbad",
+      "reason": "Mondglas-Onboarding. Stellt die vier Arbeitsmodellfragen einzeln mit Fortschritt, Auswahl und Hinweisen dar. Zeigt die dezente Druckreaktion auf Antworten zum Arbeitsmodell."
+    },
+    {
+      "path": "src/features/onboarding/onboarding-form.tsx",
+      "kind": "added",
+      "sha256": "1e54910862cd9c70cb6ca0ba47103ca823807c44d1525819e592ebb1a2a0db6a",
+      "reason": "Mondglas-Onboarding. Teilt Beschriftungen, Hinweise und Abstände der LUNA-Formulare. Teilt die helle iOS-Dezimaltastatur mit Glas-Häkchen und hält beim Öffnen das Zahlenfeld im sichtbaren Bereich. Bindet das Glas-Häkchen an die iOS-Tastatursichtbarkeit, unabhängig von wiederverwendeten Textfeldern."
+    },
+    {
+      "path": "src/features/onboarding/onboarding-mondglas.tsx",
+      "kind": "added",
+      "sha256": "e14bf11592cae69a94fec4df7fc4362e4c5dca6c076c81f491cd9e2f12518bdb",
+      "reason": "Mondglas-Onboarding. Zeichnet die Verläufe und animiert die Sprechblasen sowie die Begrüßung mit Rücksicht auf reduzierte Bewegung. Betont Schlüsselbegriffe in Lunas Sprechblasen mit Inter Bold und erhält den vollständigen Vorlesetext."
+    },
+    {
+      "path": "src/features/onboarding/onboarding-tariff-fields.tsx",
+      "kind": "modified",
+      "sha256": "f1ca0f9a4ca52d22c965a948f547cc5a5d90697d30f144a54876a17405d00ea4",
+      "reason": "Mondglas-Onboarding. Ordnet Tarifdetails platzsparend an und behält die abhängigen Tarifoptionen bei."
     }
   ]
 }

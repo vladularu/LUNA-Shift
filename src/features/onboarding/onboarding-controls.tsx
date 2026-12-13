@@ -1,5 +1,7 @@
+import { OnboardingOption } from "./onboarding-motion";
+import { MONDGLAS as M, ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
+import { ChevronRight, type LucideIcon } from "lucide-react-native";
 import { Text, TextInput } from "@/ui/text";
-import { ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
 import MaterialCommunityIcons from "@/ui/icon";
 import { CORNER_CURVE, RADII, SPACING, CONTROL_HEIGHT } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
@@ -68,18 +70,17 @@ export function Choice({
 }) {
   const p = useOnboardingPalette();
   return (
-    <Pressable
+    <OnboardingOption
       accessibilityLabel={title}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={[
         s.choice,
         {
           backgroundColor: selected ? p.rose : p.surface,
           borderColor: selected ? p.selectionBorder : p.control,
           borderWidth: 1,
-          opacity: pressed ? 0.7 : 1,
         },
       ]}
     >
@@ -97,7 +98,7 @@ export function Choice({
       >
         {selected ? <View style={[s.dot, { backgroundColor: p.onAccent }]} /> : null}
       </View>
-    </Pressable>
+    </OnboardingOption>
   );
 }
 interface SelectFieldProps<T extends string | number> {
@@ -131,6 +132,7 @@ export function SelectField<T extends string | number>(props: SelectFieldProps<T
         }}
         field={{
           inlineLabel: compact,
+          onboarding: true,
           leadingSymbol: icon === "map-marker-outline" ? "mappin" : undefined,
           error,
         }}
@@ -160,7 +162,7 @@ function SelectFieldModal<T extends string | number>({
   return (
     <View style={s.field}>
       {!compact ? <Text style={[s.label, { color: p.text }]}>{label}</Text> : null}
-      <Pressable
+      <OnboardingOption
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${selectedLabel ?? "Bitte auswählen"}`}
         accessibilityHint={error ?? "Auswahl öffnen"}
@@ -172,6 +174,7 @@ function SelectFieldModal<T extends string | number>({
         }}
         style={[
           s.select,
+          { borderRadius: RADII.pill, paddingHorizontal: M.inset.field },
           { backgroundColor: p.surface, borderColor: error ? p.error : p.control },
           compact && s.compactSelect,
         ]}
@@ -189,7 +192,7 @@ function SelectFieldModal<T extends string | number>({
         <Text accessibilityElementsHidden style={{ color: p.muted }}>
           ⌄
         </Text>
-      </Pressable>
+      </OnboardingOption>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View
           style={[
@@ -305,7 +308,80 @@ export function NumberField({
     </View>
   );
 }
+export function PillRow({
+  title,
+  value,
+  onPress,
+  icon: Icon,
+  accessibilityLabel,
+  selected,
+  compact = false,
+}: {
+  readonly title: string;
+  readonly value: string;
+  readonly onPress: () => void;
+  readonly icon: LucideIcon;
+  readonly accessibilityLabel?: string;
+  readonly selected?: boolean;
+  readonly compact?: boolean;
+}) {
+  const p = useOnboardingPalette();
+  return (
+    <OnboardingOption
+      accessibilityRole="button"
+      accessibilityState={selected === undefined ? undefined : { selected }}
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityHint={value}
+      onPress={onPress}
+      style={[
+        s.pill,
+        {
+          minHeight: compact ? 60 : 74,
+          paddingVertical: compact ? 7 : 9,
+          borderColor: p.border,
+          backgroundColor: selected ? M.color.highlight : p.surface,
+        },
+      ]}
+    >
+      <View style={[s.badge, { width: 41, height: 41, backgroundColor: p.accent }]}>
+        <Icon size={22} strokeWidth={1.7} color={p.onAccent} accessible={false} />
+      </View>
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text
+          style={{
+            fontWeight: "600",
+            fontSize: compact ? M.font.option : M.font.rowTitle,
+            letterSpacing: -0.45,
+            color: p.text,
+          }}
+        >
+          {title}
+        </Text>
+        <Text
+          style={{
+            fontSize: compact ? M.font.progress : M.font.caption,
+            letterSpacing: -0.3,
+            color: p.muted,
+          }}
+        >
+          {value}
+        </Text>
+      </View>
+      <ChevronRight color={p.text} size={17} accessible={false} />
+    </OnboardingOption>
+  );
+}
 const s = StyleSheet.create({
+  pill: {
+    borderWidth: 1,
+    borderRadius: RADII.pill,
+    paddingHorizontal: M.inset.row,
+    paddingVertical: 9,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  badge: { borderRadius: RADII.pill, alignItems: "center", justifyContent: "center" },
   body: ONBOARDING_TYPOGRAPHY.body,
   label: ONBOARDING_TYPOGRAPHY.label,
   field: { gap: SPACING.sm },

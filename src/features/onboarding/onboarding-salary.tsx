@@ -1,22 +1,21 @@
+import { MONDGLAS as M, useOnboardingPalette } from "@/theme/onboarding";
 import type { RefObject } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Banknote, FileText } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 import { Text, TextInput } from "@/ui/text";
 import type { FederalState } from "@/domain/types";
-import { ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
-import { SPACING, RADII, CONTROL_HEIGHT } from "@/theme/tokens";
 import { SALARY_BASIS_OPTIONS } from "@/features/settings/salary-basis-options";
-import { BlueprintIcon, NumberField, type BlueprintIconName } from "./onboarding-controls";
+import { PillRow } from "./onboarding-controls";
+import { form, FormInfo, type NumberField } from "./onboarding-form";
+import { LunaHint } from "./onboarding-mondglas";
 import { OnboardingTariffFields } from "./onboarding-tariff-fields";
-import {
-  OnboardingTariffLogo,
-  OnboardingTariffPicker,
-  tariffProvider,
-} from "./onboarding-tariff-picker";
+import { OnboardingTariffPicker } from "./onboarding-tariff-picker";
 import { OnboardingReveal } from "./onboarding-motion";
-import type {
-  OnboardingTariffSelection,
-  OnboardingTariffErrors,
-  OnboardingTariffMode,
+import {
+  isTrainingTariff,
+  type OnboardingTariffSelection,
+  type OnboardingTariffErrors,
+  type OnboardingTariffMode,
 } from "./onboarding-tariff-values";
 
 export type OnboardingSalaryView = "choice" | "tariffs" | "details" | "manual";
@@ -31,6 +30,7 @@ export function OnboardingSalary({
   gross,
   onGrossChange,
   grossRef,
+  field,
   errors,
   federalState,
 }: {
@@ -43,119 +43,136 @@ export function OnboardingSalary({
   readonly onTariffPicker: () => void;
   readonly gross: string;
   readonly onGrossChange: (value: string) => void;
+  readonly field: NumberField;
   readonly grossRef: RefObject<TextInput | null>;
   readonly errors: OnboardingTariffErrors & { readonly gross?: string };
   readonly federalState: FederalState | null;
 }) {
   const p = useOnboardingPalette();
   return (
-    <OnboardingReveal key={view} reduced={reduced} variant="page" style={s.root}>
-      {view === "choice"
-        ? (
-            [
-              {
-                mode: "TARIFF",
-                title: "Nach Tarif",
-                caption: "Tarif und Eingruppierung",
-                icon: "file-document-outline",
-              },
-              {
-                mode: "MANUAL",
-                title: "Brutto eingeben",
-                caption: "Monatsbetrag selbst eintragen",
-                icon: "cash-multiple",
-              },
-            ] as const
-          ).map((option) => (
-            <Pressable
-              key={option.mode}
-              accessibilityRole="button"
-              accessibilityLabel={option.title}
-              onPress={() => onModeChange(option.mode)}
-              style={({ pressed }) => [
-                s.method,
-                { backgroundColor: p.surface, borderColor: p.control, opacity: pressed ? 0.8 : 1 },
-              ]}
-            >
-              <BlueprintIcon name={option.icon as BlueprintIconName} />
-              <View style={s.copy}>
-                <Text style={[s.label, { color: p.text }]}>{option.title}</Text>
-                <Text style={[s.caption, { color: p.muted }]}>{option.caption}</Text>
-              </View>
-              <Text accessibilityElementsHidden style={{ color: p.muted }}>
-                →
-              </Text>
-            </Pressable>
-          ))
-        : null}
+    <OnboardingReveal key={view} reduced={reduced} variant="page">
+      {view === "choice" ? (
+        <>
+          <LunaHint
+            text="Für die Schätzung reicht dein Tarif oder dein Monatsbrutto."
+            size="regular"
+          />
+          <Text accessibilityRole="header" style={[s.choiceTitle, { color: p.text }]}>
+            {"Wie wird dein\nGehalt festgelegt?"}
+          </Text>
+          <View style={s.methods}>
+            <PillRow
+              icon={FileText}
+              title="Nach Tarif"
+              value="Beruf oder Ausbildung"
+              accessibilityLabel="Nach Tarif"
+              onPress={() => onModeChange("TARIFF")}
+            />
+            <PillRow
+              icon={Banknote}
+              title="Fester Betrag"
+              value="Monatsbrutto in Euro"
+              accessibilityLabel="Fester Betrag"
+              onPress={() => onModeChange("MANUAL")}
+            />
+          </View>
+          <Text style={[form.caption, s.later, { color: p.muted }]}>
+            Du kannst dein Gehalt später ergänzen.
+          </Text>
+        </>
+      ) : null}
       {view === "tariffs" ? (
         <OnboardingTariffPicker selected={selection.mode} onChange={onTariffChange} />
       ) : null}
       {view === "details" && selection.mode ? (
         <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Tarif wechseln"
-            onPress={onTariffPicker}
-            style={[s.selected, { borderBottomColor: p.border }]}
-          >
-            <OnboardingTariffLogo mode={selection.mode} />
-            <View style={s.copy}>
-              <Text style={[s.label, { color: p.text }]}>
-                {SALARY_BASIS_OPTIONS.find((option) => option.value === selection.mode)?.label}
-              </Text>
-              <Text style={[s.caption, { color: p.muted }]}>{tariffProvider(selection.mode)}</Text>
-            </View>
-            <Text accessibilityElementsHidden style={{ color: p.muted }}>
-              ›
-            </Text>
-          </Pressable>
-          <OnboardingTariffFields
-            selection={selection}
-            onChange={onSelectionChange}
-            errors={errors}
-            federalState={federalState}
-            showTariffSelector={false}
-          />
+          <LunaHint text="Vergleiche deine Angaben mit der Abrechnung." size="compact" />
+          <Text accessibilityRole="header" style={[form.title, { color: p.text }]}>
+            {isTrainingTariff(selection.mode) ? "Deine Ausbildung" : "Deine Tarifangaben"}
+          </Text>
+          <Text style={[form.subtitle, { color: p.muted }]}>Du kannst den Tarif wechseln.</Text>
+          <View style={s.details}>
+            <PillRow
+              icon={FileText}
+              title={
+                SALARY_BASIS_OPTIONS.find((option) => option.value === selection.mode)?.label ??
+                "Tarif"
+              }
+              value="Tarif wechseln"
+              accessibilityLabel="Tarif wechseln"
+              onPress={onTariffPicker}
+            />
+            <OnboardingTariffFields
+              selection={selection}
+              onChange={onSelectionChange}
+              errors={errors}
+              federalState={federalState}
+              showTariffSelector={false}
+            />
+          </View>
         </>
       ) : null}
       {view === "manual" ? (
         <>
-          <NumberField
-            label="Monatsbrutto in Euro"
-            value={gross}
-            onChangeText={onGrossChange}
-            placeholder="3.450,50"
-            inputRef={grossRef}
-            error={errors.gross}
-            testID="onboarding-manual-gross"
+          <LunaHint
+            text={errors.gross ?? "Dein Brutto findest du auf der Abrechnung."}
+            size="medium"
+            error={Boolean(errors.gross)}
           />
-          <Text style={[s.caption, { color: p.muted }]}>Ohne zusätzliche Zuschläge.</Text>
+          <Text accessibilityRole="header" style={[form.title, { color: p.text }]}>
+            {"Wie hoch ist\ndein Monatsbrutto?"}
+          </Text>
+          <Text style={[form.subtitle, { color: p.muted }]}>
+            Trage den Betrag für deine vereinbarte Arbeitszeit ein.
+          </Text>
+          <View style={form.panel}>
+            <View {...field.group}>
+              <View style={form.numberRow}>
+                <TextInput
+                  ref={grossRef}
+                  testID="onboarding-manual-gross"
+                  accessibilityLabel="Monatsbrutto in Euro"
+                  accessibilityHint={errors.gross}
+                  aria-invalid={Boolean(errors.gross)}
+                  {...field.input}
+                  value={gross}
+                  onChangeText={onGrossChange}
+                  placeholder="3.450,50"
+                  placeholderTextColor={p.muted}
+                  style={[
+                    form.number,
+                    s.amount,
+                    gross.length > 7 && s.wideAmount,
+                    { color: errors.gross ? p.error : p.text },
+                  ]}
+                />
+                <Text style={[form.unit, { color: p.muted }]}>€</Text>
+              </View>
+              <Text style={[form.caption, { color: p.muted }]}>Brutto pro Monat</Text>
+            </View>
+
+            <View style={s.manualHint}>
+              <FormInfo text="Du kannst später zu einem Tarif wechseln." />
+            </View>
+          </View>
         </>
       ) : null}
     </OnboardingReveal>
   );
 }
+
 const s = StyleSheet.create({
-  root: { gap: SPACING.lg },
-  method: {
-    minHeight: 88,
-    borderWidth: 1,
-    borderRadius: RADII.card,
-    padding: SPACING.lg,
-    gap: SPACING.md,
-    flexDirection: "row",
-    alignItems: "center",
+  choiceTitle: {
+    fontSize: M.font.choice,
+    lineHeight: M.line.choice,
+    letterSpacing: -1.75,
+    fontWeight: "700",
+    marginBottom: 21,
   },
-  copy: { flex: 1, gap: SPACING.xxs },
-  label: ONBOARDING_TYPOGRAPHY.salaryLabel,
-  caption: ONBOARDING_TYPOGRAPHY.smallCaption,
-  selected: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: SPACING.md,
-    paddingBottom: SPACING.lg,
-    borderBottomWidth: 1,
-    minHeight: CONTROL_HEIGHT.compact,
-  },
+  methods: { gap: 11 },
+  later: { marginTop: 22 },
+  details: { gap: 12 },
+  amount: { width: 208 },
+  wideAmount: { flexGrow: 1, fontSize: M.font.amount, letterSpacing: -2 },
+  manualHint: { marginTop: 32 },
 });

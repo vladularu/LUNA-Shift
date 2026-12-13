@@ -13,6 +13,7 @@ export interface LunaChoiceMenuProps<T extends string> {
   readonly accessibilityLabel?: string;
   readonly testPrefix?: string;
   readonly field?: {
+    readonly onboarding?: boolean;
     readonly inlineLabel: boolean;
     readonly leadingSymbol?: "mappin";
     readonly error?: string;
