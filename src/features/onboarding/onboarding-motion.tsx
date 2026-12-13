@@ -1,5 +1,14 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, Easing, type StyleProp, type ViewStyle } from "react-native";
+import { MOTION } from "@/theme/motion";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Pressable,
+  type PressableProps,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 
 export function useOnboardingReducedMotion() {
   const [reduced, setReduced] = useState(true);
@@ -23,6 +32,54 @@ export function useOnboardingReducedMotion() {
     };
   }, []);
   return reduced;
+}
+
+const ReducedMotion = createContext(true);
+const AnimatedOption = Animated.createAnimatedComponent(Pressable);
+
+type OptionProps = Omit<PressableProps, "style" | "onPressIn" | "onPressOut"> & {
+  readonly style: StyleProp<ViewStyle>;
+};
+
+export function OnboardingOption({ style, ...props }: OptionProps) {
+  const reduced = useContext(ReducedMotion);
+  const [pressure] = useState(() => new Animated.Value(0));
+  function feedback(pressed: boolean) {
+    if (reduced) {
+      pressure.setValue(pressed ? 1 : 0);
+      return;
+    }
+    Animated.timing(pressure, {
+      toValue: pressed ? 1 : 0,
+      duration: pressed ? MOTION.duration.instant : MOTION.duration.fast,
+      easing: MOTION.easing.navigation,
+      useNativeDriver: true,
+    }).start();
+  }
+
+  return (
+    <AnimatedOption
+      {...props}
+      onPressIn={() => feedback(true)}
+      onPressOut={() => feedback(false)}
+      style={[
+        style,
+        {
+          opacity: pressure.interpolate({ inputRange: [0, 1], outputRange: [1, 0.84] }),
+          transform: reduced
+            ? undefined
+            : [
+                {
+                  scale: pressure.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [1, MOTION.scale.emphasis],
+                  }),
+                },
+              ],
+        },
+      ]}
+    />
+  );
 }
 
 export function OnboardingReveal({
@@ -78,7 +135,7 @@ export function OnboardingReveal({
         },
       ]}
     >
-      {children}
+      <ReducedMotion.Provider value={reduced}>{children}</ReducedMotion.Provider>
     </Animated.View>
   );
 }

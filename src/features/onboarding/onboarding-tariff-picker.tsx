@@ -1,65 +1,25 @@
+import { OnboardingOption } from "./onboarding-motion";
+import { MONDGLAS as M, useOnboardingPalette } from "@/theme/onboarding";
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
-import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
+import { FileText } from "lucide-react-native";
+import { StyleSheet, View } from "react-native";
 import { Text } from "@/ui/text";
-import { ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
-import { SPACING, RADII, CONTROL_HEIGHT, CORNER_CURVE } from "@/theme/tokens";
 import { SALARY_BASIS_OPTIONS } from "@/features/settings/salary-basis-options";
 import { isTrainingTariff, type OnboardingTariffMode } from "./onboarding-tariff-values";
-import { OnboardingVkaLogo } from "./onboarding-vka-logo";
-import { LIGHT_PALETTE } from "@/theme/palette-values";
-import Svg, { Text as SvgText } from "react-native-svg";
+import { PillRow } from "./onboarding-controls";
+import { form, FormInfo } from "./onboarding-form";
+import { LunaHint } from "./onboarding-mondglas";
 
-const TDL = require("../../../assets/brand/lunashift/onboarding-tdl.png");
-export function OnboardingTariffLogo({ mode }: { readonly mode: OnboardingTariffMode }) {
-  const p = useOnboardingPalette();
-  const vka = ["TVOED_P", "TVOED_E", "TVAOED_PFLEGE"].includes(mode);
-  const tdl = ["TVL_KR", "TVAL_PFLEGE"].includes(mode);
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[
-        s.logo,
-        p.dark &&
-          (vka || tdl) && {
-            backgroundColor: LIGHT_PALETTE.surface,
-            borderRadius: RADII.small,
-            padding: SPACING.xxs,
-          },
-      ]}
-    >
-      {vka ? (
-        <OnboardingVkaLogo />
-      ) : tdl ? (
-        <Image source={TDL} style={s.tdl} resizeMode="contain" />
-      ) : (
-        <Svg width={82} height={36} accessible={false}>
-          <SvgText
-            x={0}
-            y={27}
-            fill={p.text}
-            fontFamily="Arial"
-            fontWeight="600"
-            fontSize={ONBOARDING_TYPOGRAPHY.tariffWordmark.fontSize}
-            letterSpacing={ONBOARDING_TYPOGRAPHY.tariffWordmark.letterSpacing}
-          >
-            {mode === "TVH_KR" ? "TV-H" : "TV-UK"}
-          </SvgText>
-        </Svg>
-      )}
-    </View>
-  );
-}
-export function tariffProvider(mode: OnboardingTariffMode) {
-  return ["TVOED_P", "TVOED_E", "TVAOED_PFLEGE"].includes(mode)
-    ? "Arbeitgeberverband VKA"
-    : ["TVL_KR", "TVAL_PFLEGE"].includes(mode)
-      ? "Arbeitgeberverband TdL"
-      : mode === "TVH_KR"
-        ? "Hessen"
-        : "Baden-Württemberg";
-}
+const providers: Record<OnboardingTariffMode, string> = {
+  TVOED_P: "Kommunen · Pflege",
+  TVOED_E: "Kommunen · Allgemein",
+  TVL_KR: "Länder · TdL",
+  TVH_KR: "Land Hessen",
+  TVUK_NURSING: "Baden-Württemberg",
+  TVAOED_PFLEGE: "Kommunen · VKA",
+  TVAL_PFLEGE: "Länder · TdL",
+};
+
 export function OnboardingTariffPicker({
   selected,
   onChange,
@@ -68,95 +28,60 @@ export function OnboardingTariffPicker({
   readonly onChange: (mode: OnboardingTariffMode) => void;
 }) {
   const p = useOnboardingPalette();
-  const { fontScale } = useLunaWindowDimensions();
   const [training, setTraining] = useState(isTrainingTariff(selected));
-  const options = SALARY_BASIS_OPTIONS.filter(
-    (option) =>
-      option.value !== "MANUAL" &&
-      option.value !== "UNSET" &&
-      isTrainingTariff(option.value) === training,
-  );
   return (
-    <View style={s.root}>
-      <View style={s.filters}>
-        {([false, true] as const).map((value) => (
-          <Pressable
+    <View>
+      <LunaHint text="Dein Tarif steht meist im Arbeitsvertrag." size="compact" />
+      <Text accessibilityRole="header" style={[form.title, { color: p.text }]}>
+        Welcher Tarif gilt für dich?
+      </Text>
+      <View style={[form.pill, s.filters, { borderColor: p.control, backgroundColor: p.surface }]}>
+        {[false, true].map((value) => (
+          <OnboardingOption
             key={String(value)}
             accessibilityRole="button"
             accessibilityState={{ selected: training === value }}
             onPress={() => setTraining(value)}
-            style={[
-              s.filter,
-              { borderColor: p.control, backgroundColor: training === value ? p.accent : p.canvas },
-            ]}
+            style={[form.option, s.filter, training === value && { backgroundColor: p.accent }]}
           >
-            <Text style={[s.filterLabel, { color: training === value ? p.onAccent : p.muted }]}>
+            <Text style={[form.unit, s.label, { color: training === value ? p.onAccent : p.text }]}>
               {value ? "Ausbildung" : "Beruf"}
             </Text>
-          </Pressable>
+          </OnboardingOption>
         ))}
       </View>
-      <View style={s.grid}>
-        {options.map((option, index) => {
-          const mode = option.value as OnboardingTariffMode;
-          const wide = options.length % 2 === 1 && index === options.length - 1;
+      <View style={s.list}>
+        {SALARY_BASIS_OPTIONS.map((option) => {
+          const mode = option.value;
+          if (mode === "MANUAL" || mode === "UNSET" || isTrainingTariff(mode) !== training)
+            return null;
           return (
-            <Pressable
+            <PillRow
               key={mode}
-              accessibilityRole="button"
+              selected={selected === mode}
+              compact
+              title={option.label}
+              value={providers[mode]}
+              icon={FileText}
               accessibilityLabel={"selectionLabel" in option ? option.selectionLabel : option.label}
-              accessibilityState={{ selected: selected === mode }}
               onPress={() => onChange(mode)}
-              style={({ pressed }) => [
-                s.card,
-                wide && s.wide,
-                {
-                  flexBasis: fontScale > 1.3 || wide ? "100%" : "47%",
-                  backgroundColor: p.surface,
-                  borderColor: selected === mode ? p.accent : p.control,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}
-            >
-              <OnboardingTariffLogo mode={mode} />
-              <View style={s.cardCopy}>
-                <Text style={[s.title, { color: p.text }]}>{option.label}</Text>
-                <Text style={[s.caption, { color: p.muted }]}>{tariffProvider(mode)}</Text>
-              </View>
-            </Pressable>
+            />
           );
         })}
       </View>
+      {training ? (
+        <View style={s.training}>
+          <FormInfo text="Im nächsten Schritt wählst du dein Ausbildungsjahr." />
+        </View>
+      ) : null}
     </View>
   );
 }
+
 const s = StyleSheet.create({
-  root: { gap: SPACING.lg },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
-  filter: {
-    paddingHorizontal: SPACING.lg,
-    minHeight: CONTROL_HEIGHT.compact,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderRadius: RADII.pill,
-  },
-  filterLabel: ONBOARDING_TYPOGRAPHY.smallCaption,
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.md },
-  card: {
-    flexGrow: 1,
-    minHeight: 124,
-    padding: SPACING.md,
-    gap: SPACING.sm,
-    borderWidth: 1,
-    borderRadius: RADII.card,
-    borderCurve: CORNER_CURVE,
-  },
-  wide: { minHeight: 86, flexDirection: "row", alignItems: "center", gap: SPACING.md },
-  cardCopy: { gap: SPACING.xxs, flexShrink: 1 },
-  logo: { width: 82, height: 36, alignItems: "flex-start", justifyContent: "center" },
-  tdl: { width: 47, height: 32 },
-  wordmark: ONBOARDING_TYPOGRAPHY.tariffWordmark,
-  title: ONBOARDING_TYPOGRAPHY.tariffLabel,
-  caption: ONBOARDING_TYPOGRAPHY.tariffCaption,
+  filters: { flexDirection: "row", padding: 4, marginTop: 15, marginBottom: 12, gap: 3 },
+  filter: { borderRadius: M.radius.pill },
+  label: { fontWeight: "600", textAlign: "center" },
+  list: { gap: 8 },
+  training: { marginHorizontal: 2, marginTop: 20 },
 });

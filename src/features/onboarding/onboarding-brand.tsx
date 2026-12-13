@@ -1,6 +1,7 @@
 import { Image, StyleSheet, View } from "react-native";
 import { Text } from "@/ui/text";
-import { ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
+import { usePalette } from "@/theme/palette";
+import { ONBOARDING_TYPOGRAPHY } from "@/theme/onboarding";
 import { SPACING } from "@/theme/tokens";
 import { OnboardingReveal } from "./onboarding-motion";
 
@@ -14,7 +15,7 @@ export function OnboardingBrand({
   readonly reduced: boolean;
   readonly welcome?: boolean;
 }) {
-  const p = useOnboardingPalette();
+  const p = usePalette();
   return (
     <View style={s.root}>
       <OnboardingReveal reduced={reduced}>
@@ -23,15 +24,15 @@ export function OnboardingBrand({
           accessible
           accessibilityRole="image"
           accessibilityLabel="LUNA Shift"
-          source={p.dark ? DARK : LIGHT}
+          source={!welcome && p.dark ? DARK : LIGHT}
           resizeMode="contain"
-          style={[s.signature, welcome && { alignSelf: "center" }]}
+          style={[s.signature, welcome && { width: 132, height: 34 }]}
         />
       </OnboardingReveal>
       {!welcome && (
         <View style={s.slogan}>
           <OnboardingReveal reduced={reduced} delay={40}>
-            <Text style={[s.sentence, { color: p.muted }]}>
+            <Text style={[s.sentence, { color: p.textMuted }]}>
               Schichtdienst ist kompliziert genug.
             </Text>
           </OnboardingReveal>
