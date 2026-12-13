@@ -9,6 +9,7 @@ import {
   matchingQuickEntries,
   quickEntryShiftInputFromTemplate,
 } from "@/features/calendar/quick-entry-actions";
+import { resolveSickAssignment } from "@/features/calendar/sick-assignment";
 
 export interface TemplateEditorSaveProgress {
   readonly input: SaveShiftTemplateInput;
@@ -53,7 +54,11 @@ export async function saveTemplateWithOptionalCalendarEntry({
     template: savedTemplate,
   };
   if (matchingQuickEntries(savedAction, quickEntryDate, entries).length === 0) {
-    await upsertShift(quickEntryShiftInputFromTemplate(savedTemplate, quickEntryDate));
+    const shift = await resolveSickAssignment(
+      quickEntryShiftInputFromTemplate(savedTemplate, quickEntryDate),
+      entries,
+    );
+    if (shift) await upsertShift(shift);
   }
   return savedTemplate;
 }

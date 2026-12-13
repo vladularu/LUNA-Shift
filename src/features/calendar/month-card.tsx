@@ -1,5 +1,5 @@
 import { Text, useCompactTextScale } from "@/ui/text";
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, use, useEffect, useMemo, useRef } from "react";
 import {
   findNodeHandle,
   Pressable,
@@ -33,7 +33,7 @@ import {
   calendarEntryPreview,
 } from "@/features/calendar/calendar-display";
 import { isSickOutage } from "@/domain/sick-outage";
-import { SickOutageBadge } from "./sick-outage-badge";
+import { SickOutageTemplate } from "./sick-outage-badge";
 import { calculateCalendarGridLayout, type CalendarAnchorRect } from "./calendar-layout";
 import {
   calendarEntryListsEqual,
@@ -125,11 +125,9 @@ const EntryMark = memo(function EntryMark({
   }
 
   const detail = calendarShiftDetail(entry, { showShiftTimes, showShiftDuration, timeZone });
-  const colors = calendarChipPalette(entry.color, palette.dark);
-  if (isSickOutage(entry))
-    return (
-      <SickOutageBadge height={CALENDAR_METRICS.entryRowHeight} detail={detail} colors={colors} />
-    );
+  const header = isSickOutage(entry) ? use(SickOutageTemplate) : entry;
+  const colors = calendarChipPalette(header.color, palette.dark);
+  const planned = header === entry ? colors : calendarChipPalette(entry.color, palette.dark);
   return (
     <Animated.View
       entering={FadeIn.duration(MOTION.duration.fast).reduceMotion(MOTION.reduceMotion)}
@@ -150,7 +148,7 @@ const EntryMark = memo(function EntryMark({
         }}
       >
         {labelMode === "SYMBOL" ? (
-          <ShiftSymbol color={colors.onMain} size={12} value={entry.symbol} />
+          <ShiftSymbol color={colors.onMain} size={12} value={header.symbol} />
         ) : (
           <Text
             adjustsFontSizeToFit
@@ -165,7 +163,7 @@ const EntryMark = memo(function EntryMark({
               textAlign: "center",
             }}
           >
-            {labelMode === "SHORT" ? entry.title.slice(0, 1) : entry.title}
+            {labelMode === "SHORT" ? header.title.slice(0, 1) : header.title}
           </Text>
         )}
       </View>
@@ -174,7 +172,7 @@ const EntryMark = memo(function EntryMark({
           style={{
             height: CALENDAR_METRICS.entryRowHeight,
             justifyContent: "center",
-            backgroundColor: colors.detail,
+            backgroundColor: planned.detail,
             paddingHorizontal: CALENDAR_METRICS.compactEntryInset,
           }}
         >
@@ -182,7 +180,7 @@ const EntryMark = memo(function EntryMark({
             maxFontSizeMultiplier={COMPACT_TEXT_MAX_SCALE}
             numberOfLines={1}
             style={{
-              color: colors.onDetail,
+              color: planned.onDetail,
               fontSize: CALENDAR_METRICS.entryFontSize,
               lineHeight: CALENDAR_METRICS.entryLineHeight,
               fontWeight: "500",

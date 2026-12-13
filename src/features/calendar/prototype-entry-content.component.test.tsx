@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react-native";
-import { CALENDAR_METRICS } from "@/theme/tokens";
+import { SickOutageTemplateProvider } from "./sick-outage-badge";
 import { describe, expect, it, jest } from "@jest/globals";
-import type { ShiftEntry } from "@/domain/types";
+import type { ShiftEntry, ShiftTemplate } from "@/domain/types";
 import { asSickOutage } from "@/domain/sick-outage";
 import { calendarEntryLabel } from "./calendar-display";
 import { PrototypeEntryContent } from "./prototype-entry-content";
@@ -33,32 +33,79 @@ const shift: ShiftEntry = {
   updatedAt: "2026-01-01T00:00:00Z",
   deletedAt: null,
 };
+const sickTemplate: ShiftTemplate = {
+  ...shift,
+  id: "sick",
+  name: "Ausfall",
+  type: "SICK",
+  color: "#347ED1",
+  symbol: "cross",
+  allDay: true,
+  startTime: null,
+  endTime: null,
+  breakMinutes: 0,
+  sortOrder: 1,
+};
 describe("prototype real shift content", () => {
   it.each(["FULL", "SHORT", "SYMBOL"] as const)(
-    "shows Krank in %s and restores the original label after recovery",
+    "uses the sick template in %s and restores the original label after recovery",
     async (labelMode) => {
       const outage = { ...shift, ...asSickOutage(shift) };
       const content = (entry: ShiftEntry) => (
-        <PrototypeEntryContent
-          entry={entry}
-          display={{ labelMode, showShiftTimes: false, showShiftDuration: true }}
-          timeZone="Europe/Berlin"
-        />
+        <SickOutageTemplateProvider templates={[sickTemplate]}>
+          <PrototypeEntryContent
+            entry={entry}
+            display={{ labelMode, showShiftTimes: false, showShiftDuration: true }}
+            timeZone="Europe/Berlin"
+          />
+        </SickOutageTemplateProvider>
       );
       const screen = await render(content(outage));
-      expect(screen.getByText("Krank")).toHaveStyle({
-        backgroundColor: CALENDAR_METRICS.sickOutageBackground,
-        color: CALENDAR_METRICS.sickOutageText,
-      });
-      expect(screen.queryByText("K")).toBeNull();
       expect(calendarEntryLabel(outage)).toBe("Früh, Krankheitsausfall");
-      if (labelMode !== "SYMBOL") expect(screen.getByText("7:30 h")).toBeTruthy();
+      if (labelMode === "SYMBOL") {
+        expect(screen.getByTestId("calendar-sick-outage-badge")).toHaveStyle({
+          backgroundColor: accessibleChipBackgroundColor(sickTemplate.color),
+        });
+        expect(jest.mocked(ShiftSymbol).mock.lastCall?.[0].value).toBe("cross");
+        expect(screen.queryByText(/Krank|Ausfall|7:30 h/)).toBeNull();
+      } else {
+        expect(screen.getByText(labelMode === "FULL" ? "Ausfall" : "A").parent).toHaveStyle({
+          backgroundColor: sickTemplate.color,
+        });
+        expect(screen.getByText("7:30 h")).toBeTruthy();
+      }
       await screen.rerender(content(shift));
       expect(screen.queryByTestId("calendar-sick-outage-badge")).toBeNull();
       if (labelMode === "SYMBOL") expect(screen.getByTestId("calendar-symbol-badge")).toBeTruthy();
       else expect(screen.getByText(labelMode === "FULL" ? "Früh" : "F")).toBeTruthy();
     },
   );
+  it("updates a memoized outage after template edits, deletion and fallback in pastel mode", async () => {
+    const content = (
+      <PrototypeEntryContent
+        entry={{ ...shift, ...asSickOutage(shift) }}
+        display={{
+          labelMode: "FULL",
+          showShiftTimes: true,
+          showShiftDuration: false,
+          pastelColors: true,
+        }}
+        timeZone="Europe/Berlin"
+      />
+    );
+    const renderTemplate = (template: ShiftTemplate) => (
+      <SickOutageTemplateProvider templates={[template]}>{content}</SickOutageTemplateProvider>
+    );
+    const screen = await render(renderTemplate(sickTemplate));
+    expect(screen.getByText("Ausfall").parent).toHaveStyle({ backgroundColor: "#D9E8FA" });
+    const detail = screen.getByText("07:00").props.style;
+    await screen.rerender(renderTemplate({ ...sickTemplate, name: "AU", color: "#59CA50" }));
+    expect(screen.getByText("AU").parent).toHaveStyle({ backgroundColor: "#DDF4D9" });
+    expect(screen.getByText("07:00").props.style).toEqual(detail);
+    await screen.rerender(renderTemplate({ ...sickTemplate, deletedAt: shift.createdAt }));
+    expect(screen.getByText("Krank")).toBeTruthy();
+    expect(screen.getByText("07:00").props.style).toEqual(detail);
+  });
   it.each([false, true])(
     "follows later preset and custom edits in pastel mode, dark=%s",
     async (dark) => {

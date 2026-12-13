@@ -93,8 +93,19 @@ export function* calculateMonthlySummarySteps(
 
   let overlapMinutes = 0;
   let ordinaryMinutes = 0;
+  const creditProfile = targetContext
+    ? {
+        ...profile,
+        workingTimeTarget: {
+          status: "ready" as const,
+          notices: [],
+          ...profile.workingTimeTarget,
+          context: targetContext,
+        },
+      }
+    : profile;
   for (const [date, dayEntries] of entriesByDate) {
-    const day = calculateDailyWorkCredit(date, dayEntries, profile, ruleResolver);
+    const day = calculateDailyWorkCredit(date, dayEntries, creditProfile, ruleResolver);
     work.minutes += day.workMinutes;
     training.minutes += day.trainingMinutes;
     vacation.minutes += day.vacationMinutes;
@@ -104,7 +115,7 @@ export function* calculateMonthlySummarySteps(
       ? calculateDailyWorkCredit(
           date,
           dayEntries.filter((entry) => !account.ids.has(entry.id)),
-          profile,
+          creditProfile,
           ruleResolver,
         ).actualMinutes
       : day.actualMinutes;

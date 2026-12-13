@@ -363,12 +363,8 @@ export function withTariffAbsencePay(
     const paid = f.day === "PAID" || isDay(shift);
     if (!reason && paid === false) continue;
     if (!reason && paid == null) reason = "Der Feiertagskalender für diesen Tag fehlt.";
-    if (
-      !reason &&
-      shift.type === "SICK" &&
-      (f.day !== "PAID" || !!f.plannedShift) &&
-      Temporal.PlainDate.from(start).until(date).days >= 42
-    ) {
+    // The default PAID toggle confirms only the planned workday, not continued pay beyond six weeks.
+    if (!reason && shift.type === "SICK" && Temporal.PlainDate.from(start).until(date).days >= 42) {
       reason = "Nach sechs Wochen Krankheit ist der Anspruch auf Entgeltfortzahlung zu klären.";
       if (date.startsWith(month)) monthlyPayUncertain = true;
     }

@@ -128,7 +128,7 @@ export function ShiftEditOverview({
           duration={duration}
           outage={outage}
         />
-      ) : outage ? (
+      ) : type === "SICK" ? (
         <OverviewMetrics
           duration={duration}
           durationLabel="Zeitgutschrift"
@@ -176,7 +176,7 @@ function AbsenceOverviewMetrics({
   return (
     <OverviewMetrics
       duration={duration}
-      durationLabel={outage ? "Zeitgutschrift" : "Arbeitszeit"}
+      durationLabel={type === "SICK" ? "Zeitgutschrift" : "Arbeitszeit"}
       label={preview.label ?? "U/K-Aufschlag"}
       amount={preview.value}
       detail={preview.reason}

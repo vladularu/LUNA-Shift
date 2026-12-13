@@ -1,3 +1,4 @@
+import { isSickOutage } from "@/domain/sick-outage";
 import { plannedSpecialDuty } from "@/domain/special-duty";
 import type { CalendarEntry, ShiftEntry, SaveShiftInput } from "@/domain/types";
 import {
@@ -5,6 +6,7 @@ import {
   quickEntryShiftInput,
   type QuickEntryStampAction,
 } from "./quick-entry-actions";
+import { resolveSickAssignment } from "./sick-assignment";
 
 type Job = {
   remove: boolean;
@@ -43,6 +45,14 @@ export function createQuickStampQueue(port: {
     const days = [...lanes.values()].map((lane) => {
       let entries = base(lane);
       for (const job of lane.jobs) {
+        if (
+          !job.remove &&
+          entries.some(
+            (entry) =>
+              entry.kind === "SHIFT" && (entry.type === "SICK" || job.preview.type === "SICK"),
+          )
+        )
+          continue;
         const matches = matchingQuickEntries(job.action, lane.date, entries);
         const ids = new Set(matches.map((entry) => entry.id));
         entries = job.remove
@@ -65,19 +75,37 @@ export function createQuickStampQueue(port: {
       const job = lane.jobs[0];
       let ok = false;
       try {
-        const matches = matchingQuickEntries(job.action, lane.date, base(lane));
-        if (job.remove) {
+        const current = base(lane);
+        const matches = matchingQuickEntries(job.action, lane.date, current);
+        let removed = matches.length;
+        // A second fast tap can be queued before the first assignment has been persisted.
+        const toggleOutage =
+          job.preview.type === "SICK" && !matches.length && current.some(isSickOutage);
+        if (job.remove && !toggleOutage) {
           for (const entry of matches) {
             await port.remove(entry);
             lane.added.delete(entry.id);
             lane.removed.set(entry.id, port.entries());
           }
         } else if (!matches.length) {
-          const saved = await port.save(quickEntryShiftInput(job.action, lane.date));
+          const proposal = resolveSickAssignment(
+            quickEntryShiftInput(job.action, lane.date),
+            current,
+            "stamp",
+          );
+          const input = proposal instanceof Promise ? await proposal : proposal;
+          if (!input) {
+            lane.jobs.shift();
+            publish();
+            job.resolve(false);
+            continue;
+          }
+          const saved = await port.save(input);
+          if (toggleOutage && saved.type !== "SICK") removed = 1;
           lane.added.set(saved.id, saved);
           lane.removed.delete(saved.id);
         }
-        port.completed(job.action, lane.date, matches.length);
+        port.completed(job.action, lane.date, removed);
         ok = true;
       } catch (error) {
         port.failed(error);

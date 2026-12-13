@@ -1,13 +1,13 @@
 import { Text } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
-import { memo } from "react";
+import { memo, use } from "react";
 import { StyleSheet, View } from "react-native";
 import type { CalendarEntry, CalendarPreferencesData } from "@/domain/types";
 import { calendarChipPalette } from "@/theme/color-contrast";
 import { usePalette } from "@/theme/palette";
 import { CORNER_CURVE, CALENDAR_METRICS } from "@/theme/tokens";
 import { isSickOutage } from "@/domain/sick-outage";
-import { SickOutageBadge } from "./sick-outage-badge";
+import { SickOutageTemplate } from "./sick-outage-badge";
 import { calendarShiftDetail } from "./calendar-display";
 import { CalendarAppointmentLabel } from "./calendar-appointment-label";
 import { CalendarSymbolBadge } from "./calendar-symbol-badge";
@@ -35,37 +35,34 @@ export const PrototypeEntryContent = memo(function PrototypeEntryContent({
   const rowStyle = { height: lineHeight, lineHeight, fontSize: Math.min(12, lineHeight - 1) };
   if (entry.kind === "APPOINTMENT")
     return <CalendarAppointmentLabel title={entry.title} lineHeight={lineHeight} />;
-  if (isSickOutage(entry)) {
-    const symbol = display.labelMode === "SYMBOL";
-    return (
-      <SickOutageBadge
-        height={symbol ? (symbolSize ?? CALENDAR_METRICS.symbolBadgeSize) : lineHeight}
-        detail={symbol ? null : calendarShiftDetail(entry, { ...display, timeZone })}
-        colors={calendarChipPalette(entry.color, palette.dark, display.pastelColors)}
-      />
-    );
-  }
+  const outage = isSickOutage(entry);
+  const header = outage ? use(SickOutageTemplate) : entry;
+  const testID = outage ? "calendar-sick-outage-badge" : undefined;
   if (display.labelMode === "SYMBOL")
     return (
       <CalendarSymbolBadge
-        symbol={entry.symbol}
-        color={entry.color}
+        testID={testID}
+        symbol={header.symbol}
+        color={header.color}
         pastelColors={display.pastelColors}
         size={symbolSize}
       />
     );
-  const colors = calendarChipPalette(entry.color, palette.dark, display.pastelColors);
+  const colors = calendarChipPalette(header.color, palette.dark, display.pastelColors);
+  const planned = outage
+    ? calendarChipPalette(entry.color, palette.dark, display.pastelColors)
+    : colors;
   const titleColor = display.pastelColors ? colors.onMain : CALENDAR_METRICS.chipTextColor;
   const detail = calendarShiftDetail(entry, { ...display, timeZone });
   return (
-    <View style={styles.chip}>
+    <View style={styles.chip} testID={testID}>
       <View style={[styles.main, { height: lineHeight, backgroundColor: colors.main }]}>
         <Text
           numberOfLines={1}
           allowFontScaling={false}
           style={[styles.row, rowStyle, styles.center, { color: titleColor }]}
         >
-          {display.labelMode === "SHORT" ? entry.title.slice(0, 1) : entry.title}
+          {display.labelMode === "SHORT" ? header.title.slice(0, 1) : header.title}
         </Text>
       </View>
       {detail ? (
@@ -76,7 +73,7 @@ export const PrototypeEntryContent = memo(function PrototypeEntryContent({
             styles.row,
             rowStyle,
             styles.center,
-            { backgroundColor: colors.detail, color: colors.onDetail },
+            { backgroundColor: planned.detail, color: planned.onDetail },
           ]}
         >
           {detail}

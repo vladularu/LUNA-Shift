@@ -1,3 +1,7 @@
+import { removeOrRestore, confirmEntryRemoval } from "./entry-removal";
+import { resolveSickAssignment } from "@/features/calendar/sick-assignment";
+import { standaloneSickMinutes } from "@/engine/daily-summary";
+import { StandaloneSickFields } from "./standalone-sick-fields";
 import { supportsRosteredOvertime } from "@/domain/absence-pay";
 import { absencePayEditor } from "./absence-pay-fields";
 import { editorDutyDuration } from "./special-duty-editor-state";
@@ -16,7 +20,7 @@ import {
 import { useRuleCatalogRuntime } from "@/application/rule-catalog-runtime-provider";
 import { type CalendarEntry, type EntryLocation } from "@/domain/types";
 import { useShiftSaveDraft } from "./use-shift-save-draft";
-import { restoreSickOutage, SickConflictError } from "@/domain/sick-outage";
+import { isSickOutage, restoreSickOutage, SickConflictError } from "@/domain/sick-outage";
 import { userFacingErrorMessage } from "@/domain/errors";
 import { AppointmentEditOverlay } from "@/features/day-editor/appointment-edit-overlay";
 import { ShiftEditOverlay, shiftOverviewEntry } from "./shift-edit-overlay";
@@ -185,8 +189,11 @@ export function DayEditorForm({
       setSaving(true);
       setError(null);
       if (mode === "SHIFT") {
-        const saved = await billingReview.saveShift(shiftDraft.read());
-        if (profile && shiftIsTimed && !outagePay) {
+        const draft = shiftDraft.read();
+        const input = savedShift ? draft : await resolveSickAssignment(draft, entries);
+        if (!input) throw new SickConflictError("Die Zuordnung wurde abgebrochen.");
+        const saved = await billingReview.saveShift(input);
+        if (profile && shiftIsTimed && !outagePay && input.type !== "SICK") {
           const critical = criticalIssueForSavedShift(saved, entries, profile, ruleResolver);
           if (critical) Alert.alert("ArbZG-Hinweis", critical.title);
         }
@@ -236,8 +243,8 @@ export function DayEditorForm({
       savingRef.current = true;
       setSaving(true);
       setError(null);
-      onDeletionChange(existing);
-      await removeEntry(existing);
+      if (!isSickOutage(existing)) onDeletionChange(existing);
+      await removeOrRestore(removeEntry, upsertShift)(existing);
       deletionFeedback();
       setExit({});
     } catch (deleteError) {
@@ -247,13 +254,6 @@ export function DayEditorForm({
       savingRef.current = false;
       setSaving(false);
     }
-  }
-
-  function confirmDeleteEntry(title: string, message: string) {
-    Alert.alert(title, message, [
-      { text: "Abbrechen", style: "cancel" },
-      { text: "Löschen", style: "destructive", onPress: () => void deleteEntry() },
-    ]);
   }
 
   // Let iOS track the finger freely when an existing entry has no edits.
@@ -288,18 +288,29 @@ export function DayEditorForm({
       />
     ) : null;
   if (mode === "SHIFT") {
-    const durationMinutes = editorDutyDuration(
-      shiftIsTimed,
-      {
-        date: initialShift?.date ?? date,
-        startTime,
-        endTime,
-        breakMinutes: Number(breakMinutes) || 0,
-        allDay: false,
-        specialDuty,
-      },
-      profile?.timeZone ?? "Europe/Berlin",
-    );
+    const effectiveProfile = calculationProfile ?? profile;
+    const shiftDate = initialShift?.date ?? date;
+    const standalone = shiftType === "SICK" && !absencePay?.plannedShift;
+    const durationMinutes =
+      standalone && effectiveProfile
+        ? standaloneSickMinutes(
+            shiftDate,
+            effectiveProfile,
+            ruleResolver,
+            absencePay?.day ?? "AUTO",
+          )
+        : editorDutyDuration(
+            shiftIsTimed,
+            {
+              date: initialShift?.date ?? date,
+              startTime,
+              endTime,
+              breakMinutes: Number(breakMinutes) || 0,
+              allDay: false,
+              specialDuty,
+            },
+            profile?.timeZone ?? "Europe/Berlin",
+          );
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />
@@ -311,23 +322,29 @@ export function DayEditorForm({
           substitutionBonus={shiftIsAbsence ? undefined : draftState.substitutionBonus}
           sickOutage={shiftDraft.sickOutage}
           specialDutyFields={
-            outagePay
-              ? absencePayEditor(
-                  calculationProfile ?? profile,
-                  initialShift?.date ?? date,
-                  "SICK",
-                  outagePay,
-                  savedShift,
-                )
-              : shiftIsTimed && shiftType !== "TRAINING"
-                ? billingReview.fields
-                : absencePayEditor(
-                    calculationProfile ?? profile,
-                    initialShift?.date ?? date,
-                    shiftType,
-                    absencePay,
-                    initialShift,
-                  )
+            outagePay ? (
+              absencePayEditor(
+                calculationProfile ?? profile,
+                initialShift?.date ?? date,
+                "SICK",
+                outagePay,
+                savedShift,
+              )
+            ) : shiftIsTimed && shiftType !== "TRAINING" ? (
+              billingReview.fields
+            ) : (
+              <>
+                {standalone && (
+                  <StandaloneSickFields
+                    busy={saving}
+                    minutes={durationMinutes}
+                    value={absencePay}
+                    onChange={draftState.absencePay[1]}
+                  />
+                )}
+                {absencePayEditor(effectiveProfile, shiftDate, shiftType, absencePay, initialShift)}
+              </>
+            )
           }
           {...draftState.alarmProps}
           breakMinutes={breakMinutes}
@@ -347,13 +364,7 @@ export function DayEditorForm({
           onBreakPress={() => setOptionSheet("PAUSE")}
           onDismiss={() => setExit({})}
           onDelete={
-            initialShift
-              ? () =>
-                  confirmDeleteEntry(
-                    "Dienst löschen?",
-                    "Dieser Dienst wird aus dem Kalender entfernt.",
-                  )
-              : undefined
+            savedShift ? () => confirmEntryRemoval(savedShift, false, deleteEntry) : undefined
           }
           onEndTimeChange={setEndTime}
           onLocationPress={() => openLocationPicker(shiftLocation)}
@@ -435,13 +446,7 @@ export function DayEditorForm({
         onAllDayChange={setAllDay}
         onDelete={
           initialAppointment
-            ? () =>
-                confirmDeleteEntry(
-                  isSeries ? "Terminserie löschen?" : "Termin löschen?",
-                  isSeries
-                    ? "Alle Termine dieser Serie werden gelöscht."
-                    : "Dieser Termin wird aus dem Kalender entfernt.",
-                )
+            ? () => confirmEntryRemoval(initialAppointment, isSeries, deleteEntry)
             : undefined
         }
         onDismiss={() => setExit({})}

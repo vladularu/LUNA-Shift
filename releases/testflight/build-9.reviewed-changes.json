@@ -9059,8 +9059,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "de9ffcd52f86bc898e90de443cb9c0f9d1624f316414c4fb1a048ffa87fe64e7",
-      "reason": "Versioniert die Analyse-Ergebnisse für die Änderungen an Rust-Bericht und Analyse-Bridge. VKA-Preview § 21: Bindet gespeicherte Analysen an den geänderten Stand der Berechnungsquellen. Kennzeichnet den geänderten Stand der Quellen für Gehaltsauswertungen. Preview Build 57, U/K-Automatik: Verwirft vorbereitete Ergebnisse aus der früheren Abwesenheitsberechnung. U/K-Preview: Invalidiert zuvor zwischengespeicherte Beträge und Netto-Fehlermeldungen. Zwischengespeicherte Beträge aus der früher festen U/K-Fälligkeit neu berechnen. Preview Build 57: Invalidates cached results after the additional continued-pay rules. Preview-Sammelstand. Erzeugt die Cache-Identität für die geänderten nativen Rust-Quellen und die neue Datenbankmigration. iOS Preview 64, Update d240156d: Berechnungsstand fuer gespeicherte Auswertungen nach der Integration neu bestimmen. Aktualisiert die erzeugte Analyse-Cache-Version nach der Änderung der Domänentypen für Weckzeiten. Invalidiert Ergebnis-Caches nach Änderung der Berechnungsquellen. Invalidiert Prognosen mit der früheren Zuordnung offener Beträge. Verwirft Prognosen aus der früheren Teilmonatsberechnung. Invalidiert Prognosen der früheren Teilmonatsberechnung. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. Lokale Korrektur für iOS Preview 65. Invalidiert gespeicherte Berechnungen mit der früheren Auszahlungsprüfung. iOS Preview. Invalidiert Auswertungen nach Änderungen der Zeitgutschrift und U/K-Referenz."
+      "sha256": "50ab65eed0caa2012f5feb8e198960d57f9eb8520fdaed19a761939c6ddd59e3",
+      "reason": "iOS Preview. Neue Kennung für die Berechnung von Krank-Tagen verhindert veraltete Auswertungen im lokalen Cache."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9797,8 +9797,8 @@
     {
       "path": "src/features/calendar/calendar-prototype-canvas.tsx",
       "kind": "modified",
-      "sha256": "234c8a787229804b8d1aac69a59b95ea32672ef62af8c4d2657498839bbcaf7e",
-      "reason": "User-reported quick-stamp delay 2026-11-16: memoize unchanged own/shared day contents, retain stable empty lists and pass selection only to affected date markers. Preserve existing visual geometry, entry animations, provider persistence and rapid-toggle ordering. Local candidate validation only; Preview iPhone acceptance and every Git/build/OTA release approval remain pending. No accepted TestFlight baseline, native configuration, stored data or calculation changes. Follow-up to the same quick-stamp delay after iPhone feedback Keine Besserung on 2026-11-16: retain immediate first-frame service visibility and skip all entry/exit animation when Reduce Motion is enabled. Preserve geometry, selected-date rendering, shared entries, persistence and native inputs. Preview-only correction within the ongoing scoped OTA; renewed iPhone acceptance remains pending. Draw the rounded LUNA theme surface and a continuous weekend background beneath the measured live month grid when no calendar photo is set. Keep date, entry, special-day, and touch geometry plus the existing photo rendering and month/year animation. Im Monatskalender verwenden die Wochentagsbuchstaben von Montag bis Freitag in beiden Farbschemata dieselbe Textfarbe wie die regulären Tageszahlen. Das Monatsraster setzt bei Symbolen die eigene Zeilenhoehe fuer Dienstzeichen ein. Termine und die Darstellung mit Name oder Kuerzel verwenden weiterhin ihre vorhandenen Zeilen. iOS Preview, dynamische Schrift. Begrenzt Wochentagskürzel im kompakten Raster wie die übrigen Kalenderzeichen auf zweifache Skalierung. iOS Preview. Hält kompakte Rasterbeschriftungen bei ihrer Standardgröße. iOS Preview. Kennzeichnet den konkreten Krankheitsausfall beim Vorlesen ohne Verschiebung der Tageszahl."
+      "sha256": "8bce91b4e1b06b70e6e9df4b2b7c361fe2f0f3dfb7bc04be0f7588c308c1539f",
+      "reason": "iOS Preview. Krankheitsausfälle mit der aktuellen Krank-Vorlage im Kalender darstellen."
     },
     {
       "path": "src/features/calendar/calendar-prototype-screen.tsx",
@@ -9809,8 +9809,8 @@
     {
       "path": "src/features/calendar/calendar-screen.tsx",
       "kind": "modified",
-      "sha256": "0192b5edc3c87d89194d3f8b3fd7011b8af4f9b31322a332ab80daf44ad60f9e",
-      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Limit the live calendar's native top scroll effect to the status-bar inset minus four points. Keep the title, controls and measured pager outside the native effect view, with the usual month-only activation. Use the shared page background for the outer calendar scene while preserving the month grid and photo overlay."
+      "sha256": "5708af4d03013275d00b338162ffe0751fd2dcf09f2ef742ac70016e1d4b565a",
+      "reason": "iOS Preview. Stellt die Krank-Vorlage bereit und stellt beim Entfernen eines Ausfalls den Dienst wieder her."
     },
     {
       "path": "src/features/calendar/calendar-shared-scene.tsx",
@@ -9851,14 +9851,14 @@
     {
       "path": "src/features/calendar/month-card.tsx",
       "kind": "modified",
-      "sha256": "3bde8b7678dea4cabd1c32789fdbedadb42b854458fbf80e20e64402820da613",
-      "reason": "Preview-only preservation of src/features/calendar/month-card.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Follow-up cleanup: remove only the unused array-map index parameter; preserve all rendered elements, keys, styles and data. No stored-data, native, dependency or TestFlight change. iOS Preview 65. Monatsraster bezieht Einträge, Markerpunkte, Innenabstände und Überlauftext aus den zentralen Kalendermaßen. iOS Preview. Hält Tageszahlen beim Monatsübergang in der Größe des Kalenderrasters. iOS Preview. Zeigt Krank statt des Namens nur auf dem ausgefallenen Dienst."
+      "sha256": "568b3c40ba835edb050ca597e4683b1be6529f294a643ed9aa7c63cd1676d8e1",
+      "reason": "iOS Preview. Krank-Vorlage oben, Zeit und Detailfarbe des geplanten Dienstes unten anzeigen."
     },
     {
       "path": "src/features/calendar/prototype-entry-content.tsx",
       "kind": "modified",
-      "sha256": "319f4d1e67ddb20cba7367cfe169864bb31dc4c8537682d267ff5cb9bc800673",
-      "reason": "Eigene Dienste im Modus Symbol zeigen nur das Dienstsymbol. Dienstzeiten stehen weiterhin im bestehenden Tagesfenster. iOS Preview. Setzt das orange Krank-Feld an die Stelle des ausgefallenen Dienstnamens und behält die gewählte Zeitdarstellung."
+      "sha256": "ae874019e70b85c46ea5b29f65a0861a0629349cf7a99c29aa02e773a60988a7",
+      "reason": "iOS Preview. Symbole, Kurzname, Name und Pastellfarben für Krankheitsausfälle wie die Vorlage darstellen."
     },
     {
       "path": "src/features/calendar/quick-entry-action-strip.tsx",
@@ -9947,8 +9947,8 @@
     {
       "path": "src/features/calendar/use-popup-entry-deletion.ts",
       "kind": "modified",
-      "sha256": "05360b4173212c2e008094bc00166ff2267a63288a746fc9ec489b3e17236270",
-      "reason": "Der native Löschdialog im Kalender enthält Titel und Aktionen. Beim Bestätigen wird die Revision geprüft, und ein Abbruch beendet die Anfrage. iPhone-Abnahme ausstehend. iOS Preview 65. Das Tagesfenster ordnet die Fehlermeldung dem betroffenen Eintrag zu und ermöglicht das erneute Löschen."
+      "sha256": "3372250b048e75626afd73dd000b91de5e3da0996d10c9f916e7206c795a9ed3",
+      "reason": "iOS Preview. Bestätigt das Wiederherstellen des ursprünglichen Dienstes beim Entfernen der Krankmeldung."
     },
     {
       "path": "src/features/calendar/use-quick-stamp-action.ts",
@@ -9995,8 +9995,8 @@
     {
       "path": "src/features/day-editor/day-editor-form.tsx",
       "kind": "modified",
-      "sha256": "747100c6df39858da6697b5b1c58e98c18bb294fe4d3e921468550207fc08520",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. Verbindet den bestehenden Editorentwurf mit dem Wechsel zwischen der Übersicht und der Bearbeitung von Dienst oder Termin. VKA-Preview § 21: Bindet die Erfassung an die Dienstbearbeitung und übermittelt bestätigte Werte beim Speichern. Preview Build 57, U/K-Automatik: Übergibt Arbeitsmodell und vorhandenen Dienst an die Abwesenheitsvorschau. U/K-Preview: Verbindet die reine Tagessatzanzeige mit dem Kalender und erhält gespeicherte Abwesenheitsdaten. Preview-Sammelstand. Verbindet den Weckerentwurf des Termin-Editors mit der bestehenden Speichern-Aktion. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst. iOS Preview. Bindet Krankheitsausfall und Planangabe an den Einzeldienst und löscht veraltete Antworten bei Minutenänderungen."
+      "sha256": "b8d1e25944a67e0a42331ec46a94b3559ba1bdb80b8c3a3cb5e379e63dc9e9bb",
+      "reason": "iOS Preview. Tageskarte mit Krank-Schalter, Zeitgutschrift und Wiederherstellung des geplanten Dienstes."
     },
     {
       "path": "src/features/day-editor/day-editor-screen.tsx",
@@ -10931,8 +10931,8 @@
     {
       "path": "src/theme/tokens.ts",
       "kind": "modified",
-      "sha256": "c8d6a23563b0213319dd03bfe803e83d35bacb72b6ae20f79909b33ed7a3107c",
-      "reason": "Paket 3 R2: centralize additive widget-preview geometry and typography metrics mirroring the existing medium native widget. Existing theme tokens and native widget behavior remain unchanged. Share the existing calendar toolbar height between the actual buttons and the corresponding paged-title layout placeholder. Preview-Kandidat für Build 64. Bündelt Maße für Glasaktionen, Symbole, Auswahlsegmente und Seiten- und Berichtsraster. iPhone-Abnahme ausstehend. Definiert die feste Breite für zentrierte, gleichmäßig geteilte LUNA-Auswahlpillen. Legt die gemeinsame Zielgroesse der Dienstzeichen im Symbolmodus fest. iOS Preview 65. Ergänzt zentrale Maße für kompakte Kalenderzellen, Formulare, Dialoge und bündige Kanten. iOS Preview. Legt Vorder- und Hintergrundfarbe für die orange Krank-Markierung fest."
+      "sha256": "25c7de3e0377c70915bd5942e1a5a978406d405bffa86b9eae9fb6d871643bb3",
+      "reason": "iOS Preview. Entfernt die nicht mehr verwendeten festen Farben des Krankheitsausfalls."
     },
     {
       "path": "src/theme/typography.ts",
@@ -11147,8 +11147,8 @@
     {
       "path": "src/features/day-editor/shift-edit-overview.tsx",
       "kind": "added",
-      "sha256": "90a671380f7d7fa7d8f4536affdbe9af38b8905805a968ac7888e32f654e75c1",
-      "reason": "Zeigt Uhrzeiten, Arbeitszeit, Pause und Zuschlagsgesamtwert aus der bestehenden Berechnung. Preview: Beim Öffnen eines U/K-Tages Nur Tagessatz bzw. fehlende Grundlage anzeigen. Preview Build 57: Uses the tariff-specific value on the compact calendar card. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Lokale Korrektur für iOS Preview 65. Zeigt eigene Zeitzuschläge und Einspringzulage in der Dienstkarte. iOS Preview. Zeigt Zeitgutschrift und U/K anstelle der entfallenen Dienstzuschläge."
+      "sha256": "41889c034d880c417a3cb46950ab12056a96ce2c79942209de8d4e5ac431175a",
+      "reason": "iOS Preview. Zeigt die gutgeschriebene Krankheitszeit getrennt von geleisteter Arbeit."
     },
     {
       "path": "src/features/location/location-preview.tsx",
@@ -11315,8 +11315,8 @@
     {
       "path": "src/engine/vka-absence-pay.ts",
       "kind": "added",
-      "sha256": "b9dddf1b2840446e0dc492cf36d9b2e95cee1e34c128bdf0693165c34adc7373",
-      "reason": "VKA-Preview § 21: Berechnet VKA-Ausfalltage, Tagesdurchschnitt und offene Nachweise im TypeScript-Rechenweg. Preview Build 57, U/K-Automatik: Ermittelt Ausfalltage und Tagessatz aus Dienstplan und erfassten Referenzmonaten und benennt fehlende Quellen. U/K-Preview: Erklärt fehlende Grundlagen ohne Verweis auf entfernte Eingabefelder. Preview Build 57: Computes separate TV-L, TV-H and TV-UK daily averages and handles continued training pay. iOS Preview. Rechnet U/K einmal pro Tag und berücksichtigt die Vergütung geplanter Überstunden je Referenzdienst."
+      "sha256": "d7ad53a3a7d69060e74c08dcc92faf60617df9b368929f4ccf1279c44ee28687",
+      "reason": "iOS Preview. Geplanter Dienst bestätigt keine Fortzahlung nach sechs Wochen Krankheit."
     },
     {
       "path": "src/features/day-editor/absence-pay-fields.tsx",
@@ -11327,8 +11327,8 @@
     {
       "path": "src/features/day-editor/use-entry-editor-draft.ts",
       "kind": "modified",
-      "sha256": "8c54774fc4c96decbf550bd086bcf390789aefbbf50eb86193a02c1693442f15",
-      "reason": "VKA-Preview § 21: Übernimmt die ursprüngliche Dienstzeit und bereits gespeicherte §-21-Angaben in den Editorentwurf. Preview-Sammelstand. Initialisiert den Terminwecker aus dem gespeicherten Eintrag und berücksichtigt ihn bei Entwurfsänderungen. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst. iOS Preview. Initialisiert die Planangabe beim Öffnen und berücksichtigt Änderungen beim Speichern."
+      "sha256": "88762b4e128782fe74577eae1b31fbd194b8026b06d1bdd000e3c6632ad81577",
+      "reason": "iOS Preview. Beim Wechsel auf eigenständiges Krank den geplanten Arbeitstag vorbelegen."
     },
     {
       "path": "src/features/salary/salary-payment-input.ts",
@@ -11393,14 +11393,14 @@
     {
       "path": "src/features/day-editor/use-absence-pay-preview.ts",
       "kind": "added",
-      "sha256": "390b36c417ff1f4fef9e82162aa44cd4017e9c4a2075b167d37219eaf3c9ec8c",
-      "reason": "Preview Build 57, U/K-Automatik: Zeigt für bestehende und neue Urlaubstage oder Krankheitstage den kalkulierten Tagessatz vor dem Speichern. Preview: Gespeicherte Abwesenheiten im selben Kalenderbestand wie die Auswertung prüfen. Preview Build 57: Displays the appropriate legal basis for vacation and sickness or monthly training pay. iOS Preview. Trennt die U/K-Vergleichsrechnung bei ungeklärter Mehrarbeit von der Monatsabrechnung."
+      "sha256": "f71d0b8ea491e49f47b00e6b72bd088ebc053a980367c6cd9b87e203974809c4",
+      "reason": "iOS Preview. Zeigt für dienstfreie Krank-Tage ausdrücklich keinen U/K-Aufschlag an."
     },
     {
       "path": "src/features/analysis/calendar-salary-projection.ts",
       "kind": "added",
-      "sha256": "a0db60db19f2443d43db5db8d7786c81649629b0f8f58f92aaa1ed7b467c0a96",
-      "reason": "U/K-Preview: Wählt den kompatiblen Rechenweg für Abwesenheiten und abweichende Arbeitgeber-Tarifregion anhand des datierten Profils. Preview Build 57: Routes affected months and payout years through the calendar calculation on Build 57. iOS Preview 64, Update d240156d: Bekannte Bruttoanteile und separat offene Bereitschaftsbeträge im Kalendermonat ausweisen. Wählt für Monate und Jahre mit eigener Vergütung die mit Preview 65 kompatible TypeScript-Berechnung. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. iOS Preview. Wählt bei markiertem Ausfall die passende Zeitrechnung auch ohne Tarif."
+      "sha256": "caa73ac3401b668754b0176be84a58f7bd62ca9214908ae138389638223f9bda",
+      "reason": "iOS Preview. Für explizite Krank-Tage die aktualisierte Kalenderrechnung für Monat und Jahr verwenden."
     },
     {
       "path": "src/features/analysis/analysis-card-warning.tsx",
@@ -11549,8 +11549,8 @@
     {
       "path": "src/features/calendar/quick-entry-actions.ts",
       "kind": "modified",
-      "sha256": "3dffc2ac65ab3dfef8d6785f1d9f0af26404113e324eec5094e2d12105116115",
-      "reason": "Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. iOS Preview. Verhindert das Löschen ausgefallener Dienste beim erneuten Stempeln."
+      "sha256": "f1b5a827c4dd4522ddc2d6b996cf3dc5984d695a9218796166bd1b054cb0bbed",
+      "reason": "iOS Preview. Neue eigenständige Krank-Einträge auf geplanten Arbeitstag voreinstellen."
     },
     {
       "path": "src/features/day-editor/alarm-sheet.tsx",
@@ -11753,8 +11753,8 @@
     {
       "path": "src/engine/daily-summary.ts",
       "kind": "modified",
-      "sha256": "02ed6d1e67cc844fe9b998713c923ee077e308306b73a89f770d4a0143487ebd",
-      "reason": "iOS Preview. Ordnet dem Ausfall den geplanten Nettozeitraum ohne bereits geleistete Arbeit zu."
+      "sha256": "70ce016f684ec29b151467ca757a80f37b1054fbf348b1431d948ec2f1decc55",
+      "reason": "iOS Preview. Gutschrift für eigenständiges Krank aus geplantem Arbeitstag und Arbeitsmodell, vorhandene Arbeit nur einmal berücksichtigen."
     },
     {
       "path": "src/features/analysis/analysis-metrics.ts",
@@ -11771,8 +11771,8 @@
     {
       "path": "src/features/calendar/sick-outage-badge.tsx",
       "kind": "added",
-      "sha256": "7b1d30ddd09ebed7a042cd297befca81bba891c82f8360253476912e2b7cae4f",
-      "reason": "iOS Preview. Zeigt Krank in Orange über der Planzeit und erhält die Farbe der Zeitzeile."
+      "sha256": "8ad034acc3b7179579913993d7c11322e79e123cc7aba9a8ebd3b5fd06c189af",
+      "reason": "iOS Preview. Verwendet die aktive Krank-Vorlage mit Rückfall auf die Standarddarstellung."
     },
     {
       "path": "src/features/day-editor/absence-overtime-comparison.ts",
@@ -11797,6 +11797,54 @@
       "kind": "added",
       "sha256": "a6f334adc3457f00ddd893438158bfb6cdb894797b9c45ee0a12ba6342d06b81",
       "reason": "iOS Preview. Schützt vor doppelter Krankheit und überschneidenden Plandiensten."
+    },
+    {
+      "path": "src/engine/monthly-summary.ts",
+      "kind": "modified",
+      "sha256": "15e58fcabfb7d1a0207efa4eb4de8ca1698493c96cc896a38c8daade43e610f6",
+      "reason": "iOS Preview. Zeitgutschrift im Monatskonto mit dem am Datum gültigen Arbeitsmodell ermitteln."
+    },
+    {
+      "path": "src/features/calendar/quick-stamp-queue.ts",
+      "kind": "modified",
+      "sha256": "e6e5e34f02cd3d0acf5d116527c61b328b1e0d4811c269f98af4c2dd9794695b",
+      "reason": "iOS Preview. Beim erneuten Stempeln von Krank den Ausfall auch bei schnellen Eingaben mit Revisionsprüfung rückgängig machen."
+    },
+    {
+      "path": "src/features/calendar/sick-assignment-native-alert.ts",
+      "kind": "added",
+      "sha256": "82cff55689be5f64021e6032f3a89194d5e1b91490d56d6c635080f3350b6556",
+      "reason": "iOS Preview. Lädt die native Dienstauswahl nur beim Zuordnen eines Krankheitsausfalls."
+    },
+    {
+      "path": "src/features/calendar/sick-assignment.ts",
+      "kind": "added",
+      "sha256": "5dfc43f206bee96a48da8581549c60ad424eddb52723700a00a2237baee68b8f",
+      "reason": "iOS Preview. Beim Schnelleinfügen verknüpfte Krankheitsausfälle wiederherstellen und bei mehreren Diensten gezielt auswählen."
+    },
+    {
+      "path": "src/features/calendar/use-quick-entry-selection.ts",
+      "kind": "modified",
+      "sha256": "5753a310e507a78dd2de58965ea31d032ad540ace31f70e5cfbb5409f6523b8b",
+      "reason": "iOS Preview. Krankheitsausfall bei Auswahl der Vorlage zuordnen und Abbruch ohne Speicherung erlauben."
+    },
+    {
+      "path": "src/features/day-editor/entry-removal.ts",
+      "kind": "added",
+      "sha256": "67f46addcb0eda87ae2e4bfb27f49147c1d9d7e5a7520c3f43062873fc7c06bf",
+      "reason": "iOS Preview. Stellt beim Entfernen eines Krankheitsausfalls den Plandienst mit Revisionsprüfung wieder her."
+    },
+    {
+      "path": "src/features/day-editor/standalone-sick-fields.tsx",
+      "kind": "added",
+      "sha256": "7e517da509fb559bc8b9774a7c4271b96e1db05a5048c01532cdd85fd9562dd6",
+      "reason": "iOS Preview. Schalter Dienst war geplant mit Tagesgutschrift und Hinweis auf dienstfreie Tage."
+    },
+    {
+      "path": "src/features/templates/template-editor-save.ts",
+      "kind": "modified",
+      "sha256": "a1fe8b6f457cdae2044f5e0d2f4a581b6d4eecf30c4218845f0524c9690a8c2c",
+      "reason": "iOS Preview. Krank-Zuordnung beim Einfügen einer neu gespeicherten Vorlage berücksichtigen."
     }
   ]
 }

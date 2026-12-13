@@ -1,4 +1,5 @@
 import { asSickOutage } from "@/domain/sick-outage";
+import { SHIFT_TYPE_COLORS } from "@/theme/shift-colors";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import { useSharedValue } from "react-native-reanimated";
@@ -230,7 +231,7 @@ const holidayShift: ShiftEntry = {
   deletedAt: null,
 };
 
-it("marks only the missed shift in orange and keeps its planned time until restored", async () => {
+it("uses the default sick color without templates and keeps the original planned time until restored", async () => {
   const sick = { ...holidayShift, ...asSickOutage(holidayShift) };
   const month = (entries: CalendarEntry[]) => (
     <Month month="2026-10" entriesByDate={new Map([[holidayShift.date, entries]])} />
@@ -238,8 +239,8 @@ it("marks only the missed shift in orange and keeps its planned time until resto
   const screen = await render(month([sick, { ...holidayShift, id: "second" }]));
   const day = screen.getByTestId("calendar-combined-day-2026-10-03");
   const badge = within(day).getByTestId("calendar-sick-outage-badge");
-  expect(within(badge).getByText("Krank")).toHaveStyle({
-    backgroundColor: CALENDAR_METRICS.sickOutageBackground,
+  expect(within(badge).getByText("Krank").parent).toHaveStyle({
+    backgroundColor: SHIFT_TYPE_COLORS.SICK,
   });
   expect(within(badge).getByText("13:18")).toBeTruthy();
   expect(within(day).getByText("Spät")).toBeTruthy();
