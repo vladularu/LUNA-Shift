@@ -3,9 +3,11 @@ import type { TextInput } from "react-native";
 
 import type { EntryLocation, EntryNotification, ShiftEntry, ShiftType } from "@/domain/types";
 import type { SpecialDuty } from "@/domain/special-duty";
+import type { AbsencePayFacts } from "@/domain/absence-pay";
 
 export interface ShiftEditOverlayProps {
   readonly specialDutyFields?: ReactNode;
+  readonly sickOutage?: readonly [AbsencePayFacts | null, (enabled: boolean) => void] | undefined;
   readonly substitutionBonus?: readonly [string | null, (value: string | null) => void] | undefined;
   readonly specialDutyKind?: SpecialDuty["kind"];
   readonly overview?: ShiftEntry | undefined;
@@ -47,4 +49,6 @@ export interface ShiftEditOverlayProps {
   readonly shiftType: ShiftType;
   readonly startTime: string;
   readonly tariffOvertimeConfirmed: boolean;
+  readonly rosteredOvertime?:
+    readonly [boolean | undefined, (answer: boolean | undefined) => void] | undefined;
 }

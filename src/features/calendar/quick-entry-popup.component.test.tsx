@@ -8,6 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { CalendarEntry, ShiftEntry } from "@/domain/types";
 import { UserFacingError } from "@/domain/errors";
+import { asSickOutage } from "@/domain/sick-outage";
 import { QuickEntryPopup } from "@/features/calendar/quick-entry-popup";
 import { usePopupEntryDeletion } from "@/features/calendar/use-popup-entry-deletion";
 import { deletionFeedback, selectionFeedback } from "@/ui/haptics";
@@ -155,6 +156,19 @@ describe("QuickEntryPopup", () => {
   beforeEach(() => {
     mockSettleSwipeImmediately = false;
     jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  });
+
+  it("announces an outage with planned night hours and opens the stored absence for editing", async () => {
+    const outage = { ...existingShift, ...asSickOutage(existingShift) };
+    const onOpenEntry = jest.fn();
+    const screen = await renderCompact([outage], { onOpenEntry });
+    expect(screen.queryByText("K")).toBeNull();
+    expect(screen.getByText("21:00–07:30")).toBeTruthy();
+    expect(screen.getByText("9h 30min")).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole("button", { name: /Nacht · Krankheitsausfall bearbeiten, 21:00–07:30/ }),
+    );
+    expect(onOpenEntry).toHaveBeenCalledWith(outage);
   });
 
   it("grows to contain six services without a further-entries route", async () => {

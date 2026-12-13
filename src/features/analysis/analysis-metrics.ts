@@ -1,3 +1,4 @@
+import { isSickOutage } from "@/domain/sick-outage";
 import { projectDutyCalendarDays } from "@/engine/special-duty";
 import {
   SHIFT_TYPES,
@@ -46,6 +47,15 @@ export interface ShiftNameGroup extends ShiftAppearance {
     readonly date: string;
     readonly minutes: number;
   }[];
+}
+
+/** Multiple missed duties still represent a single sick day. */
+export function countSickDays(shifts: readonly ShiftEntry[]): number {
+  return new Set(
+    shifts
+      .filter((shift) => shift.type === "SICK" && shift.deletedAt === null)
+      .map((shift) => shift.date),
+  ).size;
 }
 
 function appearanceKey(entry: ShiftAppearance): string {
@@ -126,6 +136,8 @@ function* buildMonthlyShiftTypeAnalysisWithCreditSteps(
   entries = entries.flatMap<CalendarEntry>((entry) =>
     entry.kind === "SHIFT"
       ? (() => {
+          // Keep the calendar label but never merge missed hours into a worked shift group.
+          if (isSickOutage(entry)) return [{ ...entry, title: entry.title + " · Krank" }];
           const parts = projectDutyCalendarDays([entry]);
           return parts.length ? parts : [entry];
         })()

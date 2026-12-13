@@ -27,11 +27,14 @@ import type {
   UserProfile,
 } from "@/domain/types";
 import { createMonthGrid, formatDateTitle, today } from "@/engine/calendar";
-import { calendarShiftDetail, calendarEntryPreview } from "@/features/calendar/calendar-display";
 import {
-  calculateCalendarGridLayout,
-  type CalendarAnchorRect,
-} from "@/features/calendar/calendar-layout";
+  calendarEntryLabel,
+  calendarShiftDetail,
+  calendarEntryPreview,
+} from "@/features/calendar/calendar-display";
+import { isSickOutage } from "@/domain/sick-outage";
+import { SickOutageBadge } from "./sick-outage-badge";
+import { calculateCalendarGridLayout, type CalendarAnchorRect } from "./calendar-layout";
 import {
   calendarEntryListsEqual,
   calendarMonthEntriesEqual,
@@ -63,11 +66,7 @@ interface DayCellProps {
   readonly holidayColor?: CalendarHolidayColor;
   readonly isSelected: boolean;
   readonly isToday: boolean;
-  readonly onSelectDate: (
-    date: string,
-    anchor: CalendarAnchorRect,
-    accessibilityTarget?: number | null,
-  ) => void;
+  readonly onSelectDate: MonthCardProps["onSelectDate"];
   readonly stampMode: boolean;
   readonly stampTransitionProgress: SharedValue<number>;
   readonly stampToolLabel: string | null;
@@ -125,11 +124,12 @@ const EntryMark = memo(function EntryMark({
     );
   }
 
-  const detail =
-    entry.kind === "SHIFT"
-      ? calendarShiftDetail(entry, { showShiftTimes, showShiftDuration, timeZone })
-      : null;
+  const detail = calendarShiftDetail(entry, { showShiftTimes, showShiftDuration, timeZone });
   const colors = calendarChipPalette(entry.color, palette.dark);
+  if (isSickOutage(entry))
+    return (
+      <SickOutageBadge height={CALENDAR_METRICS.entryRowHeight} detail={detail} colors={colors} />
+    );
   return (
     <Animated.View
       entering={FadeIn.duration(MOTION.duration.fast).reduceMotion(MOTION.reduceMotion)}
@@ -303,7 +303,10 @@ const DayCell = memo(
       <Animated.View style={[{ flex: 1, minWidth: 0 }, pressMotion.animatedStyle]}>
         <Pressable
           ref={cellRef}
-          accessibilityLabel={`${formatDateTitle(cell.date)}, ${entries.length} Einträge${holidayName ? `, ${holidayName}` : specialDayName ? `, ${specialDayName}` : ""}${isSelected ? ", ausgewählt" : ""}`}
+          accessibilityLabel={[
+            `${formatDateTitle(cell.date)}, ${entries.length} Einträge${holidayName ? `, ${holidayName}` : specialDayName ? `, ${specialDayName}` : ""}${isSelected ? ", ausgewählt" : ""}`,
+            ...entries.filter(isSickOutage).map(calendarEntryLabel),
+          ].join(", ")}
           accessibilityHint={
             stampMode
               ? stampDayAccessibilityHint(stampToolLabel)
@@ -671,11 +674,7 @@ export const MonthCard = memo(function MonthCard({
 
 const styles = StyleSheet.create({
   emptyStampSlot: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
+    ...StyleSheet.absoluteFill,
     borderWidth: 1,
     borderRadius: CALENDAR_METRICS.compactEntryRadius,
     borderCurve: CORNER_CURVE,

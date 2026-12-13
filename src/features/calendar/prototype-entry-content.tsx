@@ -6,6 +6,8 @@ import type { CalendarEntry, CalendarPreferencesData } from "@/domain/types";
 import { calendarChipPalette } from "@/theme/color-contrast";
 import { usePalette } from "@/theme/palette";
 import { CORNER_CURVE, CALENDAR_METRICS } from "@/theme/tokens";
+import { isSickOutage } from "@/domain/sick-outage";
+import { SickOutageBadge } from "./sick-outage-badge";
 import { calendarShiftDetail } from "./calendar-display";
 import { CalendarAppointmentLabel } from "./calendar-appointment-label";
 import { CalendarSymbolBadge } from "./calendar-symbol-badge";
@@ -33,6 +35,16 @@ export const PrototypeEntryContent = memo(function PrototypeEntryContent({
   const rowStyle = { height: lineHeight, lineHeight, fontSize: Math.min(12, lineHeight - 1) };
   if (entry.kind === "APPOINTMENT")
     return <CalendarAppointmentLabel title={entry.title} lineHeight={lineHeight} />;
+  if (isSickOutage(entry)) {
+    const symbol = display.labelMode === "SYMBOL";
+    return (
+      <SickOutageBadge
+        height={symbol ? (symbolSize ?? CALENDAR_METRICS.symbolBadgeSize) : lineHeight}
+        detail={symbol ? null : calendarShiftDetail(entry, { ...display, timeZone })}
+        colors={calendarChipPalette(entry.color, palette.dark, display.pastelColors)}
+      />
+    );
+  }
   if (display.labelMode === "SYMBOL")
     return (
       <CalendarSymbolBadge

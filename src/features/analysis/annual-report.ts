@@ -6,6 +6,7 @@ import { employmentProfileAt } from "@/domain/employment-history";
 import {
   buildMonthlyShiftTypeAnalysis,
   combineShiftTypeAnalyses,
+  countSickDays,
   type MonthlyShiftTypeAnalysis,
 } from "./analysis-metrics";
 import { Temporal } from "@js-temporal/polyfill";
@@ -341,7 +342,7 @@ function* calculateAnnualMonthContribution(
     workMinutes: summary.work.minutes,
     trainingMinutes: summary.training.minutes,
     vacationDays: summary.vacation.entryCount,
-    sickDays: summary.sick.entryCount,
+    sickDays: countSickDays(window.monthShifts),
     freeDays: summary.free.entryCount,
     availablePay: pay.available && pay.estimatedGrossAmount !== null,
     estimatedGrossAmount: pay.estimatedGrossAmount ?? 0,

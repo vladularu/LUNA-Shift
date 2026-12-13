@@ -22,7 +22,7 @@ const keyboardEvent: KeyboardEvent = {
   endCoordinates: { screenX: 0, screenY: 600, width: 430, height: 332 },
 };
 
-async function setup(visible = false, staged = false) {
+async function setup(visible = false, staged = false, expanded = false) {
   jest.spyOn(Keyboard, "isVisible").mockReturnValue(visible);
   const listeners = jest.spyOn(Keyboard, "addListener");
   const scheduleAnimation = jest
@@ -33,7 +33,7 @@ async function setup(visible = false, staged = false) {
   const onDismiss = jest.fn();
   const overviewStage = staged
     ? {
-        expanded: false,
+        expanded,
         compactHeightFraction: 0.68,
         onExpand: jest.fn(),
         onCollapse: jest.fn(),
@@ -67,10 +67,10 @@ async function setup(visible = false, staged = false) {
     );
   }
   const screen = await render(<Harness />);
-  async function emit(name: KeyboardEventName) {
+  async function emit(name: KeyboardEventName, event = keyboardEvent) {
     await act(() => {
       for (const [eventName, callback] of listeners.mock.calls) {
-        if (eventName === name) callback(keyboardEvent);
+        if (eventName === name) callback(event);
       }
     });
   }
@@ -114,6 +114,24 @@ describe("Entry editor keyboard action", () => {
     expect(screen.getByRole("button", { name: "Fertig, Tastatur schließen" })).toBeEnabled();
   });
 
+  it("reserves the iOS keypad once below the expanded editor and preserves the top inset", async () => {
+    const { screen, emit } = await setup(false, true, true);
+    const viewport = () => screen.getByTestId("test-edit-safe-viewport");
+    await emit("keyboardWillShow");
+    expect(viewport()).toHaveStyle({ marginTop: 59, marginBottom: 332 });
+    expect(screen.getByTestId("test-edit-sheet").parent).toHaveStyle({ flex: 1 });
+    expect(screen.getByTestId("test-edit-keyboard-toolbar").parent).toBe(
+      screen.getByTestId("test-edit-card"),
+    );
+    await emit("keyboardWillChangeFrame", {
+      ...keyboardEvent,
+      endCoordinates: { ...keyboardEvent.endCoordinates, height: 300, screenY: 632 },
+    });
+    expect(viewport()).toHaveStyle({ marginTop: 59, marginBottom: 300 });
+    await emit("keyboardWillHide");
+    expect(viewport()).not.toHaveStyle({ marginBottom: 300 });
+    expect(screen.queryByTestId("test-edit-keyboard-toolbar")).toBeNull();
+  });
   it("offers only keyboard dismissal while typing and restores the save action afterward", async () => {
     const { screen, emit, onRequestClose } = await setup();
     expect(screen.getByRole("button", { name: "Schließen und speichern" })).toBeTruthy();

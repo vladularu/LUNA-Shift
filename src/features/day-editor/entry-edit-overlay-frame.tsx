@@ -152,6 +152,11 @@ export function EntryEditOverlayFrame({
   );
   const [closing, setClosing] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(() => Keyboard.isVisible());
+  // The transparent iOS editor fills the window. Reserve the docked keyboard
+  // once, independently of the sheet's animated height and the top safe area.
+  const dockKeyboard = Platform.OS === "ios" && !nativePresentation;
+  const [keyboardHeight, setKeyboardHeight] = useState(() => Keyboard.metrics()?.height ?? 0);
+  const typingInOverlay = dockKeyboard && keyboardVisible;
   const closingRef = useRef(false);
   const fieldsRef = useRef<ScrollView>(null);
   const focusedField = useRef<ReturnType<typeof TextInput.State.currentlyFocusedInput>>(null);
@@ -204,6 +209,7 @@ export function EntryEditOverlayFrame({
       // Change toolbar height in the same layout animation as the iOS keyboard.
       // Waiting for didHide leaves a second, unanimated jump after it has closed.
       if (Platform.OS === "ios" && !reduceMotion) Keyboard.scheduleLayoutAnimation(event);
+      if (dockKeyboard) setKeyboardHeight(visible ? event.endCoordinates.height : 0);
       setKeyboardVisible(visible);
     };
     const show = Keyboard.addListener(
@@ -214,11 +220,17 @@ export function EntryEditOverlayFrame({
       Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
       (event) => updateKeyboardVisibility(false, event),
     );
+    const resize =
+      dockKeyboard &&
+      Keyboard.addListener("keyboardWillChangeFrame", (event) => {
+        if (event.endCoordinates.screenY > 0) setKeyboardHeight(event.endCoordinates.height);
+      });
     return () => {
       show.remove();
       hide.remove();
+      if (resize) resize.remove();
     };
-  }, [reduceMotion]);
+  }, [dockKeyboard, reduceMotion]);
   const closedOffset = height + Math.max(insets.bottom, 24);
   const sheetTranslateY = useSharedValue(0);
   const backdropProgress = useSharedValue(1);
@@ -427,7 +439,10 @@ export function EntryEditOverlayFrame({
   const backdropMotionStyle = useAnimatedStyle(() => ({
     opacity: backdropProgress.value * backdropOpacity,
   }));
-  const overviewHeightStyle = useAnimatedStyle(() => ({ height: overviewHeight.value }));
+  const fillViewport = typingInOverlay && !compactSheet;
+  const overviewHeightStyle = useAnimatedStyle(() => ({
+    height: fillViewport ? undefined : overviewHeight.value,
+  }));
   const sheetMotionStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: sheetTranslateY.value }],
   }));
@@ -504,7 +519,8 @@ export function EntryEditOverlayFrame({
         />
       ) : null}
       <KeyboardAvoidingView
-        behavior="padding"
+        enabled={!dockKeyboard}
+        behavior={dockKeyboard ? undefined : "padding"}
         style={styles.keyboardLayer}
         testID={`${testIDPrefix}-keyboard-layer`}
       >
@@ -513,6 +529,7 @@ export function EntryEditOverlayFrame({
           style={[
             nativePresentation ? styles.nativeViewport : styles.scrollContent,
             nativePresentation ? { paddingTop: SPACING.sm } : { marginTop: viewportTop },
+            typingInOverlay && { marginBottom: keyboardHeight },
           ]}
         >
           <Animated.View
@@ -521,6 +538,7 @@ export function EntryEditOverlayFrame({
               styles.shell,
               nativePresentation && styles.nativeShell,
               stagedSheet && [styles.stagedShell, overviewHeightStyle],
+              stagedSheet && fillViewport && styles.nativeShell,
             ]}
           >
             <Animated.View

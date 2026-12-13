@@ -53,7 +53,7 @@ export function createStoredMonthlyRustInputReader(
       return result;
     });
     const calendar = sources.CALENDAR_ENTRIES as {
-      shiftRows: { id: string; revision: number }[];
+      shiftRows: { id: string; revision: number; absence_pay_json?: string | null }[];
       appointmentRows: { id: string; revision: number }[];
     };
     // The provider retains a window of calendar entries. The database also holds
@@ -74,7 +74,23 @@ export function createStoredMonthlyRustInputReader(
     };
     sources.CALENDAR_ENTRIES = {
       ...calendar,
-      shiftRows: select(calendar.shiftRows, expectedShifts),
+      // The installed engine validates every row in the window, even when a
+      // different month is requested. Its absence schema knows plannedShift,
+      // but editor-only restore data must remain in SQLite and TypeScript.
+      shiftRows: select(calendar.shiftRows, expectedShifts).map((row) => {
+        if (
+          !row.absence_pay_json ||
+          (!row.absence_pay_json.includes('"sickRestore"') &&
+            !row.absence_pay_json.includes('"rosteredOvertime"'))
+        )
+          return row;
+        const facts = JSON.parse(row.absence_pay_json);
+        // Absence months use the calendar salary path. Other native months
+        // must not receive the new reference fact on regular work days.
+        if (typeof facts.rosteredOvertime === "boolean") return { ...row, absence_pay_json: null };
+        delete facts.sickRestore;
+        return { ...row, absence_pay_json: JSON.stringify(facts) };
+      }),
       appointmentRows: select(calendar.appointmentRows, expectedAppointments),
     };
     const current: Record<string, unknown> = {};

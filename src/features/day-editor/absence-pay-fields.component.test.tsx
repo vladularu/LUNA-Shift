@@ -90,3 +90,41 @@ it.each<[string, Partial<UserProfile>, string]>([
     expect(view.getByText(new RegExp(source))).toBeTruthy();
   },
 );
+it("opens the blocked December U/K row and keeps the October comparison separate", async () => {
+  const saved = mockEntries.slice();
+  const october = forecastShift({
+    date: "2026-10-04",
+    id: "october",
+    overtimeMinutes: 90,
+    tariffOvertimeConfirmed: true,
+  });
+  const november = forecastShift({ date: "2026-11-08", id: "november" });
+  mockEntries.push(october, november);
+  try {
+    const absence = {
+      ...EMPTY_ABSENCE_PAY,
+      day: "PAID" as const,
+      plannedShift: { type: "LATE", startTime: "13:18", endTime: "21:30", breakMinutes: 30 },
+    };
+    const screen = await render(
+      <>{absencePayEditor(forecastProfile, "2026-12-12", "SICK", absence, null)}</>,
+    );
+    const row = () => screen.getByRole("button", { name: "U/K-Aufschlag: Offen" });
+    expect(screen.getByText(/Für Oktober 2026 ist offen/)).toBeTruthy();
+    expect(row().props.accessibilityState.expanded).toBe(false);
+    expect(screen.queryByText(/Bei ungeplanten Überstunden ca/)).toBeNull();
+    await fireEvent.press(row());
+    expect(row().props.accessibilityState.expanded).toBe(true);
+    expect(screen.getByText(/September 2026 bis November 2026/)).toBeTruthy();
+    expect(screen.getByText(/04.10.2026 · Nachtdienst · 90 Min./)).toBeTruthy();
+    expect(screen.getByText(/Bei ungeplanten Überstunden ca. .*€ brutto pro Tag/)).toBeTruthy();
+    expect(screen.getByText(/Nur zum Vergleich/)).toBeTruthy();
+    expect(october.overtimeMinutes).toBe(90);
+    await fireEvent.press(row());
+    expect(screen.getByText(/Für Oktober 2026 ist offen/)).toBeTruthy();
+    expect(screen.queryByText(/Nur zum Vergleich/)).toBeNull();
+    expect(row().props.accessibilityState.expanded).toBe(false);
+  } finally {
+    mockEntries.splice(0, mockEntries.length, ...saved);
+  }
+});

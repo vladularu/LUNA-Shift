@@ -59,10 +59,12 @@ export function shiftOverviewPremium(
 
 export function ShiftEditOverview({
   shift,
+  outage,
   durationMinutes,
   onOpenBilling,
 }: {
   readonly shift: ShiftEntry;
+  readonly outage?: ShiftEntry["absencePay"];
   readonly durationMinutes: number | null;
   readonly onOpenBilling?: () => void;
 }) {
@@ -71,9 +73,10 @@ export function ShiftEditOverview({
   const { resolver } = useRuleCatalogRuntime();
   const effectiveProfile = calculationProfile ?? profile;
   const { startTime, endTime, specialDuty } = shift;
+  const type = outage ? "SICK" : shift.type;
   const bonusCents = shift.substitutionBonusCents ?? 0;
   const timePremium =
-    specialDuty && specialDuty.kind !== "SPLIT"
+    outage || (specialDuty && specialDuty.kind !== "SPLIT")
       ? null
       : shiftOverviewPremium(shift, effectiveProfile, resolver);
   const showHours = !shift.allDay && !specialDuty && startTime !== null && endTime !== null;
@@ -101,6 +104,7 @@ export function ShiftEditOverview({
       </Text>
       {showHours ? (
         <Text style={[TYPOGRAPHY.small, styles.centered, { color: palette.textMuted }]}>
+          {outage ? "Krankheitsausfall · " : null}
           {endLabel}
           {shift.breakMinutes} Min. Pause
         </Text>
@@ -115,13 +119,21 @@ export function ShiftEditOverview({
           onOpenBilling={onOpenBilling}
         />
       ) : effectiveProfile &&
-        (shift.type === "VACATION" || shift.type === "SICK") &&
+        (type === "VACATION" || type === "SICK") &&
         absencePayTariffAt(effectiveProfile, shift.date) ? (
         <AbsenceOverviewMetrics
           shift={shift}
-          type={shift.type}
+          type={type}
           profile={effectiveProfile}
           duration={duration}
+          outage={outage}
+        />
+      ) : outage ? (
+        <OverviewMetrics
+          duration={duration}
+          durationLabel="Zeitgutschrift"
+          label="Gearbeitet"
+          amount="0 h"
         />
       ) : (
         <OverviewMetrics
@@ -146,23 +158,25 @@ function AbsenceOverviewMetrics({
   type,
   profile,
   duration,
+  outage,
 }: {
   readonly shift: ShiftEntry;
   readonly type: "VACATION" | "SICK";
   readonly profile: UserProfile;
   readonly duration: string;
+  readonly outage: ShiftEntry["absencePay"];
 }) {
   const preview = useAbsencePayPreview({
     original: shift,
     type,
     profile,
     date: shift.date,
-    value: shift.absencePay ?? null,
+    value: outage ?? shift.absencePay ?? null,
   });
   return (
     <OverviewMetrics
       duration={duration}
-      durationLabel="Arbeitszeit"
+      durationLabel={outage ? "Zeitgutschrift" : "Arbeitszeit"}
       label={preview.label ?? "U/K-Aufschlag"}
       amount={preview.value}
       detail={preview.reason}

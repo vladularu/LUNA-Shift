@@ -12,9 +12,11 @@ import type {
   Appointment,
   CalendarEntry,
   SaveAppointmentInput,
+  SaveShiftInput,
   ShiftEntry,
   UserProfile,
 } from "@/domain/types";
+import { SickConflictError } from "@/domain/sick-outage";
 import { EMPTY_ABSENCE_PAY } from "@/domain/absence-pay";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { newStandbyAgreement } from "@/domain/standby-agreement";
@@ -31,7 +33,7 @@ import {
 import { FeedbackProvider } from "@/ui/feedback";
 import { deletionFeedback, successFeedback } from "@/ui/haptics";
 
-const mockUpsertShift = jest.fn<() => Promise<ShiftEntry>>();
+const mockUpsertShift = jest.fn<(input: SaveShiftInput) => Promise<ShiftEntry>>();
 const mockUpsertAppointment = jest.fn<(input: SaveAppointmentInput) => Promise<Appointment>>();
 const mockRemoveEntry = jest.fn<(entry: CalendarEntry) => Promise<void>>();
 let mockProfile: UserProfile | null = null;
@@ -152,6 +154,155 @@ describe("DayEditorScreen", () => {
     mockRouteParams = { date: "2026-08-04", mode: "SHIFT" };
   });
 
+  it.each([
+    { label: "Überstunden ungeplant", answer: false },
+    { label: "Überstunden im Dienstplan vorgesehen", answer: true },
+  ])(
+    "saves the roster choice without clearing confirmed minutes: $label",
+    async ({ label, answer }) => {
+      mockProfile = forecastProfile;
+      const night = forecastShift({
+        id: "october",
+        date: "2026-10-22",
+        allDay: false,
+        overtimeMinutes: 170,
+        tariffOvertimeConfirmed: true,
+      });
+      mockEntries = [night];
+      mockRouteParams = { date: night.date, mode: "SHIFT", entryId: night.id };
+      const screen = await render(deletionScreen());
+      await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+      expect(screen.getByText(/Bei „Unklar“/)).toBeTruthy();
+      await fireEvent.press(screen.getByRole("radio", { name: label }));
+      await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
+      await waitFor(() => expect(mockUpsertShift).toHaveBeenCalledTimes(1));
+      const input = mockUpsertShift.mock.calls[0][0];
+      expect(input).toMatchObject({
+        overtimeMinutes: 170,
+        tariffOvertimeConfirmed: true,
+        absencePay: { rosteredOvertime: answer },
+      });
+      await screen.unmount();
+      mockEntries = [{ ...night, ...input, revision: night.revision + 1 }];
+      const reopened = await render(deletionScreen());
+      await fireEvent.press(reopened.getByRole("button", { name: "Dienst bearbeiten" }));
+      expect(reopened.queryByText(/Bei „Unklar“/)).toBeNull();
+      await fireEvent.changeText(reopened.getByLabelText("Überstunden in Minuten"), "120");
+      expect(reopened.getByText(/Bei „Unklar“/)).toBeTruthy();
+      await fireEvent.press(reopened.getByText("Tariflich bestätigt"));
+      expect(reopened.queryByText("Im Dienstplan vorgesehen?")).toBeNull();
+    },
+  );
+  it("marks one planned night sick and restores its bonus and alerts after reopening", async () => {
+    mockProfile = forecastProfile;
+    const night = forecastShift({
+      id: "planned-night",
+      date: "2026-12-12",
+      templateId: "night",
+      allDay: false,
+      breakMinutes: 30,
+      substitutionBonusCents: 7500,
+      alarmEnabled: true,
+      alarm: { time: "19:00" },
+      notification: { amount: 1, unit: "HOUR", direction: "BEFORE", reference: "START" },
+    });
+    const reference = ["2026-09-06", "2026-10-04", "2026-11-08"].map((date) =>
+      forecastShift({ id: date, date }),
+    );
+    mockEntries = [...reference, night];
+    mockRouteParams = { date: night.date, mode: "SHIFT", entryId: night.id };
+    const screen = await render(deletionScreen());
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Krankheitsausfall" }));
+    expect(screen.getByText("Zeitgutschrift")).toBeTruthy();
+    expect(screen.getByText("9 h 30 min")).toBeTruthy();
+    expect(screen.getByText("U/K-Aufschlag")).toBeTruthy();
+    expect(screen.queryByTestId("shift-edit-reminder-group")).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Eingesprungen" })).toBeNull();
+    await dragEditorSheet(110);
+    expect(screen.getByText(/Krankheitsausfall · /)).toBeTruthy();
+    expect(screen.queryByText("Zuschlag gesamt")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => expect(mockUpsertShift).toHaveBeenCalledTimes(1));
+    const input = mockUpsertShift.mock.calls[0][0];
+    expect(input).toMatchObject({
+      id: night.id,
+      expectedRevision: night.revision,
+      type: "SICK",
+      allDay: true,
+      substitutionBonusCents: null,
+      alarmEnabled: false,
+      alarm: null,
+      notification: null,
+      absencePay: {
+        day: "PAID",
+        plannedShift: { type: "NIGHT", startTime: "21:00", endTime: "07:00", breakMinutes: 30 },
+      },
+    });
+    await screen.unmount();
+    mockEntries = [...reference, { ...night, ...input, revision: night.revision + 1 }];
+    const reopened = await render(deletionScreen());
+    expect(reopened.getByText("21:00 – 07:00")).toBeTruthy();
+    expect(reopened.getByText("9 h 30 min")).toBeTruthy();
+    expect(reopened.getByText("U/K-Aufschlag")).toBeTruthy();
+    expect(reopened.getByText(/ca\. .*€/)).toBeTruthy();
+    await fireEvent.press(reopened.getByRole("button", { name: "Dienst bearbeiten" }));
+    await fireEvent.press(reopened.getByRole("switch", { name: "Krankheitsausfall" }));
+    expect(reopened.getByTestId("shift-edit-reminder-group")).toBeTruthy();
+    expect(reopened.getByRole("switch", { name: "Eingesprungen" })).toBeTruthy();
+    await fireEvent.press(reopened.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => expect(mockUpsertShift).toHaveBeenCalledTimes(2));
+    expect(mockUpsertShift.mock.calls[1][0]).toMatchObject({
+      id: night.id,
+      expectedRevision: night.revision + 1,
+      type: "NIGHT",
+      templateId: "night",
+      allDay: false,
+      startTime: "21:00",
+      endTime: "07:00",
+      breakMinutes: 30,
+      absencePay: null,
+      alarmEnabled: true,
+      alarm: night.alarm,
+      notification: night.notification,
+      substitutionBonusCents: 7500,
+    });
+  });
+
+  it("allows discarding a conflicting new outage without deleting the planned entry or retrying", async () => {
+    const message = "Für diesen Tag ist bereits ein Krank-Eintrag vorhanden.";
+    const alert = jest.spyOn(Alert, "alert");
+    mockUpsertShift.mockRejectedValueOnce(new SickConflictError(message));
+    const screen = await render(deletionScreen());
+    await fireEvent.press(screen.getByRole("switch", { name: "Krankheitsausfall" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Schließen und speichern" }));
+    await waitFor(() =>
+      expect(alert).toHaveBeenCalledWith("Dienst nicht gespeichert", message, expect.any(Array)),
+    );
+    const buttons = alert.mock.calls.at(-1)?.[2];
+    expect(buttons?.map((b) => b.text)).toEqual(["Weiter bearbeiten", "Änderungen verwerfen"]);
+    expect(router.back).not.toHaveBeenCalled();
+    await act(async () => {
+      buttons?.[1].onPress?.();
+    });
+    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    expect(mockUpsertShift).toHaveBeenCalledTimes(1);
+    expect(mockRemoveEntry).not.toHaveBeenCalled();
+    alert.mockRestore();
+  });
+
+  it("leaves a saved shift unchanged when the outage switch is reversed before saving", async () => {
+    const entry = deletionEntry("SHIFT");
+    mockEntries = [entry];
+    mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+    const screen = await render(deletionScreen());
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Krankheitsausfall" }));
+    await fireEvent.press(screen.getByRole("switch", { name: "Krankheitsausfall" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
+    expect(mockUpsertShift).not.toHaveBeenCalled();
+  });
   it("only sends the manually entered gross bonus for the edited shift", async () => {
     const entry = deletionEntry("SHIFT");
     mockEntries = [entry];
@@ -400,6 +551,7 @@ describe("DayEditorScreen", () => {
       expect(card.queryByText("Zuschlag gesamt")).toBeNull();
       await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
       expect(screen.getByText(rate)).toBeTruthy();
+      expect(screen.queryByRole("switch", { name: "Krankheitsausfall" })).toBeNull();
     },
   );
 

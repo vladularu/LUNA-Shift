@@ -1,10 +1,11 @@
+import { supportsRosteredOvertime } from "@/domain/absence-pay";
 import { absencePayEditor } from "./absence-pay-fields";
 import { editorDutyDuration } from "./special-duty-editor-state";
 import { useStandbyBillingReview } from "./use-standby-billing-review";
 import { calculateTimedShiftMinutes } from "@/engine/working-time";
 import { TextInput } from "@/ui/text";
 import { router, Stack, useFocusEffect, useNavigation } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePreventRemove, type NavigationAction } from "expo-router/react-navigation";
 import { Alert, Keyboard } from "react-native";
 import {
@@ -14,8 +15,9 @@ import {
 } from "@/application/pflegeshift-provider";
 import { useRuleCatalogRuntime } from "@/application/rule-catalog-runtime-provider";
 import { type CalendarEntry, type EntryLocation } from "@/domain/types";
+import { useShiftSaveDraft } from "./use-shift-save-draft";
+import { restoreSickOutage, SickConflictError } from "@/domain/sick-outage";
 import { userFacingErrorMessage } from "@/domain/errors";
-import { ValidationError } from "@/domain/validation";
 import { AppointmentEditOverlay } from "@/features/day-editor/appointment-edit-overlay";
 import { ShiftEditOverlay, shiftOverviewEntry } from "./shift-edit-overlay";
 import { useEntryEditorDraft } from "@/features/day-editor/use-entry-editor-draft";
@@ -60,7 +62,8 @@ export function DayEditorForm({
   const { resolver: ruleResolver } = useRuleCatalogRuntime();
   const { initialValue: existing } = useStableEditorSession(sessionKey, () => loadedExisting);
   const mode: EditorMode = existing?.kind ?? requestedMode;
-  const initialShift = existing?.kind === "SHIFT" ? existing : null;
+  const savedShift = existing?.kind === "SHIFT" ? existing : null;
+  const initialShift = useMemo(() => savedShift && restoreSickOutage(savedShift), [savedShift]);
   const initialAppointment = existing?.kind === "APPOINTMENT" ? existing : null;
   const draftState = useEntryEditorDraft(initialShift, initialAppointment, mode);
   const [absencePay] = draftState.absencePay;
@@ -77,8 +80,6 @@ export function DayEditorForm({
     focused: billingFocus || openedBilling,
   });
   const [shiftType] = draftState.shiftType;
-  const [shiftAllDay] = draftState.shiftAllDay;
-  const [selectedTemplateId] = draftState.selectedTemplateId;
   const [shiftTitle] = draftState.shiftTitle;
   const [startTime, setStartTime] = draftState.startTime;
   const [endTime, setEndTime] = draftState.endTime;
@@ -91,7 +92,6 @@ export function DayEditorForm({
   const [shiftLocation, setShiftLocation] = draftState.shiftLocation;
   const [overtimeMinutes, setOvertimeMinutes] = draftState.overtimeMinutes;
   const [tariffOvertimeConfirmed, setTariffOvertimeConfirmed] = draftState.tariffOvertimeConfirmed;
-  const holidayPremiumMode = initialShift?.holidayPremiumMode ?? "WITH_TIME_OFF";
   const [appointmentTitle, setAppointmentTitle] = draftState.appointmentTitle;
   const [allDay, setAllDay] = draftState.allDay;
   const [appointmentStart, setAppointmentStart] = draftState.appointmentStart;
@@ -108,7 +108,8 @@ export function DayEditorForm({
   const [appointmentTitleError, setAppointmentTitleError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const { hasChanges } = draftState;
+  const shiftDraft = useShiftSaveDraft(savedShift, draftState, date, setError);
+  const { hasChanges, shiftIsTimed, shiftIsAbsence, outagePay } = shiftDraft;
   const shiftTitleRef = useRef<TextInput>(null);
   const breakRef = useRef<TextInput>(null);
   const overtimeRef = useRef<TextInput>(null);
@@ -128,8 +129,6 @@ export function DayEditorForm({
     prepareLocationPicker(current);
     router.push(locationPickerRoute() as never);
   }
-  const shiftIsAbsence = ["VACATION", "SICK", "FREE"].includes(shiftType);
-  const shiftIsTimed = !shiftIsAbsence && !shiftAllDay;
   async function save(closeAfterSave = true): Promise<boolean> {
     if (savingRef.current) return false;
     if (!hasChanges) {
@@ -186,44 +185,8 @@ export function DayEditorForm({
       setSaving(true);
       setError(null);
       if (mode === "SHIFT") {
-        const overtime = shiftIsTimed ? Number(overtimeMinutes) : 0;
-        const breakValue = shiftIsTimed ? Number(breakMinutes) : 0;
-        if (profile && shiftIsTimed) {
-          const netMinutes = calculateTimedShiftMinutes(
-            { date, startTime, endTime, breakMinutes: breakValue },
-            profile.timeZone,
-          );
-          if (overtime > netMinutes) {
-            throw new ValidationError(
-              "Überstunden dürfen die Nettoarbeitszeit nicht überschreiten.",
-            );
-          }
-        }
-        const saved = await billingReview.saveShift({
-          ...(initialShift ? { id: initialShift.id, expectedRevision: initialShift.revision } : {}),
-          date: initialShift?.date ?? date,
-          specialDuty,
-          substitutionBonusCents: shiftIsAbsence ? null : draftState.readSubstitutionBonus(),
-          absencePay: shiftType === "VACATION" || shiftType === "SICK" ? absencePay : null,
-          templateId: shiftIsTimed ? selectedTemplateId : null,
-          title: shiftTitle,
-          type: shiftType,
-          allDay: shiftIsAbsence || shiftAllDay,
-          startTime: shiftIsAbsence ? null : startTime,
-          endTime: shiftIsAbsence ? null : endTime,
-          breakMinutes: breakValue,
-          color: shiftColor,
-          symbol: shiftSymbol,
-          note: shiftNote,
-          notification: shiftNotification,
-          alarmEnabled: shiftIsTimed && alarm !== null,
-          alarm: shiftIsTimed && alarm !== "START" ? alarm : null,
-          location: shiftLocation,
-          overtimeMinutes: overtime,
-          tariffOvertimeConfirmed: overtime > 0 && tariffOvertimeConfirmed,
-          holidayPremiumMode,
-        });
-        if (profile && shiftIsTimed) {
+        const saved = await billingReview.saveShift(shiftDraft.read());
+        if (profile && shiftIsTimed && !outagePay) {
           const critical = criticalIssueForSavedShift(saved, entries, profile, ruleResolver);
           if (critical) Alert.alert("ArbZG-Hinweis", critical.title);
         }
@@ -253,6 +216,13 @@ export function DayEditorForm({
     } catch (saveError) {
       warningFeedback();
       setError(userFacingErrorMessage(saveError, "Eintrag konnte nicht gespeichert werden."));
+      if (saveError instanceof SickConflictError) {
+        // Closing this sheet normally saves the draft, which would retry the same conflict.
+        Alert.alert("Dienst nicht gespeichert", saveError.message, [
+          { text: "Weiter bearbeiten", style: "cancel" },
+          { text: "Änderungen verwerfen", style: "destructive", onPress: () => setExit({}) },
+        ]);
+      }
       return false;
     } finally {
       savingRef.current = false;
@@ -339,16 +309,25 @@ export function DayEditorForm({
           specialDuty={specialDuty}
           specialDutyKind={specialDuty?.kind}
           substitutionBonus={shiftIsAbsence ? undefined : draftState.substitutionBonus}
+          sickOutage={shiftDraft.sickOutage}
           specialDutyFields={
-            shiftIsTimed && shiftType !== "TRAINING"
-              ? billingReview.fields
-              : absencePayEditor(
+            outagePay
+              ? absencePayEditor(
                   calculationProfile ?? profile,
                   initialShift?.date ?? date,
-                  shiftType,
-                  absencePay,
-                  initialShift,
+                  "SICK",
+                  outagePay,
+                  savedShift,
                 )
+              : shiftIsTimed && shiftType !== "TRAINING"
+                ? billingReview.fields
+                : absencePayEditor(
+                    calculationProfile ?? profile,
+                    initialShift?.date ?? date,
+                    shiftType,
+                    absencePay,
+                    initialShift,
+                  )
           }
           {...draftState.alarmProps}
           breakMinutes={breakMinutes}
@@ -381,11 +360,23 @@ export function DayEditorForm({
           onNoteChange={setShiftNote}
           onNotificationChange={setShiftNotification}
           onNotificationPress={() => setOptionSheet("NOTIFICATION")}
-          onOvertimeMinutesChange={setOvertimeMinutes}
+          rosteredOvertime={
+            supportsRosteredOvertime(calculationProfile ?? profile, initialShift?.date ?? date)
+              ? draftState.rosteredOvertime
+              : undefined
+          }
+          onOvertimeMinutesChange={(value) => {
+            if (Number(value) !== Number(overtimeMinutes))
+              draftState.rosteredOvertime[1](undefined);
+            setOvertimeMinutes(value);
+          }}
           onRequestClose={() => save(false)}
-          onShiftTypeChange={(type) => draftState.chooseShiftType(type, templates)}
+          onShiftTypeChange={(type) => shiftDraft.chooseType(type, templates)}
           onStartTimeChange={setStartTime}
-          onTariffOvertimeConfirmedChange={setTariffOvertimeConfirmed}
+          onTariffOvertimeConfirmedChange={(confirmed) => {
+            if (!confirmed) draftState.rosteredOvertime[1](undefined);
+            setTariffOvertimeConfirmed(confirmed);
+          }}
           overtimeInputRef={overtimeRef}
           overtimeMinutes={overtimeMinutes}
           shiftColor={shiftColor}

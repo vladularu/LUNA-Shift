@@ -27,10 +27,12 @@ export function EntryEditGroup({
 
 export function EntryEditValueRow({
   label,
+  expanded,
   onPress,
   value,
 }: {
   readonly label: string;
+  readonly expanded?: boolean;
   readonly onPress?: () => void;
   readonly separator?: boolean;
   readonly value: string;
@@ -53,7 +55,9 @@ export function EntryEditValueRow({
       {onPress ? (
         <Ionicons
           accessibilityElementsHidden
-          name="chevron-forward"
+          name={
+            expanded === undefined ? "chevron-forward" : expanded ? "chevron-up" : "chevron-down"
+          }
           size={16}
           color={palette.textMuted}
         />
@@ -71,6 +75,7 @@ export function EntryEditValueRow({
     <Pressable
       accessibilityLabel={`${label}: ${value}`}
       accessibilityRole="button"
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={onPress}
       style={({ pressed }) => [
         rowStyle,

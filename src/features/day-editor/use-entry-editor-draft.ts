@@ -49,6 +49,7 @@ export function useEntryEditorDraft(
   );
   const shiftLocation = useState<EntryLocation | null>(initialShift?.location ?? null);
   const overtimeMinutes = useState(String(initialShift?.overtimeMinutes ?? 0));
+  const rosteredOvertime = useState(initialShift?.absencePay?.rosteredOvertime);
   const tariffOvertimeConfirmed = useState(initialShift?.tariffOvertimeConfirmed ?? false);
   const appointmentTitle = useState(initialAppointment?.title ?? "Ohne Titel");
   const allDay = useState(initialAppointment?.allDay ?? false);
@@ -83,6 +84,7 @@ export function useEntryEditorDraft(
           shiftLocation[0],
           overtimeMinutes[0],
           tariffOvertimeConfirmed[0],
+          rosteredOvertime[0],
         ]
       : [
           appointmentTitle[0],
@@ -160,6 +162,7 @@ export function useEntryEditorDraft(
     shiftLocation,
     overtimeMinutes,
     tariffOvertimeConfirmed,
+    rosteredOvertime,
     appointmentTitle,
     allDay,
     appointmentStart,
