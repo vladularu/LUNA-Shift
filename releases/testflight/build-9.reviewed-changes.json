@@ -10691,14 +10691,14 @@
     {
       "path": "src/features/workplace/flow-layout.tsx",
       "kind": "added",
-      "sha256": "76dd3f15f019a442b52d27df0aca31d35c4e86526dce326d6c4041fde43f98c7",
-      "reason": "Use LUNA assets, accessible answer rows and a single safe-area footer for the dedicated guided flow. Bind both native soft edges to the scroll view and reuse the glass back button. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview Build 64: Die Übersicht der Sonderregelungen kann den vorhandenen oberen Pfeil durch einen zusätzlichen LUNA-Zurück-Button am unteren Rand ergänzen."
+      "sha256": "e1301a7dbe6a4d2b0221628f181161d1f337beaa1a3495502e7bf4fd6b2a693e",
+      "reason": "Use LUNA assets, accessible answer rows and a single safe-area footer for the dedicated guided flow. Bind both native soft edges to the scroll view and reuse the glass back button. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview Build 64: Die Übersicht der Sonderregelungen kann den vorhandenen oberen Pfeil durch einen zusätzlichen LUNA-Zurück-Button am unteren Rand ergänzen. Einstieg mit sechs Themen, Antwortpillen, Fortschritt, Hilfe und Auswahlfenster für Hell und Dunkel. Ursprüngliche LUNA-Übersicht mit neutralem Zurück-Button, weichen Scrollrändern und gemeinsamen, nach unten ziehbaren Auswahlfenstern."
     },
     {
       "path": "src/features/workplace/overview.tsx",
       "kind": "added",
-      "sha256": "e4b0c39b9908c097a9d437eb081f79efdb778703d8f0ea4cdc0689567cad70c6",
-      "reason": "Group workplace preferences by topic and show their current and scheduled values. Use the shared topic icons in workplace settings. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück."
+      "sha256": "30071e953fe473b65a9aaff87bf0c2751279aaef706214633f61749e10152912",
+      "reason": "Group workplace preferences by topic and show their current and scheduled values. Use the shared topic icons in workplace settings. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Übersicht der Betriebsregeln im regulären Einstellungsdesign ohne Sprechblase und Mond."
     },
     {
       "path": "src/features/workplace/panel.tsx",
@@ -10715,8 +10715,8 @@
     {
       "path": "src/features/workplace/rule-flow.tsx",
       "kind": "added",
-      "sha256": "2a6d18185221877aa2620c693249afaf1c597721de96b4cd372d69e65f1684ca",
-      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen. Preview Build 64: Die zusätzliche untere Zurück-Aktion erscheint in der Übersicht der betrieblichen Sonderregelungen."
+      "sha256": "8fcbbd1d187370ce08ce21a5043d8ce11a81d5209a3753e4a70f641a94b0986f",
+      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen. Preview Build 64: Die zusätzliche untere Zurück-Aktion erscheint in der Übersicht der betrieblichen Sonderregelungen. Betriebsregeln mit eigener Themenauswahl und Detailfenstern für bestehende Felder. Bestätigung vor dem Ersetzen datierter Regeln. Verbindlichkeit für neue Planungsregeln vorbelegen, bei individuell verkürzter Ruhezeit explizit wählen. Ausgleich und Dienstart direkt im Fachdialog anzeigen, gespeicherte Werte erhalten. Textlink zur geführten Einrichtung wie in der ursprünglichen Übersicht."
     },
     {
       "path": "src/features/workplace/store.tsx",
@@ -11875,6 +11875,24 @@
       "kind": "modified",
       "sha256": "a1fe8b6f457cdae2044f5e0d2f4a581b6d4eecf30c4218845f0524c9690a8c2c",
       "reason": "iOS Preview. Krank-Zuordnung beim Einfügen einer neu gespeicherten Vorlage berücksichtigen."
+    },
+    {
+      "path": "src/features/workplace/rule-fields.tsx",
+      "kind": "added",
+      "sha256": "9691fc85ea8ae52e295151ac365a364b11b26683ec77099016e6162b6351974c",
+      "reason": "Gemeinsame Eingabe- und Anzeigeelemente für Grenzen, Gültigkeit und Regelangaben."
+    },
+    {
+      "path": "src/features/workplace/rule-visuals.tsx",
+      "kind": "added",
+      "sha256": "b19c38a388e7facfc1e6a7eaf9928132fe403c97aa693b76652db6463be9dcb0",
+      "reason": "Lokale Farben, Mondglas-Hintergrund und Texthervorhebungen für die Betriebsregeln."
+    },
+    {
+      "path": "src/theme/workplace.ts",
+      "kind": "added",
+      "sha256": "ed3fa1082a64a7bb0b920a205d32a76b6c577d6458cdf44e5733c43e3de734ce",
+      "reason": "Farben und Schriftgrößen der Betriebsregeln für beide Darstellungsmodi."
     }
   ]
 }

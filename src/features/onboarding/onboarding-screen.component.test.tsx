@@ -1014,7 +1014,7 @@ describe("Einrichtungsplan", () => {
     );
     expect(storage.write).not.toHaveBeenCalled();
     await screen.rerender(appScreen(<WorkplacePanel period="2026-11" />, storage.db));
-    expect(await screen.findByText("Direkt zum Dienstplan-Check")).toBeVisible();
+    expect(await screen.findByText("Meine Regeln ansehen")).toBeVisible();
   });
 
   it("keeps existing workplace rules and the stable frame while reviewing the work model", async () => {
@@ -1031,7 +1031,7 @@ describe("Einrichtungsplan", () => {
     const storage = workplaceDatabase(seed);
     const screen = await render(appScreen(<OnboardingScreen setupPlan />, storage.db));
     await press(screen, "Jetzt starten");
-    expect(screen.queryByText("Sonderregelungen in deinem Betrieb")).toBeNull();
+    expect(screen.queryByText("Deine Betriebsregeln")).toBeNull();
     await press(screen, "Mit der Arbeitszeit starten");
     await select(screen, "Bundesland am Arbeitsort", "Nordrhein-Westfalen");
     await press(screen, "Weiter");

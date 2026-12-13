@@ -12,7 +12,8 @@ import {
   type WorkplaceRule,
 } from "@/domain/workplace-rules";
 import { topics } from "./questions";
-import { Headline } from "./flow-layout";
+import { Text } from "@/ui/text";
+import { TYPOGRAPHY } from "@/theme/typography";
 export const ruleGroups: { name: string; ids: readonly QuestionId[] }[] = [
   { name: "Dienstplanung", ids: ["week", "series", "weekend"] },
   { name: "Nachtarbeit", ids: ["night", "recovery"] },
@@ -104,7 +105,9 @@ export function RuleOverview({
   const current = rulesAt(data.history, today);
   return (
     <>
-      <Headline>Sonderregelungen in deinem Betrieb</Headline>
+      <Text accessibilityRole="header" style={{ ...TYPOGRAPHY.highlightValue, color: p.text }}>
+        Deine Betriebsregeln
+      </Text>
       {ruleGroups.map((group) => (
         <View key={group.name} style={{ gap: 8 }}>
           <SectionHeader title={group.name} />

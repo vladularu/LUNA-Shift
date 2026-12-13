@@ -875,8 +875,8 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
         <ComplianceDetailsScreen />
       </WorkplaceDatabase.Provider>,
     );
-    expect(await screen.findByText("Welche Regeln gelten bei euch im Betrieb?")).toBeTruthy();
-    expect(screen.getByText("Direkt zum Dienstplan-Check")).toBeTruthy();
+    expect(await screen.findByText("Wie plant ihr eure Dienste?")).toBeTruthy();
+    expect(screen.getByText("Meine Regeln ansehen")).toBeTruthy();
     expect(screen.getByText("Arbeitszeitprüfung erneut versuchen")).toBeTruthy();
   });
 
