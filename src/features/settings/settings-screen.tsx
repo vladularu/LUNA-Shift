@@ -26,6 +26,7 @@ import {
 import { usePalette } from "@/theme/palette";
 import { calendarDesignRoute } from "@/navigation/calendar-design-route";
 import { profileSalaryLabel, profileWorkLabel } from "./work-profile-summary";
+import { AppIconRow } from "./app-icon-screen";
 import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
 import { CardSeparator, RowButton, SectionHeader, SurfaceCard } from "@/ui/design-system";
 import { LoadFailureView, LoadingView } from "@/ui/loading-view";
@@ -179,6 +180,7 @@ export function SettingsScreen() {
             <SurfaceCard>
               {Platform.OS === "ios" ? (
                 <>
+                  <AppIconRow />
                   <RowButton
                     titleColor={palette.text}
                     subtitleBelow={subtitleBelow}

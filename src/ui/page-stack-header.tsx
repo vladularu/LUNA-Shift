@@ -42,6 +42,7 @@ const scrollPageRoutes = new Set([
   "account",
   "account-name",
   "annual-details",
+  "app-icon",
   "calendar-access",
   "calendar-sharing",
   "check-profile",

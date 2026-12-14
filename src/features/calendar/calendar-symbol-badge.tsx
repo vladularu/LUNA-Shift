@@ -1,6 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import { accessibleChipBackgroundColor } from "@/theme/color-contrast";
-import { shiftDisplayColor } from "@/theme/shift-colors";
+import { calendarSymbolColor } from "./calendar-shift-header";
 import { CALENDAR_METRICS, RADII } from "@/theme/tokens";
 import { SharedShiftSymbol } from "@/ui/shared-shift-symbol";
 import { ShiftSymbol } from "@/ui/shift-symbol";
@@ -20,7 +19,7 @@ export function CalendarSymbolBadge({
   readonly calendarColor?: string;
   readonly testID?: string;
 }) {
-  const backgroundColor = accessibleChipBackgroundColor(shiftDisplayColor(color, pastelColors));
+  const backgroundColor = calendarSymbolColor(color, pastelColors);
   const Symbol = calendarColor ? SharedShiftSymbol : ShiftSymbol;
   return (
     <View

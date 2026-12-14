@@ -287,6 +287,14 @@ function ThemedApp() {
                             }}
                           />
                           <Stack.Screen
+                            name="app-icon"
+                            options={{
+                              title: "App-Symbol",
+                              presentation: "card",
+                              contentStyle: { backgroundColor: palette.groupedBackground },
+                            }}
+                          />
+                          <Stack.Screen
                             name="data-backup"
                             options={{
                               title: "Datensicherung",

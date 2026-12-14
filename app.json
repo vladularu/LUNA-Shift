@@ -10,11 +10,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "icon": {
-        "light": "./assets/images/icon.png",
-        "dark": "./assets/images/icon-dark.png",
-        "tinted": "./assets/images/icon-tinted.png"
-      },
+      "icon": "./assets/app-icons/LunaLS.icon",
       "bundleIdentifier": "com.lunashift.app",
       "buildNumber": "1",
       "config": {
@@ -103,6 +99,7 @@
         }
       ],
       "./plugins/with-native-calendar-widget",
+      "./plugins/with-alternate-app-icons",
       "expo-apple-authentication",
       "expo-web-browser"
     ],

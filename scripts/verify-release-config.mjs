@@ -76,6 +76,10 @@ try {
     process.env.APP_VARIANT = variant;
     const { exp } = getConfig(projectRoot, { skipPlugins: true });
     expect(
+      exp.ios?.icon === "./assets/app-icons/LunaLS.icon",
+      `APP_VARIANT=${variant}: LS muss als primäres App-Symbol konfiguriert sein.`,
+    );
+    expect(
       exp.ios?.bundleIdentifier ===
         (variant === "internal" ? "com.pflegeshift.app.internal" : "com.lunashift.app"),
       `APP_VARIANT=${variant}: Die aufgelöste iOS-Bundle-ID ist nicht korrekt.`,
@@ -167,11 +171,16 @@ expect(
   "Native Builds müssen expo-sqlite mit SQLCipher erstellen.",
 );
 
+expect(
+  expo.plugins?.includes("./plugins/with-alternate-app-icons"),
+  "Das Plugin für die alternativen App-Symbole fehlt.",
+);
 const requiredAssets = [
   ["expo.icon", expo.icon],
-  ["expo.ios.icon.light", expo.ios?.icon?.light],
-  ["expo.ios.icon.dark", expo.ios?.icon?.dark],
-  ["expo.ios.icon.tinted", expo.ios?.icon?.tinted],
+  ...["LunaLS", "LunaMoon", "LunaCalendar"].flatMap((name) => [
+    [name, `assets/app-icons/${name}.icon/icon.json`],
+    [name, `assets/app-icons/${name}.icon/Assets/${name}.png`],
+  ]),
   ["expo.android.adaptiveIcon.foregroundImage", expo.android?.adaptiveIcon?.foregroundImage],
   ["expo.android.adaptiveIcon.backgroundImage", expo.android?.adaptiveIcon?.backgroundImage],
   ["expo.android.adaptiveIcon.monochromeImage", expo.android?.adaptiveIcon?.monochromeImage],
