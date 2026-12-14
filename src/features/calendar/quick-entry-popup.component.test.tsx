@@ -5,6 +5,7 @@ import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { getAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 
 import type { CalendarEntry, ShiftEntry } from "@/domain/types";
 import { UserFacingError } from "@/domain/errors";
@@ -84,6 +85,14 @@ async function swipeEntry(
     nativeEvent: { layout: { x: 0, y: 0, width: 374, height: 60 } },
   });
   await act(async () => {
+    // Let Reanimated derive the swipe threshold and open offset from the layout
+    // before firing the gesture. The Jest worklets mock queues UI work separately.
+    await new Promise<void>((resolve) => {
+      scheduleOnUI(() => {
+        "worklet";
+        scheduleOnRN(resolve);
+      });
+    });
     fireGestureHandler(getByGestureTestId(testID), [
       { state: State.BEGAN, translationX: 0 },
       { state: State.ACTIVE, translationX: translationX / 2 },
