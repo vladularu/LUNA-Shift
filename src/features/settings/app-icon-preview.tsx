@@ -22,8 +22,10 @@ type Props = {
 };
 
 export function AppIconPreview({ id, appearance, size }: Props) {
-  const { backgroundColor, ink } = appIconAppearances[appearance];
+  const { ink, backgroundColor: defaultBackground } = appIconAppearances[appearance];
   const glass = appearance === "clearLight" || appearance === "clearDark";
+  const backgroundColor =
+    id === "ls" && glass ? appIconAppearances[appearance].lsBackgroundColor : defaultBackground;
   return (
     <View
       accessible={false}

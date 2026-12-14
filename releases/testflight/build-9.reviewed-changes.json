@@ -10559,8 +10559,8 @@
     {
       "path": "src/features/settings/settings-screen.tsx",
       "kind": "modified",
-      "sha256": "0d86e707bbc4f21fa14202422a2bc4291c2c76f75a1cadad071fd192c9d6780a",
-      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift. Zeigt auf unterstützten iPhones die Auswahl unter Mehr im Abschnitt Daten & App."
+      "sha256": "130c0d3c4f7644b7962ae677139d1cf1a0ac8171a50074c4f1871a50cbcbf6f3",
+      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift. Zeigt die Symbolauswahl auf unterstützten iPhones unter Mehr im Abschnitt „Deine App“ direkt vor „Kalender gestalten“."
     },
     {
       "path": "src/features/settings/shift-color-scheme-picker.tsx",
@@ -11921,8 +11921,8 @@
     {
       "path": "assets/app-icons/LunaLS.icon/icon.json",
       "kind": "added",
-      "sha256": "7a6e6668e0399e709435f1616063a927ca69cd109f1cad51bd39010c5f7e1830",
-      "reason": "Legt das flache LS mit hellem und schwarzem Hintergrund sowie der systemgesteuerten Mono-Darstellung fest."
+      "sha256": "ce4061266e428048a347ff5744061d856380b5c439442e3ba52ee689b3d0ca8c",
+      "reason": "Das LS-Zeichen ist in der Mono-Ebene für beide transparenten Ansichten weiß. Der Hintergrund bleibt systemgesteuert. Hell und Dunkel bleiben unverändert."
     },
     {
       "path": "assets/app-icons/LunaMoon.icon/Assets/LunaMoon.png",
@@ -11993,8 +11993,8 @@
     {
       "path": "src/features/settings/app-icon-preview.tsx",
       "kind": "added",
-      "sha256": "b6dce07b399355af2dd5eee67a20324e147335ccbd72de9248a13d67bc3551c8",
-      "reason": "Simuliert die fünf Vorschauen pro Motiv mit der Originalmaske für LS und separaten Glas- und Farbbeispielen."
+      "sha256": "56bc23b67e3f3550dee26287cbb88f7d3cd6f56c2f265276e8f1bf4f32e47e35",
+      "reason": "Zeigt die fünf Vorschauen pro Motiv. Die kontrastreicheren Glashintergründe gelten nur für LS, in der Reihe und in der vergrößerten Ansicht."
     },
     {
       "path": "src/features/settings/app-icon.ts",
@@ -12011,8 +12011,8 @@
     {
       "path": "src/theme/app-icon.ts",
       "kind": "added",
-      "sha256": "3dc07d66f16bdc4a0b16069cb5147964972cba262724744c0707e98738a8479b",
-      "reason": "Bündelt die festen Kontrastfarben und die simulierte Glasdarstellung der fünf Vorschauen."
+      "sha256": "b7bb167100a502286539c057d46f6636c0ac2517562d8fd92ab82ae652fd35ce",
+      "reason": "Bündelt die Farben und den Glasverlauf der fünf Vorschauen. Das weiße LS erhält für beide Glasvarianten kontrastreiche Beispielhintergründe."
     }
   ]
 }

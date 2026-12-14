@@ -30,6 +30,18 @@ for (const name of ["LunaLS", "LunaMoon", "LunaCalendar"]) {
     if (name === "LunaLS") {
       assert.equal(layer.glass, false);
       assert.equal(layer.position, undefined);
+      // iOS uses the mono foreground for both clear appearances and tinting.
+      const foreground = layer["fill-specializations"];
+      assert.equal(
+        foreground.find((f) => !f.appearance).value.solid,
+        "srgb:0.06275,0.07059,0.10588,1.00000",
+      );
+      for (const appearance of ["dark", "tinted"]) {
+        assert.equal(
+          foreground.find((f) => f.appearance === appearance).value.solid,
+          "srgb:1.00000,1.00000,1.00000,1.00000",
+        );
+      }
       const original = await image("images/icon-tinted.png");
       const alpha = bitmap.data.filter((_, i) => i % 4 === 3);
       assert.deepEqual(
