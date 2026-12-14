@@ -69,6 +69,8 @@ export function ScreenScrollView({
 export function TabScreenHeader({
   accessory,
   actionAlignment = "flex-end",
+  rightInset,
+  centerTitleVertically = false,
   backgroundColor,
   bottomPadding = SCREEN_LAYOUT.headerBottomPadding,
   surface = "background",
@@ -90,6 +92,8 @@ export function TabScreenHeader({
 }: {
   readonly accessory?: ReactNode;
   readonly actionAlignment?: "flex-end" | "center";
+  readonly rightInset?: number;
+  readonly centerTitleVertically?: boolean;
   readonly backgroundColor?: string;
   readonly bottomPadding?: number;
   readonly surface?: ScreenSurface;
@@ -145,6 +149,7 @@ export function TabScreenHeader({
         ),
         paddingTop: safeTop + SCREEN_LAYOUT.headerTopPadding,
         paddingHorizontal: SCREEN_LAYOUT.horizontalPadding,
+        ...(rightInset !== undefined && { paddingRight: rightInset }),
         paddingBottom: bottomPadding,
       }}
     >
@@ -197,6 +202,7 @@ export function TabScreenHeader({
               accessibilityLabel={title}
               style={{
                 flex: stackAccessory ? undefined : 1,
+                ...(centerTitleVertically && !stackAccessory && { alignSelf: "center" }),
                 color: titleColor ?? palette.text,
                 ...TYPOGRAPHY.hero,
                 ...iosTextMetrics(TYPOGRAPHY.hero, fontScale),

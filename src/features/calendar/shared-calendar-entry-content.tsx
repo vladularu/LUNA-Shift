@@ -22,6 +22,11 @@ export function SharedCalendarEntryContent({
 }) {
   const palette = usePalette();
   const testID = `shared-calendar-entry-${row.calendarId}-${row.entry.id}`;
+  const colors = sharedCalendarChipPalette(
+    row.entry.color,
+    palette.dark,
+    row.entry.kind !== "APPOINTMENT" && display.pastelColors,
+  );
   if (row.entry.kind !== "APPOINTMENT" && display.labelMode === "SYMBOL")
     return (
       <CalendarSymbolBadge
@@ -30,14 +35,9 @@ export function SharedCalendarEntryContent({
         color={row.entry.color}
         pastelColors={display.pastelColors}
         size={symbolSize}
-        calendarColor={row.calendarColor}
+        shared={{ ring: row.calendarColor, fill: colors.detail, ink: colors.onDetail }}
       />
     );
-  const colors = sharedCalendarChipPalette(
-    row.entry.color,
-    palette.dark,
-    row.entry.kind !== "APPOINTMENT" && display.pastelColors,
-  );
   const detail = sharedShiftDetail(row.entry, row.when.split("–")[0], display);
   const textStyle = {
     height: lineHeight,

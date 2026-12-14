@@ -23,7 +23,7 @@ import {
 import { usePalette } from "@/theme/palette";
 import { useCalendarBackground } from "@/features/settings/calendar-background-context";
 import { MOTION } from "@/theme/motion";
-import { RADII, SCREEN_LAYOUT } from "@/theme/tokens";
+import { RADII, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
 import { nativeScrollEdge } from "@/ui/native-scroll-edge";
 import { TabScreenHeader } from "@/ui/screen-layout";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
@@ -122,6 +122,7 @@ export const CalendarHeader = memo(function CalendarHeader({
     <View pointerEvents="box-none" testID="calendar-header-position">
       <TabScreenHeader
         testID="calendar-header"
+        rightInset={SPACING.xs}
         transparent={pageTitle || Boolean(background.uri)}
         compactTitleArea={pageTitle}
         titleHidden={showPageTitle}

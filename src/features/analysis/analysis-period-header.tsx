@@ -127,6 +127,7 @@ function AnalysisPeriodHeader({
   return (
     <ReportScrollHeader>
       <TabScreenHeader
+        centerTitleVertically
         backgroundColor={hasScrollEdge ? "transparent" : undefined}
         bottomPadding={largeText ? SCREEN_LAYOUT.headerBottomPadding : 0}
         testID={`${testID}-header`}
