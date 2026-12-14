@@ -9059,8 +9059,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "8848de928c9b58bff55e0d16cbbc37b1405fb0578dc726089034c796fe9bf665",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle."
+      "sha256": "687a5e9dc61fa2bd184dddb40c5cf8b989fdeab7590d9eb526671dc732704c7e",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9923,8 +9923,8 @@
     {
       "path": "src/features/calendar/shared-calendar-filters.tsx",
       "kind": "modified",
-      "sha256": "b7da0a3bfbf645b429c4cb5b9c546d0e79282a0b28a2bfd0d914e461afcd144a",
-      "reason": "Raise the own and shared calendar filter row by six points using the existing header spacing. Preserve the measured month grid, status placement, touch targets, and filter behavior. Use another four points of the available header padding above the own and shared calendar filters. Balance the margins to preserve header measurement, grid position, notices, and full touch targets. iOS Preview, dynamische Schrift. Gibt Personenfiltern bei großer Schrift mehr Breite und verkürzt den Bereich für den eigenen Kalender. iOS Preview. Nutzt die effektive Textgröße im Kalenderfilter."
+      "sha256": "7bde298d97dfa5631bcc2ccb5ddcd4db80db88b2aa140c60abb50d9c43568909",
+      "reason": "Raise the own and shared calendar filter row by six points using the existing header spacing. Preserve the measured month grid, status placement, touch targets, and filter behavior. Use another four points of the available header padding above the own and shared calendar filters. Balance the margins to preserve header measurement, grid position, notices, and full touch targets. iOS Preview, dynamische Schrift. Gibt Personenfiltern bei großer Schrift mehr Breite und verkürzt den Bereich für den eigenen Kalender. iOS Preview. Nutzt die effektive Textgröße im Kalenderfilter. Preview 67. Setzt ausschließlich in der Personenleiste 48 Punkte für Profilbilder und gleicht die größere Zeile im unteren Abstand zum Monatsraster aus."
     },
     {
       "path": "src/features/calendar/shift-selection-panel.tsx",
@@ -10583,8 +10583,8 @@
     {
       "path": "src/features/sharing/calendar-sharing-screen.tsx",
       "kind": "modified",
-      "sha256": "1855664f8350e3c0d6bce1ffcb8d434269931e3c304f3f10103cb321b76dd818",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview Build 64: Die Kalenderfreigabe hat mit und ohne Anmeldung den vorhandenen Pfeil oben und zusätzlich den unteren LUNA-Zurück-Button."
+      "sha256": "b4dbc8a3099eb40384c55162ba524a92611123ae3748a35126c4325eed61c097",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview Build 64: Die Kalenderfreigabe hat mit und ohne Anmeldung den vorhandenen Pfeil oben und zusätzlich den unteren LUNA-Zurück-Button. Preview 67. Ergänzt bei mehreren empfangenen Kalendern den Sortiermodus der Vorlagen mit 40-Punkte-Avataren. Beim Speichern bleibt der Listenanfang stabil. Überschriften und Schaltflächen werden mittig ausgerichtet, der Seitentitel erhält einen deckenden Hintergrund. Während des Sortierens sperrt nur die Liste weitere Verschiebungen. Bei einem Speicherfehler stellt sie die vorherige Reihenfolge wieder her und zeigt den Hinweis am betroffenen Abschnitt."
     },
     {
       "path": "src/features/sharing/sharing-flow-layout.tsx",
@@ -10955,8 +10955,8 @@
     {
       "path": "src/ui/design-system.tsx",
       "kind": "modified",
-      "sha256": "2365d5c5f2838eca1ccb5b871176d0f577bd7618bfd3ff7188d310816c5b3c42",
-      "reason": "Preview-only preservation of src/ui/design-system.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Requested More-card typography refinement: add an optional titleColor prop to RowButton so only the explicitly selected More rows use primary text. Preserve default title styling for other callers, caption styling, destructive color precedence, layout and interaction behavior. Hide the generic dark card outline while keeping the card geometry and explicit semantic border overrides. Nutzt bei einem Kartenhinweis den vorhandenen Bereich unter der Trennlinie und dessen Abstände. iOS Preview 64, Update d240156d: Kartenhinweise und ergänzende Angaben in der vorhandenen Fusszeile mit zugänglicher Textdarstellung platzieren. Preview-Kandidat für Build 64. Oberfläche, Kontur und Kartenkopf verwenden gemeinsame Tokens. Warnhinweistext und Kopfaktionen nutzen die neuen Rollen. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Verlegt bei sehr großer Schrift Icon und Zubehör oberhalb der Beschriftungen, damit Titel und Untertitel die volle Zeilenbreite erhalten. iOS Preview. Bemisst Kartenfußzeilen nach der effektiven Schrift."
+      "sha256": "87726c7bfbb7f71001637d26da62fed14ea78d75d59933cdbb1607641be63245",
+      "reason": "Preview-only preservation of src/ui/design-system.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Requested More-card typography refinement: add an optional titleColor prop to RowButton so only the explicitly selected More rows use primary text. Preserve default title styling for other callers, caption styling, destructive color precedence, layout and interaction behavior. Hide the generic dark card outline while keeping the card geometry and explicit semantic border overrides. Nutzt bei einem Kartenhinweis den vorhandenen Bereich unter der Trennlinie und dessen Abstände. iOS Preview 64, Update d240156d: Kartenhinweise und ergänzende Angaben in der vorhandenen Fusszeile mit zugänglicher Textdarstellung platzieren. Preview-Kandidat für Build 64. Oberfläche, Kontur und Kartenkopf verwenden gemeinsame Tokens. Warnhinweistext und Kopfaktionen nutzen die neuen Rollen. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Verlegt bei sehr großer Schrift Icon und Zubehör oberhalb der Beschriftungen, damit Titel und Untertitel die volle Zeilenbreite erhalten. iOS Preview. Bemisst Kartenfußzeilen nach der effektiven Schrift.Preview 67. Erlaubt eine mittige Ausrichtung für die Abschnittsüberschrift Mit dir geteilt mit Sortierbutton. Der Standard für bestehende Abschnitte bleibt erhalten."
     },
     {
       "path": "src/ui/dropdown-field.tsx",
@@ -11069,8 +11069,8 @@
     {
       "path": "src/ui/screen-layout.tsx",
       "kind": "modified",
-      "sha256": "f5441e7e4bac1d121d9f9b35884571d310cdfdcf5bca3785f98b4f7974e235fa",
-      "reason": "User-requested analysis header correction 2026-11-17: Allow an explicit bottomPadding override and include it in minimum-height calculation. Keep the existing 16-point default for all other headers; only the compact monthly analysis header opts out. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No native integration or accepted TestFlight baseline change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Let the live calendar opt into the standard tab title-area height with a transparent surface. Preserve the default size for existing call sites. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). iOS Preview, dynamische Schrift. Lässt große Titel und den unsichtbaren Monatsplatzhalter bei maximaler Schrift ihre tatsächliche Texthöhe einnehmen. Optionale Trennstellen bleiben auf die visuelle Darstellung beschränkt. iOS Preview. Begrenzt animierte Titel und ihre Platzhalter auf dieselbe wirksame Größe."
+      "sha256": "80278d7c92f7cdc404b9ebd8abdd99f286c1973b01b17e21ad46d69a7c047fa6",
+      "reason": "User-requested analysis header correction 2026-11-17: Allow an explicit bottomPadding override and include it in minimum-height calculation. Keep the existing 16-point default for all other headers; only the compact monthly analysis header opts out. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No native integration or accepted TestFlight baseline change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Let the live calendar opt into the standard tab title-area height with a transparent surface. Preserve the default size for existing call sites. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). iOS Preview, dynamische Schrift. Lässt große Titel und den unsichtbaren Monatsplatzhalter bei maximaler Schrift ihre tatsächliche Texthöhe einnehmen. Optionale Trennstellen bleiben auf die visuelle Darstellung beschränkt. iOS Preview. Begrenzt animierte Titel und ihre Platzhalter auf dieselbe wirksame Größe.Preview 67. Erlaubt der Teilen-Seite, Titel und Zurück-Schaltfläche mittig auszurichten. Andere Seiten und gestapelte Überschriften behalten ihre Ausrichtung."
     },
     {
       "path": "src/ui/selection-option.tsx",
@@ -12013,6 +12013,48 @@
       "kind": "added",
       "sha256": "b7bb167100a502286539c057d46f6636c0ac2517562d8fd92ab82ae652fd35ce",
       "reason": "Bündelt die Farben und den Glasverlauf der fünf Vorschauen. Das weiße LS erhält für beide Glasvarianten kontrastreiche Beispielhintergründe."
+    },
+    {
+      "path": "src/application/calendar-sharing-runtime.ts",
+      "kind": "modified",
+      "sha256": "18273edd43791596abf522a164730e19d90c38f2b37120cf2fb831cd17d10a52",
+      "reason": "Preview 67. Prüft die vollständige Reihenfolge der empfangenen Kalender einschließlich ausgeblendeter Einträge und aktualisiert nach dem lokalen Speichern die Kalenderansichten. Speichert die Reihenfolge in der vorhandenen Warteschlange des aktiven Kontos und lädt nur die Kalender neu. So bleibt die Seite während des lokalen Speicherns aktiv."
+    },
+    {
+      "path": "src/composition/calendar-sharing-provider.tsx",
+      "kind": "modified",
+      "sha256": "64325ff3cb6034c9ca75cd135c711baecbf9a4fa09bce2cbb50b3807f625c123",
+      "reason": "Preview 67. Verbindet die Sortieraktion ausschließlich mit der lokalen Kalenderdatenbank des aktiven Kontos."
+    },
+    {
+      "path": "src/domain/calendar-sharing-ports.ts",
+      "kind": "modified",
+      "sha256": "d6f6836d44371a3de931b2e824a5761c894eff02b5a651daaf9c2e3ff010dd96",
+      "reason": "Preview 67. Ergänzt den lokalen Speichervertrag um die kontogebundene Reihenfolge der empfangenen Kalender."
+    },
+    {
+      "path": "src/domain/sharing-ui-contract.ts",
+      "kind": "modified",
+      "sha256": "9b277ec83cc172fa08b611c84c5e81d0b4d8c55c0a19f52e1f47492dd34589e3",
+      "reason": "Preview 67. Erlaubt der Teilen-Ansicht, die vollständige Liste der empfangenen Kalender-IDs in Anzeigereihenfolge zu übergeben."
+    },
+    {
+      "path": "src/infrastructure/database/calendar-sharing-repository.ts",
+      "kind": "modified",
+      "sha256": "198089fb1c84c3a7dc8aa92d5b30fbb32a88a087343839f645a7f47b696cf3d5",
+      "reason": "Preview 67. Ergänzt die lokale Spalte local_order im Kalendercache. Speichert Positionen in einer Transaktion pro Konto und hängt neue Kalender hinter die sortierten Einträge. Farben und Sichtbarkeit bleiben erhalten."
+    },
+    {
+      "path": "src/testing/sharing-fixtures.tsx",
+      "kind": "modified",
+      "sha256": "d7007ae48a1fb23acc3ff7bcd90a1112abdd37871f30463880fd13ace7b44ae8",
+      "reason": "Preview 67. Ergänzt die Testimplementierung des Freigabecontrollers um die lokale Sortieraktion."
+    },
+    {
+      "path": "src/ui/person-avatar.tsx",
+      "kind": "modified",
+      "sha256": "b0a25b035ba2a1f38838dbdc04771206cb8d6c26af37af0ec0a57b1308eb0e64",
+      "reason": "Preview 67. Unterstützt zusätzlich 48 Punkte mit 40 Punkten Fotofläche für den Kalender. Die Standardgröße bleibt bei 40 Punkten."
     }
   ]
 }

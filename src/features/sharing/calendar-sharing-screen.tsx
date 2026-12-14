@@ -4,7 +4,18 @@ import { Modal, View } from "react-native";
 import { DEFAULT_SHARING_RIGHTS } from "@/domain/sharing-content";
 import { SoftScrollAnchor, SoftScrollScope } from "@/ui/soft-scroll-layout";
 import { usePalette } from "@/theme/palette";
-import { SHARED_CALENDAR_COLORS, SPACING } from "@/theme/tokens";
+import Ionicons from "@/ui/icon";
+import { moveListItem } from "@/domain/reorder";
+import { GlassActionButton } from "@/ui/glass-action-button";
+import { selectionFeedback } from "@/ui/haptics";
+import { ReorderableList } from "@/ui/reorderable-list";
+import { useReorderScroll } from "@/ui/use-reorder-scroll";
+import {
+  ACTION_METRICS,
+  MINIMUM_TOUCH_TARGET,
+  SHARED_CALENDAR_COLORS,
+  SPACING,
+} from "@/theme/tokens";
 import { CardSeparator, RowButton, SectionHeader, SurfaceCard } from "@/ui/design-system";
 import { PrimaryButton } from "@/ui/form-controls";
 import { LabeledSwitch } from "@/ui/labeled-switch";
@@ -52,12 +63,15 @@ function SharingOverviewPage({
   readonly showHeader?: boolean;
   readonly scrollProps?: ComponentProps<typeof ScreenScrollView> | false;
 }) {
+  const palette = usePalette();
   return (
     <>
       {showHeader ? (
         <SoftScrollAnchor>
           <TabScreenHeader
             title="Teilen"
+            actionAlignment="center"
+            backgroundColor={palette.groupedBackground}
             surface="groupedBackground"
             accessory={
               onClose ? (
@@ -104,6 +118,9 @@ export function CalendarSharingScreen({
 }) {
   const palette = usePalette();
   const action = useSharingAction(controller);
+  const reorderScroll = useReorderScroll();
+  const [sortMode, setSortMode] = useState(false);
+  const [orderFailed, setOrderFailed] = useState(false);
   const visibilityRequests = useRef(new Map<string, number>());
   const [visibilityErrors, setVisibilityErrors] = useState<ReadonlyMap<string, string>>(new Map());
   const setCalendarVisible = (id: string, visible: boolean) => {
@@ -140,6 +157,8 @@ export function CalendarSharingScreen({
   const [recovery, setRecovery] = useState<SharingPublicationPreview | null>(null);
   const own = controller.calendars.filter((item) => item.isOwner);
   const incoming = controller.calendars.filter((item) => !item.isOwner);
+  const canSort = incoming.length > 1;
+  const sorting = canSort && sortMode;
   const selected = controller.calendars.find((item) => item.id === calendarId);
   const members = own.flatMap((calendar) =>
     calendar.members
@@ -152,8 +171,8 @@ export function CalendarSharingScreen({
       section: "members" as const,
       calendarIds: sharedPersonPresentation(controller, member.userId).calendarIds,
     })),
-    ...incoming.map((calendar) => ({
-      key: "incoming:" + calendar.id,
+    ...incoming.map((calendar, index) => ({
+      key: "incoming:" + index,
       section: "incoming" as const,
       calendarIds: [calendar.id],
     })),
@@ -181,6 +200,8 @@ export function CalendarSharingScreen({
   }, [hasInvites, invitation]);
   useEffect(() => {
     if (controller.status !== "signedIn") {
+      setSortMode(false);
+      setOrderFailed(false);
       setInvitation(null);
       setIssued([]);
       setMode("overview");
@@ -320,9 +341,17 @@ export function CalendarSharingScreen({
             onClose={onClose}
             scrollProps={{
               testID: "sharing-photo-viewport",
-              onLayout: photos.onLayout,
-              onScroll: photos.onScroll,
-              scrollEventThrottle: 100,
+              scrollRef: reorderScroll.scrollRef,
+              ...reorderScroll.scrollProps,
+              onLayout: (event) => {
+                reorderScroll.scrollProps.onLayout(event);
+                photos.onLayout(event);
+              },
+              onScroll: (event) => {
+                reorderScroll.scrollProps.onScroll(event);
+                photos.onScroll(event);
+              },
+              scrollEventThrottle: sorting ? reorderScroll.scrollProps.scrollEventThrottle : 100,
             }}
           >
             {mode === "overview" ? status : null}
@@ -469,54 +498,147 @@ export function CalendarSharingScreen({
                 testID="sharing-incoming-section"
                 onLayout={photos.sectionLayout("incoming")}
               >
-                <SectionHeader title="Mit dir geteilt" />
-                <View testID="sharing-incoming-card" onLayout={photos.cardLayout("incoming")}>
-                  <SurfaceCard>
-                    {incoming.map((calendar, index) => (
-                      <View
-                        key={calendar.id}
-                        testID={`sharing-incoming-${calendar.id}`}
-                        onLayout={photos.rowLayout("incoming:" + calendar.id)}
-                      >
-                        {index ? <CardSeparator /> : null}
-                        <RowButton
-                          title={calendar.name}
-                          leading={
-                            <SharingCalendarColorPicker
-                              name={calendar.name}
-                              value={calendar.color}
-                              photoUri={
-                                controller.profilePhotosAvailable ? calendar.profilePhotoUri : null
-                              }
-                              visible={calendar.visible}
-                              disabled={action.busy}
-                              onChange={(color) =>
-                                void action.run(
-                                  () => controller.setColor(calendar.id, color),
-                                  "Farbe konnte nicht gespeichert werden. Versuche es erneut.",
-                                )
-                              }
-                            />
-                          }
-                          trailing={
-                            <LabeledSwitch
-                              label={`${calendar.name} anzeigen`}
-                              value={calendar.visible}
-                              onValueChange={(on) => setCalendarVisible(calendar.id, on)}
-                            />
-                          }
-                        />
-                        {visibilityErrors.has(calendar.id) ? (
-                          <SharingStatus
-                            busy={false}
-                            failed
-                            message={visibilityErrors.get(calendar.id)}
+                <SectionHeader
+                  title="Mit dir geteilt"
+                  actionAlignment="center"
+                  action={
+                    canSort ? (
+                      <GlassActionButton
+                        iconOnly
+                        label={sorting ? "Sortieren beenden" : "Personen sortieren"}
+                        selected={sorting}
+                        disabled={action.busy}
+                        backgroundColor={sorting ? palette.sortAction : undefined}
+                        onPress={() => {
+                          selectionFeedback();
+                          setSortMode(!sorting);
+                        }}
+                        icon={
+                          <Ionicons
+                            accessibilityElementsHidden
+                            name="swap-vertical"
+                            size={ACTION_METRICS.iconSize}
+                            color={sorting ? palette.onSortAction : palette.text}
                           />
-                        ) : null}
-                      </View>
-                    ))}
-                  </SurfaceCard>
+                        }
+                      />
+                    ) : undefined
+                  }
+                />
+                <View testID="sharing-incoming-card" onLayout={photos.cardLayout("incoming")}>
+                  {sorting ? (
+                    <ReorderableList
+                      testID="sharing-incoming-sort"
+                      scroll={reorderScroll.controller}
+                      disabled={action.busy}
+                      saveFailed={orderFailed}
+                      items={incoming.map((calendar) => ({
+                        id: calendar.id,
+                        title: calendar.name,
+                        estimatedHeight: MINIMUM_TOUCH_TARGET + SPACING.sm * 2,
+                        content: (
+                          <RowButton
+                            title={calendar.name}
+                            leading={
+                              <PersonAvatar
+                                name={calendar.name}
+                                color={calendar.color}
+                                photoUri={
+                                  controller.profilePhotosAvailable
+                                    ? calendar.profilePhotoUri
+                                    : null
+                                }
+                              />
+                            }
+                            trailing={
+                              <View
+                                style={{
+                                  minHeight: MINIMUM_TOUCH_TARGET,
+                                  justifyContent: "center",
+                                }}
+                              >
+                                <Ionicons
+                                  name="reorder-three-outline"
+                                  size={24}
+                                  color={palette.textMuted}
+                                />
+                              </View>
+                            }
+                          />
+                        ),
+                      }))}
+                      onMove={async (id, index) => {
+                        const ids = incoming.map((calendar) => calendar.id);
+                        const next = moveListItem(ids, ids.indexOf(id), index);
+                        setOrderFailed(false);
+                        try {
+                          await controller.setIncomingOrder(next);
+                        } catch (error) {
+                          if (!(
+                            error instanceof Error && error.message === "SHARE_ACCOUNT_CHANGED"
+                          ))
+                            setOrderFailed(true);
+                          throw error;
+                        }
+                      }}
+                    />
+                  ) : (
+                    <SurfaceCard>
+                      {incoming.map((calendar, index) => (
+                        <View
+                          key={calendar.id}
+                          testID={`sharing-incoming-${calendar.id}`}
+                          onLayout={photos.rowLayout("incoming:" + index)}
+                        >
+                          {index ? <CardSeparator /> : null}
+                          <RowButton
+                            title={calendar.name}
+                            leading={
+                              <SharingCalendarColorPicker
+                                name={calendar.name}
+                                value={calendar.color}
+                                photoUri={
+                                  controller.profilePhotosAvailable
+                                    ? calendar.profilePhotoUri
+                                    : null
+                                }
+                                visible={calendar.visible}
+                                disabled={action.busy}
+                                onChange={(color) =>
+                                  void action.run(
+                                    () => controller.setColor(calendar.id, color),
+                                    "Farbe konnte nicht gespeichert werden. Versuche es erneut.",
+                                  )
+                                }
+                              />
+                            }
+                            trailing={
+                              <LabeledSwitch
+                                label={`${calendar.name} anzeigen`}
+                                value={calendar.visible}
+                                onValueChange={(on) => setCalendarVisible(calendar.id, on)}
+                              />
+                            }
+                          />
+                          {visibilityErrors.has(calendar.id) ? (
+                            <SharingStatus
+                              busy={false}
+                              failed
+                              message={visibilityErrors.get(calendar.id)}
+                            />
+                          ) : null}
+                        </View>
+                      ))}
+                    </SurfaceCard>
+                  )}
                 </View>
+                {orderFailed ? (
+                  <SharingStatus
+                    busy={false}
+                    failed
+                    message="Reihenfolge konnte nicht gespeichert werden. Versuche es erneut."
+                  />
+                ) : null}
               </View>
             ) : null}
           </SharingOverviewPage>

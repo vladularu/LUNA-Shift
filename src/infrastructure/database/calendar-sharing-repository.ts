@@ -65,6 +65,8 @@ export async function migrateCalendarSharing(
     );
     if (!cacheColumns.some((column) => column.name === "local_color"))
       await tx.execAsync("ALTER TABLE sharing_calendar_cache ADD COLUMN local_color TEXT");
+    if (!cacheColumns.some((column) => column.name === "local_order"))
+      await tx.execAsync("ALTER TABLE sharing_calendar_cache ADD COLUMN local_order INTEGER");
     const columns = await tx.getAllAsync<{ name: string }>(
       "PRAGMA table_info(sharing_local_bindings)",
     );
@@ -447,7 +449,10 @@ export async function listCachedSharingCalendars(
       fetched_at: string;
       visible: number;
       local_color: string | null;
-    }>("SELECT * FROM sharing_calendar_cache WHERE account_id=?", accountId)
+    }>(
+      "SELECT * FROM sharing_calendar_cache WHERE account_id=? ORDER BY local_order IS NULL, local_order, rowid",
+      accountId,
+    )
   ).map((r) => ({
     accountId,
     calendar: JSON.parse(r.metadata_json) as CloudSharedCalendar,
@@ -457,6 +462,24 @@ export async function listCachedSharingCalendars(
     ...(r.local_color ? { localColor: r.local_color } : {}),
   }));
 }
+export async function setIncomingCalendarOrder(
+  db: SQLiteDatabase,
+  accountId: string,
+  ids: readonly string[],
+): Promise<void> {
+  await withImmediateTransaction(db, async (tx) => {
+    for (const [index, id] of ids.entries()) {
+      const result = await tx.runAsync(
+        "UPDATE sharing_calendar_cache SET local_order=? WHERE account_id=? AND calendar_id=? AND json_extract(metadata_json,'$.isOwner')=0",
+        index,
+        accountId,
+        id,
+      );
+      if (result.changes !== 1) throw new Error("SHARE_NOT_FOUND");
+    }
+  });
+}
+
 export async function setSharingCalendarColor(
   db: SQLiteDatabase,
   accountId: string,

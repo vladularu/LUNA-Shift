@@ -18,6 +18,8 @@ import {
   rememberSharingInvitation,
   listSharingInvitations,
   setSharingCalendarColor,
+  setSharingCalendarVisible,
+  setIncomingCalendarOrder,
 } from "@/infrastructure/database/calendar-sharing-repository";
 import { newSpecialDuty } from "@/domain/special-duty";
 import type { CloudSharedCalendar } from "@/domain/calendar-sharing";
@@ -385,6 +387,43 @@ it("retains independent reader colors on upgrade and snapshot replacement withou
     "SHARE_INVALID_ARGUMENT",
   );
 });
+it("keeps local order per account across migration, refresh, failed saves and new calendars", async () => {
+  const put = (user: string, id: string, isOwner = false) =>
+    cacheSharingSnapshot(test.db, user, {
+      calendar: { ...calendar, id, isOwner },
+      entries: [],
+      revision: calendar.revision,
+      reset: true,
+      unchanged: false,
+      fetchedAt: "2026-10-14T10:00:00Z",
+    });
+  const read = async (user: string) =>
+    (await listCachedSharingCalendars(test.db, user))
+      .filter((item) => !item.calendar.isOwner)
+      .map((item) => item.calendar.id);
+  for (const user of [account, "other"]) {
+    await put(user, "a");
+    await put(user, "b");
+  }
+  await put(account, "own", true);
+  await setSharingCalendarColor(test.db, account, "b", "#AA4455");
+  await setSharingCalendarVisible(test.db, account, "b", false);
+  test.database.exec("ALTER TABLE sharing_calendar_cache DROP COLUMN local_order");
+  await migrateCalendarSharing(test.db);
+  await setIncomingCalendarOrder(test.db, account, ["b", "a"]);
+  await migrateCalendarSharing(test.db);
+  await put(account, "b");
+  await put(account, "c");
+  await expect(setIncomingCalendarOrder(test.db, account, ["a", "own"])).rejects.toThrow(
+    "SHARE_NOT_FOUND",
+  );
+  expect(await read(account)).toEqual(["b", "a", "c"]);
+  expect(await read("other")).toEqual(["a", "b"]);
+  expect(
+    (await listCachedSharingCalendars(test.db, account)).find((item) => item.calendar.id === "b"),
+  ).toMatchObject({ visible: false, localColor: "#AA4455" });
+});
+
 it("adds reader colors to a legacy cache without replacing the cached calendar", async () => {
   const snapshot = {
     calendar: { ...calendar, isOwner: false },

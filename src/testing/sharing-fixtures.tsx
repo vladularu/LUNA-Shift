@@ -52,6 +52,7 @@ export function controller(overrides: Partial<SharingController> = {}): SharingC
       }),
     publishCalendar: action(),
     setVisible: action(),
+    setIncomingOrder: action(),
     setColor: action(),
     invite: action(),
     setMember: action(),
