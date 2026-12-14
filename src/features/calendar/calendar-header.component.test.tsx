@@ -128,6 +128,7 @@ describe("CalendarHeader", () => {
     expect(screen.getByTestId("calendar-header")).toHaveStyle({ paddingHorizontal: 20 });
     const headerStyle = StyleSheet.flatten(screen.getByTestId("calendar-header").props.style);
     expect(headerStyle.paddingHorizontal).toBe(20);
+    expect(headerStyle.paddingRight).toBe(6);
     expect(screen.getByTestId("calendar-header-title-area")).toHaveStyle({ minHeight: 44 });
     expect(screen.getByTestId("calendar-header-actions")).toHaveStyle({
       minHeight: 48,
@@ -285,6 +286,7 @@ describe("CalendarHeader", () => {
       <PlannerHeader synchronized month="2027-09" viewMode="YEAR" plannerActive={false} />,
     );
     expect(screen.getByRole("header", { name: "2027" })).toHaveStyle({ height });
+    expect(screen.getByTestId("calendar-header")).toHaveStyle({ paddingRight: 6 });
     expect(screen.getAllByRole("button")).toHaveLength(2);
   });
   it("fades and disables the view controls while quick planning is active", async () => {

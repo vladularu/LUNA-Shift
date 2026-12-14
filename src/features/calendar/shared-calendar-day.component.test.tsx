@@ -1,6 +1,8 @@
-import { render } from "@testing-library/react-native";
+import { render, renderHook } from "@testing-library/react-native";
 import { it, expect } from "@jest/globals";
 import { Text, View } from "react-native";
+import { sharedCalendarChipPalette } from "@/theme/color-contrast";
+import { usePalette } from "@/theme/palette";
 import { SharedCalendarsContext } from "@/application/shared-calendars-context";
 import type { CachedSharedCalendar } from "@/domain/calendar-sharing";
 import { useSharedCalendarDays } from "./use-shared-calendar-days";
@@ -98,12 +100,38 @@ it("shows a large symbol and no times for a shared service in symbol mode", asyn
       lineHeight={15}
     />,
   );
+  const { result } = await renderHook(() => usePalette());
+  const colors = sharedCalendarChipPalette(row.entry.color, result.current.dark);
   expect(screen.getByTestId("shared-calendar-entry-cal-entry")).toHaveStyle({
+    borderWidth: 2,
+    backgroundColor: colors.detail,
     width: 26,
     height: 26,
     borderColor: cache.calendar.color,
   });
   expect(screen.queryByText(/Nacht|21:00|9:30/)).toBeNull();
+  await screen.rerender(
+    <SharedCalendarEntryContent
+      row={{ ...row, calendarColor: "#FF536A", entry: { ...row.entry, symbol: "F" } }}
+      display={{
+        labelMode: "SYMBOL",
+        showShiftTimes: false,
+        showShiftDuration: false,
+        pastelColors: true,
+      }}
+      lineHeight={15}
+      symbolSize={18}
+    />,
+  );
+  const pastel = sharedCalendarChipPalette(row.entry.color, result.current.dark, true);
+  expect(screen.getByTestId("shared-calendar-entry-cal-entry")).toHaveStyle({
+    width: 18,
+    height: 18,
+    borderWidth: 1.5,
+    borderColor: "#FF536A",
+    backgroundColor: pastel.detail,
+  });
+  expect(screen.getByText("F")).toHaveStyle({ color: pastel.onDetail });
 });
 it.each<[boolean, boolean, string | null]>([
   [true, false, "21:00"],

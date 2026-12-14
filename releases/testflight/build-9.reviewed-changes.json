@@ -9077,8 +9077,8 @@
     {
       "path": "src/features/analysis/analysis-header-spacing.component.test.tsx",
       "kind": "modified",
-      "sha256": "f2277b9e8d236b936ca996bad4c03d8e32e6b27f08e741fd22c468acd2a8c484",
-      "reason": "User-requested analysis header correction 2026-11-17: Extend the existing font-scale coverage to check the compact bottom padding and intrinsic period width while retaining complete 44-point targets and working navigation. Local automated validation only; physical iPhone acceptance remains pending. No accepted TestFlight baseline change. iOS Preview. Prüft kompakte Monatsnavigation an beiden Schriftgrenzen und die bisherige Android-Variante."
+      "sha256": "873736a3d2e99eb733592ccbd0cb5abfbb98dc424215766c586890da4952df1a",
+      "reason": "User-requested analysis header correction 2026-11-17: Extend the existing font-scale coverage to check the compact bottom padding and intrinsic period width while retaining complete 44-point targets and working navigation. Local automated validation only; physical iPhone acceptance remains pending. No accepted TestFlight baseline change. iOS Preview. Prüft kompakte Monatsnavigation an beiden Schriftgrenzen und die bisherige Android-Variante. Prüft in beiden Zeiträumen die vertikale Titelausrichtung bei unveränderten Rändern und Datum."
     },
     {
       "path": "src/features/analysis/analysis-list-card.tsx",
@@ -9113,8 +9113,8 @@
     {
       "path": "src/features/analysis/analysis-period-header.tsx",
       "kind": "modified",
-      "sha256": "e87b35f0f5636b71b22e2f157e4e388ccbd6429183fe4f85aa57c9baa1bc7754",
-      "reason": "User-requested analysis header correction 2026-11-17: Keep the period label at its intrinsic width so both unchanged 44-point arrow targets sit equally close to it. Remove only the compact monthly header extra 16-point bottom padding; preserve large-text and annual header spacing. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No accepted TestFlight baseline change. User-clarified annual header correction, 2026-11-17: Show the selected year and active-month count as one period text between the arrows, e.g. 2026 7 Monate mit Eintraegen. Remove the separate subtitle and its compact padding; use the same body typography and single-line compact period layout as the month view. Preserve large-text navigation, the accepted fixed header, monthly date text, calculations, cache identity and native configuration. Preview OTA explicitly authorized by Danach OTA; iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Jahres- und Monatswechsel verwendet den gemeinsamen 48-pt-Glasbutton und behält seine Aktionsbeschriftung. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die Jahres- bzw. Monatsaktion steht links vom Regler in derselben Glasleiste wie im Kalender. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Teilt die Schriftgrößenschwelle für den Umbruch der Datumsnavigation mit dem Bericht. iOS Preview. Hält die Anordnung der Zeitraumsauswahl synchron mit ihrer Schrift."
+      "sha256": "d3b85692f028f746ce6d7eeae57f39c4351ff67b8fdde15404a8de381d266196",
+      "reason": "User-requested analysis header correction 2026-11-17: Keep the period label at its intrinsic width so both unchanged 44-point arrow targets sit equally close to it. Remove only the compact monthly header extra 16-point bottom padding; preserve large-text and annual header spacing. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No accepted TestFlight baseline change. User-clarified annual header correction, 2026-11-17: Show the selected year and active-month count as one period text between the arrows, e.g. 2026 7 Monate mit Eintraegen. Remove the separate subtitle and its compact padding; use the same body typography and single-line compact period layout as the month view. Preserve large-text navigation, the accepted fixed header, monthly date text, calculations, cache identity and native configuration. Preview OTA explicitly authorized by Danach OTA; iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Jahres- und Monatswechsel verwendet den gemeinsamen 48-pt-Glasbutton und behält seine Aktionsbeschriftung. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die Jahres- bzw. Monatsaktion steht links vom Regler in derselben Glasleiste wie im Kalender. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Teilt die Schriftgrößenschwelle für den Umbruch der Datumsnavigation mit dem Bericht. iOS Preview. Hält die Anordnung der Zeitraumsauswahl synchron mit ihrer Schrift. Monats- und Jahresauswertung zentrieren nur den Titel vertikal. Datum, Karten und Icons behalten ihre Position."
     },
     {
       "path": "src/features/analysis/analysis-persistent-results.tsx",
@@ -9761,14 +9761,14 @@
     {
       "path": "src/features/calendar/calendar-header.component.test.tsx",
       "kind": "modified",
-      "sha256": "260dee2fcc87db235d367ea81994cdcc7c89fca6586b66d2066e3fc7568496a5",
-      "reason": "Update the protected toolbar regression to verify the standard tab title-area height without vertical translation. Keep the right gutter, 48-by-44 touch targets, and all toolbar destination assertions. Preview-Kandidat für Build 64. Schützt die zentrale Kopfgeometrie mit 20 pt Rand und 48 pt Aktionen sowie die bisherigen Ziele und die Schnellplanung. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Prüft Geometrie und Farbtoken der gemeinsamen Trennlinie bei nativem Glas in Hell und Dunkel. iPhone-Nachprüfung ausstehend."
+      "sha256": "7e43a4d49eeaff65bf3ff5947136f6d3788a3046f10a0e2cfdc8a7328f6e53a4",
+      "reason": "Update the protected toolbar regression to verify the standard tab title-area height without vertical translation. Keep the right gutter, 48-by-44 touch targets, and all toolbar destination assertions. Preview-Kandidat für Build 64. Schützt die zentrale Kopfgeometrie mit 20 pt Rand und 48 pt Aktionen sowie die bisherigen Ziele und die Schnellplanung. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Prüft Geometrie und Farbtoken der gemeinsamen Trennlinie bei nativem Glas in Hell und Dunkel. iPhone-Nachprüfung ausstehend. Prüft den rechten Abstand von 6 pt im Monats- und Jahreskalender."
     },
     {
       "path": "src/features/calendar/calendar-header.tsx",
       "kind": "modified",
-      "sha256": "79d5df0d42eefddbebbc5ba2230c6d6d678da74b7ad84fe62b0b3d37da27ecab",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the live calendar button group with the other root headers using their title-area height. Let the measured header height give the saved space to the month grid and retain the native touch sizes. Preview-Kandidat für Build 64. Die Kalendergruppe nutzt gemeinsame Abstände und Symbolmaße sowie die zentrale Transparenzprüfung. Der Schnellplanungsübergang verwendet weiterhin den animierten Glaszustand. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die bisherige Gruppengeometrie und die animierte Sichtbarkeit der Schnellplanung werden in der wiederverwendbaren Glasleiste gerendert. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Stimmt den Titelplatzhalter auf den Monatstitel ab und entfernt die verdeckte Aktionsleiste beim Schnelleinfügen in großer Schrift. iOS Preview. Richtet die Höhe des Kalenderkopfs nach der sichtbaren Schrift aus."
+      "sha256": "425dd804930a8ae8ca833a532c3ce2dbd4bf43c18832eec658152529518abcfd",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the live calendar button group with the other root headers using their title-area height. Let the measured header height give the saved space to the month grid and retain the native touch sizes. Preview-Kandidat für Build 64. Die Kalendergruppe nutzt gemeinsame Abstände und Symbolmaße sowie die zentrale Transparenzprüfung. Der Schnellplanungsübergang verwendet weiterhin den animierten Glaszustand. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die bisherige Gruppengeometrie und die animierte Sichtbarkeit der Schnellplanung werden in der wiederverwendbaren Glasleiste gerendert. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Stimmt den Titelplatzhalter auf den Monatstitel ab und entfernt die verdeckte Aktionsleiste beim Schnelleinfügen in großer Schrift. iOS Preview. Richtet die Höhe des Kalenderkopfs nach der sichtbaren Schrift aus. Die Monats- und Jahresansicht rücken nur die Kalenderleiste rechts auf 6 pt."
     },
     {
       "path": "src/features/calendar/calendar-layout.ts",
@@ -9833,8 +9833,8 @@
     {
       "path": "src/features/calendar/calendar-symbol-badge.tsx",
       "kind": "added",
-      "sha256": "720ea344694e4ca41a0ad331c0a48416af1ef35caf0a03eefd42e62568e11781",
-      "reason": "Zeigt ein größeres weißes Dienstsymbol in einem kontrastangepassten Kreis in Dienstfarbe. Bei geteilten Diensten kennzeichnet die Kalenderfarbe den Rand. Verwendet die gemeinsame unveränderte Kontrastberechnung für die runden Dienstsymbole."
+      "sha256": "9e63be8fe6462dde7441a371551ee84200f4e954c729a6e68560edb5b12280db",
+      "reason": "Zeigt ein größeres weißes Dienstsymbol in einem kontrastangepassten Kreis in Dienstfarbe. Bei geteilten Diensten kennzeichnet die Kalenderfarbe den Rand. Verwendet die gemeinsame unveränderte Kontrastberechnung für die runden Dienstsymbole. Geteilte Dienste zeigen die gedämpfte Dienstfarbe und einen umlaufenden Ring in Personenfarbe. Eigene Symbole behalten ihre Farben und Maße."
     },
     {
       "path": "src/features/calendar/calendar-view-transition.tsx",
@@ -9917,8 +9917,8 @@
     {
       "path": "src/features/calendar/shared-calendar-entry-content.tsx",
       "kind": "modified",
-      "sha256": "2fdb5fa25f992a7ae4699b03b42dcaec8f54cb468a691c0cbac91d5308cd1044",
-      "reason": "Geteilte Dienste verwenden im Modus Symbol dieselben grossen Dienstzeichen, mit Kennzeichnung durch die Kalenderfarbe."
+      "sha256": "8dccf3a5ac0ae19b2cbf43ed34553e359cd73d1f6f6d07534deb33c8e98d1883",
+      "reason": "Geteilte Dienste verwenden im Modus Symbol dieselben grossen Dienstzeichen, mit Kennzeichnung durch die Kalenderfarbe. Gesetzte Dienstfarben werden im Symbolmodus mit derselben Palette wie geteilte Textdienste dargestellt."
     },
     {
       "path": "src/features/calendar/shared-calendar-filters.tsx",
@@ -11069,8 +11069,8 @@
     {
       "path": "src/ui/screen-layout.tsx",
       "kind": "modified",
-      "sha256": "80278d7c92f7cdc404b9ebd8abdd99f286c1973b01b17e21ad46d69a7c047fa6",
-      "reason": "User-requested analysis header correction 2026-11-17: Allow an explicit bottomPadding override and include it in minimum-height calculation. Keep the existing 16-point default for all other headers; only the compact monthly analysis header opts out. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No native integration or accepted TestFlight baseline change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Let the live calendar opt into the standard tab title-area height with a transparent surface. Preserve the default size for existing call sites. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). iOS Preview, dynamische Schrift. Lässt große Titel und den unsichtbaren Monatsplatzhalter bei maximaler Schrift ihre tatsächliche Texthöhe einnehmen. Optionale Trennstellen bleiben auf die visuelle Darstellung beschränkt. iOS Preview. Begrenzt animierte Titel und ihre Platzhalter auf dieselbe wirksame Größe.Preview 67. Erlaubt der Teilen-Seite, Titel und Zurück-Schaltfläche mittig auszurichten. Andere Seiten und gestapelte Überschriften behalten ihre Ausrichtung."
+      "sha256": "c8f150e712b023a18a463b6028fd5cd09098d91da7d185b533d913f103c933b4",
+      "reason": "User-requested analysis header correction 2026-11-17: Allow an explicit bottomPadding override and include it in minimum-height calculation. Keep the existing 16-point default for all other headers; only the compact monthly analysis header opts out. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No native integration or accepted TestFlight baseline change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Let the live calendar opt into the standard tab title-area height with a transparent surface. Preserve the default size for existing call sites. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). iOS Preview, dynamische Schrift. Lässt große Titel und den unsichtbaren Monatsplatzhalter bei maximaler Schrift ihre tatsächliche Texthöhe einnehmen. Optionale Trennstellen bleiben auf die visuelle Darstellung beschränkt. iOS Preview. Begrenzt animierte Titel und ihre Platzhalter auf dieselbe wirksame Größe.Preview 67. Erlaubt der Teilen-Seite, Titel und Zurück-Schaltfläche mittig auszurichten. Andere Seiten und gestapelte Überschriften behalten ihre Ausrichtung. Erlaubt den abweichenden rechten Kalenderrand und die vertikale Zentrierung nur des Auswertungstitels bei nebeneinanderliegenden Elementen."
     },
     {
       "path": "src/ui/selection-option.tsx",

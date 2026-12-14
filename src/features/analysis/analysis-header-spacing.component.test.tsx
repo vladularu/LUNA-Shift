@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { SCREEN_LAYOUT } from "@/theme/tokens";
-import { AnalysisMonthHeader } from "./analysis-period-header";
+import { AnalysisMonthHeader, AnalysisYearHeader } from "./analysis-period-header";
 
 jest.mock("./analysis-view-controls", () => ({ AnalysisViewControls: () => null }));
 
@@ -17,6 +17,29 @@ describe("compact analysis page header", () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
+
+  it.each(["month", "year"])(
+    "centers only the %s title, leaving both insets and period spacing intact",
+    async (period) => {
+      const actions = { onPrevious: jest.fn(), onNext: jest.fn() };
+      const screen = await render(
+        <SafeAreaProvider initialMetrics={metrics}>
+          {period === "month" ? (
+            <AnalysisMonthHeader label="Dezember" {...actions} onOpenYear={jest.fn()} />
+          ) : (
+            <AnalysisYearHeader year={2026} {...actions} onOpenMonth={jest.fn()} />
+          )}
+        </SafeAreaProvider>,
+      );
+      const header = "analysis-" + period + "-toolbar-header";
+      const title = screen.getByRole("header", { name: "Auswertung" });
+      expect(title).toHaveStyle({ alignSelf: "center" });
+      expect(title.parent).toHaveStyle({ alignItems: "flex-end" });
+      expect(screen.getByTestId(header)).toHaveStyle({ paddingHorizontal: 20 });
+      expect(screen.getByTestId(header)).not.toHaveStyle({ paddingRight: 6 });
+      expect(screen.getByTestId(header + "-toolbar-area")).toHaveStyle({ marginTop: 0 });
+    },
+  );
 
   it.each([
     { platform: "ios", fontScale: 0.82, compact: true },
