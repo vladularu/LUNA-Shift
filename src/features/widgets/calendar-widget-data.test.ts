@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calendarChipPalette, colorContrastRatio } from "@/theme/color-contrast";
 import { calendarDayTints } from "@/theme/calendar-day-tints";
 import { LIGHT_PALETTE, DARK_PALETTE } from "@/theme/palette-values";
+import artwork from "@/theme/shift-symbol-artwork.json";
 import type { Appointment, ShiftEntry } from "@/domain/types";
 import {
   buildCalendarWidgetTimeline,
@@ -379,6 +380,30 @@ it("applies calendar label/time/duration preferences and a local photo reference
   });
   expect(JSON.stringify(item)).not.toMatch(/file:|Private Notiz/);
 });
+it("preserves every original LUNA glyph and its pastel contrast even for identical SF names", () => {
+  const ids = Object.keys(artwork);
+  const { days, symbolMode } = buildCalendarWidgetTimeline({
+    entries: ids.map((symbol) => shift({ id: symbol, symbol, color: "#FFF9A2" })),
+    now: NOW,
+    timeZone: "Europe/Berlin",
+    scheme: "pflegeshift",
+    hasProfile: true,
+    display: {
+      labelMode: "SYMBOL",
+      pastelColors: true,
+      showShiftTimes: true,
+      showShiftDuration: false,
+      showShifts: true,
+    },
+  })[0].props;
+  expect(symbolMode).toBe(true);
+  expect(days[0].shifts.map((item) => item.symbolId).sort()).toEqual(ids.sort());
+  for (const item of days[0].shifts) {
+    expect(item.symbolId).toBe(item.id);
+    expect(item.symbolText).toBeUndefined();
+    expect(colorContrastRatio(item.symbolColor!, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+  }
+});
 it("hides shifts consistently and clears the photo when no profile remains", () => {
   const options = {
     entries: [shift()],
@@ -416,6 +441,7 @@ it("preserves custom symbol text and all-day label choices", () => {
   };
   expect(buildCalendarWidgetTimeline(options)[0].props.days[0].shifts[0]).toMatchObject({
     displayLabel: "X",
+    symbolText: "X",
     symbol: null,
     detail: "GT",
     start: "",

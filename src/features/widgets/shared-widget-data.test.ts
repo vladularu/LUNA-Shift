@@ -102,11 +102,11 @@ describe("geteilte Dienste im Widget", () => {
     });
   });
   it.each([
-    ["sunrise", "sunrise"],
-    ["clock", "clock"],
-    ["calendar", "calendar"],
-    ["unavailable", "xmark.circle"],
-  ])("renders the shared %s symbol", (symbol, nativeSymbol) => {
+    ["sunrise", "sunrise", "rise"],
+    ["clock", "clock", "time"],
+    ["calendar", "calendar", undefined],
+    ["unavailable", "xmark.circle", undefined],
+  ] as const)("renders the shared %s symbol", (symbol, nativeSymbol, symbolId) => {
     const shared = { ...cache, entries: [{ ...cache.entries[0], symbol }] };
     const day = timeline([shared], {
       display: {
@@ -117,6 +117,11 @@ describe("geteilte Dienste im Widget", () => {
       },
     })[0].props.weekDays.find((item) => item.date === "2026-11-01")!;
     expect(day.shifts[0].symbol).toBe(nativeSymbol);
+    expect(day.shifts[0].symbolId).toBe(symbolId);
+    expect(day.shifts[0].symbolColor).toBeDefined();
+    expect(day.shifts[0].ownerColor).toBe(cache.calendar.color);
+    expect(day.shifts[0].sickOutage).toBeUndefined();
+    expect(day.shifts[0].plannedTitle).toBeUndefined();
   });
   it("preserves the shift color and a separate person marker across months", () => {
     const day = timeline([cache])[0].props.days.find((item) => item.date === "2026-11-01")!;

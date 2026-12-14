@@ -10,6 +10,7 @@ import { calendarWidgetDeferral } from "@/application/calendar-widget-deferral";
 import { calendarPerformance } from "@/application/calendar-performance";
 
 import { useCalendarPreferences } from "@/features/calendar/calendar-preferences";
+import { resolveSickHeader } from "@/features/calendar/calendar-shift-header";
 import { useCalendarBackground } from "@/features/settings/calendar-background-context";
 import { useAppearancePreferences } from "@/features/settings/appearance-preferences";
 import {
@@ -82,6 +83,7 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
     let appState = AppState.currentState;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeZone = profile?.timeZone ?? "Europe/Berlin";
+    const sickHeader = resolveSickHeader(templates);
     const configuredScheme = Constants.expoConfig?.scheme;
     const scheme =
       (Array.isArray(configuredScheme) ? configuredScheme[0] : configuredScheme) ?? "pflegeshift";
@@ -130,6 +132,7 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
           const dayEndsAt = nextWidgetMidnight(publishedAt, timeZone).getTime();
           const key = JSON.stringify({
             entries: loaded,
+            sickHeader,
             dayEndsAt,
             timeZone,
             scheme,
@@ -166,6 +169,7 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
                 : undefined;
             const timeline = yield* calendarWidgetTimelineSteps({
               entries: loaded,
+              sickHeader,
               sharedCalendars,
               now: publishedAt,
               timeZone,

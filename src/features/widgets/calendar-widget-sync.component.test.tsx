@@ -5,10 +5,16 @@ import type { PflegeShiftPorts } from "@/application/pflegeshift-ports";
 import { SharedCalendarsContext } from "@/application/shared-calendars-context";
 import type { CachedSharedCalendar } from "@/domain/calendar-sharing";
 import { shift as createShift } from "@/domain/confirmation-test-fixtures";
+import { asSickOutage } from "@/domain/sick-outage";
 import { CalendarWidgetSync } from "./calendar-widget-sync";
 import { calendarWidgetsAvailable, publishCalendarWidgetTimeline } from "./native-calendar-widget";
 import { startupPresentation } from "@/infrastructure/startup-presentation";
-import type { CalendarEntry, CalendarHolidayColor } from "@/domain/types";
+import type {
+  CalendarEntry,
+  CalendarHolidayColor,
+  CalendarPreferencesData,
+  ShiftTemplate,
+} from "@/domain/types";
 import { work } from "@/engine/remuneration-test-fixtures";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
 import { createWorkingTimeCalculationProfile } from "@/engine/working-time-calculation-profile";
@@ -23,7 +29,7 @@ const mockResolver = bundledRuleResolver;
 let mockEntries: object[] = [];
 let mockDisplay = {
   ready: true,
-  labelMode: "FULL",
+  labelMode: "FULL" as CalendarPreferencesData["labelMode"],
   showShiftTimes: true,
   showShiftDuration: false,
   showShifts: true,
@@ -53,7 +59,7 @@ jest.mock("./calendar-widget-background", () => ({
   prepareCalendarWidgetBackground: (uri: string | null) => mockPrepareBackground(uri),
   pruneCalendarWidgetBackgrounds: (keep: string | null) => mockPruneBackground(keep),
 }));
-const mockTemplates: object[] = [];
+let mockTemplates: readonly ShiftTemplate[] = [];
 jest.mock("@/application/pflegeshift-provider", () => ({
   usePflegeShiftStatus: () => mockStatus,
   usePflegeShiftProfile: () => ({
@@ -97,6 +103,7 @@ beforeEach(() => {
   mockProfile = { timeZone: "Europe/Berlin" };
   mockCalculationProfile = null;
   mockEntries = [];
+  mockTemplates = [];
   mockDisplay = {
     ready: true,
     labelMode: "FULL",
@@ -207,6 +214,63 @@ it("retains the published widget when a provider reload leaves its actual data u
   await act(async () => {});
   expect(p.load).toHaveBeenCalledTimes(2);
   expect(publish).toHaveBeenCalledTimes(1);
+  await screen.unmount();
+});
+
+it("republishes a sick outage when only the active sick template changes", async () => {
+  const plan = createShift({ date: "2026-12-31", title: "Spät", startTime: "13:18" });
+  const outage = { ...plan, ...asSickOutage(plan) };
+  const p = ports(jest.fn<LoadEntries>().mockResolvedValue([outage]));
+  const template: ShiftTemplate = {
+    id: "sick",
+    name: "Krankmeldung",
+    type: "SICK",
+    allDay: true,
+    startTime: null,
+    endTime: null,
+    breakMinutes: 0,
+    color: "#695ED2",
+    symbol: "med",
+    sortOrder: 0,
+    revision: 1,
+    createdAt: plan.createdAt,
+    updatedAt: plan.updatedAt,
+    deletedAt: null,
+  };
+  mockDisplay = { ...mockDisplay, labelMode: "SYMBOL" };
+  mockTemplates = [template];
+  const screen = await render(<CalendarWidgetSync ports={p.value} />);
+  const publishedShift = () => publish.mock.calls.at(-1)?.[0][0].props.days[0].shifts[0];
+  expect(publish).toHaveBeenCalledTimes(1);
+  expect(publishedShift()).toMatchObject({
+    title: template.name,
+    color: template.color,
+    symbolId: template.symbol,
+    detail: "13:18",
+    sickOutage: true,
+    plannedTitle: plan.title,
+  });
+
+  const renamed = { ...template, name: "Abwesend" };
+  const recolored = { ...renamed, color: "#85325A" };
+  const updated = { ...recolored, symbol: "ambu" };
+  let count = 1;
+  for (const changed of [renamed, recolored, updated]) {
+    mockTemplates = [changed];
+    await screen.rerender(<CalendarWidgetSync ports={p.value} />);
+    expect(publish).toHaveBeenCalledTimes(++count);
+    expect(publishedShift()).toMatchObject({
+      title: changed.name,
+      color: changed.color,
+      symbolId: changed.symbol,
+      detail: "13:18",
+    });
+  }
+
+  mockTemplates = [{ ...updated, deletedAt: plan.updatedAt }];
+  await screen.rerender(<CalendarWidgetSync ports={p.value} />);
+  expect(publish).toHaveBeenCalledTimes(5);
+  expect(publishedShift()).toMatchObject({ title: "Krank", detail: "13:18" });
   await screen.unmount();
 });
 

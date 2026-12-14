@@ -172,25 +172,8 @@ private struct LUNANextDutyView: View {
     .widgetURL(entry.destination)
   }
 
-  @ViewBuilder
   private func shiftIcon(_ shift: LUNANextDutyEntry.Shift, size: CGFloat) -> some View {
-    if let label = shift.symbolText {
-      Text(label)
-        .font(.system(size: size * 0.72, weight: .bold))
-        .lineLimit(1)
-        .minimumScaleFactor(0.65)
-        .frame(maxWidth: size * 1.5)
-    } else if let artwork = UIImage(named: "LUNAShiftSymbol-\(shift.symbol)") {
-      Image(uiImage: artwork)
-        .renderingMode(.template)
-        .resizable()
-        .scaledToFit()
-        .frame(width: size, height: size)
-    } else {
-      Image(systemName: shift.symbol)
-        .symbolVariant(.fill)
-        .font(.system(size: size, weight: .semibold))
-    }
+    LUNAShiftGlyph(symbolID: shift.symbol, label: shift.symbolText, systemName: shift.symbol, size: size)
   }
 
   private var emptyTitle: String {
@@ -205,5 +188,41 @@ private struct LUNANextDutyView: View {
   private var accessibilityText: String {
     if let shift = entry.shift { return "\(shift.day), \(shift.title), \(shift.displayTime)" }
     return "\(emptyTitle). \(emptyDetail)"
+  }
+}
+
+struct LUNAShiftGlyph: View {
+  let symbolID, label, systemName: String?
+  let size: CGFloat
+
+  private var artwork: UIImage? {
+    guard let symbolID else { return nil }
+    switch symbolID {
+    case "sunrise": return UIImage(named: "LUNAShiftSymbol-rise")
+    case "clock": return UIImage(named: "LUNAShiftSymbol-time")
+    default: return UIImage(named: "LUNAShiftSymbol-\(symbolID)")
+    }
+  }
+
+  var body: some View {
+    if let label, !label.isEmpty {
+      Text(label)
+        .font(.system(size: size < 16 ? size : size * 0.72, weight: .bold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.65)
+        .frame(maxWidth: size * 1.5)
+    } else if let artwork {
+      Image(uiImage: artwork)
+        .renderingMode(.template)
+        .resizable()
+        .scaledToFit()
+        .frame(width: size, height: size)
+    } else if let systemName, UIImage(systemName: systemName) != nil {
+      Image(systemName: systemName)
+        .symbolVariant(.fill)
+        .font(.system(size: size, weight: .semibold))
+    } else {
+      Image(systemName: "calendar").font(.system(size: size, weight: .semibold))
+    }
   }
 }

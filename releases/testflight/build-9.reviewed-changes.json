@@ -11,14 +11,14 @@
     {
       "path": "app.json",
       "kind": "modified",
-      "sha256": "6178e0bcbabba7514aebec742f8887e41d4dfe017a10b99ea3ee4c7c4728455f",
-      "reason": "Preview-Sammelstand. Ergänzt das Profilfoto als zweiten Verwendungszweck des vorhandenen Fotozugriffs. Registriert Nächster Dienst mit der runden und rechteckigen WidgetKit-Familie für den iPhone-Sperrbildschirm."
+      "sha256": "356f43ff96b53ce94d9906a79f44ca3e11b92da7ca064e80141a6ad113d092d2",
+      "reason": "Preview-Sammelstand. Ergänzt das Profilfoto als zweiten Verwendungszweck des vorhandenen Fotozugriffs. Registriert Nächster Dienst mit der runden und rechteckigen WidgetKit-Familie für den iPhone-Sperrbildschirm. Verwendet LunaLS als iOS-Standard und lädt das Plugin für die beiden wählbaren Motive."
     },
     {
       "path": "app/_layout.tsx",
       "kind": "modified",
-      "sha256": "16c0593c7022dc7708ea265c3672e929a471f42a90984d2707513e94ab3b80bd",
-      "reason": "Dienstplan-Check nutzt das native Hinweis-Popup und die weiche Scrollkante auf unterstützten iPhones. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Wählt auf dem iPhone den transparenten Host für eigene gespeicherte Dienste sowie bestehende und neue Termine. Titel, Notizen und Ort verwenden dieselbe native Formblatt-Konfiguration und dieselben Abstände des iOS-Stacks. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Nativer iOS-Texteditor und Ortsdialog beziehen Radius und Graphitfläche aus den gemeinsamen Sheet-Tokens. Navigationsmeldungen nutzen den Warnakzent. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Teilt die aktuelle iOS-Schriftgröße über den gemeinsamen DynamicTypeProvider mit allen Tabs."
+      "sha256": "c4aa47914a550170a7b110cc3ec6cb4298999833aaa08522d72495e96b94b587",
+      "reason": "Dienstplan-Check nutzt das native Hinweis-Popup und die weiche Scrollkante auf unterstützten iPhones. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Wählt auf dem iPhone den transparenten Host für eigene gespeicherte Dienste sowie bestehende und neue Termine. Titel, Notizen und Ort verwenden dieselbe native Formblatt-Konfiguration und dieselben Abstände des iOS-Stacks. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Nativer iOS-Texteditor und Ortsdialog beziehen Radius und Graphitfläche aus den gemeinsamen Sheet-Tokens. Navigationsmeldungen nutzen den Warnakzent. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Teilt die aktuelle iOS-Schriftgröße über den gemeinsamen DynamicTypeProvider mit allen Tabs. Registriert die Seite zur Auswahl des iOS-App-Symbols mit dem Titel App-Symbol."
     },
     {
       "path": "app/check-issue.tsx",
@@ -8495,14 +8495,14 @@
     {
       "path": "plugins/luna-calendar-widget/LUNAShiftCalendar.swift",
       "kind": "modified",
-      "sha256": "dd11fc21cd06fe6a99dcf78bcf40e72b389ea41cc196bca456022b62493eb1b3",
-      "reason": "Preview-Sammelstand. Überträgt Wochentagszeile, Wochenendtönung, Heute-Markierung und Randtage aus der Kalendergestaltung auf die Widget-Raster. Stellt den bestehenden lokalen App-Group-Speicher auch dem neuen Sperrbildschirm-Widget bereit. Ersetzt deckende Schichtflächen im transparenten und eingefärbten iOS-Homescreen-Modus durch einen dezenten Rahmen, damit Beschriftung, Symbol und Uhrzeit sichtbar bleiben."
+      "sha256": "6e8c592387ced255316cc3a416b90f329802b4623c97495681acbab4c538dbdc",
+      "reason": "Preview-Sammelstand. Überträgt Wochentagszeile, Wochenendtönung, Heute-Markierung und Randtage aus der Kalendergestaltung auf die Widget-Raster. Stellt den bestehenden lokalen App-Group-Speicher auch dem neuen Sperrbildschirm-Widget bereit. Ersetzt deckende Schichtflächen im transparenten und eingefärbten iOS-Homescreen-Modus durch einen dezenten Rahmen, damit Beschriftung, Symbol und Uhrzeit sichtbar bleiben. Zeigt die LUNA-Symbole in allen Kalenderrastern und berücksichtigt Krank-Ausfälle bei mehreren Diensten und in VoiceOver. Die iPhone-Abnahme steht aus."
     },
     {
       "path": "plugins/luna-calendar-widget/LUNAShiftNextDuty.swift",
       "kind": "added",
-      "sha256": "8240573767cfeb3b1da283306ce59352024c11453a97082aeee686fffa68a1a2",
-      "reason": "Rendert den nächsten eigenen Dienst im Sperrbildschirm-Widget mit größerer Schrift und größeren Symbolen. Öffnet den Kalender auch bei gespeicherten alten Tageslinks. Zeigt im runden Widget bei einem heutigen Dienst dessen Startzeit. Zeigt gefüllte LUNA-Dienstsymbole und einen Kreis im Rechteck. Zeigt für heutige Dienste Namen und Zeit ohne Tagesüberschrift und entfernt Übernachtungszusätze aus älteren Zeitreihen. Übernimmt die abgenommenen Maße für beide Sperrbildschirm-Formate. Der längere Dienstname kann am Ende gekürzt werden, während die Uhrzeit ihre eigene Zeile behält."
+      "sha256": "c7786350c907e6527af023ac0d3e74f9d4f6d829c2411a818b0264b45e210f6f",
+      "reason": "Rendert den nächsten eigenen Dienst im Sperrbildschirm-Widget mit größerer Schrift und größeren Symbolen. Öffnet den Kalender auch bei gespeicherten alten Tageslinks. Zeigt im runden Widget bei einem heutigen Dienst dessen Startzeit. Zeigt gefüllte LUNA-Dienstsymbole und einen Kreis im Rechteck. Zeigt für heutige Dienste Namen und Zeit ohne Tagesüberschrift und entfernt Übernachtungszusätze aus älteren Zeitreihen. Übernimmt die abgenommenen Maße für beide Sperrbildschirm-Formate. Der längere Dienstname kann am Ende gekürzt werden, während die Uhrzeit ihre eigene Zeile behält. Teilt die Symbolansicht mit dem Kalender und erhält beide Darstellungen von Nächster Dienst mit ihren bisherigen Größen."
     },
     {
       "path": "plugins/with-native-calendar-widget.js",
@@ -9833,8 +9833,8 @@
     {
       "path": "src/features/calendar/calendar-symbol-badge.tsx",
       "kind": "added",
-      "sha256": "486f40ba13a14c4f0a2955412df14aafb440367868043541e50d35702fbe033c",
-      "reason": "Zeigt ein größeres weißes Dienstsymbol in einem kontrastangepassten Kreis in Dienstfarbe. Bei geteilten Diensten kennzeichnet die Kalenderfarbe den Rand."
+      "sha256": "720ea344694e4ca41a0ad331c0a48416af1ef35caf0a03eefd42e62568e11781",
+      "reason": "Zeigt ein größeres weißes Dienstsymbol in einem kontrastangepassten Kreis in Dienstfarbe. Bei geteilten Diensten kennzeichnet die Kalenderfarbe den Rand. Verwendet die gemeinsame unveränderte Kontrastberechnung für die runden Dienstsymbole."
     },
     {
       "path": "src/features/calendar/calendar-view-transition.tsx",
@@ -10559,8 +10559,8 @@
     {
       "path": "src/features/settings/settings-screen.tsx",
       "kind": "modified",
-      "sha256": "12bc3ce3aeae38ba6bd39ee5943f60532b1359acf1cd972bd9ce3de6621c4945",
-      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift."
+      "sha256": "0d86e707bbc4f21fa14202422a2bc4291c2c76f75a1cadad071fd192c9d6780a",
+      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift. Zeigt auf unterstützten iPhones die Auswahl unter Mehr im Abschnitt Daten & App."
     },
     {
       "path": "src/features/settings/shift-color-scheme-picker.tsx",
@@ -10625,14 +10625,14 @@
     {
       "path": "src/features/widgets/calendar-widget-data.test.ts",
       "kind": "modified",
-      "sha256": "0bffcd64b273b6f8c7b3a202fd337c22d351726bf981bf49b0828cdda84b1bff",
-      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Sichert den zusätzlichen Abrufbereich für bereits laufende Dienste ab."
+      "sha256": "0e1ef7aea6095e297fde7d30f15210ef7f89f4dfa6be6260bf850c7eb0225c3e",
+      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Sichert den zusätzlichen Abrufbereich für bereits laufende Dienste ab. Prüft die getrennten Originalmotive, freie Kürzel und den Kontrast im Pastellmodus."
     },
     {
       "path": "src/features/widgets/calendar-widget-data.ts",
       "kind": "modified",
-      "sha256": "79c02e66b973d2c436258748ae90ad9a51a601a3811b4839a2e415323a01e717",
-      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Preview-Sammelstand. Überträgt aktuelle Wochentagsfarben und transparente Wochenendtönung aus dem Kalender-Theme. Ermöglicht eine optionale Sperrbildschirm-Zeitreihe im bestehenden lokalen Widget-Datensatz und gibt die Widget-Symbolzuordnung zur Wiederverwendung frei. Verwendet denselben Kalenderlink für Home- und Sperrbildschirm-Widgets. Erweitert den Datenabruf für laufende Dienste, die vor dem sichtbaren Kalender begonnen haben."
+      "sha256": "e78222197302fd064db36e922d29bab7ddbcb8b63859721ceee527c673c39dba",
+      "reason": "User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Preview-Sammelstand. Überträgt aktuelle Wochentagsfarben und transparente Wochenendtönung aus dem Kalender-Theme. Ermöglicht eine optionale Sperrbildschirm-Zeitreihe im bestehenden lokalen Widget-Datensatz und gibt die Widget-Symbolzuordnung zur Wiederverwendung frei. Verwendet denselben Kalenderlink für Home- und Sperrbildschirm-Widgets. Erweitert den Datenabruf für laufende Dienste, die vor dem sichtbaren Kalender begonnen haben. Überträgt bei zugeordnetem Krank-Ausfall die aktive Vorlage mit ursprünglicher Planzeit und Detailfarbe. Ergänzt optionale Symbolfelder für die native Darstellung."
     },
     {
       "path": "src/features/widgets/calendar-widget-preparation.ts",
@@ -10643,14 +10643,14 @@
     {
       "path": "src/features/widgets/calendar-widget-sync.component.test.tsx",
       "kind": "modified",
-      "sha256": "c8684908a84389b4c8cbe2d9dcb226f3c6374756252c8c88720f891d0b60e728",
-      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Prüft, dass die Zeitreihe für den Sperrbildschirm nur einmal im Datensatz liegt. Prüft einen noch laufenden Nachtdienst beim Monatswechsel. Prüft die Nachtzeit ohne Übernachtungszusatz."
+      "sha256": "c744f5989d37a9a2d18dd377a20979bbafb054cfc91bca5223c8c9bc789207cb",
+      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Prüft, dass die Zeitreihe für den Sperrbildschirm nur einmal im Datensatz liegt. Prüft einen noch laufenden Nachtdienst beim Monatswechsel. Prüft die Nachtzeit ohne Übernachtungszusatz. Prüft die Aktualisierung nach Umbenennen, Umfärben, Symbolwechsel und Löschen der Krank-Vorlage ohne Änderung der Dienste."
     },
     {
       "path": "src/features/widgets/calendar-widget-sync.tsx",
       "kind": "modified",
-      "sha256": "eb18b4ceff0edac54ad1de72c1669370cfe58f3a24a3fe9493d4217a5b8d0599",
-      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Überträgt die vorbereitete Sperrbildschirm-Zeitreihe über denselben lokalen Widget-Schreibvorgang. Lädt laufende Dienste aus dem erweiterten Datumsbereich."
+      "sha256": "a2b459a1072e02a3ccc7baf9260949b3e112095f929973cdb9a73d891fbfd518",
+      "reason": "Preview quick-stamp follow-up on 2026-11-17 after device report 1794870459458 rules out a matching long synchronous analysis-input operation. Defer the existing whole-widget range query, timeline construction and synchronous iOS publication while the focused calendar planning/stamping session or its pending writes remain active. Flush the latest saved state after release or on background; discard superseded async results. Keep widget contents, 14-day timeline, persisted shifts, domain calculations and native runtime intact. Add only bounded numeric opt-in widget construction/publication/deferred events, with no user content. Local regression and full verification required; the widget work is an independently reproduced cost, not yet a proven cause of the iPhone lag. Same authorized iOS Preview OTA investigation only; no Git, native build, Production or TestFlight release. User-authorized iOS Preview widget-performance correction 2026-11-17: reuse identical day/grid/shift data only within one input timeline, prepare it in cooperative cancellable app-side steps, avoid re-publication of exactly unchanged known inputs, and reuse property-list conversion only within one publication. Preserve complete widget values, shared-cache expiry, profile/settings/photo/date invalidation and existing synchronous release adapters. Numeric diagnostics distinguish summed CPU, longest slice and native publication. Existing mandatory widget tests remain and gain regression coverage. No calculation rules, native binary/configuration, dependencies, stored format or visual design change. Preview OTA authorized; TestFlight and Git delivery excluded; physical iPhone acceptance pending. Überträgt die vorbereitete Sperrbildschirm-Zeitreihe über denselben lokalen Widget-Schreibvorgang. Lädt laufende Dienste aus dem erweiterten Datumsbereich. Berücksichtigt den sichtbaren Krank-Kopf beim Erstellen und beim Vergleichen von Widget-Daten."
     },
     {
       "path": "src/features/widgets/native-calendar-widget.component.test.tsx",
@@ -11021,8 +11021,8 @@
     {
       "path": "src/ui/page-stack-header.tsx",
       "kind": "added",
-      "sha256": "047c0e941074dd704dbaa037b4df96c18fe541e7236fd919d696ede6ff68b566",
-      "reason": "User-authorized iOS Preview header OTA 2026-11-17: Preserve the exact live widget/analysis/diagnosis predecessor 01a1ea7f-305a-7e13-8d81-c87907a3da94, and move regular iOS card headers into the screen. Reuse the unchanged native glass back button, existing back gesture rules, title styles, headerRight and Stack.Toolbar.View save actions. No native configuration, dependency, calculation, stored-data, Git or TestFlight release. Physical iPhone visual acceptance remains pending. User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Ordnet Kopfaktionen am zentralen Seitenrand aus und erhält die native Scrollkante. iPhone-Abnahme ausstehend. iOS Preview. Hält kompakte Navigationstitel und die Höhe des Bedienbereichs stabil."
+      "sha256": "fd41a472216d7ae6d2e777abcca1f77b9b6c25496c8b4251de1b2621ba68989e",
+      "reason": "User-authorized iOS Preview header OTA 2026-11-17: Preserve the exact live widget/analysis/diagnosis predecessor 01a1ea7f-305a-7e13-8d81-c87907a3da94, and move regular iOS card headers into the screen. Reuse the unchanged native glass back button, existing back gesture rules, title styles, headerRight and Stack.Toolbar.View save actions. No native configuration, dependency, calculation, stored-data, Git or TestFlight release. Physical iPhone visual acceptance remains pending. User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Ordnet Kopfaktionen am zentralen Seitenrand aus und erhält die native Scrollkante. iPhone-Abnahme ausstehend. iOS Preview. Hält kompakte Navigationstitel und die Höhe des Bedienbereichs stabil. Bindet die App-Symbol-Seite in die bestehende Kopfzeile für scrollbare Seiten ein."
     },
     {
       "path": "src/ui/performance-diagnostics.tsx",
@@ -11771,8 +11771,8 @@
     {
       "path": "src/features/calendar/sick-outage-badge.tsx",
       "kind": "added",
-      "sha256": "8ad034acc3b7179579913993d7c11322e79e123cc7aba9a8ebd3b5fd06c189af",
-      "reason": "iOS Preview. Verwendet die aktive Krank-Vorlage mit Rückfall auf die Standarddarstellung."
+      "sha256": "3154ee4d4c5ab67ff5c0fa85fda4e27398014a5fe1589ef554f94d91f6005175",
+      "reason": "iOS Preview. Verwendet die aktive Krank-Vorlage mit Rückfall auf die Standarddarstellung. Reicht nur Titel, Farbe und Symbol des gemeinsamen Krank-Kopfes über den Kalenderkontext weiter."
     },
     {
       "path": "src/features/day-editor/absence-overtime-comparison.ts",
@@ -11893,6 +11893,126 @@
       "kind": "added",
       "sha256": "ed3fa1082a64a7bb0b920a205d32a76b6c577d6458cdf44e5733c43e3de734ce",
       "reason": "Farben und Schriftgrößen der Betriebsregeln für beide Darstellungsmodi."
+    },
+    {
+      "path": "src/features/calendar/calendar-shift-header.ts",
+      "kind": "added",
+      "sha256": "be7c9e1a00ec15738e75cd007f11466619d888fc2f46e4a285448a9caba176ac",
+      "reason": "Ermittelt die Krank-Vorlage und kontrastreiche Symbolfarbe für Kalender und iOS-Widgets gemeinsam."
+    },
+    {
+      "path": "src/features/widgets/shared-widget-data.test.ts",
+      "kind": "modified",
+      "sha256": "acf19ebcd9ded29ea66f8ddf8fcfea539ced391108f8d356e150b228e6a91825",
+      "reason": "Prüft aufgelöste LUNA-Symbole und Kalenderfarbe bei Freigaben ohne zusätzliche Krankheitsdaten."
+    },
+    {
+      "path": "app/app-icon.tsx",
+      "kind": "added",
+      "sha256": "839a5780f53cda50ae19605d2d0f7adf0506e28d47c7dd089ce46e1dda161f7d",
+      "reason": "Öffnet die Seite für die drei wählbaren App-Symbole."
+    },
+    {
+      "path": "assets/app-icons/LunaLS.icon/Assets/LunaLS.png",
+      "kind": "added",
+      "sha256": "577485625d40f0d4ff82f8f72d9f6107b3a1a59d726b52f08113ecd8a0015ddc",
+      "reason": "Übernimmt die originale LS-Silhouette mit 720 × 628 Pixeln auf der 1024er Fläche ohne zusätzliche Skalierung."
+    },
+    {
+      "path": "assets/app-icons/LunaLS.icon/icon.json",
+      "kind": "added",
+      "sha256": "7a6e6668e0399e709435f1616063a927ca69cd109f1cad51bd39010c5f7e1830",
+      "reason": "Legt das flache LS mit hellem und schwarzem Hintergrund sowie der systemgesteuerten Mono-Darstellung fest."
+    },
+    {
+      "path": "assets/app-icons/LunaMoon.icon/Assets/LunaMoon.png",
+      "kind": "added",
+      "sha256": "4ac640bb2e75096606a3c39526c5f0c25ab59cf7e7a55adb4340ed215cbd5b40",
+      "reason": "Enthält den bereitgestellten Perlmuttmond mit Ring und Stern als transparenten Vordergrund."
+    },
+    {
+      "path": "assets/app-icons/LunaMoon.icon/icon.json",
+      "kind": "added",
+      "sha256": "c6a5cbd42568e7e407e7b1be5224144d8e3ff602e92fe84e1fdb8d21023cd53a",
+      "reason": "Bindet den Mond für die helle, dunkle und systemgesteuerte Darstellung ein."
+    },
+    {
+      "path": "assets/app-icons/LunaCalendar.icon/Assets/LunaCalendar.png",
+      "kind": "added",
+      "sha256": "2001befba4237318c11a6a04ac635713f534de2a07fc559d2cc0a626b6737e3c",
+      "reason": "Enthält die aus dem Entwurf gewonnene Kalenderebene mit schwarzer Mondsichel und goldenen Bügeln."
+    },
+    {
+      "path": "assets/app-icons/LunaCalendar.icon/icon.json",
+      "kind": "added",
+      "sha256": "12c5210fd1cc042eb653bbc6184b116b5fdaf3582fc1feb89a4be82575880897",
+      "reason": "Bindet das Kalender-Motiv für die helle, dunkle und systemgesteuerte Darstellung ein."
+    },
+    {
+      "path": "assets/app-icons/LunaCalendar-tinted.png",
+      "kind": "added",
+      "sha256": "62678c972a1884f41a8fb31d9dbe92f0fbeb307d39739393442553ac0502419a",
+      "reason": "Zeigt ein violettes Beispiel der eingefärbten Kalenderansicht in der Vorschau."
+    },
+    {
+      "path": "assets/app-icons/LunaMoon-tinted.png",
+      "kind": "added",
+      "sha256": "18d22e9de70bc878d80bcb5a92303845e7a033947ab1fd414bb5fe07d83ce731",
+      "reason": "Zeigt ein violettes Beispiel der eingefärbten Mondansicht in der Vorschau."
+    },
+    {
+      "path": "modules/luna-app-icon/expo-module.config.json",
+      "kind": "added",
+      "sha256": "207d88189f7830d4ed27efa16d2ba706f17f38a1329bc63f5da2a3471b8f3d57",
+      "reason": "Registriert das lokale Modul für die Apple-Plattform."
+    },
+    {
+      "path": "modules/luna-app-icon/package.json",
+      "kind": "added",
+      "sha256": "c9b9a3240e66c72b65d3409e0de85a2e9643900a57f0c56e6bab39623933c017",
+      "reason": "Identifiziert das lokale Expo-Modul für die iOS-Symbolauswahl."
+    },
+    {
+      "path": "modules/luna-app-icon/ios/LunaAppIcon.podspec",
+      "kind": "added",
+      "sha256": "09710ff3336fdb31e6f660b29135519f9710ca1daedb08ecfa067aa38f9e600c",
+      "reason": "Verknüpft die Swift-Quelldatei mit ExpoModulesCore im iOS-Projekt."
+    },
+    {
+      "path": "modules/luna-app-icon/ios/LunaAppIconModule.swift",
+      "kind": "added",
+      "sha256": "e691b3e065bb897553a4723e0859fd5d00370e6bceaef977e8f0166fe87dfdf6",
+      "reason": "Liest das aktive Symbol über UIKit, wählt Mond oder Kalender und stellt mit nil das LS wieder her. iPhone-Abnahme steht aus."
+    },
+    {
+      "path": "plugins/with-alternate-app-icons.js",
+      "kind": "added",
+      "sha256": "b1e1438b30a9e58a52e18b09d7b63b809f5cf084a66beb7a5e1591b9ab5b4edb",
+      "reason": "Kopiert die alternativen Icon-Composer-Dateien und registriert sie nur im App-Target. Der Widget-Build bleibt separat konfiguriert."
+    },
+    {
+      "path": "src/features/settings/app-icon-preview.tsx",
+      "kind": "added",
+      "sha256": "b6dce07b399355af2dd5eee67a20324e147335ccbd72de9248a13d67bc3551c8",
+      "reason": "Simuliert die fünf Vorschauen pro Motiv mit der Originalmaske für LS und separaten Glas- und Farbbeispielen."
+    },
+    {
+      "path": "src/features/settings/app-icon.ts",
+      "kind": "added",
+      "sha256": "0165fc0dc639f0c62db3832d8256b1fad7f5584a9377383ac8b27ded3b07e9c2",
+      "reason": "Bindet das optionale native Modul unter iOS ohne zusätzliche lokale Speicherung an."
+    },
+    {
+      "path": "src/features/settings/app-icon-screen.tsx",
+      "kind": "added",
+      "sha256": "f76ca47014a6a8c55b03576db65633c827abd46f35a845027e78379e22c1d8af",
+      "reason": "Zeigt drei Motive, vergrößerbare Vorschauen und Fehlerhinweise. Die iPhone-Abnahme ist für den gemeinsamen Widget-Build vorgesehen."
+    },
+    {
+      "path": "src/theme/app-icon.ts",
+      "kind": "added",
+      "sha256": "3dc07d66f16bdc4a0b16069cb5147964972cba262724744c0707e98738a8479b",
+      "reason": "Bündelt die festen Kontrastfarben und die simulierte Glasdarstellung der fünf Vorschauen."
     }
   ]
 }

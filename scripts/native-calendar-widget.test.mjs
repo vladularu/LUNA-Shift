@@ -113,6 +113,18 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     assert.ok(source.includes('lunaDefaultURL = "' + scheme + ':///"'));
     assert.ok(source.includes("LUNACalendarProvider()"));
     assert.ok(source.includes("LUNACalendarEntryView(entry: entry)"));
+    // Both grids must use the asset renderer. Old timelines omit symbolMode.
+    assert.match(source, /private var symbolMode: Bool \{ data\.symbolMode == true \}/);
+    for (const cell of ["serviceCell", "monthCell"]) {
+      const body = source.split("private func " + cell + "(")[1]?.split("\n  }")[0];
+      assert.ok(body, cell);
+      assert.match(body, /if symbolMode \{\s+shiftBadge\(shift,/);
+      assert.match(body, /shiftBadge\(outage,/);
+      assert.ok(body.includes("spokenLabel(day)"));
+    }
+    assert.ok(source.includes("LUNAShiftGlyph(symbolID: shift.symbolId"));
+    assert.ok(source.includes("shift.symbolColor ??"));
+    assert.ok(source.includes("geplant war \\(plannedTitle)"));
     assert.doesNotMatch(source, /WidgetsEntryView|AppContext|JSContext|evaluateLayout/);
     assert.doesNotMatch(source, /__LUNA_(DEFAULT_URL|DISPLAY_NAME|DESCRIPTION)__/);
     const shiftChip = source.match(/^  private func shiftChip\([\s\S]*?^  }$/m)?.[0];
@@ -149,6 +161,8 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     assert.ok(nextDutySource.includes(".widgetURL(entry.destination)"));
     assert.ok(nextDutySource.includes('"Nächster Dienst"'));
     assert.ok(nextDutySource.includes('UIImage(named: "LUNAShiftSymbol-'));
+    assert.ok(nextDutySource.includes("LUNAShiftGlyph(symbolID: shift.symbol"));
+    assert.ok(nextDutySource.includes(".privacySensitive(entry.shift != nil)"));
     assert.ok(nextDutySource.includes("if shift.daysAway > 0"));
     assert.match(nextDutySource, /shiftIcon\(shift, size: 24\)/);
     assert.match(nextDutySource, /Text\(caption\)\s+\.font\(\.system\(size: 13,/);

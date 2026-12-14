@@ -7,7 +7,13 @@ import {
 } from "@/features/calendar/shared-calendar-display";
 
 import type { CalendarEntry, CalendarPreferencesData, ShiftEntry } from "@/domain/types";
+import { isSickOutage, restoreSickOutage } from "@/domain/sick-outage";
 import { calendarShiftDetail } from "@/features/calendar/calendar-display";
+import {
+  calendarSymbolColor,
+  resolveSickHeader,
+  type SickShiftHeader,
+} from "@/features/calendar/calendar-shift-header";
 import { sharedShiftDetail } from "@/features/calendar/shared-shift-detail";
 import { calendarImageOverlayOpacity, type CalendarImageStrength } from "@/theme/calendar-image";
 import type { AppearanceMode } from "@/domain/appearance";
@@ -20,6 +26,7 @@ import {
 } from "@/theme/color-contrast";
 import { DARK_PALETTE, LIGHT_PALETTE, type Palette } from "@/theme/palette-values";
 import { calendarDayTints } from "@/theme/calendar-day-tints";
+import { isShiftSymbolId } from "@/theme/shift-symbols";
 import type { NextShiftWidgetEntry } from "./next-shift-widget-data";
 
 export interface WidgetShift {
@@ -35,6 +42,11 @@ export interface WidgetShift {
   readonly textColor: string;
   readonly displayLabel: string;
   readonly symbol: string | null;
+  readonly symbolId?: string;
+  readonly symbolText?: string;
+  readonly symbolColor?: string;
+  readonly sickOutage?: true;
+  readonly plannedTitle?: string;
   readonly detail: string | null;
   readonly light: ReturnType<typeof calendarChipPalette>;
   readonly dark: ReturnType<typeof calendarChipPalette>;
@@ -80,6 +92,7 @@ function widgetPalette(palette: Palette) {
 export interface CalendarWidgetProps {
   readonly nextShiftTimeline?: readonly NextShiftWidgetEntry[];
   readonly pastelColors?: boolean;
+  readonly symbolMode?: boolean;
   readonly days: readonly WidgetDay[];
   readonly weekDays: readonly WidgetDay[];
   readonly monthDays: readonly WidgetDay[];
@@ -165,32 +178,60 @@ const DEFAULT_WIDGET_DISPLAY: WidgetCalendarDisplay = {
   showAppointments: true,
 };
 
+function widgetShiftLabel(
+  { title, symbol: value, color }: Pick<ShiftEntry, "title" | "symbol" | "color">,
+  { labelMode, pastelColors }: WidgetCalendarDisplay,
+) {
+  const label = title.slice(0, 1);
+  if (labelMode !== "SYMBOL") {
+    return { label, displayLabel: labelMode === "SHORT" ? label : title, symbol: null };
+  }
+  const symbol = widgetSymbol(value);
+  const symbolId = value === "sunrise" ? "rise" : value === "clock" ? "time" : value;
+  return {
+    label,
+    displayLabel: value,
+    symbol,
+    symbolColor: calendarSymbolColor(color, pastelColors),
+    ...(isShiftSymbolId(symbolId) ? { symbolId } : symbol === null ? { symbolText: value } : {}),
+  };
+}
+
+function widgetShiftPalette(
+  headerColor: string,
+  plannedColor: string,
+  dark: boolean,
+  pastelColors?: boolean,
+) {
+  const header = calendarChipPalette(headerColor, dark, pastelColors);
+  if (plannedColor === headerColor) return header;
+  const { detail, onDetail } = calendarChipPalette(plannedColor, dark, pastelColors);
+  return { ...header, detail, onDetail };
+}
+
 function shiftData(
   entry: ShiftEntry,
   display: WidgetCalendarDisplay,
   timeZone: string,
+  sickHeader: SickShiftHeader,
 ): WidgetShift {
-  const timed = !entry.allDay && entry.startTime !== null && entry.endTime !== null;
+  const outage = isSickOutage(entry);
+  const header = outage ? sickHeader : entry;
+  const plan = outage ? restoreSickOutage(entry) : entry;
+  const timed = !plan.allDay && plan.startTime !== null && plan.endTime !== null;
   return {
     id: entry.id,
-    // Use the same abbreviation as the calendar's SHORT label mode.
-    label: entry.title.slice(0, 1),
-    displayLabel:
-      display.labelMode === "SYMBOL"
-        ? entry.symbol
-        : display.labelMode === "SHORT"
-          ? entry.title.slice(0, 1)
-          : entry.title,
-    symbol: display.labelMode === "SYMBOL" ? widgetSymbol(entry.symbol) : null,
-    detail: calendarShiftDetail(entry, { ...display, timeZone }),
-    light: calendarChipPalette(entry.color, false, display.pastelColors),
-    dark: calendarChipPalette(entry.color, true, display.pastelColors),
-    title: entry.title,
-    start: timed ? entry.startTime! : "",
-    end: timed ? entry.endTime! : "",
-    nextDay: timed && entry.endTime! <= entry.startTime!,
-    color: entry.color,
-    textColor: readableTextColor(entry.color),
+    ...widgetShiftLabel(header, display),
+    ...(outage ? { sickOutage: true, plannedTitle: plan.title } : {}),
+    detail: calendarShiftDetail(plan, { ...display, timeZone }),
+    light: widgetShiftPalette(header.color, plan.color, false, display.pastelColors),
+    dark: widgetShiftPalette(header.color, plan.color, true, display.pastelColors),
+    title: header.title,
+    start: timed ? plan.startTime! : "",
+    end: timed ? plan.endTime! : "",
+    nextDay: timed && plan.endTime! <= plan.startTime!,
+    color: header.color,
+    textColor: readableTextColor(header.color),
   };
 }
 
@@ -221,7 +262,7 @@ export function widgetSymbol(value: string): string | null {
     star: "star",
     smil: "face.smiling",
   };
-  return symbols[value] ?? null;
+  return Object.prototype.hasOwnProperty.call(symbols, value) ? symbols[value] : null;
 }
 
 export function* calendarWidgetTimelineSteps({
@@ -231,6 +272,7 @@ export function* calendarWidgetTimelineSteps({
   scheme,
   hasProfile,
   display = DEFAULT_WIDGET_DISPLAY,
+  sickHeader = resolveSickHeader([]),
   themeMode = "system",
   backgroundFileName = null,
   backgroundStrength = "medium",
@@ -245,6 +287,7 @@ export function* calendarWidgetTimelineSteps({
   readonly scheme: string;
   readonly hasProfile: boolean;
   readonly display?: WidgetCalendarDisplay;
+  readonly sickHeader?: SickShiftHeader;
   readonly themeMode?: AppearanceMode;
   readonly backgroundFileName?: string | null;
   readonly backgroundStrength?: CalendarImageStrength;
@@ -280,6 +323,7 @@ export function* calendarWidgetTimelineSteps({
   }
   const base = {
     pastelColors: display.pastelColors ?? false,
+    symbolMode: display.labelMode === "SYMBOL",
     themeMode,
     backgroundFileName: hasProfile ? backgroundFileName : null,
     backgroundOpacity: calendarImageOverlayOpacity(backgroundStrength),
@@ -354,7 +398,7 @@ export function* calendarWidgetTimelineSteps({
         for (const entry of own) {
           let view = shiftViews.get(entry);
           if (!view) {
-            view = shiftData(entry, display, timeZone);
+            view = shiftData(entry, display, timeZone, sickHeader);
             shiftViews.set(entry, view);
           }
           ownViews.push(view);
@@ -415,14 +459,8 @@ export function* calendarWidgetTimelineSteps({
             const endTime = entry.allDay ? "" : to.toPlainTime().toString().slice(0, 5);
             return {
               id: `shared:${row.calendarId}:${entry.id}`,
-              label: entry.title.slice(0, 1),
+              ...widgetShiftLabel(entry, display),
               title: entry.title,
-              displayLabel:
-                display.labelMode === "SYMBOL"
-                  ? entry.symbol
-                  : display.labelMode === "SHORT"
-                    ? entry.title.slice(0, 1)
-                    : entry.title,
               start: startTime,
               end: endTime,
               nextDay: !from.toPlainDate().equals(to.toPlainDate()),
@@ -430,7 +468,6 @@ export function* calendarWidgetTimelineSteps({
               textColor: readableTextColor(entry.color),
               light: sharedCalendarChipPalette(entry.color, false, display.pastelColors),
               dark: sharedCalendarChipPalette(entry.color, true, display.pastelColors),
-              symbol: display.labelMode === "SYMBOL" ? widgetSymbol(entry.symbol) : null,
               detail: sharedShiftDetail(entry, startTime, display),
               ownerName: row.calendarName,
               ownerColor: row.calendarColor,
