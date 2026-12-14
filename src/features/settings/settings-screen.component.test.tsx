@@ -5,6 +5,7 @@ import { Platform } from "react-native";
 import type { UserProfile } from "@/domain/types";
 
 import { SettingsScreen } from "@/features/settings/settings-screen";
+import * as appIcon from "./app-icon";
 import { SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { AppearanceContext, type AppearanceValue } from "@/theme/appearance-context";
@@ -131,6 +132,27 @@ describe("SettingsScreen production gates", () => {
     const screen = await render(<SettingsScreen />);
     expect(screen.queryByText("Sollzeitberechnung")).toBeNull();
     expect(screen.queryByText("Arbeitszeitmodell & Gültigkeit")).toBeNull();
+  });
+  it("places the iOS app icon picker first under Deine App, before the calendar", async () => {
+    const os = jest.replaceProperty(Platform, "OS", "ios");
+    const supported = jest.spyOn(appIcon, "supportsAlternateIcons").mockResolvedValue(true);
+    const current = jest.spyOn(appIcon, "getCurrentIcon").mockResolvedValue("ls");
+    try {
+      const screen = await render(<SettingsScreen />);
+      const titles = screen.getAllByText(/^(Deine App|App-Symbol|Kalender gestalten|Daten & App)$/);
+      expect(titles.map((title) => title.props.children)).toEqual([
+        "Deine App",
+        "App-Symbol",
+        "Kalender gestalten",
+        "Daten & App",
+      ]);
+      await fireEvent.press(screen.getByText("App-Symbol"));
+      expect(router.push).toHaveBeenLastCalledWith("/app-icon");
+    } finally {
+      current.mockRestore();
+      supported.mockRestore();
+      os.restore();
+    }
   });
   it("opens employment editors directly from More and retains appearance selection", async () => {
     const screen = await render(<SettingsScreen />);

@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 
 import AppIconScreen from "../../../app/app-icon";
+import { appIconAppearances } from "@/theme/app-icon";
 import { getCurrentIcon, setIcon, supportsAlternateIcons } from "./app-icon";
 import { AppIconRow } from "./app-icon-screen";
 
@@ -85,6 +86,25 @@ it("switches all three motifs, including reverting to the primary icon", async (
   await fireEvent.press(button("Zurück"));
   expect(router.back).toHaveBeenCalled();
 });
+
+it.each([
+  ["Transparent hell", appIconAppearances.clearLight.lsBackgroundColor],
+  ["Transparent dunkel", appIconAppearances.clearDark.lsBackgroundColor],
+])(
+  "shows a white LS in the %s thumbnail and enlarged preview",
+  async (appearance, backgroundColor) => {
+    const screen = await render(<AppIconScreen />);
+    const button = screen.getByRole("button", { name: "LS · " + appearance });
+    const [thumbnail] = button.queryAll((node) => node.props.source != null);
+    expect(thumbnail).toHaveStyle({ tintColor: "#FFFFFF" });
+    expect(thumbnail.parent).toHaveStyle({ backgroundColor });
+    await fireEvent.press(button);
+    const dialog = screen.getByText(appearance).parent!;
+    const [enlarged] = dialog.queryAll((node) => node.props.source != null);
+    expect(enlarged).toHaveStyle({ tintColor: "#FFFFFF" });
+    expect(enlarged.parent).toHaveStyle({ backgroundColor });
+  },
+);
 
 it("keeps the previous selection on failure and refuses overlapping requests", async () => {
   let rejectChange!: () => void;

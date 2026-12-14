@@ -113,6 +113,7 @@ export function SettingsScreen() {
           <View style={{ gap: SPACING.sm }}>
             <SectionHeader title="Deine App" />
             <SurfaceCard>
+              {Platform.OS === "ios" ? <AppIconRow /> : null}
               <RowButton
                 titleColor={palette.text}
                 subtitleBelow={subtitleBelow}
@@ -180,7 +181,6 @@ export function SettingsScreen() {
             <SurfaceCard>
               {Platform.OS === "ios" ? (
                 <>
-                  <AppIconRow />
                   <RowButton
                     titleColor={palette.text}
                     subtitleBelow={subtitleBelow}
