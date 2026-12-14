@@ -123,7 +123,7 @@ it("shows stable short names beside avatars while keeping full names and selecti
   for (const button of screen.getAllByRole("button"))
     expect(button).toHaveStyle({
       minWidth: MINIMUM_TOUCH_TARGET,
-      minHeight: MINIMUM_TOUCH_TARGET,
+      minHeight: 48,
     });
 });
 
@@ -134,6 +134,10 @@ it("shows only the ready signed-in account photo and clears it during account ch
   expect(
     screen.getByTestId("calendar-person-photo", { includeHiddenElements: true }).props.source.uri,
   ).toBe(photoUri);
+  expect(screen.getByTestId("calendar-person-photo", { includeHiddenElements: true })).toHaveStyle({
+    width: 40,
+    height: 40,
+  });
   expect(screen.queryByText("VU", { includeHiddenElements: true })).toBeNull();
   expect(screen.getByText("SM", { includeHiddenElements: true })).toBeTruthy();
   await screen.rerender(<AccountFilters photoUri={photoUri} ready={false} />);
@@ -177,7 +181,7 @@ it("keeps the first filter viewport and own button while startup hydrates and sh
     await screen.rerender(<SharedCalendarFilters ownVisible onOwnVisible={onOwnVisible} />);
     expect(screen.getByRole("button", { name: "Meinen Kalender anzeigen" })).toBe(own);
     expect(screen.getByTestId("calendar-person-filter-viewport")).toBe(viewport);
-    expect(viewport).toHaveStyle({ height: MINIMUM_TOUCH_TARGET });
+    expect(viewport).toHaveStyle({ height: 48 });
     expect(Boolean(screen.queryByRole("button", { name: "Selena Müller anzeigen" }))).toBe(
       next.calendars.length > 0,
     );
@@ -209,7 +213,7 @@ it("adds shared visibility controls inside the same horizontal row", async () =>
   await fireEvent.press(screen.getByRole("button", { name: "Selena Müller anzeigen" }));
   await waitFor(() => expect(mockSetVisible).toHaveBeenCalledWith("foreign", false));
   expect(onOwnVisible).not.toHaveBeenCalled();
-  expect(viewport).toHaveStyle({ height: MINIMUM_TOUCH_TARGET, marginBottom: 10 });
+  expect(viewport).toHaveStyle({ height: 48, marginBottom: 6 });
 });
 
 it("keeps person controls responsive during cloud work and pending local saves", async () => {
@@ -356,7 +360,7 @@ it.each(["layout", "scroll"] as const)(
 );
 
 it.each([
-  { platform: "ios", height: MINIMUM_TOUCH_TARGET },
+  { platform: "ios", height: 48 },
   { platform: "android", height: 68 },
 ] as const)(
   "keeps named person controls at large system text sizes on $platform",

@@ -56,6 +56,7 @@ function controller(overrides: Partial<SharingController> = {}): SharingControll
       .mockResolvedValue({ confirmationId: "confirmation", entryCount: 0, entries: [] }),
     publishCalendar: action(),
     setVisible: action(),
+    setIncomingOrder: action(),
     setColor: action(),
     invite: action(),
     setMember: action(),

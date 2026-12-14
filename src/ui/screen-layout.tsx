@@ -68,6 +68,7 @@ export function ScreenScrollView({
 
 export function TabScreenHeader({
   accessory,
+  actionAlignment = "flex-end",
   backgroundColor,
   bottomPadding = SCREEN_LAYOUT.headerBottomPadding,
   surface = "background",
@@ -88,6 +89,7 @@ export function TabScreenHeader({
   compactTitleArea = false,
 }: {
   readonly accessory?: ReactNode;
+  readonly actionAlignment?: "flex-end" | "center";
   readonly backgroundColor?: string;
   readonly bottomPadding?: number;
   readonly surface?: ScreenSurface;
@@ -158,7 +160,7 @@ export function TabScreenHeader({
           pointerEvents={titleHidden ? "box-none" : "auto"}
           style={{
             flexDirection: stackAccessory ? "column" : "row",
-            alignItems: stackAccessory ? "stretch" : "flex-end",
+            alignItems: stackAccessory ? "stretch" : actionAlignment,
             gap: SPACING.md,
           }}
         >

@@ -105,10 +105,12 @@ export function CardHeader({
 }
 
 export function SectionHeader({
+  actionAlignment = "flex-end",
   title,
   caption,
   action,
 }: {
+  readonly actionAlignment?: "flex-end" | "center";
   readonly title: string;
   readonly caption?: string;
   readonly action?: ReactNode;
@@ -119,7 +121,7 @@ export function SectionHeader({
       style={{
         minHeight: 26,
         flexDirection: "row",
-        alignItems: "flex-end",
+        alignItems: actionAlignment,
         justifyContent: "space-between",
         gap: SPACING.md,
       }}

@@ -600,6 +600,97 @@ describe("Einladung", () => {
   });
 });
 
+it("keeps the sharing rows still while the local order is saving", async () => {
+  let finish!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const c = controller({
+    calendars: [own, foreign, { ...foreign, id: "second", name: "Alexs Plan" }],
+    setIncomingOrder: jest.fn<SharingController["setIncomingOrder"]>().mockReturnValue(pending),
+  });
+  const screen = await render(<CalendarSharingScreen controller={c} />);
+  await fireEvent.press(screen.getByRole("button", { name: "Personen sortieren" }));
+  await fireEvent(screen.getByTestId("sharing-incoming-sort-row-second"), "accessibilityAction", {
+    nativeEvent: { actionName: "decrement" },
+  });
+  expect(c.setIncomingOrder).toHaveBeenCalledWith(["second", "foreign"]);
+  expect(screen.queryByLabelText("Wird bearbeitet")).toBeNull();
+  for (const name of ["Kalenderzugriff für Kim", "Neue Einladung", "Sortieren beenden"]) {
+    expect(screen.getByRole("button", { name })).toBeEnabled();
+  }
+  expect(screen.getByTestId("sharing-incoming-sort-row-second")).toBeDisabled();
+  await act(async () => finish());
+  await screen.rerender(<CalendarSharingScreen controller={{ ...c, busy: true }} />);
+  expect(screen.getByLabelText("Wird bearbeitet")).toBeTruthy();
+});
+
+it("rolls back a rejected local reorder and lets the user retry without blocking sharing", async () => {
+  const c = controller({
+    calendars: [own, foreign, { ...foreign, id: "second", name: "Alexs Plan" }],
+    setIncomingOrder: jest
+      .fn<SharingController["setIncomingOrder"]>()
+      .mockRejectedValueOnce(new Error("write failed"))
+      .mockResolvedValue(),
+  });
+  const screen = await render(<CalendarSharingScreen controller={c} />);
+  await fireEvent.press(screen.getByRole("button", { name: "Personen sortieren" }));
+  const move = () =>
+    fireEvent(screen.getByTestId("sharing-incoming-sort-row-second"), "accessibilityAction", {
+      nativeEvent: { actionName: "decrement" },
+    });
+  await move();
+  expect(screen.getByText(/Reihenfolge konnte nicht gespeichert werden/)).toBeTruthy();
+  expect(screen.getByRole("adjustable", { name: "Alexs Plan, Position 2 von 2" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Neue Einladung" })).toBeEnabled();
+  await move();
+  expect(c.setIncomingOrder).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText(/Reihenfolge konnte nicht gespeichert werden/)).toBeNull();
+});
+
+it("uses the original 40 point avatars in both sharing lists and the sort rows", async () => {
+  const c = controller({
+    profilePhotosAvailable: true,
+    calendars: [
+      own,
+      { ...foreign, ownerId: "active", profilePhotoUri: "data:image/jpeg;base64,/9j/AAAA" },
+      { ...foreign, id: "second", name: "Alexs Plan" },
+    ],
+  });
+  const screen = await render(<CalendarSharingScreen controller={c} onClose={jest.fn()} />);
+  expect(screen.getByText("Mit dir geteilt").parent?.parent).toHaveStyle({ alignItems: "center" });
+  expect(screen.getByRole("header", { name: "Teilen" }).parent).toHaveStyle({
+    alignItems: "center",
+  });
+  const checkImages = () => {
+    const photos = screen.getAllByTestId("calendar-person-photo", { includeHiddenElements: true });
+    expect(photos).toHaveLength(2);
+    for (const photo of photos) expect(photo).toHaveStyle({ width: 32, height: 32 });
+  };
+  checkImages();
+  await fireEvent.press(screen.getByRole("button", { name: "Personen sortieren" }));
+  checkImages();
+});
+
+it("sorts received calendars with template gestures and keeps owner access and visibility separate", async () => {
+  const second = { ...foreign, id: "second", name: "Alexs Plan", visible: false };
+  const c = controller({ calendars: [own, foreign, second] });
+  const screen = await render(<CalendarSharingScreen controller={c} />);
+  await fireEvent.press(screen.getByRole("button", { name: "Personen sortieren" }));
+  expect(screen.queryByRole("button", { name: "Farbe für Sams Plan" })).toBeNull();
+  expect(screen.getAllByRole("adjustable")).toHaveLength(2);
+  await fireEvent(screen.getByTestId("sharing-incoming-sort-row-second"), "accessibilityAction", {
+    nativeEvent: { actionName: "decrement" },
+  });
+  expect(c.setIncomingOrder).toHaveBeenCalledWith(["second", "foreign"]);
+  expect(c.setVisible).not.toHaveBeenCalled();
+  expect(c.setColor).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole("button", { name: "Sortieren beenden" }));
+  expect(screen.getByRole("button", { name: "Farbe für Sams Plan" })).toBeTruthy();
+  await screen.rerender(<CalendarSharingScreen controller={{ ...c, calendars: [own, foreign] }} />);
+  expect(screen.queryByRole("button", { name: "Personen sortieren" })).toBeNull();
+});
+
 it("changes only the selected received calendar color directly from the overview", async () => {
   const c = controller({ calendars: [foreign, { ...foreign, id: "second", name: "Alexs Plan" }] });
   const screen = await render(

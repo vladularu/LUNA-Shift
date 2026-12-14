@@ -4,7 +4,7 @@ import { PrivateCloudContext } from "@/features/private-cloud/private-cloud-cont
 import { useSharingUiController } from "@/features/sharing/sharing-ui-provider";
 import { usePalette } from "@/theme/palette";
 import { Text } from "@/ui/text";
-import { PersonAvatar } from "@/ui/person-avatar";
+import { CALENDAR_AVATAR_SIZE, PersonAvatar } from "@/ui/person-avatar";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { CALENDAR_PERSON_WIDTH, calendarPersonLabels } from "./calendar-person-labels";
 import { MINIMUM_TOUCH_TARGET, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
@@ -109,11 +109,11 @@ function Filters({
         scrollEventThrottle={100}
         style={{
           height: Math.max(
-            MINIMUM_TOUCH_TARGET,
+            CALENDAR_AVATAR_SIZE,
             Math.ceil(TYPOGRAPHY.caption.lineHeight * fontScale * labelLines),
           ),
           flexGrow: 0,
-          marginBottom: PERSON_FILTER_LIFT,
+          marginBottom: PERSON_FILTER_LIFT - (CALENDAR_AVATAR_SIZE - MINIMUM_TOUCH_TARGET),
         }}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: SPACING.lg, gap: SPACING.sm }}
@@ -134,7 +134,7 @@ function Filters({
             style={{
               width: personWidth,
               minWidth: MINIMUM_TOUCH_TARGET,
-              minHeight: MINIMUM_TOUCH_TARGET,
+              minHeight: CALENDAR_AVATAR_SIZE,
               flexDirection: "row",
               gap: SPACING.xs,
               alignItems: "center",
@@ -142,6 +142,7 @@ function Filters({
             }}
           >
             <PersonAvatar
+              size={CALENDAR_AVATAR_SIZE}
               key={row.id === "own" ? (ownUser?.id ?? "guest") : row.id}
               name={row.id === "own" ? ownUser?.displayName || "Ich" : row.name}
               color={row.color}

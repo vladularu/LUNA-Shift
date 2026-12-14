@@ -748,6 +748,24 @@ export function createCalendarSharingRuntime(options: CalendarSharingRuntimeOpti
         await localState(ticket, accountId);
       });
     },
+    async setIncomingOrder(ids: readonly string[]) {
+      // Serialize the device preference without marking the entire sharing screen busy.
+      const { ticket, accountId } = actor();
+      await activation;
+      return queue(async () => {
+        check(ticket, accountId);
+        const incoming = caches.filter((item) => !item.calendar.isOwner);
+        const requested = new Set(ids);
+        if (
+          ids.length !== incoming.length ||
+          requested.size !== ids.length ||
+          incoming.some((item) => !requested.has(item.calendar.id))
+        )
+          throw new Error("SHARE_INVALID_ARGUMENT");
+        await options.local.setIncomingOrder(accountId, ids);
+        await localCaches(ticket, accountId);
+      });
+    },
     async setColor(calendarId: string, color: string) {
       await run(async (ticket, accountId) => {
         if (requireCalendar(calendarId).isOwner) throw new Error("SHARE_INVALID_ARGUMENT");

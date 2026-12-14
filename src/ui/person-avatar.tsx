@@ -6,6 +6,8 @@ import { TYPOGRAPHY } from "@/theme/typography";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
 
+export const CALENDAR_AVATAR_SIZE = 48;
+
 export function PersonAvatar({
   name,
   color,
@@ -17,7 +19,7 @@ export function PersonAvatar({
   readonly name: string;
   readonly color: string;
   readonly photoUri?: string | null;
-  readonly size?: 40 | 80 | 96;
+  readonly size?: 40 | typeof CALENDAR_AVATAR_SIZE | 80 | 96;
   readonly selected?: boolean;
   readonly showSelectionBadge?: boolean;
 }) {
@@ -72,12 +74,19 @@ export function PersonAvatar({
         ) : initials ? (
           <Text
             allowFontScaling={false}
-            style={{ ...(size === 40 ? TYPOGRAPHY.label : TYPOGRAPHY.hero), color: palette.text }}
+            style={{
+              ...(size <= CALENDAR_AVATAR_SIZE ? TYPOGRAPHY.label : TYPOGRAPHY.hero),
+              color: palette.text,
+            }}
           >
             {initials}
           </Text>
         ) : (
-          <Ionicons name="person-outline" size={size === 40 ? 18 : 34} color={palette.text} />
+          <Ionicons
+            name="person-outline"
+            size={size <= CALENDAR_AVATAR_SIZE ? 18 : 34}
+            color={palette.text}
+          />
         )}
       </View>
       {selected && showSelectionBadge ? (

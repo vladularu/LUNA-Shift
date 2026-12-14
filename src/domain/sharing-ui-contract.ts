@@ -97,6 +97,8 @@ export interface SharingController {
   preparePublicationPreview(calendarId: string): Promise<SharingPublicationPreview>;
   publishCalendar(calendarId: string, confirmationId: string): Promise<void>;
   setVisible(calendarId: string, visible: boolean): Promise<void>;
+  /** All received calendars, including hidden ones, in this device's display order. */
+  setIncomingOrder(calendarIds: readonly string[]): Promise<void>;
   /** Changes only this device's marker for a received calendar. */
   setColor(calendarId: string, color: string): Promise<void>;
   /** Creates one-use seven-day invitation then opens OS Share, only on explicit press. */

@@ -112,6 +112,7 @@ export function SharingRuntimeProvider({
         cacheSnapshot: (accountId, snapshot) => local.cacheSharingSnapshot(db, accountId, snapshot),
         removeCalendar: (accountId, calendarId) =>
           local.removeSharingCalendar(db, accountId, calendarId),
+        setIncomingOrder: (accountId, ids) => local.setIncomingCalendarOrder(db, accountId, ids),
         setColor: (accountId, calendarId, color) =>
           local.setSharingCalendarColor(db, accountId, calendarId, color),
         setVisible: (accountId, calendarId, visible) =>

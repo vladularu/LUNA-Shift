@@ -145,6 +145,9 @@ function fixture({
       caches = caches.filter((item) => item.calendar.id !== target);
       localBindings = localBindings.filter((item) => item.calendarId !== target);
     }),
+    setIncomingOrder: vi.fn(async (_id, ids) => {
+      caches.sort((a, b) => ids.indexOf(a.calendar.id) - ids.indexOf(b.calendar.id));
+    }),
     setColor: vi.fn(async (id, target, value) => {
       caches = caches.map((item) =>
         item.accountId === id && item.calendar.id === target
@@ -1384,6 +1387,33 @@ describe("sharing runtime", () => {
     await expect(runtime.getController().setColor("missing", "#AA4455")).rejects.toThrow(
       "SHARE_NOT_FOUND",
     );
+  });
+  it("uses the same local order for filters and visible days, including after showing a hidden calendar", async () => {
+    const second = { ...calendar, id: "second" };
+    const f = fixture({ remote: [calendar, second] });
+    const runtime = createCalendarSharingRuntime(f.options);
+    await runtime.start();
+    const c = runtime.getController();
+    await c.setVisible(second.id, false);
+    const ids = [second.id, calendar.id];
+    const busyStates: boolean[] = [];
+    const unsubscribe = runtime.subscribe(() =>
+      busyStates.push(runtime.getSnapshot().controller.busy),
+    );
+    await c.setIncomingOrder(ids);
+    unsubscribe();
+    expect(busyStates).toEqual([false]);
+    expect(f.local.setIncomingOrder).toHaveBeenCalledWith(account.id, ids);
+    expect(runtime.getController().calendars.map((item) => item.id)).toEqual(ids);
+    expect(runtime.visibleCalendars().map((item) => item.calendar.id)).toEqual([calendar.id]);
+    await c.setVisible(second.id, true);
+    expect(runtime.visibleCalendars().map((item) => item.calendar.id)).toEqual(ids);
+    for (const bad of [[calendar.id], [calendar.id, calendar.id], [calendar.id, "missing"]]) {
+      await expect(c.setIncomingOrder(bad)).rejects.toThrow("SHARE_INVALID_ARGUMENT");
+    }
+    expect(f.local.setIncomingOrder).toHaveBeenCalledTimes(1);
+    expect(runtime.getController().error).toBe(false);
+    expect(f.cloud.publish).not.toHaveBeenCalled();
   });
   it("hides and restores only the selected foreign calendar", async () => {
     const f = fixture();
