@@ -7,6 +7,7 @@ import { DataBackupScreen } from "@/features/data-backup/data-backup-screen";
 import { BackupTempCleanupError } from "@/features/data-backup/backup-temp-file";
 import { LocalBackupSelectionError } from "@/features/data-backup/local-backup-restore-errors";
 import type { LocalBackupRestoreCandidate } from "@/features/data-backup/local-backup-restore-flow";
+import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 
 const mockCreateAndShare = jest.fn<() => Promise<"dismissed" | "shared">>();
 const mockSelectBackup = jest.fn<() => Promise<"canceled" | "selected">>();
@@ -15,6 +16,13 @@ const mockShowFeedback = jest.fn();
 let mockCandidate: LocalBackupRestoreCandidate | null = null;
 let mockExportBusy = false;
 let mockRestoreBusy = false;
+let mockDevToolsAvailable = false;
+
+jest.mock("@/infrastructure/dev-tools-policy", () => ({
+  get DEV_TOOLS_AVAILABLE() {
+    return mockDevToolsAvailable;
+  },
+}));
 
 jest.mock("expo-router", () => ({
   router: { back: jest.fn() },
@@ -43,6 +51,7 @@ describe("DataBackupScreen", () => {
     jest.mocked(router.back).mockClear();
     mockExportBusy = false;
     mockRestoreBusy = false;
+    mockDevToolsAvailable = false;
     mockCreateAndShare.mockReset();
     mockSelectBackup.mockReset();
     mockRestoreSelected.mockReset();
@@ -56,12 +65,54 @@ describe("DataBackupScreen", () => {
     expect(screen.getByText("Enthalten")).toBeVisible();
     expect(screen.getByText(/Profil, Vorlagen, Dienste, Termine, Tarifangaben/)).toBeVisible();
     expect(screen.getByText("Nicht enthalten")).toBeVisible();
-    expect(screen.getByText(/Testlabor-Zustand, geplante Mitteilungen/)).toBeVisible();
+    expect(
+      screen.getByText("Geplante Mitteilungen und zwischengespeicherte Regeln."),
+    ).toBeVisible();
+    expect(screen.queryByText(/Testlabor/i)).toBeNull();
     expect(screen.getByText(/nicht verschlüsselt/)).toBeVisible();
     expect(screen.getByText(/aktuellen Daten ersetzt/)).toBeVisible();
     expect(mockCreateAndShare).not.toHaveBeenCalled();
     expect(mockRestoreSelected).not.toHaveBeenCalled();
   });
+
+  it.each(["dark", "light"] as const)(
+    "uses neutral info colors for both notices in %s mode",
+    async (mode) => {
+      const scheme = jest
+        .spyOn(jest.requireActual<typeof import("react-native")>("react-native"), "useColorScheme")
+        .mockReturnValue(mode);
+      try {
+        const screen = await render(<DataBackupScreen />);
+        const color = mode === "dark" ? DARK_PALETTE.info : LIGHT_PALETTE.info;
+        expect(screen.getByText(/nicht verschlüsselt/)).toHaveStyle({ color });
+        expect(screen.getByText(/aktuellen Daten ersetzt/)).toHaveStyle({ color });
+      } finally {
+        scheme.mockRestore();
+      }
+    },
+  );
+
+  it.each([false, true])(
+    "limits blocked backup instructions to internal builds (dev tools %s)",
+    async (available) => {
+      mockDevToolsAvailable = available;
+      mockCreateAndShare.mockRejectedValue(
+        Object.assign(new Error("Im Testlabor ist noch ein Testlauf offen."), {
+          name: "LocalBackupBlockedError",
+        }),
+      );
+      const screen = await render(<DataBackupScreen />);
+      await fireEvent.press(screen.getByRole("button", { name: "Backup erstellen und teilen" }));
+      await waitFor(() =>
+        expect(Alert.alert).toHaveBeenLastCalledWith(
+          available ? "Testlauf zuerst abschließen" : "Datensicherung nicht möglich",
+          available
+            ? expect.stringContaining("Testlabor")
+            : expect.not.stringMatching(/Testlabor|Testlauf/),
+        ),
+      );
+    },
+  );
 
   it("distinguishes an export cleanup warning from a failed export", async () => {
     mockCreateAndShare.mockRejectedValue(
