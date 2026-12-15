@@ -1,3 +1,4 @@
+import { restComparison } from "./rest-check-details";
 import { Text } from "@/ui/text";
 import { useEffect, useRef } from "react";
 import Ionicons from "@/ui/icon";
@@ -44,7 +45,11 @@ import {
   useCheckReferenceDetail,
 } from "./check-detail-layout";
 import { checkPeriodLabel } from "./check-period-label";
-import { CheckRestTimeline, formatCheckRestDuration } from "./check-rest-timeline";
+import {
+  CheckRestTimeline,
+  formatCheckRestDuration,
+  comparisonDuration,
+} from "./check-rest-timeline";
 export {
   checkIssueOccurrences,
   type CheckIssueOccurrence,
@@ -420,6 +425,7 @@ export function ComplianceIssueDetails(input: CheckIssueInput) {
 export function CheckInboxRow({
   title,
   subtitle,
+  comparison,
   alert,
   icon,
   accent,
@@ -431,6 +437,7 @@ export function CheckInboxRow({
 }: {
   title: string;
   subtitle: string;
+  comparison?: string;
   alert?: "warning" | "critical";
   icon: import("react").ComponentProps<typeof Ionicons>["name"];
   accent: string;
@@ -447,7 +454,7 @@ export function CheckInboxRow({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityValue={{ text: subtitle }}
+      accessibilityValue={{ text: comparison ? subtitle + ", " + comparison : subtitle }}
       onPress={() => {
         selectionFeedback();
         onPress();
@@ -495,6 +502,11 @@ export function CheckInboxRow({
       <View style={{ flex: 1, minWidth: 0, gap: SPACING.xxs }}>
         <Text style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}>{title}</Text>
         <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>{subtitle}</Text>
+        {comparison ? (
+          <Text style={{ ...TYPOGRAPHY.small, color: accent, fontWeight: "600" }}>
+            {comparison}
+          </Text>
+        ) : null}
       </View>
       <Ionicons
         name="chevron-forward"
@@ -564,7 +576,7 @@ export function ComplianceIssueContent({
   const compactPlanning = compact && planning;
   const rowTitle =
     occurrence?.title ??
-    (inbox && rest && issue.rule === "ARBZG_5_REST_10H"
+    (inbox && rest && (issue.rule === "ARBZG_5_REST_10H" || issue.rule === "JARBSCHG_13_REST")
       ? "Kurze Ruhezeit"
       : (hint?.compactTitle ?? title));
   const rowPeriod =
@@ -601,6 +613,7 @@ export function ComplianceIssueContent({
           : palette.textMuted;
     const period =
       occurrence?.weekend ??
+      (issue.rule.startsWith("JARBSCHG_") ? occurrence?.period : undefined) ??
       tariff?.period ??
       hint?.weekendPeriod ??
       (rest ? { from: rest.endDate, until: rest.startDate } : undefined) ??
@@ -608,6 +621,17 @@ export function ComplianceIssueContent({
     const recoveryStatus = model.nightSequence?.recoveryStatus;
     const showRest =
       rest && (!recoveryStatus || recoveryStatus === "under24" || recoveryStatus === "under48");
+    const restCheck = showRest && category === "legal" ? restComparison(issue, rest) : null;
+    const comparison = model.missing
+      ? undefined
+      : (tariffPresentation?.comparison?.preview ??
+        (restCheck && rest
+          ? comparisonDuration(rest.minutes) +
+            " · " +
+            comparisonDuration(restCheck.differenceMinutes) +
+            " unter " +
+            comparisonDuration(restCheck.minimumMinutes)
+          : undefined));
     const subtitle = [
       category === "legal"
         ? "Gesetz"
@@ -616,7 +640,7 @@ export function ComplianceIssueContent({
             ? issueCategory(issue)
             : "Tarif"
           : null,
-      showRest ? formatCheckRestDuration(rest.minutes) : null,
+      showRest && !restCheck ? formatCheckRestDuration(rest.minutes) : null,
       compactCheckPeriod(period) ?? checkDate(issue.date, false),
       grouped ? groupLabel : null,
     ]
@@ -627,6 +651,7 @@ export function ComplianceIssueContent({
         testID={`check-details-${occurrence?.key ?? issue.id}`}
         title={rowTitle}
         subtitle={subtitle}
+        comparison={comparison}
         alert={alert}
         accent={accent}
         stripe={category === "planning" ? undefined : accent}

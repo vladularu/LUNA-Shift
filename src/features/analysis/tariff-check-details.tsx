@@ -1,3 +1,4 @@
+import { CheckComparisonRows } from "./check-comparison-rows";
 import type { ReactNode } from "react";
 import { Alert, Linking, Pressable, View } from "react-native";
 import type { TariffComplianceEvidence } from "@/domain/tariff-compliance";
@@ -8,8 +9,8 @@ import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import { CHECK_REFERENCE_TYPOGRAPHY, TYPOGRAPHY } from "@/theme/typography";
 import { Text } from "@/ui/text";
 import { CheckDetailDisclosure } from "./check-detail-disclosure";
-import { tariffCheckPresentation } from "./tariff-check-presentation";
-import { TariffCheckPeriod, tariffCheckCalendar } from "./tariff-check-period";
+import { tariffCheckPresentation, tariffCheckCalendar } from "./tariff-check-presentation";
+import { TariffCheckPeriod } from "./tariff-check-period";
 import { CheckDutyOverview } from "./check-duty-overview";
 import {
   CheckDetailCard,
@@ -64,9 +65,29 @@ export function TariffCheckDetails({
   const scopeOnly = evidence.source.url === TARIFF_SCOPE_SOURCE.url;
   const calendar = scopeOnly ? null : tariffCheckCalendar(evidence);
   const presentation = tariffCheckPresentation(evidence, title, description);
+  const comparison = reference && !missing ? presentation.comparison : undefined;
   const period = `${dateLabel(evidence.period.from).slice(0, evidence.period.from.slice(0, 4) === evidence.period.until.slice(0, 4) ? 6 : undefined)}–${dateLabel(evidence.period.until)}`;
   const sourceLinked = isTariffSourceUrl(evidence.source.url);
-  const source = (
+  const week = evidence.ruleId === "TARIFF_WEEK_DAYS";
+  const method =
+    presentation.status === "unavailable"
+      ? presentation.limitation
+      : week
+        ? "LUNA zählt jeden Tag mit Dienstbeginn einmal. Die Woche beginnt am Montag und endet am Sonntag."
+        : "LUNA prüft die angezeigten zwei Wochen. Ein Dienst über Mitternacht kann an beiden Tagen zählen.";
+  const source = comparison ? (
+    <View style={{ gap: SPACING.xs }}>
+      <Text style={[body, sourceLinked && checkSourceLinkStyle(palette)]}>
+        {evidence.source.title === "TVöD – Besonderer Teil Krankenhäuser"
+          ? "TVöD · BT-K"
+          : evidence.source.title}{" "}
+        · {evidence.source.section}
+      </Text>
+      <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>
+        Fassung vom {evidence.source.version}
+      </Text>
+    </View>
+  ) : (
     <View style={{ gap: SPACING.xs }}>
       <Text
         style={[
@@ -87,6 +108,7 @@ export function TariffCheckDetails({
     <CheckDetailStack testID="tariff-check-detail-content" embedded={embedded}>
       <CheckDetailHeading
         kind="tariff"
+        categoryLabel={comparison ? "Tarif · " + evidence.tariffLabel : undefined}
         period={reference ? checkPeriodLabel(evidence.period.from, evidence.period.until) : period}
         title={presentation.title}
         caption={
@@ -100,9 +122,13 @@ export function TariffCheckDetails({
       <CheckDetailCard
         title={
           reference
-            ? calendar?.dates.length === 7 && calendar.recorded.length === 7
-              ? "Dienstbeginn an sieben Tagen"
-              : "Dienstbeginn im Prüfzeitraum"
+            ? calendar?.sunday
+              ? "Sonntage im Prüfzeitraum"
+              : evidence.ruleId === "TARIFF_FREE_DAYS"
+                ? "Dienste im Prüfzeitraum"
+                : calendar?.dates.length === 7 && calendar.recorded.length === 7
+                  ? "Dienstbeginn an sieben Tagen"
+                  : "Dienstbeginn im Prüfzeitraum"
             : undefined
         }
         accent={reference?.tariffLine}
@@ -119,15 +145,37 @@ export function TariffCheckDetails({
         )}
       </CheckDetailCard>
       <CheckDetailCard
-        title={reference ? "Was zeigt der Hinweis?" : "Einordnung"}
+        title="Einordnung"
+        status={
+          presentation.status === "planned" && comparison ? "Geplant oder laufend" : undefined
+        }
         accent={reference ? undefined : palette.tariffCheckBorder}
       >
-        {reference && (presentation.status === "planned" || presentation.status === "deviation") ? (
+        {reference &&
+        ((!comparison && presentation.status === "planned") ||
+          presentation.status === "deviation") ? (
           <Text style={body}>{tariffCheckStatus(evidence.status)}</Text>
         ) : null}
+        {comparison && reference ? (
+          <CheckComparisonRows rows={comparison.rows} accent={reference.tariff} />
+        ) : null}
         <Text testID="tariff-check-summary" style={body}>
-          {presentation.summary}
+          {comparison?.detail ?? presentation.summary}
         </Text>
+        {presentation.constraints
+          .filter((c) => c !== presentation.summary)
+          .map((c) => (
+            <Text key={c} style={body}>
+              {c}
+            </Text>
+          ))}
+        {presentation.status !== "unavailable" ? (
+          <Text style={body}>
+            {week
+              ? "Für den sechsten Tag setzt LUNA betriebliche Gründe voraus."
+              : "Ein anderer betrieblicher Bezugszeitraum kann die Einordnung ändern."}
+          </Text>
+        ) : null}
         {!hideServices && missing ? (
           <Text style={body}>Einige zugehörige Dienste sind nicht mehr verfügbar.</Text>
         ) : null}
@@ -137,7 +185,10 @@ export function TariffCheckDetails({
           title={reference ? "Prüfgrundlage" : "Quelle & Berechnung"}
           testID="tariff-source-limits"
         >
-          <Text style={heading}>{scopeOnly ? "Grundlage des Prüfumfangs" : "Quelle"}</Text>
+          {!scopeOnly && evidence.ruleText ? <Text style={body}>{evidence.ruleText}</Text> : null}
+          {!comparison ? (
+            <Text style={heading}>{scopeOnly ? "Grundlage des Prüfumfangs" : "Quelle"}</Text>
+          ) : null}
           {sourceLinked ? (
             <Pressable
               accessibilityRole="link"
@@ -154,41 +205,26 @@ export function TariffCheckDetails({
           ) : (
             source
           )}
+        </CheckDetailDisclosure>
+      </CheckDetailCard>
+      <CheckDetailCard disclosure>
+        <CheckDetailDisclosure title="So prüft LUNA" testID="tariff-original-requirements">
           <Text testID="tariff-check-limitation" style={body}>
-            {presentation.limitation}
+            {method}
           </Text>
-          {presentation.constraints.map((constraint) => (
-            <Text key={constraint} style={body}>
-              {constraint}
+          {presentation.originalDescription &&
+          presentation.originalDescription !== presentation.summary ? (
+            <Text style={body}>{presentation.originalDescription}</Text>
+          ) : null}
+          {presentation.originalRequirements.map((condition, index) => (
+            <Text
+              key={index}
+              accessibilityLabel={`Gespeicherte Originalbedingung: ${condition}`}
+              style={body}
+            >
+              {condition}
             </Text>
           ))}
-          {!scopeOnly ||
-          presentation.originalDescription ||
-          presentation.originalRequirements.length ? (
-            <CheckDetailDisclosure title="Weitere Angaben" testID="tariff-original-requirements">
-              {!scopeOnly ? (
-                <View style={{ gap: SPACING.sm }}>
-                  <Text style={heading}>Tarifregel · {evidence.tariffLabel}</Text>
-                  <Text style={body}>{evidence.ruleText}</Text>
-                </View>
-              ) : null}
-              {presentation.originalDescription ? (
-                <View style={{ gap: SPACING.sm }}>
-                  <Text style={heading}>Gespeicherte Erläuterung</Text>
-                  <Text style={body}>{presentation.originalDescription}</Text>
-                </View>
-              ) : null}
-              {presentation.originalRequirements.map((condition, index) => (
-                <Text
-                  key={index}
-                  accessibilityLabel={`Gespeicherte Originalbedingung: ${condition}`}
-                  style={body}
-                >
-                  {condition}
-                </Text>
-              ))}
-            </CheckDetailDisclosure>
-          ) : null}
         </CheckDetailDisclosure>
       </CheckDetailCard>
     </CheckDetailStack>

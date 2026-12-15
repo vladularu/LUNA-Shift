@@ -90,7 +90,7 @@ describe("single concise planning detail explanation", () => {
       screen.getByText("Für diesen Hinweis sind die Angaben nicht eindeutig auswertbar."),
     ).toBeVisible();
     expect(screen.queryByText(original)).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben", expanded: false }));
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
     expect(screen.getByText(original)).toBeVisible();
     expect(JSON.stringify(issue)).toBe(before);
   });
@@ -112,11 +112,11 @@ describe("single concise planning detail explanation", () => {
       screen.getByText("Für diesen Hinweis sind die Angaben nicht eindeutig auswertbar."),
     ).toBeVisible();
     expect(screen.queryByText(original)).toBeNull();
-    const details = screen.getByRole("button", { name: "Weitere Angaben", expanded: false });
+    const details = screen.getByRole("button", { name: "So prüft LUNA", expanded: false });
     expect(details).toHaveStyle({ minHeight: 44 });
     await fireEvent.press(details);
     expect(screen.getByText(original)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Weitere Angaben", expanded: true })).toBeVisible();
+    expect(screen.getByRole("button", { name: "So prüft LUNA", expanded: true })).toBeVisible();
   });
   it("shows affected weekend periods once without any passing general overview", async () => {
     const duties = ["2026-09-19", "2026-09-26", "2026-10-03"].map((date) =>
@@ -281,7 +281,7 @@ describe("single concise planning detail explanation", () => {
       </PlanningHintDetails>,
     );
     expect(screen.queryByText("Erhaltene Zusatzangabe")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben", expanded: false }));
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
     expect(screen.getByText("Erhaltene Zusatzangabe")).toBeVisible();
     expect(screen.getByText("Frühere Einordnung")).toBeVisible();
     expect(screen.queryByText("Weitere Angaben zum Prüfpunkt")).toBeNull();

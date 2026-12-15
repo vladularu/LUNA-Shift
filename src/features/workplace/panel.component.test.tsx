@@ -1,11 +1,11 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { State } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import type { ShiftEntry } from "@/domain/types";
-import type { WorkplaceData } from "@/domain/workplace-rules";
+import type { RuleSet, WorkplaceData } from "@/domain/workplace-rules";
 import { NativeRouteHost } from "@/features/analysis/check-issue-route.test";
 import { CheckListCard } from "@/features/analysis/dashboard-cards";
 import { WorkplaceCheckSummary } from "./check-summary";
@@ -52,6 +52,86 @@ function setup(seed?: WorkplaceData, written?: (saved: WorkplaceData) => void) {
     );
   };
 }
+
+describe("Identische Überschriften in Liste und Betriebsregel", () => {
+  const agreed = { source: "agreed", onRequest: false } as const;
+  const cases: [string, RuleSet][] = [
+    ["7 Arbeitstage in einer Woche", { week: { ...agreed, mode: "limit", count: 6 } }],
+    ["7 Arbeitstage am Stück", { series: { ...agreed, mode: "limit", count: 6 } }],
+    ["Dienst am freien Wochenende", { weekend: { ...agreed, mode: "off" } }],
+    ["2 Nachtdienste am Stück", { night: { ...agreed, mode: "limit", count: 1 } }],
+    [
+      "Erholung nach 2 Nächten",
+      { recovery: { ...agreed, mode: "recovery", count: 48, unit: "hours", nights: 2 } },
+    ],
+    [
+      "Zu wenig Ruhezeit",
+      { rest: { ...agreed, mode: "rest", minutes: 600, duty: "all", basis: "", compensation: "" } },
+    ],
+    [
+      "Spätdienst vor Frühdienst",
+      { switch: { ...agreed, mode: "switch", from: "LATE", to: "EARLY" } },
+    ],
+    [
+      "Dienst länger als vorgesehen",
+      {
+        duration: {
+          ...agreed,
+          mode: "duration",
+          gross: true,
+          minutes: 600,
+          duty: "all",
+          basis: "",
+        },
+      },
+    ],
+  ];
+  it.each(cases)("%s", async (title, rules) => {
+    mockEntries = [
+      ["NIGHT", "21:00", "07:30"],
+      ["NIGHT", "21:00", "07:00"],
+      ["LATE", "18:00", "21:30"],
+      ["EARLY", "07:00", "15:00"],
+      ["DAY", "08:00", "16:00"],
+      ["DAY", "08:00", "16:00"],
+      ["DAY", "08:00", "16:00"],
+    ].map(
+      ([type, startTime, endTime], i) =>
+        ({
+          kind: "SHIFT",
+          id: String(i),
+          date: "2026-12-" + (21 + i),
+          type,
+          title: "Dienst",
+          startTime,
+          endTime,
+          breakMinutes: 30,
+          revision: 1,
+          deletedAt: null,
+          symbol: "sun",
+          color: "#336699",
+        }) as ShiftEntry,
+    );
+    try {
+      const panel = setup({
+        handled: true,
+        exceptions: [],
+        history: [{ from: "2026-01-01", rules }],
+      });
+      const screen = await render(panel("2026-12"));
+      const row = await screen.findByLabelText("Details ansehen: " + title);
+      expect(within(row).getByText(title)).toBeVisible();
+      if (rules.week) expect(row.props.accessibilityValue.text).toBe("21.12.–27.12.2026");
+      await fireEvent.press(row);
+      expect(
+        within(await screen.findByTestId("check-issue-scroll")).getByText(title),
+      ).toBeVisible();
+      await screen.unmount();
+    } finally {
+      mockEntries = [];
+    }
+  });
+});
 
 describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
   it("uses a previously saved nine-hour agreement without another confirmation", async () => {
@@ -132,7 +212,12 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
         expect(s.getByTestId("check-weekend-2026-11-21")).toBeVisible();
         expect(s.getAllByText("06:00–14:00")).toHaveLength(2);
         await fireEvent.press(s.getByText("Prüfgrundlage"));
-        expect(s.getByText(/Deine Angabe unter/)).toBeVisible();
+        expect(s.getByText("Vereinbart")).toBeVisible();
+        expect(s.getByText("Jedes zweite Wochenende frei")).toBeVisible();
+        expect(s.getByText("Beide Wochenenden belegt")).toBeVisible();
+        expect(s.getByText("1 freies Wochenende fehlt")).toBeVisible();
+        expect(s.getByText(/Ohne festes Startdatum/)).toBeVisible();
+        expect(s.queryByText(/BT-K|TVöD/)).toBeNull();
         await fireEvent.press(s.getByRole("button", { name: "Zurück" }));
         expect(s.queryByTestId("check-issue-scroll")).toBeNull();
         await s.unmount();

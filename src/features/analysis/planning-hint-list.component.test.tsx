@@ -359,7 +359,7 @@ describe("compact planning hint lists", () => {
     expect(row.props.accessibilityHint).toContain("Hinweise & Empfehlungen");
     await fireEvent.press(row);
     expect(screen.queryByText(unknown.description)).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben", expanded: false }));
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
     expect(screen.getAllByText(unknown.description)).toHaveLength(1);
     expect(screen.queryByRole("link")).toBeNull();
     expect(countChecks([criticalUnknown]).criticalCount).toBe(1);

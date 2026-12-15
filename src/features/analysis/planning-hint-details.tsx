@@ -98,7 +98,7 @@ export function PlanningHintDetails({
         caption="Empfehlung · keine gesetzliche Mindestgrenze"
       />
       {children ? <CheckDetailCard>{children}</CheckDetailCard> : null}
-      <CheckDetailCard title={reference && rest ? "Was wäre günstiger?" : "Einordnung"}>
+      <CheckDetailCard title="Einordnung">
         <Text style={body}>{explanation}</Text>
         {hint.recommendation ? <Text style={body}>{hint.recommendation}</Text> : null}
         {(!reference || !rest) &&
@@ -140,18 +140,6 @@ export function PlanningHintDetails({
         ) : null}
         {recoveryNote ? <Text style={body}>{recoveryNote}</Text> : null}
       </CheckDetailCard>
-      {additional.length ? (
-        <CheckDetailCard disclosure>
-          <CheckDetailDisclosure title="Weitere Angaben" testID="planning-original-details">
-            {additional.map((text) => (
-              <Text key={text} style={body}>
-                {text}
-              </Text>
-            ))}
-          </CheckDetailDisclosure>
-        </CheckDetailCard>
-      ) : null}
-
       {!reference && hint.weekendAssessment ? (
         <CheckDetailCard>
           <WeekendAssessmentWindows assessment={hint.weekendAssessment} affectedOnly />
@@ -162,14 +150,16 @@ export function PlanningHintDetails({
           <Text style={body}>Einige zugehörige Dienste sind nicht mehr verfügbar.</Text>
         </CheckDetailCard>
       ) : null}
-      {hint.sources.length || hint.policyNote ? (
+      {hint.sources.length || hint.policyNote || hint.recommendation ? (
         <CheckDetailCard disclosure>
           <CheckDetailDisclosure
             title={reference ? "Prüfgrundlage" : "Quelle und Prüfgrenzen"}
             testID="planning-source-disclosure"
           >
             <Text style={body}>
-              {hint.policyNote ??
+              {(reference
+                ? "Diese Empfehlung dient der Erholung bei der Dienstplanung. Gesetzliche und tarifliche Grenzen prüft LUNA separat."
+                : hint.policyNote) ??
                 "Dieser Hinweis hilft bei der Dienstplanung. Gesetzliche und tarifliche Regeln werden zusätzlich geprüft."}
             </Text>
             {hint.sources.map((source) => (
@@ -191,9 +181,21 @@ export function PlanningHintDetails({
                   gap: SPACING.xs,
                 }}
               >
-                <Text style={[TYPOGRAPHY.body, checkSourceLinkStyle(palette)]}>{source.title}</Text>
                 <Text style={body}>{source.context}</Text>
+                <Text style={[TYPOGRAPHY.body, checkSourceLinkStyle(palette)]}>{source.title}</Text>
               </Pressable>
+            ))}
+          </CheckDetailDisclosure>
+        </CheckDetailCard>
+      ) : null}
+      {(reference && hint.policyNote) || additional.length ? (
+        <CheckDetailCard disclosure>
+          <CheckDetailDisclosure title="So prüft LUNA" testID="planning-original-details">
+            {reference && hint.policyNote ? <Text style={body}>{hint.policyNote}</Text> : null}
+            {additional.map((text) => (
+              <Text key={text} style={body}>
+                {text}
+              </Text>
             ))}
           </CheckDetailDisclosure>
         </CheckDetailCard>

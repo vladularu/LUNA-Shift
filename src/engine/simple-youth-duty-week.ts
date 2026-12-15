@@ -6,7 +6,7 @@ import { getPublicHolidays } from "@/engine/holidays";
 import type { YouthDutyDay } from "@/engine/simple-youth-duty-time";
 
 // JArbSchG §§ 4, 8, 15-18; institutional exceptions remain conditional.
-function weekWorkMinutes(week: readonly YouthDutyDay[]): number {
+export function weekWorkMinutes(week: readonly YouthDutyDay[]): number {
   const date = Temporal.PlainDate.from(week[0]!.date);
   const monday = date.subtract({ days: date.dayOfWeek - 1 });
   const intervals = [...new Set(week.flatMap((day) => day.intervals))];

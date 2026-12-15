@@ -1,3 +1,6 @@
+import { Temporal } from "@js-temporal/polyfill";
+import type { ComparisonRows } from "./check-comparison-rows";
+import { checkPeriodLabel } from "./check-period-label";
 import type { TariffComplianceEvidence } from "@/domain/tariff-compliance";
 import {
   TARIFF_SCOPE_SOURCE,
@@ -7,6 +10,7 @@ import {
 
 export interface TariffCheckPresentation {
   readonly title: string;
+  readonly comparison?: { rows: ComparisonRows; detail: string; preview: string };
   readonly summary: string;
   readonly limitation: string;
   readonly status: "observation" | "planned" | "unavailable" | "deviation";
@@ -22,7 +26,6 @@ const fortnight =
   "Verglichen werden die gezeigten zwei Wochen. Ein abweichender betrieblicher Bezugszeitraum kann die Einordnung ändern.";
 const regularSundays =
   "In deinem Arbeitsmodell ist Sonn- und Feiertagsarbeit noch nicht hinterlegt.";
-const unrecordedFree = "Ein leerer Kalendertag ist kein bestätigter freier Tag.";
 const mixed = "Innerhalb des Zeitraums ändert sich die Tarifzuordnung oder eine Prüfgrundlage.";
 const insufficient = "Die vorhandenen Angaben reichen für diese Tarifprüfung nicht aus.";
 const coverageRequirement =
@@ -88,7 +91,7 @@ const translations = new Map<string, readonly string[]>([
     "Prüfe, ob regelmäßig Sonn- und Feiertagsarbeit im Sinne der Tarifregel geleistet wird. Die Zulässigkeit von Sonntagsarbeit allein bestätigt diese Regelmäßigkeit nicht.",
     [regularSundays],
   ],
-  ["Leere Kalendertage sind kein Nachweis tatsächlich arbeitsfreier Tage.", [unrecordedFree]],
+  ["Leere Kalendertage sind kein Nachweis tatsächlich arbeitsfreier Tage.", []],
   ["Der persönliche Geltungsbereich dieser Tarifregel ist zu bestätigen.", [scope]],
   ["Der persönliche Geltungsbereich der gewählten Tarifregel ist zu bestätigen.", [scope]],
   ["Ein Tarifwechsel innerhalb des Beobachtungszeitraums muss gesondert geprüft werden.", [mixed]],
@@ -160,13 +163,26 @@ export function tariffCheckPresentation(
       // working basis; genuine scope gaps have their own unavailable result.
       (unavailable || constraint !== scope) &&
       !(!unavailable && (sunday || freeDays) && constraint === fortnight) &&
-      !(week && constraint === regularWork) &&
-      !(sunday && constraint === unrecordedFree),
+      !(week && constraint === regularWork),
   );
   const originalRequirements = evidence.requirements.filter(
     (requirement) => !translations.has(requirement),
   );
-  const originalDescription = description.trim() ? description : undefined;
+  const generated = [
+    "An beiden Sonntagen des Beobachtungszeitraums sind Tätigkeiten erfasst. Prüfe die tarifliche Sollvorgabe zur Lage eines freien Tages am Sonntag.",
+    count + " Tage mit Dienstbeginn in einer Kalenderwoche. " + TARIFF_WEEKLY_CHECK_ASSUMPTION,
+    "Im Beobachtungszeitraum lassen die erfassten Tätigkeiten keinen möglichen zusammenhängenden Zweitageblock übrig. " +
+      evidence.ruleText,
+    "Im Beobachtungszeitraum liegen Tätigkeiten an " +
+      count +
+      " von 14 Kalendertagen. " +
+      evidence.ruleText,
+    evidence.ruleText,
+  ];
+  const originalDescription =
+    description.trim() && (unavailable || !generated.includes(description.trim()))
+      ? description
+      : undefined;
   if (unavailable)
     return {
       title: "Tarifprüfung eingeschränkt",
@@ -180,11 +196,16 @@ export function tariffCheckPresentation(
       originalRequirements,
       originalDescription,
     };
+  const comparison = tariffComparison(evidence);
   const shortTitle =
     sunday && count === 2
-      ? "2 Sonntage hintereinander mit Dienst"
+      ? comparison
+        ? "Dienst an beiden Sonntagen"
+        : "2 Sonntage hintereinander mit Dienst"
       : week && count
-        ? `${count} Diensttage in einer Kalenderwoche`
+        ? comparison
+          ? "7 Diensttage in einer Woche"
+          : `${count} Diensttage in einer Kalenderwoche`
         : freeDays && count
           ? `${count} Tage mit Dienst in zwei Wochen`
           : title.trim() || "Tarifhinweis";
@@ -204,6 +225,7 @@ export function tariffCheckPresentation(
         : "Für eine genauere Aussage reichen die verfügbaren Tarifangaben nicht aus.";
   return {
     title: shortTitle,
+    comparison,
     summary,
     limitation,
     status: planned ? "planned" : evidence.status === "DEVIATION" ? "deviation" : "observation",
@@ -211,4 +233,122 @@ export function tariffCheckPresentation(
     originalRequirements,
     originalDescription,
   };
+}
+
+export function tariffCheckCalendar(evidence: TariffComplianceEvidence) {
+  const recorded = [...new Set(evidence.recordedDates ?? [])].sort();
+  const sunday = evidence.ruleId === "TARIFF_FREE_SUNDAY";
+  let dates: string[];
+  try {
+    const from = Temporal.PlainDate.from(evidence.period.from),
+      until = Temporal.PlainDate.from(evidence.period.until);
+    if (!recorded.length || recorded.length !== evidence.count) return null;
+    if (
+      recorded.some(
+        (date) =>
+          date < from.toString() ||
+          date > until.toString() ||
+          Temporal.PlainDate.from(date).toString() !== date,
+      )
+    )
+      return null;
+    if (sunday) {
+      if (
+        recorded.length !== 2 ||
+        recorded.some((date) => Temporal.PlainDate.from(date).dayOfWeek !== 7)
+      )
+        return null;
+      dates = recorded;
+    } else {
+      const count = until.since(from).days + 1;
+      if (from.dayOfWeek !== 1 || ![7, 14].includes(count)) return null;
+      dates = Array.from({ length: count }, (_, offset) => from.add({ days: offset }).toString());
+    }
+  } catch {
+    return null;
+  }
+  return { recorded, sunday, dates };
+}
+
+export function tariffDayLabel(date: string) {
+  return checkPeriodLabel(date, date).replace(/ [0-9]{4}$/, "");
+}
+
+function tariffComparison(e: TariffComplianceEvidence): TariffCheckPresentation["comparison"] {
+  const calendar = tariffCheckCalendar(e);
+  if (!calendar) return;
+  const { recorded, dates } = calendar;
+  if (calendar.sunday) {
+    const [first, second] = recorded;
+    const start = Temporal.PlainDate.from(e.period.from);
+    if (
+      start.dayOfWeek !== 1 ||
+      start.add({ days: 6 }).toString() !== first ||
+      start.add({ days: 13 }).toString() !== second ||
+      second !== e.period.until
+    )
+      return;
+    const label =
+      first.slice(0, 7) === second.slice(0, 7)
+        ? Temporal.PlainDate.from(first).day + "."
+        : first.slice(0, 4) === second.slice(0, 4)
+          ? tariffDayLabel(first)
+          : checkPeriodLabel(first, first);
+    return {
+      rows: [
+        ["Tarifliches Ziel", "1 freier Sonntag"],
+        ["Eingeplant", "Beide mit Dienst"],
+        ["Freie Sonntage", "0 von 2"],
+      ],
+      preview:
+        label +
+        " und " +
+        (first.slice(0, 4) === second.slice(0, 4)
+          ? tariffDayLabel(second)
+          : checkPeriodLabel(second, second)),
+      detail: "An beiden Sonntagen bist du im Dienst.",
+    };
+  }
+  const tvuk = e.source.url === TARIFF_TIME_POLICIES.TVUK.source.url;
+  if (
+    e.ruleId === "TARIFF_WEEK_DAYS" &&
+    dates.length === 7 &&
+    recorded.length === 7 &&
+    e.limit === 6
+  ) {
+    return {
+      rows: [
+        ["Prüfmaßstab", "6 Tage"],
+        ["Eingeplant", "7 Tage"],
+        ["Abweichung", "1 Tag mehr"],
+      ],
+      detail: "Du bist an allen sieben Tagen dieser Woche eingeteilt.",
+      preview: "Prüfmaßstab 6 Tage · 1 Tag mehr",
+    };
+  }
+  if (e.ruleId === "TARIFF_FREE_DAYS" && dates.length === 14) {
+    const empty = dates.length - recorded.length;
+    const consecutive = dates.some(
+      (date, i) => i > 0 && !recorded.includes(date) && !recorded.includes(dates[i - 1]),
+    );
+    if (empty >= 2 && (!tvuk || consecutive)) return;
+    return {
+      rows: [
+        ["Tarifliches Ziel", tvuk ? "2 freie Tage am Stück" : "2 freie Tage"],
+        ["Mit Dienst", recorded.length + " von 14 Tagen"],
+        ["Freie Tage", String(empty)],
+      ],
+      detail:
+        tvuk && empty >= 2
+          ? "Deine freien Tage liegen nicht direkt hintereinander."
+          : empty
+            ? "In diesen zwei Wochen hast du nur einen freien Tag."
+            : "Du bist an allen 14 Tagen eingeteilt.",
+      preview: tvuk
+        ? "Keine 2 Tage am Stück ohne Dienst"
+        : empty === 0
+          ? "An allen 14 Tagen ist Dienst eingetragen"
+          : "Nur 1 freier Tag",
+    };
+  }
 }

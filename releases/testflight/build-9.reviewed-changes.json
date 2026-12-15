@@ -8957,8 +8957,8 @@
     {
       "path": "src/engine/simple-youth-duty-week.ts",
       "kind": "modified",
-      "sha256": "54ce7ce0b71695c10d7cc085c8290142855e0d03980482acfce1d584c99dcbd5",
-      "reason": "User-requested local consistency correction: Correct the youth weekday-holiday replacement description to a school-free working day in the same or following week under section 18(3) JArbSchG. No new device acceptance or publication is asserted."
+      "sha256": "6e3d92d54204ac6f3acf0786992c3b81b8ffba96af4d2758dfeb380bc8aabab6",
+      "reason": "User-requested local consistency correction: Correct the youth weekday-holiday replacement description to a school-free working day in the same or following week under section 18(3) JArbSchG. No new device acceptance or publication is asserted. iOS Preview 67. Teilt die unveränderte Berechnung der Wochenstunden mit der Detailansicht."
     },
     {
       "path": "src/engine/special-duty-pay.ts",
@@ -9011,8 +9011,8 @@
     {
       "path": "src/engine/workplace-check.ts",
       "kind": "added",
-      "sha256": "d5b78063877283568ef185baf9a80a2ce51c4b20d9fd96eb475798eda4dd6194",
-      "reason": "Prüft vereinbarte und übliche Dienstfolgen, Wochenenden, Nachtblöcke, Erholung und Dienstzeiten anhand der datierten Antworten. Summarize weekend evidence once and preserve shift-specific confirmations. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Betriebliche Ruhezeit nur unter der hinterlegten Mindestdauer melden. iOS Preview 64, Update d240156d: Deaktivierte Betriebsregeln nicht als aktive Betriebsprüfung auswerten."
+      "sha256": "bf07b6cf1c9b0e0a07038080761a838deb3c5798f6815ff1f57a0fbde14cc20e",
+      "reason": "Prüft vereinbarte und übliche Dienstfolgen, Wochenenden, Nachtblöcke, Erholung und Dienstzeiten anhand der datierten Antworten. Summarize weekend evidence once and preserve shift-specific confirmations. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Betriebliche Ruhezeit nur unter der hinterlegten Mindestdauer melden. iOS Preview 64, Update d240156d: Deaktivierte Betriebsregeln nicht als aktive Betriebsprüfung auswerten. iOS Preview 67. Übergibt die für den Treffer bereits ermittelten Werte und die zugehörige Regel an die Detailansicht. Die Schlüssel für bestätigte Ausnahmen bleiben erhalten."
     },
     {
       "path": "src/engine/workplace-resolution.ts",
@@ -9059,8 +9059,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "687a5e9dc61fa2bd184dddb40c5cf8b989fdeab7590d9eb526671dc732704c7e",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert."
+      "sha256": "e78d550ec49bf8f81d3ee4813da9fde5f5649283e3ed8055bebff3cdd4cd81e1",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9317,8 +9317,8 @@
     {
       "path": "src/features/analysis/check-detail-layout.tsx",
       "kind": "added",
-      "sha256": "9493f96537887100df442fed4fea97667e860fbc37294e3255c3a02875b57170",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Prüfdetails verwenden die gemeinsamen Seiten-, Karten- und Disclosure-Maße. Die modale Fläche nutzt Graphit. iPhone-Abnahme ausstehend."
+      "sha256": "361ec3d8f0d62bc3ee468e8d50d8dcd46daa75ca2e971139a15fcb25f2b5b98a",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Prüfdetails verwenden die gemeinsamen Seiten-, Karten- und Disclosure-Maße. Die modale Fläche nutzt Graphit. iPhone-Abnahme ausstehend. iOS Preview 67. Verwendet den vorhandenen Türkiston für die Kategorie Betriebsregel. iOS Preview 67. Ergänzt die Tarifbezeichnung in der Kategorie des Hinweises."
     },
     {
       "path": "src/features/analysis/check-display-groups.ts",
@@ -9359,8 +9359,8 @@
     {
       "path": "src/features/analysis/check-rest-timeline.tsx",
       "kind": "added",
-      "sha256": "f7037de1044cd94350de088fa39e6dfa6170561b1b7b94036a1ed1b0f610caa9",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks."
+      "sha256": "9ebda4a9aeb177f33852ee475bfe48d2157573a5dbe4091e60feb9043272be28",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iOS Preview 67. Kompakte Zeitleiste mit Datum und Dauer im Ruhezeithinweis. iOS Preview 67. Verwendet das gemeinsame Zeitformat für Vergleichswerte."
     },
     {
       "path": "src/features/analysis/check-runner-egg.tsx",
@@ -9407,8 +9407,8 @@
     {
       "path": "src/features/analysis/compliance-issue-content.tsx",
       "kind": "modified",
-      "sha256": "be06ae2b408a859c1521cd81aa5d89dbcbee05c9b583d4b7a4d164e41b79fe17",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Dienstplan-Check im Preview-Export: Verwendet den gemeinsamen Befundtitel und die gemeinsamen Zeiträume in der Detailansicht. Preview-Kandidat für Build 64. Prüfhinweise nutzen die Warntextrolle für längeren Text und den festen Akzent für Symbole. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Zeigt die Warnstufe im Dienstplan-Check zusätzlich zur Kategorie, behält neutrale Planungshinweise bei. iOS Preview. Vereinheitlicht Warnungen und kritische Meldungen zwischen Liste und Detailüberschrift bei unveränderten Kategorien. iOS Preview. Verwendet die effektive Schriftgröße für die Darstellung der Prüfmeldungen."
+      "sha256": "fd575c2812df7b2cd5bfaa5f558007682ce02c8f1defae05d3cf1d6ee3c621ef",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Dienstplan-Check im Preview-Export: Verwendet den gemeinsamen Befundtitel und die gemeinsamen Zeiträume in der Detailansicht. Preview-Kandidat für Build 64. Prüfhinweise nutzen die Warntextrolle für längeren Text und den festen Akzent für Symbole. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Zeigt die Warnstufe im Dienstplan-Check zusätzlich zur Kategorie, behält neutrale Planungshinweise bei. iOS Preview. Vereinheitlicht Warnungen und kritische Meldungen zwischen Liste und Detailüberschrift bei unveränderten Kategorien. iOS Preview. Verwendet die effektive Schriftgröße für die Darstellung der Prüfmeldungen. iOS Preview 67. Zeigt Ruhezeitvergleich und Tarifdetails einschließlich der konkreten Sonntage in der Liste. iOS Preview 67. Gleicht Titel und Zeitraum der Jugendhinweise mit der Detailseite ab."
     },
     {
       "path": "src/features/analysis/compliance-issue-legacy.ts",
@@ -9443,14 +9443,14 @@
     {
       "path": "src/features/analysis/legal-check-details.tsx",
       "kind": "added",
-      "sha256": "9d83cae4113c391ce60a2d89268e9607f7ec4a6c6921710116783c1b727f1797",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks."
+      "sha256": "da10cabe585e2031a4c08774ed67cb816c570c9db1ab025dc64621f18c991698",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iOS Preview 67. Verwendet Einordnung als einheitlichen Kartentitel für Gesetz. iOS Preview 67. Zeigt Jugendwochen und Gesetzesvergleiche mit getrennten Karten für Regel und Methode."
     },
     {
       "path": "src/features/analysis/legal-check-presentation.ts",
       "kind": "added",
-      "sha256": "b498a6d724c7aa9ad8f43b8eeb75493b6841f1dea15dc5d2f0eb5b2fba0c7540",
-      "reason": "Dienstplan-Check local implementation: Map known statutory rule IDs to concise observations and fixed official HTTPS sources while retaining original text and safe unknown/data fallbacks. Local validation only; new iPhone acceptance and OTA approval remain separate."
+      "sha256": "775e91b3e8f84484f0e0c2cc31c845846ae603feba2ebf46247be60b3bb15cc5",
+      "reason": "Dienstplan-Check local implementation: Map known statutory rule IDs to concise observations and fixed official HTTPS sources while retaining original text and safe unknown/data fallbacks. Local validation only; new iPhone acceptance and OTA approval remain separate. iOS Preview 67. Ergänzt die Quellen für Jugendarbeitsschutz und Fünf-Tage-Woche."
     },
     {
       "path": "src/features/analysis/month-overview.tsx",
@@ -9581,8 +9581,8 @@
     {
       "path": "src/features/analysis/planning-hint-details.tsx",
       "kind": "added",
-      "sha256": "c98ba8ca74ceaf135a910c4d9faf9689d5f586e42b82c3ea5640e621ba527ea1",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen."
+      "sha256": "6a1162b51b66c242fc729ffd0ea75ac3292a20e2a6111704ca833e8ace29fe9a",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. iOS Preview 67. Trennt Empfehlungen, Quellen und Auswertungsmethode."
     },
     {
       "path": "src/features/analysis/planning-hint-list.tsx",
@@ -9605,8 +9605,8 @@
     {
       "path": "src/features/analysis/rest-check-details.tsx",
       "kind": "added",
-      "sha256": "a3894238e17870df6b1657a96105c80952eabdc368787b19fb25b9d6ec974382",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iOS Preview. Der unterschrittene Prüfmaßstab erhält das gemeinsame Warnsymbol."
+      "sha256": "859053cd6cd8ea7a38d0d8f1cfa96d94b6a9661e3158732233f3b037949ab1b1",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iOS Preview. Der unterschrittene Prüfmaßstab erhält das gemeinsame Warnsymbol. iOS Preview 67. Vergleicht die gespeicherte Ruhezeit mit dem verwendeten Maßstab und nennt den Zeitpunkt für dessen Erreichen. iOS Preview 67. Unterscheidet Ruhezeit und Prüfgrundlage für Jugendliche und Erwachsene."
     },
     {
       "path": "src/features/analysis/rule-computation.tsx",
@@ -9653,20 +9653,20 @@
     {
       "path": "src/features/analysis/tariff-check-details.tsx",
       "kind": "added",
-      "sha256": "640e5b3e93f3558eb991a9ddf40f18aeb090eaa610d2be5b9511dacccb7fd5d0",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Tarifhinweise mit Datumskacheln zeigen die Dienste direkt in diesen Kacheln."
+      "sha256": "f3eb2ffe12455257d149b54205583be7ba17f2255e82ff4523fa4bfdaa6a4f32",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Tarifhinweise mit Datumskacheln zeigen die Dienste direkt in diesen Kacheln. iOS Preview 67. Zeigt Vergleich und Tarifquelle unter Beibehaltung von Einschränkungen und gespeicherten Angaben. iOS Preview 67. Zeigt die Tarifregel vor der Quelle und trennt die Methode."
     },
     {
       "path": "src/features/analysis/tariff-check-period.tsx",
       "kind": "added",
-      "sha256": "dcfd3110b0fb56b587a15a308da6688ddce781910ce72ac0f5426a818b79d5b7",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks."
+      "sha256": "6b24a5833715b6f5b9f986612f624bc0ba3860eae02ef0c78b7ae9a380e45a65",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iOS Preview 67. Beschriftet Sonntage mit Datum und Dienst und unterscheidet Dienstbeginn und Belegung. iOS Preview 67. Teilt die Tagesansicht mit dem Jugendarbeitsschutz."
     },
     {
       "path": "src/features/analysis/tariff-check-presentation.ts",
       "kind": "added",
-      "sha256": "11e1ad9d1b334154845a34d5889708439845a23d70eb83dff3903317c1b91fc9",
-      "reason": "Simple end-user check: Project tariff observations to concise end-user wording while distinguishing planned observations, true unavailability and definite evidence without asserting a violation. Authorized Preview OTA 2026-11-09: apply tested chronological duty lists, concise tariff details, and start-day weekly checks with assumed sixth-day operational reasons for all supported tariff policies. Preserve all other existing Preview sources. Device acceptance remains pending. User-authorized Variant C implementation and Preview OTA on 2026-11-09: Use concise case-relevant tariff rules, retain genuine scope failures and source text, and avoid unconditional generic unknown-setting warnings. iPhone acceptance remains pending; accepted TestFlight baseline unchanged."
+      "sha256": "63082818d0d23fd3b598a613f9464ae5a569bf21013b5095a08bb16c1651fa63",
+      "reason": "Simple end-user check: Project tariff observations to concise end-user wording while distinguishing planned observations, true unavailability and definite evidence without asserting a violation. Authorized Preview OTA 2026-11-09: apply tested chronological duty lists, concise tariff details, and start-day weekly checks with assumed sixth-day operational reasons for all supported tariff policies. Preserve all other existing Preview sources. Device acceptance remains pending. User-authorized Variant C implementation and Preview OTA on 2026-11-09: Use concise case-relevant tariff rules, retain genuine scope failures and source text, and avoid unconditional generic unknown-setting warnings. iPhone acceptance remains pending; accepted TestFlight baseline unchanged. iOS Preview 67. Erzeugt Vergleichstexte für Wochen, Sonntage und freie Tage aus den vorhandenen Tarifdaten. iOS Preview 67. Zählt freie Tage ohne gesonderten Bestätigungshinweis und vermeidet Wiederholungen."
     },
     {
       "path": "src/features/analysis/use-annual-net-pay.ts",
@@ -10685,8 +10685,8 @@
     {
       "path": "src/features/workplace/finding-details.tsx",
       "kind": "added",
-      "sha256": "fe14da3c7efa5d262db45a656b85b4de831f2dff3cd175a1b6e32552b31297ff",
-      "reason": "Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte."
+      "sha256": "a2ba028afe8d8589490c855077016ef0b6f002f9ac4843eb4e08cc53347d117a",
+      "reason": "Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. iOS Preview 67. Zeigt die Vorgabe, den Dienstplan und die Abweichung sowie eine kurze Prüfgrundlage im Hinweis. iOS Preview 67. Verwendet die gemeinsamen Vergleichszeilen auch bei Betriebsregeln."
     },
     {
       "path": "src/features/workplace/flow-layout.tsx",
@@ -10703,8 +10703,8 @@
     {
       "path": "src/features/workplace/panel.tsx",
       "kind": "added",
-      "sha256": "38b242ac3d87fbee5724c0dd72d4950002f85d9aa999456f7951f44f859f8495",
-      "reason": "Erfasst eigene Werte, übernimmt Beispiele auf Wunsch und bestätigt einzelne Ausnahmen im Dienstplan. Open the guided questions on first use and the grouped editable overview in settings. Present grouped check findings with their period and workplace basis. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. iOS Preview 64, Update d240156d: Betriebsregeln aktivierbar machen, gespeicherte Regeln erhalten und deaktivierte Regeln bei der Prüfung auslassen."
+      "sha256": "c65a6ee96b7cb397b2308b9b3493a7699ae11f76b8c934803c71a614f481ff8d",
+      "reason": "Erfasst eigene Werte, übernimmt Beispiele auf Wunsch und bestätigt einzelne Ausnahmen im Dienstplan. Open the guided questions on first use and the grouped editable overview in settings. Present grouped check findings with their period and workplace basis. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. iOS Preview 64, Update d240156d: Betriebsregeln aktivierbar machen, gespeicherte Regeln erhalten und deaktivierte Regeln bei der Prüfung auslassen. iOS Preview 67. Die Liste und ihr Vorlesetext verwenden für alle acht Betriebsregeln dieselbe Überschrift wie der geöffnete Hinweis."
     },
     {
       "path": "src/features/workplace/questions.ts",
@@ -11447,8 +11447,8 @@
     {
       "path": "src/features/dienstplan-check/check-occurrences.ts",
       "kind": "added",
-      "sha256": "1ce3588aa192dcbb6ee4cba12f14d2702611054a558bf35c1f06cfc0c1d34a5e",
-      "reason": "Dienstplan-Check im Preview-Export: Bündelt sichtbare Prüfpunkte, Wochenendfenster, Titel und Zeiträume für App und Export."
+      "sha256": "664e4ab9dfc1924d60896c08dfd084ecd932ccab9dc34e758a5407597c546312",
+      "reason": "Dienstplan-Check im Preview-Export: Bündelt sichtbare Prüfpunkte, Wochenendfenster, Titel und Zeiträume für App und Export. iOS Preview 67. Zeigt Zeitraum und Titel der Jugendprüfungen in der Übersicht."
     },
     {
       "path": "src/features/workplace/finding-groups.ts",
@@ -12055,6 +12055,36 @@
       "kind": "modified",
       "sha256": "b0a25b035ba2a1f38838dbdc04771206cb8d6c26af37af0ec0a57b1308eb0e64",
       "reason": "Preview 67. Unterstützt zusätzlich 48 Punkte mit 40 Punkten Fotofläche für den Kalender. Die Standardgröße bleibt bei 40 Punkten."
+    },
+    {
+      "path": "src/features/workplace/finding-comparison.ts",
+      "sha256": "194f5d80ab5bd5686606ef97cad8856ddad65d0d4a0d951b7bafec60ca6de413",
+      "kind": "added",
+      "reason": "iOS Preview 67. Formuliert den Vergleich für alle acht Betriebsregeln inklusive Wochenenden, Nachtblöcken und Dienstwechseln."
+    },
+    {
+      "path": "src/features/analysis/check-comparison-rows.tsx",
+      "sha256": "f770fea439f0a62b8c909d17527ec57472250d4fa672d00d6cfd32e9e5506032",
+      "kind": "added",
+      "reason": "iOS Preview 67. Gemeinsame Vergleichszeilen mit Vorlesetext, Trennlinie und Anordnung bei großer Schrift."
+    },
+    {
+      "path": "src/features/analysis/check-rule-text.ts",
+      "sha256": "e2be0281479c01f87fdb2047f9849ae6d198554178b0b6a0e0c6a9758a29c98e",
+      "kind": "added",
+      "reason": "iOS Preview 67. Ordnet den Prüfungen Regeltext und Erläuterung zur Berechnung zu."
+    },
+    {
+      "path": "src/features/analysis/comparison-duration.ts",
+      "sha256": "693ab45a5b73ea145ffaea0227b71fb03225de56ffae4260081b8a3906182c02",
+      "kind": "added",
+      "reason": "iOS Preview 67. Gemeinsame Formatierung für Zeitangaben im Dienstplan-Check."
+    },
+    {
+      "path": "src/features/analysis/youth-check-presentation.ts",
+      "sha256": "679932ef08f4a2597273e908f4f469da11dd2df6b1a15c8cdf921ea9d83e0422",
+      "kind": "added",
+      "reason": "iOS Preview 67. Vergleicht die tatsächlichen Dienste und die regulären Grenzen für Jugendliche."
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { comparisonDuration } from "./comparison-duration";
 import { View } from "react-native";
 import { usePalette } from "@/theme/palette";
 import { RADII, SPACING } from "@/theme/tokens";
@@ -14,20 +15,26 @@ export function formatCheckRestDuration(minutes: number): string {
   return remainder ? `${hours} h ${remainder} min` : `${hours} h`;
 }
 
+export { comparisonDuration };
+
 export function CheckRestTimeline({
   rest,
+  compact = false,
   planning = false,
   nightPhase,
   testID = "check-rest-timeline",
 }: {
   readonly rest: RestTimeline;
+  readonly compact?: boolean;
   readonly planning?: boolean;
   readonly nightPhase?: { readonly period: string; readonly time?: string };
   readonly testID?: string;
 }) {
   const palette = usePalette();
   const reference = useCheckReferenceDetail();
-  const duration = formatCheckRestDuration(rest.minutes);
+  const duration = compact
+    ? comparisonDuration(rest.minutes)
+    : formatCheckRestDuration(rest.minutes);
   const entries = [
     ...(nightPhase
       ? [
@@ -158,6 +165,17 @@ export function CheckRestTimeline({
                     }}
                   >
                     {entry.title}
+                    {compact && entry.date && reference ? (
+                      <Text
+                        style={{
+                          ...CHECK_REFERENCE_TYPOGRAPHY.caption,
+                          color: reference.secondary,
+                        }}
+                      >
+                        {" "}
+                        · {entry.date.replace(/ [0-9]{4}$/, "")}
+                      </Text>
+                    ) : null}
                   </Text>
                   <Text
                     style={{
@@ -169,7 +187,7 @@ export function CheckRestTimeline({
                     {entry.time}
                   </Text>
                 </View>
-                {entry.date ? (
+                {!compact && entry.date ? (
                   <Text
                     style={
                       reference

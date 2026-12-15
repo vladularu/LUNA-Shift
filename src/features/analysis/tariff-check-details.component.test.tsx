@@ -28,7 +28,7 @@ const openLimits = async (screen: Screen) =>
     }),
   );
 const openOriginal = async (screen: Screen) =>
-  fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben", expanded: false }));
+  fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
 
 jest.mock(
   "react-native-safe-area-context",
@@ -221,6 +221,7 @@ describe("integrated tariff details", () => {
         />
       </CheckReferenceDetailContext.Provider>,
     );
+    expect(screen.getByLabelText("Abweichung, 1 Tag mehr")).toBeVisible();
     expect(screen.getByText("Dienstbeginn an sieben Tagen")).toBeVisible();
     for (const entry of entries)
       expect(screen.getByTestId(`check-duty-symbol-${entry.date}-${entry.id}`)).toBeVisible();
@@ -303,7 +304,8 @@ describe("integrated tariff details", () => {
       screen.getByLabelText(/Montag, 30. November 2026. Kein Dienstbeginn erfasst/),
     ).toBeVisible();
     expect(screen.queryByTestId("tariff-check-limitation")).toBeNull();
-    await openLimits(screen);
+    await openOriginal(screen);
+    expect(screen.queryByRole("link")).toBeNull();
     expect(screen.getByTestId("tariff-check-limitation")).toBeVisible();
   });
 
@@ -362,7 +364,7 @@ describe("integrated tariff details", () => {
       screen.getByRole("button", { name: "Quelle & Berechnung", expanded: false }),
     );
     expect(screen.getByRole("link", { name: issue.tariff!.source.title })).toBeVisible();
-    expect(screen.queryByText(issue.tariff!.ruleText)).toBeNull();
+    expect(screen.getByText(issue.tariff!.ruleText)).toBeVisible();
     expect(screen.queryByText(issue.description)).toBeNull();
     expect(screen.queryByText(issue.tariff!.requirements[0])).toBeNull();
     await openOriginal(screen);
@@ -402,7 +404,7 @@ describe("integrated tariff details", () => {
     expect(screen.queryByText(condition)).toBeNull();
     await openLimits(screen);
     expect(screen.queryByText(condition)).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben", expanded: false }));
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
     expect(screen.getByText(condition)).toBeVisible();
     expect(screen.queryByRole("button", { name: condition })).toBeNull();
   });
@@ -465,6 +467,8 @@ describe("integrated tariff details", () => {
       expect(
         screen.getByText(path === "day-list" ? /^Tarif ·/ : /^Tarif(?:liche )?prüfung$/i),
       ).toBeVisible();
+      if (path === "day-list")
+        expect(screen.getByText("29. November und 6. Dezember")).toBeVisible();
       expect(screen.queryByText("Hinweise & Empfehlungen")).toBeNull();
       expect(screen.queryByText(issue.description)).toBeNull();
       await fireEvent.press(
@@ -479,6 +483,8 @@ describe("integrated tariff details", () => {
           path === "day-list" ? "23. November 2026 – 6. Dezember 2026" : "23.11.–06.12.2026",
         ),
       ).toBeVisible();
+      if (path === "day-list")
+        expect(screen.getByLabelText("Freie Sonntage, 0 von 2")).toBeVisible();
       expect(screen.queryByRole("link")).toBeNull();
       expect(screen.queryByText(issue.tariff!.requirements[0])).toBeNull();
       await openLimits(screen);
@@ -524,9 +530,10 @@ describe("integrated tariff details", () => {
       expect(body.getByText("30. November 2026 – 6. Dezember 2026")).toBeVisible();
       expect(body.queryByText(issue.tariff!.requirements[0])).toBeNull();
       await openLimits(screen);
-      expect(body.getByText(copy.limitation)).toBeVisible();
+      expect(body.getByText(issue.tariff!.ruleText)).toBeVisible();
       expect(body.queryByText(issue.description)).toBeNull();
       await openOriginal(screen);
+      expect(body.getByTestId("tariff-check-limitation")).toBeVisible();
       expect(body.getByText(issue.description)).toBeVisible();
       expect(screen.getByTestId("check-shift-duty")).toBeVisible();
       expect(body.queryByRole("button", { name: "Betroffene Dienste" })).toBeNull();

@@ -11,7 +11,24 @@ import { dutyWorkParts } from "./special-duty";
 import { weekendEvidence } from "./planning-weekends";
 
 type ActiveRule = Exclude<WorkplaceRule, { mode: "unknown" | "none" }>;
+type Rule<M extends ActiveRule["mode"]> = Extract<ActiveRule, { mode: M }>;
+export type WorkplaceComparison =
+  | { topic: "week"; rule: Rule<"limit" | "average">; days: number }
+  | { topic: "series"; rule: Rule<"limit">; days: number }
+  | { topic: "night"; rule: Rule<"limit" | "off">; nights: number }
+  | { topic: "duration"; rule: Rule<"duration">; minutes: number }
+  | { topic: "rest"; rule: Rule<"rest">; minutes: number }
+  | { topic: "recovery"; rule: Rule<"recovery">; nights: number; free: number }
+  | { topic: "switch"; rule: Rule<"switch"> }
+  | {
+      topic: "weekend";
+      rule: Rule<"alternate" | "off" | "rolling" | "monthly">;
+      possibleFree: number;
+    };
+
 export interface WorkplaceFinding {
+  comparison?: WorkplaceComparison;
+  clarification?: string;
   topic: QuestionId | "time";
   title: string;
   detail: string;
@@ -177,8 +194,7 @@ export function workplaceFindings(
       }
   const add = (
     date: string,
-    id: QuestionId,
-    r: ActiveRule,
+    comparison: WorkplaceComparison,
     actual: string,
     target: string,
     s: ShiftEntry,
@@ -199,6 +215,7 @@ export function workplaceFindings(
     },
   ) => {
     if (!date.startsWith(period)) return;
+    const { topic: id, rule: r } = comparison;
     const key = JSON.stringify([id, date, s.id, s.revision, r, actual, target, occurrence]);
     const confirmed = data.exceptions.includes(key);
     const reason = r.source === "agreed" ? "vereinbart" : "bei euch üblich";
@@ -219,8 +236,15 @@ export function workplaceFindings(
               (minutes % 60 ? " " + (minutes % 60) + " Min." : "")
           : minutes + " Min.";
       });
+    const clarification = clarify
+      ? id === "rest"
+        ? "Die Ruhezeit liegt unter elf Stunden. Prüfe, ob die Verkürzung zulässig ist und der vorgeschriebene Ausgleich erfolgt."
+        : "Die Arbeitszeit ohne Pausen liegt über zehn Stunden. Prüfe die Grundlage für diesen Dienst und den erforderlichen Ausgleich."
+      : undefined;
     results.push({
       topic: id,
+      clarification,
+      comparison,
       durationEvidenceKey,
       title: readableTime(title),
       detail:
@@ -230,13 +254,10 @@ export function workplaceFindings(
         (clarify ? " · Ausgleich und Grundlage offen" : ""),
       periodStart,
       evidence,
-      assessment: clarify
+      assessment: clarification
         ? (meetsLocalLimit
             ? "Der Dienstplan hält deine eingetragene Grenze ein. "
-            : "Der Dienstplan weicht von deiner eingetragenen Grenze ab. ") +
-          (id === "rest"
-            ? "Die Ruhezeit liegt unter elf Stunden. Prüfe, ob die Verkürzung zulässig ist und der vorgeschriebene Ausgleich erfolgt."
-            : "Die Arbeitszeit ohne Pausen liegt über zehn Stunden. Prüfe die Grundlage für diesen Dienst und den erforderlichen Ausgleich.")
+            : "Der Dienstplan weicht von deiner eingetragenen Grenze ab. ") + clarification
         : r.source === "agreed"
           ? "Der Dienstplan weicht von der Regel ab, die du als vereinbart hinterlegt hast."
           : "Dieser Dienstplan weicht von der Planung ab, die du als üblich angegeben hast.",
@@ -273,8 +294,7 @@ export function workplaceFindings(
     if (r.series?.mode === "limit" && streak > r.series.count)
       add(
         date,
-        "series",
-        r.series,
+        { topic: "series", rule: r.series, days: streak },
         streak + " Arbeitstage am Stück",
         "höchstens " + r.series.count,
         shift,
@@ -291,8 +311,7 @@ export function workplaceFindings(
       if (count > week.count * span)
         add(
           date,
-          "week",
-          week,
+          { topic: "week", rule: week, days: count },
           count + " Arbeitstage seit " + start,
           week.count +
             " Tage " +
@@ -317,8 +336,7 @@ export function workplaceFindings(
       if (minutes > rule.minutes)
         add(
           group[0]!.date,
-          "duration",
-          rule,
+          { topic: "duration", rule, minutes },
           minutes + " Minuten " + (rule.gross ? "mit" : "ohne") + " Pausen",
           rule.minutes + " Minuten" + (rule.basis ? " · " + rule.basis : ""),
           shift,
@@ -363,8 +381,7 @@ export function workplaceFindings(
       if (actual < r.recovery.count)
         add(
           date,
-          "recovery",
-          r.recovery,
+          { topic: "recovery", rule: r.recovery, nights, free: actual },
           Number(actual.toFixed(2)) +
             unit(actual) +
             " frei nach " +
@@ -393,8 +410,7 @@ export function workplaceFindings(
     )
       add(
         date,
-        "night",
-        r.night,
+        { topic: "night", rule: r.night, nights },
         nights + " Nachtdienste am Stück",
         r.night.mode === "off" ? "keine Nachtdienste" : "höchstens " + r.night.count,
         night[0]!.shift,
@@ -420,8 +436,7 @@ export function workplaceFindings(
         )
           add(
             date,
-            "rest",
-            rest,
+            { topic: "rest", rule: rest, minutes: gap },
             gap + " Minuten Ruhezeit",
             rest.minutes +
               " Minuten" +
@@ -444,8 +459,7 @@ export function workplaceFindings(
         )
           add(
             date,
-            "switch",
-            sw,
+            { topic: "switch", rule: sw },
             "Eingetragener Dienstwechsel",
             "diesen Wechsel vermeiden",
             item.shift,
@@ -463,10 +477,15 @@ export function workplaceFindings(
   for (const date of [...weekends.keys()].sort()) {
     const sunday = minus(date, -1);
     const r = rulesOn(sunday).weekend;
-    if (!r || r.mode === "unknown" || r.mode === "none") continue;
+    if (
+      !r ||
+      (r.mode !== "off" && r.mode !== "alternate" && r.mode !== "monthly" && r.mode !== "rolling")
+    )
+      continue;
     const sat = Temporal.PlainDate.from(date);
     let target = "";
     let firstWeekend = date;
+    let possibleFree = 0;
     if (r.mode === "off") target = "alle Wochenenden frei";
     if (
       r.mode === "alternate" &&
@@ -491,7 +510,8 @@ export function workplaceFindings(
         (d) => d >= begin.toString() && d <= date,
       ).length;
       firstWeekend = begin.toString();
-      if (total - occupied < r.count)
+      possibleFree = total - occupied;
+      if (possibleFree < r.count)
         target =
           r.count +
           " freie Wochenenden " +
@@ -499,13 +519,20 @@ export function workplaceFindings(
     }
     if (target)
       for (const shift of r.onRequest ? weekends.get(date)! : weekends.get(date)!.slice(0, 1))
-        add(sunday, "weekend", r, "Wochenende ab " + date + " belegt", target, shift, {
-          evidence: () =>
-            [...weekends]
-              .filter(([saturday]) => saturday >= firstWeekend && saturday <= date)
-              .flatMap(([, entries]) => entries),
-          periodStart: firstWeekend,
-        });
+        add(
+          sunday,
+          { topic: "weekend", rule: r, possibleFree },
+          "Wochenende ab " + date + " belegt",
+          target,
+          shift,
+          {
+            evidence: () =>
+              [...weekends]
+                .filter(([saturday]) => saturday >= firstWeekend && saturday <= date)
+                .flatMap(([, entries]) => entries),
+            periodStart: firstWeekend,
+          },
+        );
   }
   return results.sort((a, b) => a.date.localeCompare(b.date));
 }
