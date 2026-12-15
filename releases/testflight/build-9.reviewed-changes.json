@@ -9965,8 +9965,8 @@
     {
       "path": "src/features/data-backup/data-backup-screen.tsx",
       "kind": "modified",
-      "sha256": "1a0d2c1c33bc51730b04fc3bd2e46d49a6dc7582e3cd74f2cb09af7366d4b77a",
-      "reason": "Die iOS-Glasbuttons für Backup, Dateiauswahl und Ersetzen verwenden die bisherigen Aktionsfarben und Bedienzustände."
+      "sha256": "77cb4d179a8857118ee3b2fcc89307b9c31f93f9c6eb5dc1e5ce25b4617a993a",
+      "reason": "Die iOS-Glasbuttons für Backup, Dateiauswahl und Ersetzen verwenden die bisherigen Aktionsfarben und Bedienzustände. Die Datensicherung gruppiert Hinweise und Aktionen und nutzt in beiden Farbmodi dezente graue Hinweise mit Info-Symbol. Der Überblick und die Fehlermeldungen für TestFlight enthalten keine Testlabor-Texte mehr. Backup-Format, Wiederherstellung und gespeicherte Daten bleiben unverändert. Karten, Hinweise und Aktionen haben 16 Punkte Abstand, die beiden Abschnitte 32 Punkte. Darstellung auf dem iPhone in Preview Build 67 (01a27772-f4a4-7573-ae0a-e3ee4a5dfbfb) und TestFlight Build 15 (01a27794-104b-78dc-9c26-af34b74465bb) abgenommen."
     },
     {
       "path": "src/features/data-backup/use-local-backup-restore.ts",

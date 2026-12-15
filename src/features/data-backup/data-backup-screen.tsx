@@ -10,6 +10,7 @@ import {
 } from "@/features/data-backup/local-backup-restore-errors";
 import { useLocalBackupExport } from "@/features/data-backup/use-local-backup-export";
 import { useLocalBackupRestore } from "@/features/data-backup/use-local-backup-restore";
+import { DEV_TOOLS_AVAILABLE } from "@/infrastructure/dev-tools-policy";
 import { usePalette } from "@/theme/palette";
 import { SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -42,6 +43,20 @@ function dateRange(first: string | null, last: string | null): string {
   return `${first.split("-").reverse().join(".")} – ${last.split("-").reverse().join(".")}`;
 }
 
+function showBackupBlockedAlert() {
+  if (DEV_TOOLS_AVAILABLE) {
+    Alert.alert(
+      "Testlauf zuerst abschließen",
+      "Im Testlabor ist noch ein Testlauf offen. Stelle zuerst das Original wieder her oder übernimm die Testdaten.",
+    );
+    return;
+  }
+  Alert.alert(
+    "Datensicherung nicht möglich",
+    "Deine Daten wurden nicht verändert. Wende dich an den Support, wenn das Problem weiterhin besteht.",
+  );
+}
+
 export function DataBackupScreen() {
   const palette = usePalette();
   const { busy: exportBusy, createAndShare } = useLocalBackupExport();
@@ -63,12 +78,13 @@ export function DataBackupScreen() {
         );
         return;
       }
-      const blocked = error instanceof Error && error.name === "LocalBackupBlockedError";
+      if (error instanceof Error && error.name === "LocalBackupBlockedError") {
+        showBackupBlockedAlert();
+        return;
+      }
       Alert.alert(
-        blocked ? "Testlauf zuerst abschließen" : "Backup fehlgeschlagen",
-        blocked && error instanceof Error
-          ? error.message
-          : "Die Backup-Datei konnte nicht erstellt oder geteilt werden. Deine Daten wurden nicht verändert.",
+        "Backup fehlgeschlagen",
+        "Die Backup-Datei konnte nicht erstellt oder geteilt werden. Deine Daten wurden nicht verändert.",
       );
     }
   }
@@ -99,10 +115,7 @@ export function DataBackupScreen() {
       await restoreSelected();
     } catch (error) {
       if (error instanceof Error && error.name === "LocalBackupBlockedError") {
-        Alert.alert(
-          "Testlauf zuerst abschließen",
-          "Im Testlabor ist noch ein Testlauf offen. Stelle zuerst das Original wieder her oder übernimm die Testdaten.",
-        );
+        showBackupBlockedAlert();
         return;
       }
       if (error instanceof LocalBackupReloadRequiredError) {
@@ -138,7 +151,11 @@ export function DataBackupScreen() {
       style={{ backgroundColor: palette.groupedBackground }}
     >
       {(bottomPadding) => (
-        <ScreenScrollView bottomPadding={bottomPadding} surface="groupedBackground">
+        <ScreenScrollView
+          bottomPadding={bottomPadding}
+          contentGap={SPACING.xxl}
+          surface="groupedBackground"
+        >
           <Stack.Screen
             options={{
               title: "Datensicherung",
@@ -149,11 +166,8 @@ export function DataBackupScreen() {
             }}
           />
 
-          <View style={{ gap: SPACING.sm }}>
-            <SectionHeader
-              caption="Dienste, Termine und Einstellungen als Datei sichern."
-              title="Backup erstellen"
-            />
+          <View style={{ gap: SPACING.lg }}>
+            <SectionHeader title="Backup erstellen" />
             <SurfaceCard style={{ padding: SPACING.lg, gap: SPACING.sm }}>
               <Text
                 maxFontSizeMultiplier={TEXT_MAX_SCALE}
@@ -181,31 +195,29 @@ export function DataBackupScreen() {
                 selectable
                 style={{ color: palette.textMuted, ...TYPOGRAPHY.body }}
               >
-                Testlabor-Zustand, geplante Mitteilungen und zwischengespeicherte Regeln.
+                Geplante Mitteilungen und zwischengespeicherte Regeln.
               </Text>
             </SurfaceCard>
+            <InlineNotice
+              message="Die Datei enthält persönliche Daten und ist nicht verschlüsselt. Bewahre sie geschützt auf."
+              tone="info"
+            />
+            <GlassActionButton
+              backgroundColor={palette.primaryAction}
+              foregroundColor={palette.onPrimaryAction}
+              busy={exportBusy}
+              label={exportBusy ? "Backup wird erstellt" : "Backup erstellen und teilen"}
+              disabled={restoreBusy}
+              onPress={() => void createBackup()}
+            />
           </View>
 
-          <InlineNotice
-            message="Die Datei enthält persönliche Daten und ist nicht verschlüsselt. Bewahre sie geschützt auf."
-            tone="warning"
-          />
-
-          <GlassActionButton
-            backgroundColor={palette.primaryAction}
-            foregroundColor={palette.onPrimaryAction}
-            busy={exportBusy}
-            label={exportBusy ? "Backup wird erstellt" : "Backup erstellen und teilen"}
-            disabled={restoreBusy}
-            onPress={() => void createBackup()}
-          />
-
-          <View style={{ gap: SPACING.sm }}>
+          <View style={{ gap: SPACING.lg }}>
             <SectionHeader title="Backup wiederherstellen" />
 
             <InlineNotice
               message="Beim Wiederherstellen werden deine aktuellen Daten ersetzt. Sichere sie vorher."
-              tone="warning"
+              tone="info"
             />
 
             {candidate === null ? (
