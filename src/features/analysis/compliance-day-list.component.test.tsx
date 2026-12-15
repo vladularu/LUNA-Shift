@@ -4,6 +4,7 @@ import { render } from "./check-issue-route.test";
 import type { ComplianceIssue, MonthlyComplianceResult, ShiftEntry } from "@/domain/types";
 import { Temporal } from "@js-temporal/polyfill";
 import { checkDate, checkDayParts, ComplianceIssueContent } from "./compliance-issue-content";
+import { restCheckDetailModel } from "./rest-check-details";
 import { ComplianceDayList } from "./compliance-day-list";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { specialDutyComplianceIssues } from "@/engine/special-duty-compliance";
@@ -171,6 +172,9 @@ describe("visible check timelines", () => {
         await fireEvent.press(
           screen.getByRole("button", { name: "Prüfgrundlage", expanded: false }),
         );
+        await fireEvent.press(
+          screen.getByRole("button", { name: "So prüft LUNA", expanded: false }),
+        );
         expect(screen.getByText(/nicht, wie erholt du persönlich bist/)).toBeVisible();
         await fireEvent.press(
           screen.getByRole("link", { name: PLANNING_NIGHT_POLICY.sources[1].title }),
@@ -268,7 +272,7 @@ describe("visible check timelines", () => {
     expect(screen.queryByText("Einige zugehörige Dienste sind nicht mehr verfügbar.")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: /Details ansehen:/ }));
     expect(screen.queryByText(finding.description)).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben", expanded: false }));
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
     expect(screen.getByText(finding.description)).toBeVisible();
     expect(screen.getByText("Einige zugehörige Dienste sind nicht mehr verfügbar.")).toBeVisible();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
@@ -451,11 +455,13 @@ describe("visible check timelines", () => {
         expect(card.queryByText(finding.description)).toBeNull();
         expect(card.queryByRole("link")).toBeNull();
         await fireEvent.press(card.getByRole("button", { name: /Details ansehen:/ }));
-        expect(
-          screen.getByText("Die erfasste Ruhezeit liegt 30 min unter dem Prüfmaßstab von 10 h."),
-        ).toBeVisible();
+        expect(screen.getByLabelText("Abweichung, 30 Min. weniger")).toBeVisible();
         await fireEvent.press(
           screen.getByRole("button", { name: "Prüfgrundlage", expanded: false }),
+        );
+        expect(screen.getByText(/um 07:30 Uhr erreicht/)).toBeVisible();
+        await fireEvent.press(
+          screen.getByRole("button", { name: "So prüft LUNA", expanded: false }),
         );
         expect(screen.getByText("Betriebliche Ausnahmen sind nicht geprüft.")).toBeVisible();
         expect(screen.getByTestId("check-shift-late")).toBeVisible();
@@ -668,7 +674,7 @@ describe("visible check timelines", () => {
     expect(screen.queryByText("Später prüfen")).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Details ansehen: Später" }));
     expect(screen.queryByText("Später prüfen")).toBeNull();
-    await fireEvent.press(screen.getByRole("button", { name: "Weitere Angaben", expanded: false }));
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
     expect(screen.getByText("Später prüfen")).toBeTruthy();
   });
   it("closes a planning sheet when the finding is filtered out", async () => {
@@ -770,3 +776,26 @@ it("formats dates even when localization is unavailable", () => {
     locale.mockRestore();
   }
 });
+
+it.each([
+  { from: "2026-03-28", date: "2026-03-29", startTime: "07:00", restMinutes: 510, clock: "08:30" },
+  { from: "2026-10-24", date: "2026-10-25", startTime: "06:00", restMinutes: 570, clock: "06:30" },
+])(
+  "uses elapsed rest across the clock change on $date",
+  ({ from, date, startTime, restMinutes, clock }) => {
+    const finding = issue({
+      date,
+      facts: { rule: "ARBZG_5_REST_10H", restMinutes, minimumRestMinutes: 600 },
+    });
+    expect(
+      restCheckDetailModel(
+        finding,
+        [
+          { ...shift, date: from },
+          { ...early, date, startTime },
+        ],
+        "Europe/Berlin",
+      )?.targetTime,
+    ).toBe("um " + clock + " Uhr");
+  },
+);

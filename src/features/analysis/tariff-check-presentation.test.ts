@@ -25,7 +25,8 @@ describe("plain tariff check presentation", () => {
     const source = evidence(),
       before = JSON.stringify(source);
     const copy = tariffCheckPresentation(source, "Alter Titel", "Interne Zuordnung");
-    expect(copy.title).toBe("2 Sonntage hintereinander mit Dienst");
+    expect(copy.title).toBe("Dienst an beiden Sonntagen");
+    expect(copy.comparison?.preview).toBe("29. November und 6. Dezember");
     expect(copy.summary).toContain("soll");
     expect(copy.limitation).toContain("gezeigten zwei Wochen");
     expect(copy.limitation).toContain("abweichender betrieblicher Bezugszeitraum");
@@ -198,4 +199,65 @@ describe("plain tariff check presentation", () => {
       expect(copy.constraints.join(" ")).not.toMatch(/Bestätige|Prüfe|zu bestätigen/);
     },
   );
+});
+
+describe("Dienstplan-Check comparisons", () => {
+  it("distinguishes overlapping Sunday periods without treating missing dates as free", () => {
+    const copy = tariffCheckPresentation(
+      evidence({
+        period: { from: "2026-11-30", until: "2026-12-13" },
+        recordedDates: ["2026-12-13", "2026-12-06"],
+      }),
+      "",
+      "",
+    );
+    expect(copy.comparison?.preview).toBe("6. und 13. Dezember");
+    expect(copy.comparison?.rows[2]).toEqual(["Freie Sonntage", "0 von 2"]);
+    for (const change of [
+      { status: "UNAVAILABLE" as const },
+      { recordedDates: ["2026-11-29"] },
+      { recordedDates: ["2026-11-29", "2026-11-29"] },
+      { recordedDates: ["2026-11-29", "2026-12-05"] },
+    ]) {
+      expect(tariffCheckPresentation(evidence(change), "", "").comparison).toBeUndefined();
+    }
+  });
+  const dates = Array.from({ length: 14 }, (_, i) =>
+    i < 8 ? "2026-11-" + (23 + i) : "2026-12-0" + (i - 7),
+  );
+  it("shows a real seven-day week against the assumed sixth day only with matching evidence", () => {
+    const week = evidence({
+      period: { from: dates[0], until: dates[6] },
+      ruleId: "TARIFF_WEEK_DAYS",
+      count: 7,
+      limit: 6,
+      recordedDates: dates.slice(0, 7),
+      source: TARIFF_TIME_POLICIES.TVUK.source,
+    });
+    const result = tariffCheckPresentation(week, "", "");
+    expect(result.title).toBe("7 Diensttage in einer Woche");
+    expect(result.summary).toContain("durchschnittlich");
+    expect(result.comparison?.detail).toContain("allen sieben Tagen");
+    expect(result.comparison?.rows[2]).toEqual(["Abweichung", "1 Tag mehr"]);
+    expect(tariffCheckPresentation({ ...week, limit: 5 }, "", "").comparison).toBeUndefined();
+  });
+  it("distinguishes consecutive days and dates without recorded duties", () => {
+    const days = evidence({
+      ruleId: "TARIFF_FREE_DAYS",
+      count: 12,
+      requirements: ["Leere Kalendertage sind kein Nachweis tatsächlich arbeitsfreier Tage."],
+      recordedDates: dates.filter((_, i) => i !== 2 && i !== 4),
+    });
+    expect(tariffCheckPresentation(days, "", "").comparison).toBeUndefined();
+    const result = tariffCheckPresentation(
+      { ...days, source: TARIFF_TIME_POLICIES.TVUK.freeSource! },
+      "",
+      "",
+    );
+    expect(result.constraints).toEqual([]);
+    expect(result.originalRequirements).toEqual([]);
+    expect(result.comparison?.detail).toContain("nicht direkt hintereinander");
+    expect(result.comparison?.rows[0][1]).toBe("2 freie Tage am Stück");
+    expect(result.comparison?.rows[2]).toEqual(["Freie Tage", "2"]);
+  });
 });

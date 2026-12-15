@@ -1,3 +1,6 @@
+import { LIGHT_PALETTE } from "@/theme/palette-values";
+import { CheckReferenceDetailContext, checkReferenceColors } from "./check-detail-layout";
+import { youthComparison } from "./youth-check-presentation";
 import { fireEvent, waitFor } from "@testing-library/react-native";
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { render } from "./check-issue-route.test";
@@ -135,6 +138,7 @@ describe("structured rest-check details", () => {
     expect(screen.getByText("11:00 h")).toBeTruthy();
     expect(screen.getByText("10:00 h")).toBeTruthy();
     expect(screen.getByText("1:30 h unter der verkürzten Ruhezeit.")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
     expect(screen.getByText("Betriebliche Ausnahmen sind nicht geprüft.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /bearbeiten|kopieren|teilen/i })).toBeNull();
   });
@@ -191,5 +195,81 @@ describe("structured rest-check details", () => {
     expect(screen.queryByTestId("rest-check-details")).toBeNull();
     expect(screen.getByText("Einige zugehörige Dienste sind nicht mehr verfügbar.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /bearbeiten/ })).toBeNull();
+  });
+});
+
+describe("Jugendarbeitsschutz im Dienstplan-Check", () => {
+  const zone = "Europe/Berlin";
+  const details = (finding: ComplianceIssue, shifts: ShiftEntry[]) =>
+    render(
+      <CheckReferenceDetailContext.Provider value={checkReferenceColors(LIGHT_PALETTE)}>
+        <LegalCheckDetails
+          issue={finding}
+          title={finding.title}
+          missing={false}
+          shifts={shifts}
+          timeZone={zone}
+        />
+      </CheckReferenceDetailContext.Provider>,
+    );
+  it("uses the youth rest standard and independent method and source cards", async () => {
+    const shifts = [
+      shift("late", "2026-12-08", "Spät", "12:00", "20:00"),
+      shift("early", "2026-12-09", "Früh", "07:00", "15:00"),
+    ];
+    const finding: ComplianceIssue = {
+      ...issue,
+      date: shifts[1].date,
+      rule: "JARBSCHG_13_REST",
+      facts: { rule: "JARBSCHG_13_REST", restMinutes: 660, minimumRestMinutes: 720 },
+    };
+    const screen = await details(finding, shifts);
+    expect(screen.getByText("Gesetz · Jugendarbeitsschutz")).toBeTruthy();
+    expect(screen.getByText("12 Stunden wären um 08:00 Uhr erreicht.")).toBeTruthy();
+    expect(screen.getByText("1 Std. weniger")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "So prüft LUNA", expanded: false }));
+    expect(screen.getByText(/LUNA misst/)).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Prüfgrundlage", expanded: false }));
+    expect(screen.getByRole("link", { name: /§ 13 JArbSchG/ })).toBeTruthy();
+    expect(screen.queryByText(/ArbZG|Verkürzt/)).toBeNull();
+    expect(
+      restCheckDetailModel(
+        {
+          ...finding,
+          facts: { rule: "JARBSCHG_13_REST", restMinutes: 650, minimumRestMinutes: 720 },
+        },
+        shifts,
+        zone,
+      ),
+    ).toBeNull();
+  });
+  const week = Array.from({ length: 6 }, (_, i) =>
+    shift("id" + i, "2026-12-" + String(7 + i).padStart(2, "0"), "Tag", "08:00", "15:00"),
+  );
+  const finding: ComplianceIssue = {
+    ...issue,
+    rule: "JARBSCHG_15_FIVE_DAYS",
+    facts: undefined,
+    date: week[5].date,
+    relatedShiftIds: week.map((d) => d.id),
+  };
+  it("shows a seven-day strip with an implicit free Sunday", async () => {
+    const screen = await details(finding, week);
+    expect(screen.getByText("6 Arbeitstage in einer Woche")).toBeTruthy();
+    expect(screen.getByText("1 Tag mehr")).toBeTruthy();
+    expect(screen.getByText("Du bist von Montag bis Samstag eingeteilt.")).toBeTruthy();
+    expect(screen.getByTestId("youth-week-2026-12-13")).toBeTruthy();
+    expect(screen.queryByText(/kein Dienst|ohne Dienst|Kalendertag/)).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Prüfgrundlage", expanded: false }));
+    expect(screen.getByRole("link", { name: /§ 15 JArbSchG/ })).toBeTruthy();
+  });
+  it("counts work past midnight but never invents missing shifts", () => {
+    expect(youthComparison(finding, week.slice(1), zone)).toBeUndefined();
+    const night = [...week.slice(0, 5), { ...week[5], startTime: "20:00", endTime: "06:00" }];
+    expect(youthComparison(finding, night, zone)?.rows[2]).toEqual(["Abweichung", "2 Tage mehr"]);
+    expect(youthComparison({ ...finding, rule: "JARBSCHG_8_WEEK" }, night, zone)?.rows[1][1]).toBe(
+      "42 Std.",
+    );
   });
 });

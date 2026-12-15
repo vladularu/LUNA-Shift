@@ -132,8 +132,8 @@ describe("simple check copy in both result renderers", () => {
         const inbox = within(screen.getByTestId("check-inbox-legal"));
         const periods = inbox.getAllByRole("button");
         expect(periods.map((entry) => entry.props.accessibilityValue.text)).toEqual([
-          "Tarif · 02.11.–15.11.2026",
-          "Tarif · 09.11.–22.11.2026",
+          "Tarif · 02.11.–15.11.2026, 8. und 15. November",
+          "Tarif · 09.11.–22.11.2026, 15. und 22. November",
         ]);
         await fireEvent.press(periods[0]);
         expect(screen.getByTestId("check-original-issue-first")).toBeVisible();
@@ -141,7 +141,8 @@ describe("simple check copy in both result renderers", () => {
         expect(screen.queryByTestId("check-issue-periods")).toBeNull();
         const cell = within(screen.getByTestId("tariff-period-2026-11-08"));
         expect(cell.getByTestId("check-duty-symbol-2026-11-08-sunday-8")).toBeVisible();
-        expect(cell.getByText("8.")).toBeVisible();
+        expect(cell.getByText("8. November")).toBeVisible();
+        expect(cell.getByText("Dienst")).toBeVisible();
         expect(screen.queryByTestId("check-shift-sunday-8")).toBeNull();
         expect(screen.queryByRole("button", { name: "Betroffene Dienste" })).toBeNull();
         await fireEvent.press(
@@ -150,7 +151,7 @@ describe("simple check copy in both result renderers", () => {
         expect(
           screen.getByRole("link", { name: TARIFF_TIME_POLICIES.TVOED_K.freeSource!.title }),
         ).toBeVisible();
-        expect(screen.getByText(TARIFF_TIME_POLICIES.TVOED_K.freeSource!.title)).toHaveStyle({
+        expect(screen.getByText("TVöD · BT-K · § 49 Abs. 3")).toHaveStyle({
           textDecorationLine: "underline",
         });
         await fireEvent.press(screen.getByRole("button", { name: "Hinweis schließen" }));

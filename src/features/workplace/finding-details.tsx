@@ -1,4 +1,5 @@
 import { Temporal } from "@js-temporal/polyfill";
+import { CheckComparisonRows } from "@/features/analysis/check-comparison-rows";
 import { useMemo, useState } from "react";
 import { usePflegeShiftEntries, usePflegeShiftProfile } from "@/application/pflegeshift-provider";
 import type { ShiftEntry } from "@/domain/types";
@@ -23,7 +24,8 @@ import { InlineNotice } from "@/ui/design-system";
 import { SecondaryButton } from "@/ui/form-controls";
 import { Text } from "@/ui/text";
 import { topicIcons } from "./overview";
-import { topics } from "./questions";
+import { comparisonText } from "./finding-comparison";
+
 import { useWorkplaceData } from "./store";
 
 const localDate = (s: string) => s.replace(/(\d{4})-(\d{2})-(\d{2})/g, "$3.$2.$1");
@@ -97,6 +99,8 @@ export function WorkplaceFindingDetails({
       </CheckDetailCard>
     );
   const shifts = [...new Map(finding.evidence().map((s) => [s.id, s])).values()];
+  const comparison = finding.comparison;
+  const text = comparison ? comparisonText(comparison) : null;
   const body = { ...CHECK_REFERENCE_TYPOGRAPHY.body, color: p.textMuted };
   async function confirm(key: string, wasConfirmed: boolean) {
     try {
@@ -114,7 +118,7 @@ export function WorkplaceFindingDetails({
       <CheckDetailHeading
         kind="workplace"
         planningIcon={topicIcons[finding.topic]}
-        title={localDate(finding.title)}
+        title={text?.title ?? localDate(finding.title)}
         period={checkPeriodLabel(finding.periodStart, finding.date)}
         caption="Betriebsregel"
       />
@@ -126,19 +130,47 @@ export function WorkplaceFindingDetails({
         )}
       </CheckDetailCard>
       <CheckDetailCard title="Einordnung">
-        <Text style={body}>{localDate(finding.detail)}</Text>
-        <Text style={body}>{finding.assessment}</Text>
+        {comparison && text ? (
+          <>
+            <CheckComparisonRows
+              accent={p.planningBorder}
+              rows={[
+                [
+                  comparison.rule.source === "agreed" ? "Vereinbart" : "Bei euch üblich",
+                  text.target,
+                ],
+                ["Eingeplant", text.planned],
+                ["Abweichung", text.difference],
+              ]}
+            />
+            <Text style={body}>{text.explanation}</Text>
+            {finding.clarification && (
+              <>
+                <Text style={{ ...body, fontWeight: "600" }}>Ausgleich und Grundlage offen</Text>
+                <Text style={body}>{finding.clarification}</Text>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <Text style={body}>{localDate(finding.detail)}</Text>
+            <Text style={body}>{finding.assessment}</Text>
+          </>
+        )}
       </CheckDetailCard>
       <CheckDetailCard disclosure>
         <CheckDetailDisclosure title="Prüfgrundlage">
-          <Text style={body}>
-            {finding.topic === "time"
-              ? "Für die Prüfung werden Beginn und Ende des Dienstes im Kalender benötigt."
-              : "Deine Angabe unter „" +
-                topics[finding.topic].title +
-                "“ gilt für diesen Zeitraum. " +
-                topics[finding.topic].basis}
-          </Text>
+          {text ? (
+            text.basis.map((line, i) => (
+              <Text key={i} style={body}>
+                {line}
+              </Text>
+            ))
+          ) : (
+            <Text style={body}>
+              Für die Prüfung werden Beginn und Ende des Dienstes im Kalender benötigt.
+            </Text>
+          )}
         </CheckDetailDisclosure>
       </CheckDetailCard>
       {group

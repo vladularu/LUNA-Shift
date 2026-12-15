@@ -13,6 +13,7 @@ import {
 } from "@/features/analysis/compliance-issue-content";
 import { usePflegeShiftProfile } from "@/application/pflegeshift-provider";
 import type { WorkplaceData } from "@/domain/workplace-rules";
+import { comparisonText } from "./finding-comparison";
 import { useWorkplaceGroups } from "./check-summary";
 import {
   CardSeparator,
@@ -164,14 +165,17 @@ function WorkplaceContent({
             <SurfaceCard style={{ overflow: "hidden" }}>
               {grouped.slice(0, take).map(([key, group], idx) => {
                 const f = group[0];
+                const title = f.comparison
+                  ? comparisonText(f.comparison).title
+                  : localDate(f.title);
                 const when =
                   compactCheckPeriod({ from: f.periodStart, until: f.date }) ?? localDate(f.date);
                 return (
                   <Fragment key={key}>
                     {idx > 0 && <CardSeparator />}
                     <CheckInboxRow
-                      title={localDate(f.title)}
-                      label={`Details ansehen: ${localDate(f.title)}`}
+                      title={title}
+                      label={`Details ansehen: ${title}`}
                       subtitle={when}
                       icon={topicIcons[f.topic]}
                       accent={p.textMuted}

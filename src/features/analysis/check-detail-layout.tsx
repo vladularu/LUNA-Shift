@@ -80,18 +80,26 @@ export function CheckDetailHeading({
   period,
   title,
   caption,
+  categoryLabel,
   planningIcon,
 }: {
   readonly kind: keyof typeof category;
   readonly period: string;
   readonly title: string;
   readonly caption: string;
+  readonly categoryLabel?: string;
   readonly planningIcon?: import("react").ComponentProps<typeof Ionicons>["name"];
 }) {
   const reference = useCheckReferenceDetail();
+  const palette = usePalette();
   if (!reference)
     return <AnalysisDetailSummaryCard period={period} title={title} caption={caption} />;
-  const color = kind === "planning" || kind === "workplace" ? reference.neutral : reference[kind];
+  const color =
+    kind === "workplace"
+      ? palette.planningBorder
+      : kind === "planning"
+        ? reference.neutral
+        : reference[kind];
   return (
     <View testID="check-reference-heading" style={{ marginTop: 3, marginBottom: 2 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
@@ -103,7 +111,7 @@ export function CheckDetailHeading({
           importantForAccessibility="no"
         />
         <Text style={{ ...CHECK_REFERENCE_TYPOGRAPHY.category, color, flexShrink: 1 }}>
-          {category[kind].label}
+          {categoryLabel ?? category[kind].label}
         </Text>
       </View>
       <Text
@@ -148,6 +156,7 @@ export function CheckDetailCard({
   title,
   testID,
   accent,
+  status,
   disclosure = false,
 }: {
   readonly children: ReactNode;
@@ -155,6 +164,7 @@ export function CheckDetailCard({
   readonly testID?: string;
   readonly accent?: string;
   readonly disclosure?: boolean;
+  readonly status?: string;
 }) {
   const palette = usePalette();
   const reference = useCheckReferenceDetail();
@@ -178,12 +188,27 @@ export function CheckDetailCard({
         }}
       >
         {title ? (
-          <Text
-            accessibilityRole="header"
-            style={{ ...CHECK_REFERENCE_TYPOGRAPHY.section, color: reference.text }}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: SPACING.xs,
+            }}
           >
-            {title}
-          </Text>
+            <Text
+              accessibilityRole="header"
+              style={{ ...CHECK_REFERENCE_TYPOGRAPHY.section, color: reference.text }}
+            >
+              {title}
+            </Text>
+            {status ? (
+              <Text style={{ ...CHECK_REFERENCE_TYPOGRAPHY.caption, color: reference.secondary }}>
+                {status}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
         {children}
       </View>

@@ -9,6 +9,7 @@ import {
   validateRule,
   type RuleSet,
 } from "@/domain/workplace-rules";
+import { comparisonText } from "@/features/workplace/finding-comparison";
 import { topics, ruleInput, draftFor } from "@/features/workplace/questions";
 import { calculateMonthlyCompliance } from "./compliance";
 import { restFindingKeys } from "./workplace-resolution";
@@ -418,5 +419,144 @@ describe("Betriebliche Sonderregelungen", () => {
         entries,
       ).map((f) => f.text),
     ).toEqual(["Eingetragener Dienstwechsel · bei euch üblich: diesen Wechsel vermeiden"]);
+  });
+});
+
+describe("Einordnung der acht Betriebsregeln", () => {
+  const block = (n: number, start = 1) =>
+    Array.from({ length: n }, (_, i) => shift("2026-06-" + String(i + start).padStart(2, "0")));
+  function details(rules: RuleSet, entries: ShiftEntry[]) {
+    const findings = check(rules, entries);
+    const finding = findings.at(-1);
+    if (!finding?.comparison) throw new Error("Vergleich fehlt");
+    const text = comparisonText(finding.comparison);
+    expect(text.basis.join(" ")).not.toMatch(/TVöD|wähle|Weiß ich nicht|BAuA|BT-K/);
+    return { ...text, clarification: finding.clarification };
+  }
+  it("vergleicht sieben Starttage mit sechs vereinbarten Tagen", () => {
+    const result = details({ week: { ...agreed, mode: "limit", count: 6 } }, block(7));
+    expect(result).toMatchObject({
+      title: "7 Arbeitstage in einer Woche",
+      target: "6 Tage pro Woche",
+      planned: "7 Tage",
+      difference: "1 Tag mehr",
+      explanation: "In dieser Woche ist ein Arbeitstag mehr eingeplant als vereinbart.",
+    });
+  });
+  it("zeigt die tatsächliche Überschreitung im mehrwöchigen Durchschnitt", () => {
+    expect(
+      details({ week: { ...agreed, mode: "average", count: 4.5, weeks: 2 } }, block(11)),
+    ).toMatchObject({
+      target: "Ø 4,5 Tage pro Woche",
+      planned: "11 Tage in 2 Wochen",
+      difference: "2 Tage mehr",
+    });
+  });
+  it("unterscheidet übliche von vereinbarten Serien", () => {
+    const result = details(
+      { series: { ...agreed, source: "usual", mode: "limit", count: 7 } },
+      block(8),
+    );
+    expect(result).toMatchObject({
+      title: "8 Arbeitstage am Stück",
+      target: "Höchstens 7 Tage",
+      difference: "1 Tag mehr",
+    });
+    expect(result.explanation).toContain("bei euch üblich");
+  });
+  it("erklärt feste, wechselnde, monatliche und rollierende Wochenenden", () => {
+    const entries = [shift("2026-06-06"), shift("2026-06-13")];
+    expect(details({ weekend: { ...agreed, mode: "off" } }, entries).target).toBe(
+      "Alle Wochenenden frei",
+    );
+    expect(
+      details(
+        { weekend: { ...agreed, mode: "alternate", anchor: "2026-06-06" } },
+        entries,
+      ).basis.join(" "),
+    ).toContain("06.06.2026");
+    expect(
+      details({ weekend: { ...agreed, mode: "alternate", anchor: null } }, entries).planned,
+    ).toBe("Beide Wochenenden belegt");
+    expect(details({ weekend: { ...agreed, mode: "monthly", count: 3 } }, entries)).toMatchObject({
+      planned: "Höchstens 2 Wochenenden frei",
+      difference: "1 Wochenende zu wenig",
+    });
+    expect(
+      details({ weekend: { ...agreed, mode: "rolling", count: 2, weeks: 2 } }, entries).difference,
+    ).toBe("2 Wochenenden zu wenig");
+  });
+  const night = (date: string) =>
+    shift(date, { type: "NIGHT", title: "Nacht", startTime: "21:00", endTime: "07:30" });
+  const nights = [night("2026-06-01"), night("2026-06-02")];
+  it("zeigt Einzahl und Nachtgrenze", () => {
+    expect(details({ night: { ...agreed, mode: "off" } }, nights.slice(0, 1))).toMatchObject({
+      title: "1 Nachtdienst",
+      target: "Keine Nachtdienste",
+      difference: "1 Nacht mehr",
+    });
+    expect(details({ night: { ...agreed, mode: "limit", count: 1 } }, nights)).toMatchObject({
+      title: "2 Nachtdienste am Stück",
+      difference: "1 Nacht mehr",
+    });
+  });
+  it("unterscheidet volle freie Tage und minutengenaue Erholung", () => {
+    const base = { ...agreed, mode: "recovery", nights: 2 } as const;
+    const entries = [...nights, shift("2026-06-04")];
+    expect(details({ recovery: { ...base, count: 48, unit: "hours" } }, entries)).toMatchObject({
+      planned: "24 Std. 30 Min.",
+      difference: "23 Std. 30 Min. zu wenig",
+    });
+    expect(details({ recovery: { ...base, count: 1, unit: "days" } }, entries)).toMatchObject({
+      planned: "0 volle Tage",
+      difference: "1 voller Tag zu wenig",
+    });
+  });
+  const pair = [
+    shift("2026-06-01", { type: "LATE", startTime: "13:00", endTime: "21:30" }),
+    shift("2026-06-02", { type: "EARLY", startTime: "07:00" }),
+  ];
+  it("erhält Angaben und Klärungsbedarf bei kurzer Ruhezeit", () => {
+    const text = details(
+      {
+        rest: {
+          ...agreed,
+          mode: "rest",
+          duty: "all",
+          minutes: 600,
+          basis: "Betriebsvereinbarung",
+          compensation: "Freizeitausgleich",
+        },
+      },
+      pair,
+    );
+    expect(text).toMatchObject({
+      target: "Mindestens 10 Std.",
+      planned: "9 Std. 30 Min.",
+      difference: "30 Min. weniger",
+    });
+    expect(text.basis.join(" ")).toContain("Freizeitausgleich");
+    expect(text.clarification).toContain("unter elf Stunden");
+  });
+  it("nennt die beiden Schichtarten", () => {
+    expect(
+      details({ switch: { ...agreed, mode: "switch", from: "LATE", to: "EARLY" } }, pair).planned,
+    ).toBe("Spätdienst → Frühdienst");
+  });
+  it("vergleicht Brutto- und Nettowerte und erhält die Warnung", () => {
+    const duration = {
+      ...agreed,
+      mode: "duration",
+      duty: "all",
+      minutes: 600,
+      basis: "Dienstvereinbarung",
+    } as const;
+    const entries = [shift("2026-06-02", { endTime: "19:00" })];
+    const net = details({ duration: { ...duration, gross: false } }, entries);
+    expect(net).toMatchObject({ planned: "10 Std. 30 Min.", difference: "30 Min. mehr" });
+    expect(net.clarification).toContain("über zehn Stunden");
+    expect(details({ duration: { ...duration, gross: true } }, entries).difference).toBe(
+      "1 Std. mehr",
+    );
   });
 });

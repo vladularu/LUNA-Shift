@@ -1,3 +1,4 @@
+import { youthComparison } from "@/features/analysis/youth-check-presentation";
 import { validComplianceIssueFacts } from "@/domain/compliance-issue-facts";
 import type { ComplianceIssue, ShiftEntry } from "@/domain/types";
 import {
@@ -99,7 +100,14 @@ export function checkIssueOccurrences(input: CheckIssueInput): CheckIssueOccurre
     const tariff = issue.tariff
       ? tariffCheckPresentation(issue.tariff, issue.title, issue.description)
       : null;
+    const youth =
+      issue.rule === "JARBSCHG_15_FIVE_DAYS" ||
+      issue.rule === "JARBSCHG_8_WEEK" ||
+      issue.rule === "JARBSCHG_17_FREE_SUNDAYS"
+        ? youthComparison(issue, input.shifts, input.timeZone)
+        : undefined;
     const period =
+      youth?.period ??
       issue.tariff?.period ??
       (rest
         ? { from: rest.endDate, until: rest.startDate }
@@ -110,9 +118,9 @@ export function checkIssueOccurrences(input: CheckIssueInput): CheckIssueOccurre
       {
         key: issue.id,
         title:
-          rest && issue.rule === "ARBZG_5_REST_10H"
+          rest && (issue.rule === "ARBZG_5_REST_10H" || issue.rule === "JARBSCHG_13_REST")
             ? "Kurze Ruhezeit"
-            : (hint?.compactTitle ?? hint?.title ?? tariff?.title ?? title),
+            : (youth?.title ?? hint?.compactTitle ?? hint?.title ?? tariff?.title ?? title),
         issue,
         period,
       },
