@@ -5,10 +5,19 @@ import {
   calculateCalendarGridLayout,
   calculateCalendarPopupPlacement,
   calculateQuickPlannerLayout,
+  calendarPlannerLift,
   calendarTodayTarget,
 } from "@/features/calendar/calendar-layout";
 
 describe("calendar layout", () => {
+  it("aligns the last week with the dock, including larger tiles and fractional coordinates", () => {
+    expect(calendarPlannerLift(932, 831, 80, 55, 34)).toBe(46);
+    expect(calendarPlannerLift(932, 810.5, 100, 55, 34)).toBe(66.5);
+    expect(calendarPlannerLift(667, 579, 80, 55, 0)).toBe(33);
+    expect(calendarPlannerLift(932, 831, 80, 120, 34)).toBe(0);
+    expect(calendarPlannerLift(932, 0, 80, 55, 34)).toBe(46);
+  });
+
   it("fits five complete planner places without a partially visible scroll cue", () => {
     const regularLayout = calculateQuickPlannerLayout(390);
     const compactLayout = calculateQuickPlannerLayout(320);

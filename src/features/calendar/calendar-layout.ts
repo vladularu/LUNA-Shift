@@ -109,6 +109,22 @@ export function calculateCalendarGridLayout({
   });
 }
 
+/** Window coordinates include the native tab overlay. Ignore measurements from an offscreen tab. */
+export function calendarPlannerLift(
+  screenBottom: number,
+  dockTop: number,
+  dockHeight: number,
+  bottomReserve: number,
+  bottomInset: number,
+) {
+  const gap = screenBottom - dockTop - dockHeight;
+  const inset =
+    Number.isFinite(gap) && gap >= 0 && gap <= Math.max(34, bottomInset)
+      ? gap
+      : clamp(bottomInset, 8, 21);
+  return Math.max(0, dockHeight + inset - bottomReserve);
+}
+
 export function calculateCalendarBottomLayout(bottomInset: number): CalendarBottomLayout {
   const safeBottomInset = Number.isFinite(bottomInset) ? Math.max(0, bottomInset) : 0;
   return Object.freeze({

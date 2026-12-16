@@ -1,4 +1,4 @@
-export const CALENDAR_PERSON_WIDTH = 112;
+export const OWN_CALENDAR_LABEL = "Mein Plan";
 export function calendarPersonLabels(
   rows: readonly { readonly id: string; readonly name: string }[],
 ): ReadonlyMap<string, string> {
@@ -22,7 +22,7 @@ export function calendarPersonLabels(
   }));
   return new Map(
     proposed.map((person) => {
-      if (person.id === "own") return [person.id, "Ich"];
+      if (person.id === "own") return [person.id, OWN_CALENDAR_LABEL];
       const same = proposed.filter((other) => folded(other.label) === folded(person.label));
       if (same.length < 2) return [person.id, person.label];
       const identical = same

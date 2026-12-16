@@ -9767,20 +9767,20 @@
     {
       "path": "src/features/calendar/calendar-header.tsx",
       "kind": "modified",
-      "sha256": "425dd804930a8ae8ca833a532c3ce2dbd4bf43c18832eec658152529518abcfd",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the live calendar button group with the other root headers using their title-area height. Let the measured header height give the saved space to the month grid and retain the native touch sizes. Preview-Kandidat für Build 64. Die Kalendergruppe nutzt gemeinsame Abstände und Symbolmaße sowie die zentrale Transparenzprüfung. Der Schnellplanungsübergang verwendet weiterhin den animierten Glaszustand. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die bisherige Gruppengeometrie und die animierte Sichtbarkeit der Schnellplanung werden in der wiederverwendbaren Glasleiste gerendert. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Stimmt den Titelplatzhalter auf den Monatstitel ab und entfernt die verdeckte Aktionsleiste beim Schnelleinfügen in großer Schrift. iOS Preview. Richtet die Höhe des Kalenderkopfs nach der sichtbaren Schrift aus. Die Monats- und Jahresansicht rücken nur die Kalenderleiste rechts auf 6 pt."
+      "sha256": "ac350073515ed75b4fe5ecd430f440b82f54b6df253d2e962c88cd6f956674ee",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the live calendar button group with the other root headers using their title-area height. Let the measured header height give the saved space to the month grid and retain the native touch sizes. Preview-Kandidat für Build 64. Die Kalendergruppe nutzt gemeinsame Abstände und Symbolmaße sowie die zentrale Transparenzprüfung. Der Schnellplanungsübergang verwendet weiterhin den animierten Glaszustand. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die bisherige Gruppengeometrie und die animierte Sichtbarkeit der Schnellplanung werden in der wiederverwendbaren Glasleiste gerendert. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Stimmt den Titelplatzhalter auf den Monatstitel ab und entfernt die verdeckte Aktionsleiste beim Schnelleinfügen in großer Schrift. iOS Preview. Richtet die Höhe des Kalenderkopfs nach der sichtbaren Schrift aus. Die Monats- und Jahresansicht rücken nur die Kalenderleiste rechts auf 6 pt. Behält auf iOS den reservierten Platz der Werkzeugleiste auch bei großer Schrift bei."
     },
     {
       "path": "src/features/calendar/calendar-layout.ts",
       "kind": "modified",
-      "sha256": "5d594a6ce3c5b2930c4d5a7024b84565077927a76b371030354166a4b9504918",
-      "reason": "User-requested quick-selection animation correction 2026-11-17 after iPhone feedback on Preview OTA 01a1e776-bef9-7d16-9429-d0a2516e1028. Follow the three new reference photos: center the selected service and right-hand time column together; on collapse center the service alone at its new position instead of restoring the original start. Keep five-place sizing, allow scrolling and momentum across individual services, and remove five-service page snapping. Preserve stable disclosure bounds, cancel automatic selection centering after manual dragging, bound unused end space, and preserve the selected center or visible service on resize. Keep the airy LUNA appearance and previously published four-point iOS dock drop, hit targets and native/tab rules. No persistence, widget deferral, calculations, packages or native configuration changes. Validated with verify:fast (11131 unit and 2143 component tests), focused geometry/design and component checks, and explicit iPhone acceptance on 2026-11-17 of Internal Preview OTA 01a1e86b-846b-7e07-a503-fea5e906cfa4 (group f6e854f4-003c-4057-b866-d1ae18ea2afa). App and test bytes remain identical to that accepted source. The user explicitly authorized commit, push, PR and merge after successful CI. No additional OTA, native build or TestFlight publication is authorized by this Git delivery; preserve the accepted TestFlight baseline."
+      "sha256": "796e016c5d956ee77b15a5f7c599dd2e438c66675f4fc756f76c7be7d78fe803",
+      "reason": "User-requested quick-selection animation correction 2026-11-17 after iPhone feedback on Preview OTA 01a1e776-bef9-7d16-9429-d0a2516e1028. Follow the three new reference photos: center the selected service and right-hand time column together; on collapse center the service alone at its new position instead of restoring the original start. Keep five-place sizing, allow scrolling and momentum across individual services, and remove five-service page snapping. Preserve stable disclosure bounds, cancel automatic selection centering after manual dragging, bound unused end space, and preserve the selected center or visible service on resize. Keep the airy LUNA appearance and previously published four-point iOS dock drop, hit targets and native/tab rules. No persistence, widget deferral, calculations, packages or native configuration changes. Validated with verify:fast (11131 unit and 2143 component tests), focused geometry/design and component checks, and explicit iPhone acceptance on 2026-11-17 of Internal Preview OTA 01a1e86b-846b-7e07-a503-fea5e906cfa4 (group f6e854f4-003c-4057-b866-d1ae18ea2afa). App and test bytes remain identical to that accepted source. The user explicitly authorized commit, push, PR and merge after successful CI. No additional OTA, native build or TestFlight publication is authorized by this Git delivery; preserve the accepted TestFlight baseline. Berechnet den Weg des Monatsrasters bis zum oberen Rand der Schnelleinfügeleiste."
     },
     {
       "path": "src/features/calendar/calendar-month-title.tsx",
       "kind": "modified",
-      "sha256": "bbbd7dcb49d47a2d5580094f4a8407f9eddcb7e51f46d49a92fdec14d32d25fc",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the scrolling month title with the analysis header by using its 44-point accessory height for the invisible placeholder. Keep the fixed calendar buttons and the independent status-bar edge placement. Keep the paged title and its adaptive text behavior. iOS Preview, dynamische Schrift. Spart den Platz für die ausgeblendete Leiste beim Schnelleinfügen mit großer Schrift ein. iOS Preview. Verwendet für die Monatstitel die gemeinsame Schriftgrenze."
+      "sha256": "5117de3fb6af7c8fc82ce8af15f5564691bccf9b1c147a9c4c678bebb787db04",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Align the scrolling month title with the analysis header by using its 44-point accessory height for the invisible placeholder. Keep the fixed calendar buttons and the independent status-bar edge placement. Keep the paged title and its adaptive text behavior. iOS Preview, dynamische Schrift. Spart den Platz für die ausgeblendete Leiste beim Schnelleinfügen mit großer Schrift ein. iOS Preview. Verwendet für die Monatstitel die gemeinsame Schriftgrenze. Stabilisiert die Höhe des iOS-Monatstitels auch bei großer Schrift."
     },
     {
       "path": "src/features/calendar/calendar-performance-controls.tsx",
@@ -9809,14 +9809,14 @@
     {
       "path": "src/features/calendar/calendar-screen.tsx",
       "kind": "modified",
-      "sha256": "5708af4d03013275d00b338162ffe0751fd2dcf09f2ef742ac70016e1d4b565a",
-      "reason": "iOS Preview. Stellt die Krank-Vorlage bereit und stellt beim Entfernen eines Ausfalls den Dienst wieder her."
+      "sha256": "eaecad34e0eed04272a3f8cebe85d9045db5763d2d21c6dbafaa308261259d48",
+      "reason": "iOS Preview. Stellt die Krank-Vorlage bereit und stellt beim Entfernen eines Ausfalls den Dienst wieder her. Koordiniert die Bewegung von Monatsraster und Hinweisen mit dem Öffnen und Schließen der Schnelleingabe."
     },
     {
       "path": "src/features/calendar/calendar-shared-scene.tsx",
       "kind": "modified",
-      "sha256": "8bcaebc879122eb55fbc668104552ab247d1829e4aa75438adcd6e3ab1fdea47",
-      "reason": "Preview-only preservation of src/features/calendar/calendar-shared-scene.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Follow-up after the user rejected Preview quick-stamp latency twice and supplied a matching device performance report on 2026-11-16. Add bounded opt-in numeric touch-relative timing, synchronous stamp handler, optimistic publication/React commit and async persistence measurements, plus calendar JS timer lag and UI sampling lifecycle. Preserve physical touch/paint caveats, all domain data, gestures, animations, persistence order and native/runtime configuration. This is diagnostic instrumentation, not a proven latency fix; a new iPhone recording is required. Preview only; no TestFlight publication. Enable the default LUNA background only in the live month renderer, reusing its measured grid and existing transition. This change is for iOS Preview validation. iOS Preview 64, Update d240156d: Offene Angaben für eigene Dienste am Datum kennzeichnen und die betroffenen Dienste erreichbar machen. Platzhalter im Schnelleinfuegen verwenden dieselbe zum Dienst passende Hoehe wie der Monatskalender. iOS Preview, dynamische Schrift. Gibt die aktive Schnelleinfügung an die Monatsüberschrift weiter. iOS Preview. Erweitert den Vorlesetext des betroffenen Dienstes in der gemeinsamen Ansicht."
+      "sha256": "93f77076d59805684cc4d713dc1fe246a0c52a914172afcfd4543df1f673f0e2",
+      "reason": "Preview-only preservation of src/features/calendar/calendar-shared-scene.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Follow-up after the user rejected Preview quick-stamp latency twice and supplied a matching device performance report on 2026-11-16. Add bounded opt-in numeric touch-relative timing, synchronous stamp handler, optimistic publication/React commit and async persistence measurements, plus calendar JS timer lag and UI sampling lifecycle. Preserve physical touch/paint caveats, all domain data, gestures, animations, persistence order and native/runtime configuration. This is diagnostic instrumentation, not a proven latency fix; a new iPhone recording is required. Preview only; no TestFlight publication. Enable the default LUNA background only in the live month renderer, reusing its measured grid and existing transition. This change is for iOS Preview validation. iOS Preview 64, Update d240156d: Offene Angaben für eigene Dienste am Datum kennzeichnen und die betroffenen Dienste erreichbar machen. Platzhalter im Schnelleinfuegen verwenden dieselbe zum Dienst passende Hoehe wie der Monatskalender. iOS Preview, dynamische Schrift. Gibt die aktive Schnelleinfügung an die Monatsüberschrift weiter. iOS Preview. Erweitert den Vorlesetext des betroffenen Dienstes in der gemeinsamen Ansicht. Bewegt Raster, Dienste und Tippflächen zusammen bei festem Monatstitel und unveränderter Wochenhöhe."
     },
     {
       "path": "src/features/calendar/calendar-special-days.ts",
@@ -9893,8 +9893,8 @@
     {
       "path": "src/features/calendar/quick-planner-dock.tsx",
       "kind": "modified",
-      "sha256": "56b741b08c8c06670726c75d7dff3f11d974a92fbc15a1c12a8bb0cef7e36984",
-      "reason": "Preserve the iPhone-accepted quick-selection layout from Preview OTA 01a1e86b-846b-7e07-a503-fea5e906cfa4: airy LUNA appearance, five-place sizing, centered service/time disclosure, individual-service scrolling and the four-point iOS dock drop. User-requested follow-up 2026-11-17: closing and reopening the quick-entry function starts again at the first five services in the saved order. Give the action strip a new component identity when the open state changes so its native viewport is recreated; keep the same identity during selection, scrolling and visibility changes within one opening. Normal close still completes its existing animation before the parent closes. Do not reorder saved templates or alter data, persistence, widget deferral, calculations, dependencies or native configuration. Focused regression tests cover normal/reduced motion, preserved in-session scroll and visibility, and the native viewport on reopen. Validated with verify:fast (11131 unit and 2145 component tests), 46 focused component checks, and explicit iPhone acceptance on 2026-11-17 of Internal Preview OTA 01a1e8f5-2822-70cf-b020-c4f373f68deb (group 151d2106-2f6c-4ebb-8c2b-10cf06ef19dd). App and test bytes remain identical to that accepted source. The user explicitly authorized commit, push and merge through a PR after successful CI. No further OTA, native build or TestFlight publication is part of this Git delivery; preserve the accepted TestFlight baseline. iOS Preview 65. Dock und Schließfläche beziehen ihre Maße aus den gemeinsamen Vorgaben des Schnellplaners. iOS Preview, dynamische Schrift. Passt die Höhe der Schnelleinfügeleiste und die Position der Schließen-Taste an die gemessenen Beschriftungen an. iOS Preview. Nutzt die begrenzte Textgröße im Planungsmodus."
+      "sha256": "ed8f8b26f3dac7242bae441f2f5e63258050e3ffa55273db4d6309652ee3af5f",
+      "reason": "Preserve the iPhone-accepted quick-selection layout from Preview OTA 01a1e86b-846b-7e07-a503-fea5e906cfa4: airy LUNA appearance, five-place sizing, centered service/time disclosure, individual-service scrolling and the four-point iOS dock drop. User-requested follow-up 2026-11-17: closing and reopening the quick-entry function starts again at the first five services in the saved order. Give the action strip a new component identity when the open state changes so its native viewport is recreated; keep the same identity during selection, scrolling and visibility changes within one opening. Normal close still completes its existing animation before the parent closes. Do not reorder saved templates or alter data, persistence, widget deferral, calculations, dependencies or native configuration. Focused regression tests cover normal/reduced motion, preserved in-session scroll and visibility, and the native viewport on reopen. Validated with verify:fast (11131 unit and 2145 component tests), 46 focused component checks, and explicit iPhone acceptance on 2026-11-17 of Internal Preview OTA 01a1e8f5-2822-70cf-b020-c4f373f68deb (group 151d2106-2f6c-4ebb-8c2b-10cf06ef19dd). App and test bytes remain identical to that accepted source. The user explicitly authorized commit, push and merge through a PR after successful CI. No further OTA, native build or TestFlight publication is part of this Git delivery; preserve the accepted TestFlight baseline. iOS Preview 65. Dock und Schließfläche beziehen ihre Maße aus den gemeinsamen Vorgaben des Schnellplaners. iOS Preview, dynamische Schrift. Passt die Höhe der Schnelleinfügeleiste und die Position der Schließen-Taste an die gemessenen Beschriftungen an. iOS Preview. Nutzt die begrenzte Textgröße im Planungsmodus. Meldet die Ruheposition der Leiste und synchronisiert die Dauer der iOS-Animation. Eigene iOS-Zeitsteuerung für Plus und Leiste bei unveränderter Kalenderbewegung, mit Umkehr ab der erreichten Position."
     },
     {
       "path": "src/features/calendar/quick-stamp-motion.ts",
@@ -9923,8 +9923,8 @@
     {
       "path": "src/features/calendar/shared-calendar-filters.tsx",
       "kind": "modified",
-      "sha256": "7bde298d97dfa5631bcc2ccb5ddcd4db80db88b2aa140c60abb50d9c43568909",
-      "reason": "Raise the own and shared calendar filter row by six points using the existing header spacing. Preserve the measured month grid, status placement, touch targets, and filter behavior. Use another four points of the available header padding above the own and shared calendar filters. Balance the margins to preserve header measurement, grid position, notices, and full touch targets. iOS Preview, dynamische Schrift. Gibt Personenfiltern bei großer Schrift mehr Breite und verkürzt den Bereich für den eigenen Kalender. iOS Preview. Nutzt die effektive Textgröße im Kalenderfilter. Preview 67. Setzt ausschließlich in der Personenleiste 48 Punkte für Profilbilder und gleicht die größere Zeile im unteren Abstand zum Monatsraster aus."
+      "sha256": "f72b845a31228e1fdc2aa9ad5f212327c72eaccdd1b07745f5b2a43909c8dfb9",
+      "reason": "iOS Preview 67. Behält die links beginnende Profilreihe mit zentrierten Namen unter den Bildern bei. Verschiebt nur das eigene Profilbild samt Häkchen um zwei Punkte nach links. Blendet auf iOS die Profilreihe aus, erhält ihre Position und verhindert unsichtbare Tippziele."
     },
     {
       "path": "src/features/calendar/shift-selection-panel.tsx",
@@ -12085,6 +12085,24 @@
       "sha256": "679932ef08f4a2597273e908f4f469da11dd2df6b1a15c8cdf921ea9d83e0422",
       "kind": "added",
       "reason": "iOS Preview 67. Vergleicht die tatsächlichen Dienste und die regulären Grenzen für Jugendliche."
+    },
+    {
+      "path": "src/features/calendar/calendar-person-labels.ts",
+      "sha256": "949c1d280fb670c625708784aad91b7d71d1954dd5392037cd917614b97bc7a5",
+      "kind": "modified",
+      "reason": "iOS Preview 67. Beschriftet den eigenen Kalender in der Profilreihe mit „Mein Plan“."
+    },
+    {
+      "path": "src/features/calendar/quick-planner-control-motion.ts",
+      "sha256": "94d22ce0b10e4eb7e473d571d6330765dc06123c032958e51a83eebef8224bba",
+      "kind": "modified",
+      "reason": "Steuert das Ausblenden der Profile und das ruhige Gleiten mit Rücksicht auf reduzierte Bewegung. Beim iOS-Schnelleinfügen senkt sich das Plus und die Leiste gleitet mit dem Schließen-Button hoch. Bei reduzierter Bewegung entfällt der Weg."
+    },
+    {
+      "path": "src/features/calendar/use-calendar-planner-motion.ts",
+      "sha256": "23be1427b01e750d15ddb7b1a1860944e452223ef9b3c31915a01e7290a5eced",
+      "kind": "added",
+      "reason": "Ermittelt den verfügbaren Platz und synchronisiert Profile, Raster und Hinweise ohne Änderung der Seitenhöhe."
     }
   ]
 }

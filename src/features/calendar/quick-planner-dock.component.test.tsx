@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import type { AnimationCallback, WithTimingConfig } from "react-native-reanimated";
+import type { AnimationCallback, SharedValue, WithTimingConfig } from "react-native-reanimated";
 
 import type { ShiftTemplate } from "@/domain/types";
 import { buildQuickEntryActions } from "@/features/calendar/quick-entry-actions";
@@ -14,6 +14,8 @@ import {
 import {
   quickPlannerControlMotion,
   quickPlannerDockMotion,
+  plannerGridOffset,
+  plannerProfileOpacity,
 } from "@/features/calendar/quick-planner-control-motion";
 import { MOTION } from "@/theme/motion";
 import { CALENDAR_METRICS } from "@/theme/tokens";
@@ -149,6 +151,12 @@ async function renderDock({
   templates?: readonly ShiftTemplate[];
 } = {}) {
   let selectedKey = activeKey;
+  const transitionProgress = {
+    value: open ? 1 : 0,
+    get() {
+      return this.value;
+    },
+  } as SharedValue<number>;
   const tree = (nextOpen: boolean, active = true) => (
     <SafeAreaProvider
       initialMetrics={{
@@ -158,6 +166,7 @@ async function renderDock({
     >
       <QuickPlannerDock
         active={active}
+        transitionProgress={transitionProgress}
         actions={buildQuickEntryActions(templates).filter((action) => action.kind === "TEMPLATE")}
         activeKey={selectedKey}
         busy={busy}
@@ -542,7 +551,7 @@ describe("QuickPlannerDock", () => {
     });
   });
 
-  it("uses one complete timeline and does not replay when closing finishes", async () => {
+  it("keeps the calendar timing and finishes closing with the softer controls without replay", async () => {
     const timing = mockTiming;
     const onClose = jest.fn();
     const screen = await renderDock({ open: false, onClose });
@@ -551,12 +560,15 @@ describe("QuickPlannerDock", () => {
     expect(timing).not.toHaveBeenCalled();
     timing.mockClear();
     await screen.setOpen(true);
-    expect(legs(480).map(([target]) => target)).toEqual([1]);
-    const clockCurve = legs(480)[0][1]?.easing as (progress: number) => number;
+    expect(legs(310).map(([target]) => target)).toEqual([1]);
+    expect(legs(410).map(([target]) => target)).toEqual([1]);
+    const clockCurve = legs(310)[0][1]?.easing as (progress: number) => number;
     expect(clockCurve(0.3)).toBeCloseTo(0.3);
     timing.mockClear();
     await fireEvent.press(screen.getByRole("button", { name: "Planung beenden" }));
+    expect(legs(270).map(([target]) => target)).toEqual([0]);
     expect(legs(360).map(([target]) => target)).toEqual([0]);
+    expect(legs(360)[0][2]).toBe(mockCloseCompletion);
     expect(onClose).not.toHaveBeenCalled();
     timing.mockClear();
     await act(async () => {
@@ -573,8 +585,8 @@ describe("QuickPlannerDock", () => {
     await screen.setOpen(true);
     mockTiming.mockClear();
     await fireEvent.press(screen.getByRole("button", { name: "Planung beenden" }));
-    const legs = mockTiming.mock.calls.filter(([, config]) => config?.duration === 360);
-    expect(legs.map(([target]) => target)).toEqual([0]);
+    const legs = mockTiming.mock.calls.filter(([target]) => target === 0);
+    expect(legs.map(([, config]) => config?.duration)).toEqual(expect.arrayContaining([67.5, 90]));
     expect(mockCancel).toHaveBeenCalled();
   });
 
@@ -600,7 +612,43 @@ describe("QuickPlannerDock", () => {
     ).toBe(true);
   });
 
+  it("glides without overshoot and skips intermediate grid positions for reduced motion", () => {
+    expect(plannerProfileOpacity(0)).toBe(1);
+    expect(plannerProfileOpacity(0.49)).toBe(0);
+    expect(plannerGridOffset(0, 46, false)).toBe(0);
+    expect(plannerGridOffset(0.5375, 46, false)).toBeCloseTo(-23);
+    expect(plannerGridOffset(1, 46, false)).toBe(-46);
+    expect(plannerGridOffset(1, 0, false)).toBe(0);
+    expect(plannerGridOffset(0.4, 46, true)).toBe(0);
+    expect(plannerGridOffset(0.6, 46, true)).toBe(-46);
+    expect(quickPlannerDockMotion(0, false, 104, true).transform).toEqual([{ translateY: 74 }]);
+    expect(quickPlannerDockMotion(1, false, 104, true).transform).toEqual([{ translateY: 0 }]);
+    expect(quickPlannerDockMotion(0.5, true, 104, true).transform).toEqual([]);
+    for (const control of ["add", "close"] as const) {
+      expect(quickPlannerControlMotion(0.5, control, true, true).transform).toEqual([]);
+    }
+  });
+
+  it("drops the plus as the tray rises and keeps the close button attached in both directions", () => {
+    const add = (phase: number) => quickPlannerControlMotion(phase, "add", false, true);
+    const close = (phase: number) => quickPlannerControlMotion(phase, "close", false, true);
+    const tray = (phase: number) => quickPlannerDockMotion(phase, false, 104, true);
+    expect(add(0.215).transform[0].translateY).toBeCloseTo(26);
+    expect(add(0.43)).toEqual({ opacity: 0, transform: [{ translateY: 52 }] });
+    expect(tray(0.215).opacity).toBeGreaterThan(0);
+    expect(tray(0.5675).transform[0].translateY).toBeCloseTo(37);
+    expect(close(0.38).opacity).toBe(0);
+    expect(close(0.635).opacity).toBe(1);
+    for (const phase of [0, 0.2, 0.36, 0.55, 0.8, 1, 0.6, 0.4, 0.1, 0]) {
+      expect(close(phase).transform).toEqual(tray(phase).transform);
+      expect(add(phase).opacity * close(phase).opacity).toBe(0);
+    }
+  });
+
   it("uses responsive scene timings and an instant reduced-motion fallback", () => {
+    expect(quickPlannerTransitionDuration(true, false, true)).toBe(310);
+    expect(quickPlannerTransitionDuration(false, false, true)).toBe(270);
+    expect(quickPlannerTransitionDuration(true, true, true)).toBe(MOTION.duration.instant);
     expect(quickPlannerTransitionDuration(true, false)).toBe(480);
     expect(quickPlannerTransitionDuration(false, false)).toBe(360);
     expect(quickPlannerTransitionDuration(true, true)).toBe(MOTION.duration.instant);

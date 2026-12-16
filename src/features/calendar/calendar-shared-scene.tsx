@@ -45,6 +45,7 @@ import { calendarMonthRows } from "./calendar-render-data";
 import { combinedCalendarPreview } from "./combined-calendar-preview";
 
 interface SceneValue {
+  plannerOffset?: Readonly<SharedValue<number>>;
   headerOverlap: number;
   referenceMonth?: string;
   progress: SharedValue<number>;
@@ -58,6 +59,7 @@ const Scene = createContext<SceneValue | null>(null);
 
 /** Same persistent glyphs at both endpoints; no native measurements or overlay handoff. */
 type SharedCalendarSceneProps = {
+  plannerOffset?: Readonly<SharedValue<number>>;
   month: string;
   viewMode: CalendarViewMode;
   active: boolean;
@@ -95,6 +97,7 @@ function StandaloneCalendarScene(props: SharedCalendarSceneProps) {
 }
 
 function CalendarSceneContent({
+  plannerOffset,
   bottomReserve,
   headerOverlap = 0,
   showBackground = true,
@@ -128,6 +131,7 @@ function CalendarSceneContent({
   return (
     <Scene
       value={{
+        plannerOffset,
         progress,
         month,
         mode: viewMode,
@@ -267,7 +271,16 @@ export function SharedCalendarMonth({
   );
   const sharedRows = useMonthRows(sharedEntriesByDate, month);
   const selected = scene?.month === month;
-  const { progress, mode, busy, width, height, headerOverlap = 0, referenceMonth } = scene ?? {};
+  const {
+    progress,
+    mode,
+    busy,
+    width,
+    height,
+    headerOverlap = 0,
+    referenceMonth,
+    plannerOffset,
+  } = scene ?? {};
   const monthScene = useMemo(
     () =>
       progress && mode && busy !== undefined && width !== undefined && height !== undefined
@@ -278,11 +291,23 @@ export function SharedCalendarMonth({
             width,
             height,
             headerOverlap,
+            plannerOffset,
             referenceMonth,
             month: selected ? month : "",
           }
         : null,
-    [progress, mode, busy, width, height, headerOverlap, referenceMonth, selected, month],
+    [
+      progress,
+      mode,
+      busy,
+      width,
+      height,
+      headerOverlap,
+      referenceMonth,
+      selected,
+      month,
+      plannerOffset,
+    ],
   );
   if (!monthScene) throw new Error("SharedCalendarMonth requires SharedCalendarScene");
   return (
@@ -363,6 +388,10 @@ const SharedMonthBody = memo(function SharedMonthBody({
   const visible = accessibilityVisible && scene.mode === "MONTH" && !scene.busy;
   const opacity = useAnimatedStyle(() => ({ opacity: selected ? 1 : scene.progress.value }));
   const titleOpacity = useAnimatedStyle(() => ({ opacity: scene.progress.value }));
+  const plannerOffset = scene.plannerOffset;
+  const gridMotion = useAnimatedStyle(() => ({
+    transform: [{ translateY: plannerOffset?.get() ?? 0 }],
+  }));
   return (
     <Animated.View
       testID={`shared-month-${month}`}
@@ -378,120 +407,129 @@ const SharedMonthBody = memo(function SharedMonthBody({
           />
         </Animated.View>
       ) : null}
-      <PrototypeMonthContent
-        animateChanges={stampMode && visible}
-        showDefaultBackground
-        layout={layout}
-        progress={progress}
-        entriesByDate={entriesByDate}
-        sharedEntriesByDate={sharedEntriesByDate}
-        holidays={holidays}
-        specialDays={specialDays}
-        display={display}
-        timeZone={profile.timeZone}
-        visible={false}
-      />
-      <PrototypeDates
-        layout={layout}
-        progress={progress}
-        currentDate={currentDate}
-        selectedDate={scene.mode === "MONTH" ? selectedDate : null}
-        selectedDayOpacity={selectedDayOpacity}
-      />
-      <View
-        pointerEvents={visible ? "box-none" : "none"}
-        accessibilityElementsHidden={!visible}
-        importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
-        style={[StyleSheet.absoluteFill, { opacity: visible ? 1 : 0 }]}
+      {/* Keep the pager and title fixed. Dates, entries and touch targets travel together. */}
+      <Animated.View
+        style={[StyleSheet.absoluteFill, gridMotion]}
+        pointerEvents="box-none"
+        testID={`calendar-planner-grid-${month}`}
       >
-        {layout.days.map((day) => (
-          <Pressable
-            key={day.date}
-            testID={`calendar-day-${day.date}`}
-            accessibilityRole="button"
-            accessibilityHint={
-              stampMode ? stampDayAccessibilityHint(stampToolLabel ?? null) : "Tagesfenster öffnen"
-            }
-            accessibilityLabel={`${day.date}, ${holidays.get(day.date)?.name ?? specialDays.get(day.date)?.label ?? ""} ${[...(entriesByDate.get(day.date) ?? []).map(calendarEntryLabel), ...(sharedEntriesByDate?.get(day.date) ?? []).map((row) => `${row.calendarName}: ${row.entry.title}`)].join(", ")}${reviewDates.has(day.date) ? ", offene Dienstangaben" : ""}`}
-            accessibilityState={{ selected: selectedDate === day.date }}
-            onTouchStart={
-              stampMode
-                ? (event) => calendarPerformance.touch(1, event.nativeEvent.timestamp)
-                : undefined
-            }
-            onTouchEnd={
-              stampMode
-                ? (event) => calendarPerformance.touch(2, event.nativeEvent.timestamp)
-                : undefined
-            }
-            onTouchCancel={
-              stampMode
-                ? (event) => calendarPerformance.touch(3, event.nativeEvent.timestamp)
-                : undefined
-            }
-            onPress={(event) => {
-              if (stampMode) calendarPerformance.touch(4, event.nativeEvent.timestamp);
-              const { pageX, pageY, locationX, locationY } = event.nativeEvent;
-              onSelectDate(day.date, {
-                x: pageX - locationX,
-                y: pageY - locationY,
+        <PrototypeMonthContent
+          animateChanges={stampMode && visible}
+          showDefaultBackground
+          layout={layout}
+          progress={progress}
+          entriesByDate={entriesByDate}
+          sharedEntriesByDate={sharedEntriesByDate}
+          holidays={holidays}
+          specialDays={specialDays}
+          display={display}
+          timeZone={profile.timeZone}
+          visible={false}
+        />
+        <PrototypeDates
+          layout={layout}
+          progress={progress}
+          currentDate={currentDate}
+          selectedDate={scene.mode === "MONTH" ? selectedDate : null}
+          selectedDayOpacity={selectedDayOpacity}
+        />
+        <View
+          pointerEvents={visible ? "box-none" : "none"}
+          accessibilityElementsHidden={!visible}
+          importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
+          style={[StyleSheet.absoluteFill, { opacity: visible ? 1 : 0 }]}
+        >
+          {layout.days.map((day) => (
+            <Pressable
+              key={day.date}
+              testID={`calendar-day-${day.date}`}
+              accessibilityRole="button"
+              accessibilityHint={
+                stampMode
+                  ? stampDayAccessibilityHint(stampToolLabel ?? null)
+                  : "Tagesfenster öffnen"
+              }
+              accessibilityLabel={`${day.date}, ${holidays.get(day.date)?.name ?? specialDays.get(day.date)?.label ?? ""} ${[...(entriesByDate.get(day.date) ?? []).map(calendarEntryLabel), ...(sharedEntriesByDate?.get(day.date) ?? []).map((row) => `${row.calendarName}: ${row.entry.title}`)].join(", ")}${reviewDates.has(day.date) ? ", offene Dienstangaben" : ""}`}
+              accessibilityState={{ selected: selectedDate === day.date }}
+              onTouchStart={
+                stampMode
+                  ? (event) => calendarPerformance.touch(1, event.nativeEvent.timestamp)
+                  : undefined
+              }
+              onTouchEnd={
+                stampMode
+                  ? (event) => calendarPerformance.touch(2, event.nativeEvent.timestamp)
+                  : undefined
+              }
+              onTouchCancel={
+                stampMode
+                  ? (event) => calendarPerformance.touch(3, event.nativeEvent.timestamp)
+                  : undefined
+              }
+              onPress={(event) => {
+                if (stampMode) calendarPerformance.touch(4, event.nativeEvent.timestamp);
+                const { pageX, pageY, locationX, locationY } = event.nativeEvent;
+                onSelectDate(day.date, {
+                  x: pageX - locationX,
+                  y: pageY - locationY,
+                  width: layout.cellWidth,
+                  height: layout.weekHeight,
+                });
+              }}
+              style={{
+                borderCurve: CORNER_CURVE,
+                position: "absolute",
+                left: day.toX - layout.cellWidth / 2,
+                top: day.toY - 20,
                 width: layout.cellWidth,
                 height: layout.weekHeight,
-              });
-            }}
-            style={{
-              borderCurve: CORNER_CURVE,
-              position: "absolute",
-              left: day.toX - layout.cellWidth / 2,
-              top: day.toY - 20,
-              width: layout.cellWidth,
-              height: layout.weekHeight,
-              borderRadius: CALENDAR_METRICS.dayRadius,
-            }}
-          >
-            {reviewDates.has(day.date) ? (
-              <View
-                testID={`calendar-duty-notice-${day.date}`}
-                pointerEvents="none"
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                style={{
-                  position: "absolute",
-                  right: SPACING.xxs / 2,
-                  top: SPACING.xxs / 2,
-                  width: noticeSize,
-                  height: noticeSize,
-                  borderRadius: RADII.pill,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: palette.dangerAction,
-                }}
-              >
-                <Text
-                  allowFontScaling={false}
-                  style={{ ...TYPOGRAPHY.overline, color: palette.onDanger }}
+                borderRadius: CALENDAR_METRICS.dayRadius,
+              }}
+            >
+              {reviewDates.has(day.date) ? (
+                <View
+                  testID={`calendar-duty-notice-${day.date}`}
+                  pointerEvents="none"
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={{
+                    position: "absolute",
+                    right: SPACING.xxs / 2,
+                    top: SPACING.xxs / 2,
+                    width: noticeSize,
+                    height: noticeSize,
+                    borderRadius: RADII.pill,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: palette.dangerAction,
+                  }}
                 >
-                  !
-                </Text>
-              </View>
-            ) : null}
-            {!entriesByDate.get(day.date)?.length &&
-            !sharedEntriesByDate?.get(day.date)?.length &&
-            day.date !== currentDate &&
-            stampTransitionProgress ? (
-              <StampDayOutline
-                date={day.date}
-                progress={stampTransitionProgress}
-                color={separator}
-                fill={slotFill}
-                top={slot.headerHeight}
-                height={slot.shiftHeight}
-              />
-            ) : null}
-          </Pressable>
-        ))}
-      </View>
-      {testData ? <Text style={{ position: "absolute", bottom: 0 }}>Testdaten</Text> : null}
+                  <Text
+                    allowFontScaling={false}
+                    style={{ ...TYPOGRAPHY.overline, color: palette.onDanger }}
+                  >
+                    !
+                  </Text>
+                </View>
+              ) : null}
+              {!entriesByDate.get(day.date)?.length &&
+              !sharedEntriesByDate?.get(day.date)?.length &&
+              day.date !== currentDate &&
+              stampTransitionProgress ? (
+                <StampDayOutline
+                  date={day.date}
+                  progress={stampTransitionProgress}
+                  color={separator}
+                  fill={slotFill}
+                  top={slot.headerHeight}
+                  height={slot.shiftHeight}
+                />
+              ) : null}
+            </Pressable>
+          ))}
+        </View>
+        {testData ? <Text style={{ position: "absolute", bottom: 0 }}>Testdaten</Text> : null}
+      </Animated.View>
     </Animated.View>
   );
 });

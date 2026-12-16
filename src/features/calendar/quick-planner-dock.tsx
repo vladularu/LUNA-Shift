@@ -1,5 +1,5 @@
 import Ionicons from "@/ui/icon";
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
@@ -21,6 +21,7 @@ import type { QuickEntryAction } from "@/features/calendar/quick-entry-actions";
 import { QuickEntryActionStrip } from "@/features/calendar/quick-entry-action-strip";
 import {
   QUICK_PLANNER_EASING,
+  quickPlannerButtonDuration,
   quickPlannerControlMotion,
   quickPlannerDockMotion,
   quickPlannerTransitionDuration,
@@ -56,6 +57,7 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
   busy,
   open,
   transitionProgress,
+  onDockLayout,
   windowOverlay = true,
   active = true,
   onOpen,
@@ -67,6 +69,7 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
   readonly busy: boolean;
   readonly open: boolean;
   readonly transitionProgress?: SharedValue<number>;
+  readonly onDockLayout?: (top: number, height: number) => void;
   readonly windowOverlay?: boolean;
   readonly active?: boolean;
   readonly onOpen: () => void;
@@ -100,10 +103,20 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
       )
     : QUICK_PLANNER_METRICS.dockHeight;
   const controlHeight = QUICK_PLANNER_METRICS.closeTargetSize + CLOSE_TARGET_GAP + dockHeight;
+  const stack = useRef<View>(null);
+  // Measure the stationary stack, not the drawer while it is sliding into view.
+  const measureDock = useCallback(() => {
+    if (!onDockLayout) return;
+    stack.current?.measureInWindow((_x, y, _width, height) => {
+      if (height > 0) onDockLayout(y + height - dockHeight, dockHeight);
+    });
+  }, [dockHeight, onDockLayout]);
   const reduceMotion = useReducedMotion();
+  const glide = Platform.OS === "ios";
   const [closing, setClosing] = useState(false);
   const internalProgress = useSharedValue(open ? 1 : 0);
-  const progress = transitionProgress ?? internalProgress;
+  const progress = glide ? internalProgress : (transitionProgress ?? internalProgress);
+  const calendar = glide ? transitionProgress : undefined;
   const pencilPressMotion = usePressMotion(1, MOTION.scale.press);
   const closePressMotion = usePressMotion(1, MOTION.scale.press);
   const baseOpenBottom = Platform.OS === "web" ? 8 : Math.max(insets.bottom - 16, 8);
@@ -123,17 +136,41 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
     closedBottomWithinControl + (dockHeight - QUICK_PLANNER_METRICS.dockHeight);
   const { tileWidth } = calculateQuickPlannerLayout(width);
 
-  useEffect(() => () => cancelAnimation(progress), [progress]);
+  useEffect(
+    () => () => {
+      cancelAnimation(progress);
+      if (calendar) cancelAnimation(calendar);
+    },
+    [calendar, progress],
+  );
+
+  // Start both clocks together. The calendar retains its shorter, independent glide.
+  const moveCalendar = useCallback(
+    (opening: boolean) => {
+      if (!calendar) return;
+      cancelAnimation(calendar);
+      const target = opening ? 1 : 0;
+      const remaining = Math.abs(target - calendar.get());
+      if (!remaining) return;
+      calendar.value = withTiming(target, {
+        duration: quickPlannerTransitionDuration(opening, reduceMotion, true) * remaining,
+        easing: QUICK_PLANNER_EASING,
+      });
+    },
+    [calendar, reduceMotion],
+  );
 
   useEffect(() => {
     if (closing) return;
+    moveCalendar(open);
     cancelAnimation(progress);
-    if (progress.get() === (open ? 1 : 0)) return;
+    const remaining = Math.abs((open ? 1 : 0) - progress.get());
+    if (!remaining) return;
     progress.value = withTiming(open ? 1 : 0, {
-      duration: quickPlannerTransitionDuration(open, reduceMotion),
+      duration: quickPlannerButtonDuration(open, reduceMotion, glide) * (glide ? remaining : 1),
       easing: QUICK_PLANNER_EASING,
     });
-  }, [closing, open, progress, reduceMotion]);
+  }, [closing, glide, moveCalendar, open, progress, reduceMotion]);
 
   const finishClose = useCallback(() => {
     setClosing(false);
@@ -143,32 +180,40 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
   const requestClose = useCallback(() => {
     if (!open || closing) return;
     setClosing(true);
+    moveCalendar(false);
     cancelAnimation(progress);
     progress.value = withTiming(
       0,
       {
-        duration: quickPlannerTransitionDuration(false, reduceMotion),
+        duration:
+          quickPlannerButtonDuration(false, reduceMotion, glide) * (glide ? progress.get() : 1),
         easing: QUICK_PLANNER_EASING,
       },
       (finished) => {
         if (finished) runOnJS(finishClose)();
       },
     );
-  }, [closing, finishClose, open, progress, reduceMotion]);
+  }, [closing, finishClose, glide, moveCalendar, open, progress, reduceMotion]);
 
   const dockMotionStyle = useAnimatedStyle(
-    () => quickPlannerDockMotion(progress.get(), reduceMotion, dockHeight + MOTION.distance.scene),
-    [dockHeight, reduceMotion],
+    () =>
+      quickPlannerDockMotion(
+        progress.get(),
+        reduceMotion,
+        dockHeight + MOTION.distance.scene,
+        glide,
+      ),
+    [dockHeight, glide, reduceMotion],
   );
 
   const pencilMorphStyle = useAnimatedStyle(
-    () => quickPlannerControlMotion(progress.get(), "add", reduceMotion),
-    [reduceMotion],
+    () => quickPlannerControlMotion(progress.get(), "add", reduceMotion, glide),
+    [glide, reduceMotion],
   );
 
   const closeMorphStyle = useAnimatedStyle(
-    () => quickPlannerControlMotion(progress.get(), "close", reduceMotion),
-    [reduceMotion],
+    () => quickPlannerControlMotion(progress.get(), "close", reduceMotion, glide),
+    [glide, reduceMotion],
   );
 
   const control = (
@@ -180,6 +225,8 @@ export const QuickPlannerDock = memo(function QuickPlannerDock({
       testID="quick-planner-mount-reveal"
     >
       <View
+        ref={stack}
+        onLayout={onDockLayout ? measureDock : undefined}
         pointerEvents="box-none"
         style={[styles.stack, { bottom: openBottom, height: controlHeight }]}
         testID="quick-planner-stack"
