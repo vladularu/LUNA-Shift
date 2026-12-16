@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { cloneElement } from "react";
+import { StyleSheet } from "react-native";
 
 import { TariffAssessmentScreen } from "@/features/analysis/tariff-assessment-screen";
 import { DataBackupScreen } from "@/features/data-backup/data-backup-screen";
@@ -85,6 +86,18 @@ describe("More native header theme", () => {
     },
   );
 
+  it("keeps the worked result in the primary text color without a shadow in both themes", async () => {
+    mockSection = "CALCULATION";
+    const view = await render(<SettingsInfoDetailsScreen />);
+    for (const palette of [LIGHT_PALETTE, DARK_PALETTE]) {
+      mockPalette = palette;
+      await view.rerender(<SettingsInfoDetailsScreen />);
+      const result = view.getByText("8:00 h");
+      expect(result).toHaveStyle({ color: palette.text, fontWeight: "700" });
+      expect(view.getByText("8:30 h")).toHaveStyle({ color: palette.text });
+      expect(StyleSheet.flatten(result.props.style).textShadowColor).toBeUndefined();
+    }
+  });
   it("updates the backup header without exporting, selecting or restoring data", async () => {
     await expectThemeRoundTrip(<DataBackupScreen />, "background");
     expect(mockOptions.title).toBe("Datensicherung");

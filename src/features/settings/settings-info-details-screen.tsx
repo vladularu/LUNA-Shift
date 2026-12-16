@@ -6,7 +6,7 @@ import { Platform, ScrollView, View } from "react-native";
 
 import { PRODUCT_NAME } from "@/brand";
 import type { SettingsInfoSection } from "@/navigation/routes";
-import { APP_VERSION } from "@/infrastructure/app-version";
+import { SettingsInfoPage } from "./settings-info-pages";
 import { parseEnumRouteParam, type RouteParam } from "@/navigation/route-params";
 import { usePalette } from "@/theme/palette";
 import { SurfaceCard } from "@/ui/design-system";
@@ -24,73 +24,7 @@ interface InfoContent {
   }[];
 }
 
-const INFO_CONTENT: Readonly<Record<SettingsInfoSection, InfoContent>> = {
-  STORAGE: {
-    title: "Lokale Datenspeicherung",
-    intro:
-      "LUNA funktioniert offline und ohne Konto. Deine Daten werden auf diesem Gerät gespeichert.",
-    items: [
-      {
-        title: "Kein Konto erforderlich",
-        text: "Dienste, Termine, Tarifprofil und Einstellungen sind auch ohne Anmeldung offline nutzbar.",
-      },
-      {
-        title: "Kalender teilen ist optional",
-        text: "Zum Teilen oder Annehmen einer Einladung brauchst du ein Konto. Andere können die Inhalte nur ansehen. Deine Freigaben kannst du jederzeit beenden. Empfangene Kalender sind offline höchstens 24 Stunden sichtbar. Erkennt LUNA einen Widerruf, entfernt sie den Kalender sofort.",
-      },
-      {
-        title: "Privates Cloud-Konto ist optional",
-        text: "Nach deiner ausdrücklichen Auswahl sichert und synchronisiert dein Cloud-Konto die eigenen Daten, einschließlich Notizen, Gehalts- und Steuerangaben sowie Kalenderfoto. Andere LUNA-Nutzer haben darauf keinen Zugriff. Die Daten sind bei der Übertragung und beim Anbieter verschlüsselt. Die aktuelle Sicherung bleibt erhalten, dazu höchstens eine ältere Sicherung pro Tag für die letzten 30 Kalendertage.",
-      },
-      {
-        title: "Backup selbst ablegen",
-        text: "Unter Mehr → Datensicherung kannst du zusätzlich eine lokale Backup-Datei erstellen, vor dem Wiederherstellen prüfen und außerhalb der App sicher ablegen. Eine Deinstallation kann lokale Daten löschen.",
-      },
-      {
-        title: "Löschen",
-        text: "Gelöschte Dienste und Termine sind sofort ausgeblendet. Ihre Daten bleiben mindestens 90 Tage verschlüsselt auf dem Gerät. Bei ausstehender Freigabeübertragung warten sie zusätzlich auf die Serverbestätigung. Vorlagen bleiben gespeichert, solange Dienste oder ein offenes Testlabor-Backup sie benötigen.",
-      },
-      {
-        title: "Ortssuche",
-        text: "Ab drei Zeichen geht deine Suche an Apple (iOS) oder den systemseitigen Geocoder (Android), nicht an einen LUNA Shift-Server. Deine aktuelle GPS-Position wird nicht abgefragt. Android kann dafür trotzdem eine Standortberechtigung verlangen.",
-      },
-      {
-        title: "Karten",
-        text: "Die Vorschau lädt Karten von Apple (iOS) oder Google (Android). Beim Öffnen einer Karten-App gehen die Koordinaten an Apple Karten oder Google Maps. Ortsname, Adresse und Koordinaten bleiben außerdem verschlüsselt auf deinem Gerät.",
-      },
-      {
-        title: "Datenschutz",
-        text: "Nur von dir ausgewählte Dienste, Termine und Notizen werden beim Erstellen der Einladung in der LUNA-Cloud gespeichert. Orte, Gehalts- und Steuerdaten werden nicht in der Kalenderfreigabe geteilt. Die private Cloud-Sicherung umfasst diese eigenen Daten und wird erst nach deiner ausdrücklichen Auswahl aktiviert. Für Ortssuche und Karten gelten auch die Datenschutzbedingungen von Apple beziehungsweise Google.",
-      },
-    ],
-  },
-  CALCULATION: {
-    title: "Berechnungshinweise",
-    intro:
-      "Alle Auswertungen werden lokal aus deinem Arbeitszeitmodell, deinen Diensten und deinem Tarifprofil abgeleitet.",
-    items: [
-      {
-        title: "Arbeitszeit",
-        text: "Ist-Zeit entspricht der Dienstzeit abzüglich Pause. Für eine vollständige ArbZG-Prüfung müssen Arbeitszeiten aus allen Arbeitsverhältnissen erfasst sein.",
-      },
-      {
-        title: "Pausendauer",
-        text: `Für die einfache Dienst- und Monatsberechnung speichert ${PRODUCT_NAME} bewusst nur die gesamte Pausendauer. Pausenbeginn und einzelne Abschnitte müssen nicht nachgetragen werden.`,
-      },
-      {
-        title: "Feiertage und Zuschläge",
-        text: "Bundesland, regionale Feiertage am Arbeitsort, Uhrzeit und Tarifstand bestimmen Feiertage und Zuschläge. Überschneidungen werden minutengenau aufgeteilt.",
-      },
-      {
-        title: "Tarifüberstunden",
-        text: "Eingetragene Mehrzeit wird nur als TVöD-Überstunde vergütet, wenn sie im Dienst ausdrücklich als tariflich bestätigt markiert wurde.",
-      },
-      {
-        title: "Schätzung statt Abrechnung",
-        text: "Gehalt und Hinweise sind eine Orientierung, keine Lohnabrechnung oder Rechtsberatung. Maßgeblich bleiben Dienstvereinbarung, Tarifvertrag und Abrechnung.",
-      },
-    ],
-  },
+const INFO_CONTENT: Readonly<Record<"TVOED_ALLOWANCE" | "CARE_ALLOWANCE", InfoContent>> = {
   TVOED_ALLOWANCE: {
     title: "TVöD-Zulage",
     intro:
@@ -126,24 +60,6 @@ const INFO_CONTENT: Readonly<Record<SettingsInfoSection, InfoContent>> = {
       {
         title: "Schätzung",
         text: "Der angezeigte Wert dient der Orientierung und ersetzt nicht die individuelle Entgeltabrechnung.",
-      },
-    ],
-  },
-  ABOUT: {
-    title: `Über ${PRODUCT_NAME}`,
-    intro: "Dein Dienstplan. Dein Überblick.",
-    items: [
-      {
-        title: "Version",
-        text: APP_VERSION,
-      },
-      {
-        title: "Dein Schichtalltag",
-        text: "Plane Dienste und Termine und behalte deine Arbeitszeit im Blick.",
-      },
-      {
-        title: "Dein Kalender",
-        text: "Gestalte deinen Kalender mit deinen Farben und einem eigenen Foto.",
       },
     ],
   },
@@ -234,6 +150,9 @@ export function SettingsInfoDetailsScreen() {
     );
   }
   const section: SettingsInfoSection = parsedSection.value;
+  if (section === "STORAGE" || section === "CALCULATION" || section === "ABOUT") {
+    return <SettingsInfoPage section={section} />;
+  }
   const content =
     section === "CARE_ALLOWANCE" && parsedTariff.status === "valid"
       ? parsedTariff.value === "TVH"
