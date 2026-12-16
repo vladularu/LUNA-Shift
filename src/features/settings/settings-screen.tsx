@@ -197,8 +197,8 @@ export function SettingsScreen() {
                 subtitleBelow={subtitleBelow}
                 leading={<SettingsIcon name="phone-portrait-outline" />}
                 onPress={() => router.push(settingsInfoRoute("STORAGE"))}
-                subtitle="Deine Daten auf diesem Gerät"
-                title="Lokale Datenspeicherung"
+                subtitle="Gerät, Cloud und Kalenderfreigaben"
+                title="Daten & Datenschutz"
               />
               <CardSeparator />
               <RowButton
@@ -207,7 +207,7 @@ export function SettingsScreen() {
                 leading={<SettingsIcon name="calculator-outline" />}
                 onPress={() => router.push(settingsInfoRoute("CALCULATION"))}
                 subtitle="Feiertage, Zuschläge und Arbeitszeit"
-                title="Berechnungshinweise"
+                title="So rechnet LUNA"
               />
               <CardSeparator />
               <RowButton

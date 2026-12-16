@@ -109,13 +109,13 @@ describe("SettingsScreen production gates", () => {
         "Arbeit & Gehalt",
         "Kalender gestalten",
         "Datensicherung",
-        "Lokale Datenspeicherung",
-        "Berechnungshinweise",
+        "Daten & Datenschutz",
+        "So rechnet LUNA",
         "Über LUNA Shift",
       ]) {
         expect(screen.getByText(title)).toHaveStyle({ ...TYPOGRAPHY.body, color: palette.text });
       }
-      expect(screen.getByText("Deine Daten auf diesem Gerät")).toHaveStyle({
+      expect(screen.getByText("Gerät, Cloud und Kalenderfreigaben")).toHaveStyle({
         ...TYPOGRAPHY.caption,
         color: palette.textMuted,
       });
@@ -221,10 +221,10 @@ describe("SettingsScreen production gates", () => {
       for (const fontScale of [3.1, 1]) {
         mockFontScale = fontScale;
         await screen.rerender(<SettingsScreen />);
-        const subtitle = screen.getByText("Deine Daten auf diesem Gerät");
+        const subtitle = screen.getByText("Gerät, Cloud und Kalenderfreigaben");
         expect(subtitle.parent).toHaveStyle({ gap: fontScale >= 1.3 ? SPACING.sm : SPACING.xxs });
       }
-      await fireEvent.press(screen.getByText("Lokale Datenspeicherung"));
+      await fireEvent.press(screen.getByText("Daten & Datenschutz"));
       expect(router.push).toHaveBeenCalledWith({
         pathname: "/info-details",
         params: { section: "STORAGE" },

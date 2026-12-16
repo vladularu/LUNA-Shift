@@ -7,9 +7,15 @@ import { APP_VERSION } from "@/infrastructure/app-version";
 
 let mockParams: { section: string; tariff?: string } = { section: "STORAGE" };
 
+let mockBack: (() => React.ReactElement) | undefined;
 jest.mock("expo-router", () => ({
   router: { back: jest.fn() },
-  Stack: { Screen: () => null },
+  Stack: {
+    Screen: ({ options }: { options: { headerLeft?: () => React.ReactElement } }) => {
+      mockBack = options.headerLeft;
+      return null;
+    },
+  },
   useLocalSearchParams: () => mockParams,
 }));
 
@@ -18,48 +24,56 @@ describe("SettingsInfoDetailsScreen visible information", () => {
     jest.clearAllMocks();
     mockParams = { section: "STORAGE" };
   });
-  it("shows the privacy topics including optional private cloud without opening extra controls", async () => {
+  it("shows the privacy summary and makes details independently accessible", async () => {
     const screen = await render(<SettingsInfoDetailsScreen />);
     expect(screen.getByText(/LUNA funktioniert offline und ohne Konto/)).toBeVisible();
-    for (const title of [
-      "Kein Konto erforderlich",
-      "Kalender teilen ist optional",
-      "Privates Cloud-Konto ist optional",
-      "Backup selbst ablegen",
-      "Löschen",
-      "Ortssuche",
-      "Karten",
-      "Datenschutz",
-    ])
-      expect(screen.getByText(title)).toBeVisible();
-    expect(screen.getByText(/LUNA-Cloud gespeichert/)).toBeVisible();
+    for (const name of [
+      "Auf deinem Gerät",
+      "LUNA Cloud",
+      "Kalender teilen",
+      "Datensicherung",
+      "Ortssuche & Karten",
+      "Daten löschen",
+    ]) {
+      expect(screen.getByRole("button", { name, expanded: false })).toBeVisible();
+    }
     expect(screen.getByText(/mindestens 90 Tage/)).toBeVisible();
-    expect(screen.getByText(/aktuelle GPS-Position/)).toBeVisible();
+    expect(screen.queryByText(/GPS-Position/)).toBeNull();
+    await fireEvent.press(screen.getByText("Auf deinem Gerät"));
+    expect(screen.getByText(/Tarifprofil.*ohne Anmeldung/)).toBeVisible();
+    await fireEvent.press(screen.getByText("Auf deinem Gerät"));
+    expect(screen.queryByText(/Tarifprofil.*ohne Anmeldung/)).toBeNull();
     expect(router.back).not.toHaveBeenCalled();
   });
-  it("keeps sharing optional and explains its actual privacy boundaries directly", async () => {
+  it("keeps private cloud, read-only sharing and retention separate", async () => {
     const screen = await render(<SettingsInfoDetailsScreen />);
+    await fireEvent.press(screen.getByText("LUNA Cloud"));
+    await fireEvent.press(screen.getByText("Kalender teilen"));
     expect(
       screen.getByText(
-        /Nur von dir ausgewählte Dienste, Termine und Notizen.*beim Erstellen der Einladung.*LUNA-Cloud gespeichert/,
+        /Erst wenn du die private Cloud aktivierst.*Notizen, Ortsangaben, Gehalts- und Steuerdaten.*Kalenderfoto/,
       ),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        /Orte, Gehalts- und Steuerdaten werden nicht in der Kalenderfreigabe geteilt/,
-      ),
+      screen.getByText(/keinen Zugriff.*Übertragung und beim Anbieter verschlüsselt/),
     ).toBeVisible();
     expect(
       screen.getByText(
-        /Nach deiner ausdrücklichen Auswahl.*eigenen Daten.*Notizen, Gehalts- und Steuerangaben.*Kalenderfoto.*höchstens eine ältere Sicherung pro Tag.*30 Kalendertage/,
+        /aktuelle Sicherung bleibt erhalten.*30 Kalendertage.*höchstens eine ältere Sicherung pro Tag/,
       ),
     ).toBeVisible();
+    expect(screen.getByText(/ansehen, aber nicht bearbeiten/)).toBeVisible();
     expect(
       screen.getByText(
-        /Zum Teilen oder Annehmen einer Einladung brauchst du ein Konto.*Andere können die Inhalte nur ansehen.*Deine Freigaben kannst du jederzeit beenden.*offline höchstens 24 Stunden.*Erkennt LUNA einen Widerruf, entfernt sie den Kalender sofort/,
+        /Annehmen einer Einladung brauchst du ein Konto.*Erstellen der Einladung.*ausgewählten Dienste, Termine und Notizen online.*Profilbild separat/,
       ),
     ).toBeVisible();
-    expect(router.back).not.toHaveBeenCalled();
+    expect(screen.getByText(/Orte sowie Gehalts- und Steuerdaten.*ausgeschlossen/)).toBeVisible();
+    expect(
+      screen.getByText(
+        /jederzeit beenden.*offline höchstens 24 Stunden.*Widerruf erkennt, entfernt/,
+      ),
+    ).toBeVisible();
   });
   it("shows the TV-L care allowance source through the existing information route", async () => {
     mockParams = { section: "CARE_ALLOWANCE", tariff: "TVL" };
@@ -76,44 +90,60 @@ describe("SettingsInfoDetailsScreen visible information", () => {
     expect(screen.getByText(/TV-UK-Entgelt, Anlage D Teil B/)).toBeTruthy();
     expect(screen.queryByText(/TV-L Entgeltordnung Anlage A/)).toBeNull();
   });
-  it("shows backup limits and deletion retention before any interaction", async () => {
+  it("shows backup and deletion limits when expanded", async () => {
     const screen = await render(<SettingsInfoDetailsScreen />);
+    await fireEvent.press(screen.getByText("Daten löschen"));
     expect(
       screen.getByText(
-        /Gelöschte Dienste und Termine sind sofort ausgeblendet.*mindestens 90 Tage verschlüsselt auf dem Gerät.*Bei ausstehender Freigabeübertragung warten sie zusätzlich auf die Serverbestätigung.*Vorlagen bleiben gespeichert, solange Dienste oder ein offenes Testlabor-Backup sie benötigen/,
+        /verschwinden sofort.*mindestens 90 Tage verschlüsselt auf deinem Gerät.*Bestätigung des Servers/,
       ),
     ).toBeVisible();
+    expect(screen.getByText(/Vorlagen bleiben gespeichert.*Testlabor/)).toBeVisible();
+    await fireEvent.press(screen.getByText("Datensicherung"));
     expect(
       screen.getByText(
-        /Mehr → Datensicherung.*zusätzlich eine lokale Backup-Datei erstellen.*vor dem Wiederherstellen prüfen.*außerhalb der App sicher ablegen.*Eine Deinstallation kann lokale Daten löschen/,
+        /Mehr → Datensicherung.*Datei erstellen.*vor dem Wiederherstellen prüfen.*lokale Daten verloren gehen/,
       ),
     ).toBeVisible();
+    expect(screen.getByText(/außerhalb der App/)).toBeVisible();
   });
-  it("shows all calculation notes and the estimate boundary directly", async () => {
+  it("starts with a worked example and keeps the estimate disclaimer visible", async () => {
     mockParams = { section: "CALCULATION" };
     const screen = await render(<SettingsInfoDetailsScreen />);
-    for (const title of [
-      "Arbeitszeit",
-      "Pausendauer",
-      "Feiertage und Zuschläge",
-      "Tarifüberstunden",
-      "Schätzung statt Abrechnung",
-    ])
-      expect(screen.getByText(title)).toBeVisible();
-    expect(screen.getByText(/Arbeitszeiten aus allen Arbeitsverhältnissen/)).toBeVisible();
-    expect(screen.getByText(/nur die gesamte Pausendauer/)).toBeVisible();
-    expect(screen.getByText(/Überschneidungen werden minutengenau aufgeteilt/)).toBeVisible();
-    expect(screen.getByText(/ausdrücklich als tariflich bestätigt/)).toBeVisible();
-    expect(screen.getByText(/keine Lohnabrechnung oder Rechtsberatung/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Arbeitszeit", expanded: true })).toBeVisible();
+    for (const value of ["8:30 h", "0:30 h", "8:00 h"])
+      expect(screen.getByText(value)).toBeVisible();
+    await fireEvent.press(screen.getByText("Arbeitszeit"));
+    expect(screen.queryByText("8:00 h")).toBeNull();
+    for (const name of [
+      "Pausen",
+      "Feiertage & Zuschläge",
+      "Tarifliche Überstunden",
+      "Dienstplan-Check",
+    ]) {
+      await fireEvent.press(screen.getByRole("button", { name, expanded: false }));
+    }
+    expect(screen.getByText(/gesamte Pausendauer.*Zeitpunkt/)).toBeVisible();
+    expect(screen.getByText(/Überschneidungen.*minutengenau/)).toBeVisible();
+    expect(screen.getByText(/Tariflich bestätigt.*Tarifprofil/)).toBeVisible();
+    expect(screen.getByText(/Zeiten aus allen Beschäftigungen/)).toBeVisible();
+    expect(
+      screen.getByText(/weder deine Gehaltsabrechnung noch eine Rechtsberatung/),
+    ).toBeVisible();
   });
-  it("keeps the version directly readable without a disclosure", async () => {
+  it("shows brand, features and the configured version without a disclosure", async () => {
     mockParams = { section: "ABOUT" };
     const screen = await render(<SettingsInfoDetailsScreen />);
-    expect(screen.getByText("Version")).toBeVisible();
-    expect(screen.getByText(APP_VERSION)).toBeVisible();
-    expect(screen.getByText("Dein Schichtalltag")).toBeVisible();
-    expect(screen.getByText("Dein Kalender")).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Version" })).toBeNull();
+    expect(screen.getByLabelText("LUNA Shift")).toBeVisible();
+    for (const text of [
+      "Version " + APP_VERSION,
+      "Dienstplanung",
+      "Arbeitszeit & Gehalt",
+      "Dienstplan-Check",
+      "Deine Daten",
+    ])
+      expect(screen.getByText(text)).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
   });
   it.each([
     { section: "TVOED_ALLOWANCE", heading: "Geltungsbereich" },
@@ -137,9 +167,9 @@ describe("SettingsInfoDetailsScreen visible information", () => {
       expect(router.back).toHaveBeenCalledTimes(1);
     },
   );
-  it("closes directly through the original footer", async () => {
+  it("closes the tariff details with their original footer", async () => {
+    mockParams = { section: "TVOED_ALLOWANCE" };
     const screen = await render(<SettingsInfoDetailsScreen />);
-    expect(router.back).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: /^Zurück/ }));
     expect(router.back).toHaveBeenCalledTimes(1);
   });
@@ -149,28 +179,24 @@ describe("SettingsInfoDetailsScreen visible information", () => {
       mockParams = { section };
       const screen = await render(<SettingsInfoDetailsScreen />);
       const rendered = screen.toJSON();
-      // This renderer serializes a Fragment with type ""; neither shape is a native View.
-      expect(Array.isArray(rendered) || rendered?.type === "").toBe(true);
-      const roots = Array.isArray(rendered)
-        ? rendered
-        : (rendered?.children?.filter((child) => typeof child !== "string") ?? []);
-      expect(roots).toHaveLength(2);
-      expect(roots[0]?.props.testID).toBe("info-details-scroll");
-      expect(roots[1]?.props.testID).toBe("info-details-footer");
+      const root = Array.isArray(rendered) ? rendered[0] : rendered;
+      expect(root?.props.testID).toBe("info-details-scroll");
+      expect(screen.queryByTestId("info-details-footer")).toBeNull();
       expect(screen.getByTestId("info-details-scroll")).toHaveStyle({ flex: 1 });
-      expect(screen.getByTestId("info-details-footer")).toHaveStyle({ position: "absolute" });
-      expect(screen.getByRole("button", { name: /^Zurück/ })).toBeTruthy();
+      const header = await render(mockBack!());
+      await fireEvent.press(header.getByRole("button", { name: "Zurück" }));
+      expect(router.back).toHaveBeenCalledTimes(1);
     },
   );
   it("shows the requested information immediately after changing routes", async () => {
     const screen = await render(<SettingsInfoDetailsScreen />);
     mockParams = { section: "CALCULATION" };
     await screen.rerender(<SettingsInfoDetailsScreen />);
-    expect(screen.getByText(/Arbeitszeiten aus allen Arbeitsverhältnissen/)).toBeVisible();
-    expect(screen.queryByText(/LUNA-Cloud gespeichert/)).toBeNull();
+    expect(screen.getByText("8:00 h")).toBeVisible();
+    expect(screen.queryByText(/Kalender teilen/)).toBeNull();
     mockParams = { section: "STORAGE" };
     await screen.rerender(<SettingsInfoDetailsScreen />);
-    expect(screen.getByText(/LUNA-Cloud gespeichert/)).toBeVisible();
+    expect(screen.getByText(/Kalender teilen/)).toBeVisible();
   });
 });
 

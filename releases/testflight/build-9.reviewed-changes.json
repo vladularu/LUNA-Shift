@@ -10553,14 +10553,14 @@
     {
       "path": "src/features/settings/settings-info-details-screen.tsx",
       "kind": "modified",
-      "sha256": "050e6c81a3464a0afa198dbf30eff13acfc68a3ef9a8895812234e717d34d51a",
-      "reason": "Preview-only preservation of src/features/settings/settings-info-details-screen.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. User-requested About LUNA Shift copy revision, 2026-11-17: remove the competitor/affiliation notice, describe personal shift planning and calendar customization in concise German du copy, and display the configured app version without the Expo SDK suffix on the About page. Keep all existing Preview fixes, native glass, sheet layout, other information sections, runtime label consumers, calculations and data unchanged. Device review and separate publication approval pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). iOS Preview 65. Die Informationsseite verwendet den zentralen Kartenabstand."
+      "sha256": "f4cf00d14339d76945780566cf9c3f05ca07a854c6629faad75b715536d9bedb",
+      "reason": "Preview-only preservation of src/features/settings/settings-info-details-screen.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. User-requested About LUNA Shift copy revision, 2026-11-17: remove the competitor/affiliation notice, describe personal shift planning and calendar customization in concise German du copy, and display the configured app version without the Expo SDK suffix on the About page. Keep all existing Preview fixes, native glass, sheet layout, other information sections, runtime label consumers, calculations and data unchanged. Device review and separate publication approval pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). iOS Preview 65. Die Informationsseite verwendet den zentralen Kartenabstand. iOS Preview: Die drei allgemeinen Informationsseiten verwenden die neue Ansicht. Die Zulagendetails behalten das vorhandene Layout."
     },
     {
       "path": "src/features/settings/settings-screen.tsx",
       "kind": "modified",
-      "sha256": "130c0d3c4f7644b7962ae677139d1cf1a0ac8171a50074c4f1871a50cbcbf6f3",
-      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift. Zeigt die Symbolauswahl auf unterstützten iPhones unter Mehr im Abschnitt „Deine App“ direkt vor „Kalender gestalten“."
+      "sha256": "26edcb0e58b8df1572ea0451c691f4941ce98ef11cf711bfd658fe1206d1d807",
+      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift. Zeigt die Symbolauswahl auf unterstützten iPhones unter Mehr im Abschnitt „Deine App“ direkt vor „Kalender gestalten“. iOS Preview: Im Menü stehen Daten & Datenschutz und So rechnet LUNA."
     },
     {
       "path": "src/features/settings/shift-color-scheme-picker.tsx",
@@ -10931,8 +10931,8 @@
     {
       "path": "src/theme/tokens.ts",
       "kind": "modified",
-      "sha256": "25c7de3e0377c70915bd5942e1a5a978406d405bffa86b9eae9fb6d871643bb3",
-      "reason": "iOS Preview. Entfernt die nicht mehr verwendeten festen Farben des Krankheitsausfalls."
+      "sha256": "29573570585f4c083774355a26744959bbb98e490f20d479cd563fbfc4e19fda",
+      "reason": "iOS Preview. Entfernt die nicht mehr verwendeten festen Farben des Krankheitsausfalls. iOS Preview: Gemeinsame Akzent- und Kartenfarben der drei Informationsseiten für helle und dunkle Darstellung. Einheitliches Mondgelb und dezenter Schatten auf hellen Flächen der Informationsseiten."
     },
     {
       "path": "src/theme/typography.ts",
@@ -12103,6 +12103,18 @@
       "sha256": "23be1427b01e750d15ddb7b1a1860944e452223ef9b3c31915a01e7290a5eced",
       "kind": "added",
       "reason": "Ermittelt den verfügbaren Platz und synchronisiert Profile, Raster und Hinweise ohne Änderung der Seitenhöhe."
+    },
+    {
+      "path": "src/features/settings/settings-info-pages.tsx",
+      "sha256": "0d934b2b3b96ada013fed309c2f41451b584916a2f8695fc190a5a355e1022ee",
+      "kind": "added",
+      "reason": "iOS Preview: Freigegebener LUNA-Entwurf mit Markenlogo, aufklappbaren Berechnungs- und Datenschutzhinweisen, Rechenbeispiel und einzigem Rückweg im Kopfbereich. Geräteprüfung offen. Infoseiten: die Symbole und Ist-Zeit nutzen in Hell und Dunkel dasselbe Gelb. Die beiden Detailseiten öffnen die Abschnitte gleitend. Variante A: Ist-Zeit im Beispiel in kräftiger Standardschriftfarbe ohne Schatten. Mondgelb der Symbole und restliche Inhalte bleiben gleich."
+    },
+    {
+      "path": "src/features/settings/info-disclosure.tsx",
+      "sha256": "e439fd3ddcf04a8c15d2c3c2cb166f9e49660323b1de29ff48c0edbea31c0ed6",
+      "kind": "added",
+      "reason": "iOS Preview: Öffnen in 450 ms, Schließen in 365 ms, drehender Pfeil, Abbruch beim erneuten Tippen und reduzierte Bewegung. Geräteprüfung offen. Variante A: Abschnitte gleiten in der Liste ohne automatisches Scrollen. Beim Schließen wird die Leseposition bis zum Zurückscrollen gehalten. iPhone-Prüfung offen."
     }
   ]
 }
