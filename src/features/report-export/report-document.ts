@@ -96,7 +96,7 @@ const LABELS: Readonly<Record<string, string>> = {
   lastSunday: "Letzter Sonntag",
   weekendAssessment: "Wochenendprüfung",
   weekends: "Wochenenden",
-  windows: "Vier-Wochen-Zeiträume",
+  windows: "Zeiträume von 4 Wochen",
   saturday: "Samstag",
   sunday: "Sonntag",
   assessmentComplete: "Vollständig prüfbar",

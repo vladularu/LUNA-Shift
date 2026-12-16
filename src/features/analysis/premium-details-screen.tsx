@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { WarningSymbol } from "@/ui/warning-symbol";
@@ -206,7 +207,7 @@ export function PremiumDetailsScreen() {
       {pendingAbsence ? (
         <NetPayText>
           Der Aufschlag für Urlaub oder Krankheit ist noch offen. Hier siehst du die Zuschläge der
-          erfassten Dienste. {pay.absencePayNotes?.[0]?.slice(13)}
+          erfassten Dienste. {quantityText(pay.absencePayNotes?.[0]?.slice(13) ?? "")}
         </NetPayText>
       ) : null}
       {provisional ? <NetPayText>{provisional}</NetPayText> : null}

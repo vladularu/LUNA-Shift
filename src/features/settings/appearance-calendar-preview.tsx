@@ -70,7 +70,7 @@ export function AppearanceCalendarPreview() {
   return (
     <View
       testID="appearance-calendar-preview"
-      accessibilityLabel={`Zwei-Wochen-Vorschau, ${month}`}
+      accessibilityLabel={`Vorschau für 2 Wochen, ${month}`}
       style={{
         borderCurve: CORNER_CURVE,
         borderRadius: RADII.card,

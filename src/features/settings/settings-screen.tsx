@@ -215,7 +215,7 @@ export function SettingsScreen() {
                 subtitleBelow={subtitleBelow}
                 accessibilityHint={
                   DEV_TOOLS_AVAILABLE
-                    ? "Fünf Sekunden gedrückt halten, um das interne Testlabor zu aktivieren."
+                    ? "5 Sekunden gedrückt halten, um das interne Testlabor zu aktivieren."
                     : undefined
                 }
                 delayLongPress={DEV_TOOLS_AVAILABLE ? 5000 : undefined}

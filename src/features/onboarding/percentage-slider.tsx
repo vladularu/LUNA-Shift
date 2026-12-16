@@ -67,7 +67,7 @@ export function PercentageSlider({
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel="Teilzeit in Prozent"
-        accessibilityHint="In Schritten von einem Prozent anpassen. Die Wochenstunden werden daraus berechnet."
+        accessibilityHint="In Schritten von 1 % anpassen. Die Wochenstunden werden daraus berechnet."
         accessibilityValue={{
           min: 10,
           max: 100,
@@ -75,8 +75,8 @@ export function PercentageSlider({
           text: `${display}, ${weeklyHours} Wochenstunden`,
         }}
         accessibilityActions={[
-          { name: "increment", label: "Ein Prozent mehr" },
-          { name: "decrement", label: "Ein Prozent weniger" },
+          { name: "increment", label: "1 % mehr" },
+          { name: "decrement", label: "1 % weniger" },
         ]}
         onAccessibilityAction={(event) => {
           const action = event.nativeEvent.actionName;

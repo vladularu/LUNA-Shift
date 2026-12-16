@@ -28,7 +28,7 @@ describe("plain tariff check presentation", () => {
     expect(copy.title).toBe("Dienst an beiden Sonntagen");
     expect(copy.comparison?.preview).toBe("29. November und 6. Dezember");
     expect(copy.summary).toContain("soll");
-    expect(copy.limitation).toContain("gezeigten zwei Wochen");
+    expect(copy.limitation).toContain("gezeigten 2 Wochen");
     expect(copy.limitation).toContain("abweichender betrieblicher Bezugszeitraum");
     expect(copy.constraints.join(" ")).not.toMatch(/nicht hinterlegt|nicht sicher erkennen/);
     expect(copy.status).toBe("observation");
@@ -41,8 +41,8 @@ describe("plain tariff check presentation", () => {
       "Alt",
     );
     expect(copy.title).toBe("7 Diensttage in einer Kalenderwoche");
-    expect(copy.summary).toContain("fünf Arbeitstage");
-    expect(copy.summary).toContain("auch sechs");
+    expect(copy.summary).toContain("5 Arbeitstage");
+    expect(copy.summary).toContain("auch 6");
     expect(copy.limitation).toContain("Startdatum");
     expect(copy.limitation).toContain("setzt die betrieblichen Gründe");
     expect(`${copy.title} ${copy.summary} ${copy.limitation}`).not.toMatch(
@@ -114,7 +114,7 @@ describe("plain tariff check presentation", () => {
       "Generische Originalbeobachtung",
     );
     expect(copy.originalRequirements).toEqual([original[0], original[2]]);
-    expect(copy.limitation).toContain("gezeigten zwei Wochen");
+    expect(copy.limitation).toContain("gezeigten 2 Wochen");
     expect(copy.constraints.join(" ")).not.toContain("Welche zwei Wochen");
     expect(`${copy.summary} ${copy.limitation}`).not.toContain(original[2]);
     expect(original).toHaveLength(3);
@@ -171,7 +171,7 @@ describe("plain tariff check presentation", () => {
       "Alt",
       "Alt",
     );
-    expect(copy.summary).toContain("durchschnittlich fünf Arbeitstage");
+    expect(copy.summary).toContain("durchschnittlich 5 Arbeitstage");
     expect(TARIFF_TIME_POLICIES.TVUK.ruleText).toContain("durchschnittlich");
   });
   it("keeps the TV-UK connected two-day block in the simple rule explanation", () => {
@@ -184,8 +184,8 @@ describe("plain tariff check presentation", () => {
       "Alt",
       "Alt",
     );
-    expect(copy.summary).toContain("zwei zusammenhängende freie Tage");
-    expect(copy.title).toBe("13 Tage mit Dienst in zwei Wochen");
+    expect(copy.summary).toContain("2 zusammenhängende freie Tage");
+    expect(copy.title).toBe("13 Tage mit Dienst in 2 Wochen");
   });
   it.each(["REVIEW", "PENDING", "UNAVAILABLE", "DEVIATION"] as const)(
     "uses at most two short direct sentences without impossible confirmation tasks for %s",
@@ -237,7 +237,7 @@ describe("Dienstplan-Check comparisons", () => {
     const result = tariffCheckPresentation(week, "", "");
     expect(result.title).toBe("7 Diensttage in einer Woche");
     expect(result.summary).toContain("durchschnittlich");
-    expect(result.comparison?.detail).toContain("allen sieben Tagen");
+    expect(result.comparison?.detail).toContain("allen 7 Tagen");
     expect(result.comparison?.rows[2]).toEqual(["Abweichung", "1 Tag mehr"]);
     expect(tariffCheckPresentation({ ...week, limit: 5 }, "", "").comparison).toBeUndefined();
   });

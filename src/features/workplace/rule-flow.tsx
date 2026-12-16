@@ -16,6 +16,7 @@ import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
 import { InlineNotice } from "@/ui/design-system";
 import { ProfileDateField } from "@/features/settings/profile-date-field";
 import { usePflegeShiftProfile } from "@/application/pflegeshift-provider";
+import { RuleBackground } from "./rule-background";
 import { Hint, questionTitles, shortAnswers, ruleHint } from "./rule-visuals";
 import { LimitInput, RuleField, PeriodNote, Explanation } from "./rule-fields";
 import {
@@ -53,7 +54,7 @@ const sheetTitles: Record<Sheet, string> = {
   source: "Wie verbindlich ist die Regel?",
   date: "Ab wann gilt die Regel?",
   example: "Beispiel aus der Pflege",
-  basis: "Tarif & Gesetz",
+  basis: "Hintergrund",
   anchor: "Freies Wochenende",
   confirm: "Alle Zeiträume ersetzen?",
   skip: "Für später aufheben?",
@@ -520,7 +521,7 @@ export function RuleFlow({
   }
   const dialog = which ? (
     <ChoiceSheet
-      title={sheetTitles[which]}
+      title={which === "basis" ? topic.backgroundTitle : sheetTitles[which]}
       close={cancel}
       action={{
         label:
@@ -584,15 +585,7 @@ export function RuleFlow({
         </>
       )}
       {which === "example" && <Explanation text={topic.sample} />}
-      {which === "basis" && (
-        <Explanation
-          text={
-            (["week", "weekend", "series", "recovery"].includes(id) && !hasTVoeD
-              ? "Zur Orientierung für Beschäftigte im TVöD: "
-              : "") + topic.basis
-          }
-        />
-      )}
+      {which === "basis" && <RuleBackground id={id} draft={draft} hasTVoeD={hasTVoeD} />}
       {which === "confirm" && (
         <>
           <Explanation
@@ -625,7 +618,7 @@ export function RuleFlow({
       </View>
       <View style={{ backgroundColor: c.edge, width: 1, height: 26 }} />
       <View style={{ flex: 1 }}>
-        <LinkAction icon={Info} label="Tarif & Gesetz" onPress={() => show("basis")} />
+        <LinkAction icon={Info} label={sheetTitles.basis} onPress={() => show("basis")} />
       </View>
     </View>
   );

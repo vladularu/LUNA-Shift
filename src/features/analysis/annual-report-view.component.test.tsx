@@ -450,7 +450,7 @@ describe("annual report view", () => {
     );
     expect(screen.getByRole("button", { name: /^August 2026, 3 Meldungen/ })).toBeVisible();
     expect(screen.queryByText("Betriebsregeln")).toBeNull();
-    expect(screen.queryByText("Zwei Wochenenden hintereinander mit Dienst")).toBeNull();
+    expect(screen.queryByText("2 Wochenenden hintereinander mit Dienst")).toBeNull();
     await fireEvent.press(
       screen.getByRole("button", { name: /^November 2026, 1 Betriebshinweis/ }),
     );

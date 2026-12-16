@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
 import { useAbsencePayPreview } from "./use-absence-pay-preview";
 import { useState } from "react";
@@ -44,7 +45,7 @@ function CalendarAbsencePay(props: Parameters<typeof useAbsencePayPreview>[0]) {
         expanded={preview.detail ? open : undefined}
         onPress={preview.detail ? () => setOpen((current) => !current) : undefined}
       />
-      {preview.reason && <Text style={body}>{preview.reason}</Text>}
+      {preview.reason && <Text style={body}>{quantityText(preview.reason)}</Text>}
       {open && preview.detail && (
         <>
           {preview.comparison?.amount && (

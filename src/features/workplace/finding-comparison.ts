@@ -60,7 +60,7 @@ export function comparisonText(c: WorkplaceComparison): ComparisonText {
         difference: days(extra) + " mehr",
         explanation:
           "In dieser Woche " +
-          (extra === 1 ? "ist ein Arbeitstag" : "sind " + workdays(extra)) +
+          (extra === 1 ? "ist 1 Arbeitstag" : "sind " + workdays(extra)) +
           " mehr eingeplant als " +
           source +
           ".",
@@ -81,7 +81,7 @@ export function comparisonText(c: WorkplaceComparison): ComparisonText {
           "Du hast " +
           workdays(c.days) +
           " hintereinander eingeplant. Das " +
-          (extra === 1 ? "ist ein Tag" : "sind " + days(extra)) +
+          (extra === 1 ? "ist 1 Tag" : "sind " + days(extra)) +
           " mehr als " +
           source +
           ".",
@@ -216,8 +216,8 @@ export function comparisonText(c: WorkplaceComparison): ComparisonText {
       }
       const pair = rule.mode === "alternate" && !rule.anchor;
       return {
-        title: pair ? "Zwei Wochenenden hintereinander mit Dienst" : "Dienst am freien Wochenende",
-        target: rule.mode === "off" ? "Alle Wochenenden frei" : "Jedes zweite Wochenende frei",
+        title: pair ? "2 Wochenenden hintereinander mit Dienst" : "Dienst am freien Wochenende",
+        target: rule.mode === "off" ? "Alle Wochenenden frei" : "Jedes 2. Wochenende frei",
         planned: pair ? "Beide Wochenenden belegt" : "Wochenende belegt",
         difference: "1 freies Wochenende fehlt",
         explanation: pair
@@ -228,10 +228,10 @@ export function comparisonText(c: WorkplaceComparison): ComparisonText {
           rule.mode === "off"
             ? "Du hast alle Wochenenden als frei hinterlegt."
             : pair
-              ? "Ohne festes Startdatum vergleicht LUNA jeweils zwei aufeinanderfolgende Wochenenden."
+              ? "Ohne festes Startdatum vergleicht LUNA jeweils 2 aufeinanderfolgende Wochenenden."
               : "Ab dem " +
                 rule.anchor?.split("-").reverse().join(".") +
-                " ist jedes zweite Wochenende als frei vorgesehen.",
+                " ist jedes 2. Wochenende als frei vorgesehen.",
         ],
       };
     }

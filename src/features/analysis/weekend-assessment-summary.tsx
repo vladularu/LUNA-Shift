@@ -82,7 +82,7 @@ export function WeekendAssessmentWindows({
   return (
     <View style={{ gap: SPACING.md }}>
       <Text style={{ color: palette.text, ...TYPOGRAPHY.small, fontWeight: "500" }}>
-        Vier-Wochen-Zeiträume
+        Zeiträume von 4 Wochen
       </Text>
       {windows.map((window) => (
         <View key={window.until} style={{ gap: SPACING.xs }}>
@@ -101,8 +101,8 @@ export function WeekendAssessmentWindows({
         </View>
       ))}
       <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>
-        Ein Zeitraum umfasst vier vollständige Wochen von Montag bis Sonntag. Vier Wochen und
-        Kalendermonat sind unterschiedliche Zeiträume.
+        Ein Zeitraum umfasst 4 vollständige Wochen von Montag bis Sonntag. 4 Wochen entsprechen
+        nicht immer einem Kalendermonat.
       </Text>
     </View>
   );
@@ -165,7 +165,7 @@ export function WeekendAssessmentSummary({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Wochenendübersicht ansehen"
-          accessibilityHint="Zeigt Samstage, Sonntage und Vier-Wochen-Zeiträume"
+          accessibilityHint="Zeigt Samstage, Sonntage und Zeiträume von 4 Wochen"
           accessibilityState={{ expanded: open }}
           onPress={() => {
             selectionFeedback();

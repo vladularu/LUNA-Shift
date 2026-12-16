@@ -82,13 +82,13 @@ export function OnboardingWorkTime({
             accessible
             accessibilityRole="adjustable"
             accessibilityLabel="Teilzeit in Prozent"
-            accessibilityHint="In Schritten von einem Prozent anpassen. Die Wochenstunden werden daraus berechnet."
+            accessibilityHint="In Schritten von 1 % anpassen. Die Wochenstunden werden daraus berechnet."
             accessibilityValue={{
               text: `${display} % von ${basis.toLocaleString("de-DE")} h Vollzeit`,
             }}
             accessibilityActions={[
-              { name: "increment", label: "Ein Prozent mehr" },
-              { name: "decrement", label: "Ein Prozent weniger" },
+              { name: "increment", label: "1 % mehr" },
+              { name: "decrement", label: "1 % weniger" },
             ]}
             onAccessibilityAction={({ nativeEvent }) => {
               const current = Math.round(percentage ?? 10);

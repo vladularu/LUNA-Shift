@@ -193,13 +193,13 @@ export function RestCheckDetails({ model }: { readonly model: RestCheckDetailMod
         <CheckDetailDisclosure title="Prüfgrundlage">
           {model.youth ? (
             <Text style={secondary}>
-              Jugendliche brauchen zwischen zwei Arbeitstagen mindestens 12 Stunden ununterbrochene
+              Jugendliche brauchen zwischen 2 Arbeitstagen mindestens 12 Stunden ununterbrochene
               Freizeit.
             </Text>
           ) : (
             <>
               <Text style={secondary}>
-                Zwischen zwei Arbeitstagen ist eine ununterbrochene Ruhezeit vorgesehen. Eine
+                Zwischen 2 Arbeitstagen ist eine ununterbrochene Ruhezeit vorgesehen. Eine
                 Verkürzung ist nur unter bestimmten Voraussetzungen möglich.
               </Text>
               {model.regularMinutes !== null && model.regularMinutes !== model.minimumMinutes ? (

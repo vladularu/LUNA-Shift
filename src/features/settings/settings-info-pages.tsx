@@ -2,20 +2,26 @@ import { Stack } from "expo-router";
 import {
   Archive,
   CalendarCheck,
+  CalendarClock,
+  CalendarDays,
   ChartColumn,
   Clock,
   ClockPlus,
   Cloud,
   Coffee,
+  FileSearch,
   Info,
   LockKeyhole,
   MapPin,
+  Moon,
+  Receipt,
   ShieldCheck,
   Smartphone,
   Sparkle,
   Sun,
   Trash2,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react-native";
 import { type ReactNode } from "react";
@@ -228,50 +234,260 @@ function TimeExample() {
   );
 }
 
+function CalculationGroup({ title, children }: { title: string; children: ReactNode }) {
+  const palette = usePalette();
+  return (
+    <View style={{ gap: SPACING.sm }}>
+      <Text
+        accessibilityRole="header"
+        style={[TYPOGRAPHY.small, styles.sectionTitle, { color: palette.textSecondary }]}
+      >
+        {title}
+      </Text>
+      <Group>{children}</Group>
+    </View>
+  );
+}
+
+function Example({ rows }: { rows: readonly [string, string][] }) {
+  const palette = usePalette();
+  const { width } = useLunaWindowDimensions();
+  const scale = useTextScale();
+  const stacked = width < 350 || scale > 1.15;
+  return (
+    <View
+      style={[
+        styles.example,
+        {
+          backgroundColor: palette.dark ? palette.sheetBackground : palette.surfaceMuted,
+          gap: SPACING.sm,
+        },
+      ]}
+    >
+      {rows.map(([label, value]) => (
+        <View
+          key={label}
+          accessible
+          accessibilityLabel={`${label}, ${value}`}
+          style={stacked ? undefined : styles.exampleRow}
+        >
+          <Text style={[TYPOGRAPHY.compact, styles.exampleCell, { color: palette.textSecondary }]}>
+            {label}
+          </Text>
+          <Text
+            style={[
+              TYPOGRAPHY.compact,
+              styles.exampleCell,
+              { color: palette.text, fontWeight: "600", textAlign: stacked ? "left" : "right" },
+            ]}
+          >
+            {value}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function WorkingTimeTopics() {
+  return (
+    <CalculationGroup title="Arbeitszeit">
+      <Topic first icon={Clock} title="Arbeitszeit & Zeitkonto" initialOpen>
+        <Paragraph>
+          Für deine Ist-Zeit zieht LUNA die eingetragene Pause von der Dienstzeit ab.
+        </Paragraph>
+        <TimeExample />
+        <Paragraph>
+          LUNA vergleicht deine Ist-Zeit mit der Sollzeit aus deinem Arbeitszeitmodell. Bei 8
+          Stunden Ist-Zeit und 7 Stunden 30 Minuten Sollzeit hast du 30 Minuten mehr auf dem
+          Zeitkonto.
+        </Paragraph>
+      </Topic>
+      <Topic icon={Coffee} title="Pausen">
+        <Paragraph>
+          Für die Ist-Zeit zählt die gesamte Pausendauer. Für Zuschläge kann auch der Zeitpunkt der
+          Pause entscheidend sein.
+        </Paragraph>
+        <Paragraph>
+          Gibst du nur die Dauer an, rechnet LUNA bei regulären Diensten zum Beispiel im TVöD mit
+          einer Pause in der Mitte des Dienstes.
+        </Paragraph>
+        <Example
+          rows={[
+            ["Beispieldienst", "14:00–22:30 Uhr"],
+            ["Pause", "30 Minuten"],
+            ["Rechnerische Pause", "18:00–18:30 Uhr"],
+          ]}
+        />
+        <Paragraph>
+          Hast du tatsächlich erst während der Nachtstunden pausiert, kann deine Abrechnung weniger
+          Nachtzuschläge ausweisen.
+        </Paragraph>
+      </Topic>
+      <Topic icon={Moon} title="Nachtdienste & Tageswechsel">
+        <Paragraph>
+          Bei einem Dienst über Mitternacht prüft LUNA für die Zuschläge beide Kalendertage. So kann
+          ein Teil des Dienstes auf einen Sonntag fallen und der andere auf einen Montag.
+        </Paragraph>
+        <Example
+          rows={[
+            ["Sonntag", "20:00–24:00 Uhr"],
+            ["Montag", "00:00–06:00 Uhr"],
+          ]}
+        />
+        <Paragraph>
+          Vor Abzug der Pause kommen hier 4 Stunden für den Sonntagszuschlag infrage. Welche Stunden
+          vor und nach Mitternacht als Nachtarbeit zählen, hängt von deinem Tarifprofil ab.
+        </Paragraph>
+      </Topic>
+      <Topic icon={CalendarDays} title="Urlaub, Krankheit & Abwesenheiten">
+        <Paragraph>
+          Urlaub und Krankheit können dir Stunden für dein Zeitkonto gutschreiben. Wie viele es
+          sind, hängt unter anderem von deiner Wochenarbeitszeit und der Art des Eintrags ab.
+        </Paragraph>
+        <Paragraph>
+          Angenommen, für einen ganzen Krankheitstag zählen 8 Stunden. Hast du an diesem Tag schon 3
+          Stunden gearbeitet, ergänzt LUNA noch 5 Stunden.
+        </Paragraph>
+        <Paragraph>
+          Prüfe bei einer Abweichung, ob du den ausgefallenen Dienst mit seinen Uhrzeiten oder den
+          ganzen Tag als krank erfasst hast.
+        </Paragraph>
+      </Topic>
+    </CalculationGroup>
+  );
+}
+
+function SalaryTopics() {
+  return (
+    <CalculationGroup title="Gehalt & Zuschläge">
+      <Topic first icon={Wallet} title="Gehaltsberechnung">
+        <Paragraph>
+          Ausgangspunkt ist dein Grundgehalt. Je nach Profil berücksichtigt LUNA zum Beispiel deine
+          Entgeltgruppe, Stufe und Arbeitszeit oder das von dir eingetragene Gehalt.
+        </Paragraph>
+        <Paragraph>
+          Hinzu kommen je nach Tarif und Einträgen Zulagen, Zuschläge, vergütete Überstunden und
+          Sonderzahlungen.
+        </Paragraph>
+        <Example
+          rows={[
+            ["Grundgehalt", "3.200,00 €"],
+            ["Zulagen", "+ 150,00 €"],
+            ["Zuschläge", "+ 100,00 €"],
+            ["Brutto im Beispiel", "3.450,00 €"],
+          ]}
+        />
+      </Topic>
+      <Topic icon={Sun} title="Feiertage & Zuschläge">
+        <Paragraph>
+          LUNA ermittelt Feiertage anhand des Bundeslands und der Feiertagsregion an deinem
+          Arbeitsort. Für Zuschläge zählt, wann du dort gearbeitet hast.
+        </Paragraph>
+        <Paragraph>
+          Bei Überschneidungen prüft LUNA minutengenau, welche Zuschläge dein Tarifprofil
+          kombiniert. Fällt ein Feiertag auf einen Sonntag, kann von beiden Zuschlägen nur der
+          höhere zählen.
+        </Paragraph>
+        <Paragraph>
+          Prüfe auch, ob du für den Feiertag Freizeitausgleich erhältst. Das kann die Höhe des
+          Zuschlags verändern.
+        </Paragraph>
+      </Topic>
+      <Topic icon={ClockPlus} title="Tarifliche Überstunden">
+        <Paragraph>
+          Plusstunden zeigen, wie weit deine Ist-Zeit über dem Soll liegt. Ob dafür ein
+          Überstundenzuschlag anfällt, wird getrennt berechnet.
+        </Paragraph>
+        <Paragraph>
+          Arbeitest du 1 Stunde länger, kann diese Stunde auf deinem Zeitkonto erscheinen, auch wenn
+          kein Zuschlag anfällt.
+        </Paragraph>
+        <Paragraph>
+          Öffne den Dienst im Kalender und prüfe „Tariflich bestätigt“. Markiere nur bestätigte
+          Überstunden. Wie sie vergütet werden, hängt von deinem Tarifprofil ab.
+        </Paragraph>
+      </Topic>
+      <Topic icon={Receipt} title="Steuern & Nettogehalt">
+        <Paragraph>
+          Für die Netto-Schätzung zieht LUNA vom Brutto die berechneten Steuern und
+          Sozialversicherungsbeiträge ab. Dazu gehören zum Beispiel Lohnsteuer und Beiträge zur
+          Krankenversicherung.
+        </Paragraph>
+        <Paragraph>
+          Bei gleichem Brutto kann das Netto unterschiedlich ausfallen. Prüfe in deinen
+          Netto-Angaben vor allem Steuerklasse, Kirchensteuer, Kinder und den Zusatzbeitrag deiner
+          Krankenkasse.
+        </Paragraph>
+      </Topic>
+      <Topic icon={CalendarClock} title="Anspruch & Auszahlung">
+        <Paragraph>
+          Der Anspruchsmonat zeigt, wann du einen Zuschlag erarbeitet hast. Der Auszahlungsmonat
+          zeigt, wann du ihn laut deinen Einstellungen voraussichtlich erhältst.
+        </Paragraph>
+        <Paragraph>
+          Im Beispiel erhältst du den Zuschlag für einen Nachtdienst im Januar 2 Monate später.
+        </Paragraph>
+        <Example
+          rows={[
+            ["Anspruchsmonat", "Januar"],
+            ["Auszahlungsmonat", "März"],
+          ]}
+        />
+        <Paragraph>
+          Fehlt ein Zuschlag in der erwarteten Auszahlung, prüfe den eingestellten
+          Auszahlungszeitpunkt.
+        </Paragraph>
+      </Topic>
+    </CalculationGroup>
+  );
+}
+
 function Calculation() {
   const palette = usePalette();
   return (
     <>
       <Text selectable style={[styles.intro, { color: palette.textSecondary }]}>
-        LUNA berechnet deine Arbeitszeit und dein voraussichtliches Gehalt auf deinem Gerät.
-        Grundlage sind deine Dienste, dein Arbeitszeitmodell und dein Tarifprofil.
+        LUNA berechnet deine Arbeitszeit und dein voraussichtliches Gehalt auf deinem Gerät. Hier
+        erfährst du, wie sich deine Dienste und Einstellungen auf die Ergebnisse auswirken.
       </Text>
-      <Group>
-        <Topic first icon={Clock} title="Arbeitszeit" initialOpen>
-          <View style={{ marginLeft: indent }}>
-            <Paragraph>LUNA zieht die Pausen von der Dienstzeit ab. Hier ein Beispiel.</Paragraph>
-          </View>
-          <TimeExample />
-        </Topic>
-        <Topic icon={Coffee} title="Pausen">
+      <WorkingTimeTopics />
+      <SalaryTopics />
+      <CalculationGroup title="Prüfungen & Genauigkeit">
+        <Topic first icon={ShieldCheck} title="Dienstplan-Check">
           <Paragraph>
-            Für die reguläre Arbeitszeitberechnung genügt die gesamte Pausendauer. Für einzelne
-            Prüfungen und Zuschläge kann auch der Zeitpunkt der Pause wichtig sein.
-          </Paragraph>
-        </Topic>
-        <Topic icon={Sun} title="Feiertage & Zuschläge">
-          <Paragraph>
-            LUNA berücksichtigt die Feiertage an deinem Arbeitsort, die Uhrzeit und die Regeln
-            deines Tarifprofils. Überschneidungen teilt LUNA minutengenau auf.
-          </Paragraph>
-        </Topic>
-        <Topic icon={ClockPlus} title="Tarifliche Überstunden">
-          <Paragraph>
-            Für die Berechnung tariflicher Überstunden reicht der Eintrag zusätzlicher Arbeitszeit
-            allein nicht aus. Gib im Dienst unter „Tariflich bestätigt“ an, ob die Überstunden
-            bestätigt sind. Wie LUNA sie berücksichtigt, hängt von deinem Tarifprofil ab.
-          </Paragraph>
-        </Topic>
-        <Topic icon={ShieldCheck} title="Dienstplan-Check">
-          <Paragraph>
-            LUNA kann nur die Arbeitszeiten prüfen, die du erfasst hast. Wenn du mehrere Jobs hast,
-            trage die Zeiten aus allen Beschäftigungen ein.
+            LUNA prüft zum Beispiel, wie lange du arbeitest, wie viel Pause du hast und wie viel
+            Ruhezeit zwischen 2 Diensten liegt.
           </Paragraph>
           <Paragraph>
-            Welche Angaben für eine Prüfung fehlen, erfährst du im Dienstplan-Check.
+            Je nach Profil kommen Prüfungen zu Sonn- und Feiertagen, Ausgleichszeiträumen,
+            Tarifregeln und zum Jugendarbeitsschutz hinzu.
+          </Paragraph>
+          <Paragraph>
+            Trage die Zeiten aus allen Beschäftigungen ein. Fehlt etwa ein Spätdienst im Nebenjob,
+            kann die Ruhezeit vor dem Frühdienst zu lang erscheinen.
+          </Paragraph>
+          <Paragraph>
+            Im Prüfstatus siehst du, was LUNA prüfen konnte und welche Angaben noch fehlen.
           </Paragraph>
         </Topic>
-      </Group>
+        <Topic icon={FileSearch} title="Mögliche Abweichungen">
+          <Paragraph>
+            Vergleiche zuerst denselben Auszahlungsmonat und die einzelnen Beträge deiner
+            Abrechnung.
+          </Paragraph>
+          <Paragraph>
+            Weicht das Brutto ab, prüfe Stunden, Pausen, Tarifprofil und den Auszahlungszeitpunkt
+            der Zuschläge. Stimmt das Brutto, vergleiche die einzelnen Abzüge mit deinen
+            Netto-Angaben.
+          </Paragraph>
+          <Paragraph>
+            Auch betriebliche Vereinbarungen, rückwirkende Korrekturen und Rundungen können
+            Unterschiede erklären.
+          </Paragraph>
+        </Topic>
+      </CalculationGroup>
+
       <View style={styles.note}>
         <Info color={palette.textMuted} size={20} accessible={false} />
         <View style={styles.copy}>
@@ -367,9 +583,9 @@ function Privacy() {
           summary="Für die Suche und die Kartenvorschau nutzt LUNA externe Dienste."
         >
           <Paragraph>
-            Ab drei Zeichen geht deine Suche auf dem iPhone an Apple, auf Android an den Suchdienst
-            des Systems. Sie geht nicht an einen LUNA-Server. LUNA fragt dafür keine GPS-Position
-            ab. Android kann trotzdem eine Standortberechtigung verlangen.
+            Ab 3 Zeichen geht deine Suche auf dem iPhone an Apple, auf Android an den Suchdienst des
+            Systems. Sie geht nicht an einen LUNA-Server. LUNA fragt dafür keine GPS-Position ab.
+            Android kann trotzdem eine Standortberechtigung verlangen.
           </Paragraph>
           <Paragraph>
             Die Vorschau lädt Karten von Apple oder Google. Beim Öffnen in Apple Karten oder Google
@@ -452,6 +668,19 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.inset,
   },
   copy: { flex: 1, gap: SPACING.xxs },
+  sectionTitle: {
+    marginHorizontal: SPACING.sm,
+    textTransform: "uppercase",
+    fontWeight: "600",
+    letterSpacing: 0.6,
+  },
+  exampleRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    gap: SPACING.sm,
+  },
+  exampleCell: { flexShrink: 1 },
   result: { fontWeight: "700" },
   example: { ...CONTROL_CORNERS, padding: SPACING.md, gap: SPACING.xxs },
   note: { flexDirection: "row", gap: SPACING.md, paddingHorizontal: SPACING.xxs },

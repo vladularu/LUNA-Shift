@@ -212,7 +212,7 @@ export function CalendarImageOpacityControl({
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel="Deckkraft des Kalenderfotos"
-          accessibilityHint="Den Regler berühren und in Zehn-Prozent-Schritten ziehen. Oder mit den Aktionen anpassen."
+          accessibilityHint="Den Regler berühren und in Schritten von 10 % ziehen. Oder mit den Aktionen anpassen."
           accessibilityState={{ disabled }}
           accessibilityValue={{
             min: 0,
@@ -221,8 +221,8 @@ export function CalendarImageOpacityControl({
             text: `${value} Prozent`,
           }}
           accessibilityActions={[
-            { name: "increment", label: "Zehn Prozent mehr" },
-            { name: "decrement", label: "Zehn Prozent weniger" },
+            { name: "increment", label: "10 % mehr" },
+            { name: "decrement", label: "10 % weniger" },
           ]}
           onAccessibilityAction={(event) => {
             if (disabled || active) return;

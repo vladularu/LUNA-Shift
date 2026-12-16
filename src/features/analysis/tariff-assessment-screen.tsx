@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import { employmentProfileAt, employmentWorkPatternAt } from "@/domain/employment-history";
 import { Text } from "@/ui/text";
 import { selectTvhKrAssessmentShifts } from "@/engine/simple-tvh-kr-profile-pay";
@@ -315,14 +316,14 @@ function TariffAssessmentForm({
                       selectable
                       style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}
                     >
-                      {criterion.label}
+                      {quantityText(criterion.label)}
                     </Text>
                     <Text
                       maxFontSizeMultiplier={TEXT_MAX_SCALE}
                       selectable
                       style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}
                     >
-                      {criterion.detail}
+                      {quantityText(criterion.detail)}
                     </Text>
                   </View>
                 </View>

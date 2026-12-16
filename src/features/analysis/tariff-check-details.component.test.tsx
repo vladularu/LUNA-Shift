@@ -222,7 +222,7 @@ describe("integrated tariff details", () => {
       </CheckReferenceDetailContext.Provider>,
     );
     expect(screen.getByLabelText("Abweichung, 1 Tag mehr")).toBeVisible();
-    expect(screen.getByText("Dienstbeginn an sieben Tagen")).toBeVisible();
+    expect(screen.getByText("Dienstbeginn an 7 Tagen")).toBeVisible();
     for (const entry of entries)
       expect(screen.getByTestId(`check-duty-symbol-${entry.date}-${entry.id}`)).toBeVisible();
     expect(screen.getAllByTestId(/^check-duty-symbol-/)).toHaveLength(8);

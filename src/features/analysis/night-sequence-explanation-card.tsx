@@ -38,7 +38,7 @@ function Explanation({ entries, month, timeZone, explanation, estimateNote }: Ex
   const lines = result
     ? [
         result.dates.length > 0
-          ? `Eingetragene Dienste: ${result.dates.map(dateLabel).join(" · ")}. Zwei weitere Nachtdienste beginnen bis ${dateLabel(result.deadline!)}.`
+          ? `Eingetragene Dienste: ${result.dates.map(dateLabel).join(" · ")}. 2 weitere Nachtdienste beginnen bis ${dateLabel(result.deadline!)}.`
           : "Die eingetragenen Dienste ergeben bisher keine eindeutige Folge. Fehlende oder noch geplante Dienste können die Einschätzung ändern.",
         "Die Pausendauer wird berücksichtigt. Eine genaue Pausenzeit musst du nicht eintragen; nur Grenzfälle bleiben offen.",
         ...(result.uncertain

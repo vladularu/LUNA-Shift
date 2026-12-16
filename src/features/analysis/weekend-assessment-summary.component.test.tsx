@@ -141,7 +141,7 @@ describe("weekend detail helpers without permanent main-screen statistics", () =
     expect(screen.queryByText("26.10.2026 bis 22.11.2026")).toBeNull();
     expect(screen.queryByText("05.10.2026 bis 01.11.2026")).toBeNull();
     expect(screen.queryByText(/offen/)).toBeNull();
-    expect(screen.queryByText(/Vier-Wochen-Zeiträume/)).toBeNull();
+    expect(screen.queryByText(/Zeiträume von 4 Wochen/)).toBeNull();
     expect(screen.queryByText(/Kalendermonat sind unterschiedliche/)).toBeNull();
   });
   it("keeps other affected windows collapsed behind the representative period", async () => {
@@ -173,7 +173,7 @@ describe("weekend detail helpers without permanent main-screen statistics", () =
               windows: data.windows.map((window) => ({ ...window, assessmentComplete: false })),
             };
       const screen = await render(<WeekendAssessmentWindows assessment={input} affectedOnly />);
-      expect(screen.queryByText("Vier-Wochen-Zeiträume")).toBeNull();
+      expect(screen.queryByText("Zeiträume von 4 Wochen")).toBeNull();
       expect(screen.queryByText(/von 4 Wochenenden/)).toBeNull();
     },
   );

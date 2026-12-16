@@ -66,11 +66,11 @@ export function ReportExportOptions({
             <Text maxFontSizeMultiplier={TEXT_MAX_SCALE} style={caption}>
               {options.layout === "compact"
                 ? annual
-                  ? "Jahresübersicht mit zwölf Monatszeilen auf einer Seite."
-                  : "Monatskalender und wichtigste Summen auf einer Seite."
+                  ? "Jahresübersicht mit 12 Monatszeilen auf 1 Seite."
+                  : "Monatskalender und wichtigste Summen auf 1 Seite."
                 : annual
-                  ? "Zusammenfassung und zwölf Monatszeilen auf zwei Seiten."
-                  : "Zusammenfassung und Dienstliste auf zwei bis drei Seiten."}
+                  ? "Zusammenfassung und 12 Monatszeilen auf 2 Seiten."
+                  : "Zusammenfassung und Dienstliste auf 2–3 Seiten."}
             </Text>
             <CardSeparator visible />
             <View

@@ -874,7 +874,7 @@ describe("Grenzen und Vollständigkeit", () => {
     const report = build({ period: "2026" });
     const output = reportToHtml(report, { layout: "compact", includeSalary: true });
     expect(output.match(/<article /g)).toHaveLength(1);
-    expect(output).toContain("Zwölf Monate im Überblick");
+    expect(output).toContain("12 Monate im Überblick");
     expect(output).toContain("Brutto: 12/12 Monate verfügbar");
     expect(output).toContain("Netto: 0/12 Monate verfügbar");
     expect(output).toContain("Nicht verfügbar");
