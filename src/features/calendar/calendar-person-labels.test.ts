@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import { calendarPersonLabels } from "./calendar-person-labels";
-it("keeps familiar first names beside avatars and uses Ich for the own account", () => {
+it("keeps familiar first names below avatars and uses Mein Plan for the own account", () => {
   expect([
     ...calendarPersonLabels([
       { id: "own", name: "Ich" },
       { id: "s", name: " Selena  Müller " },
       { id: "l", name: "Laura Trost" },
     ]).values(),
-  ]).toEqual(["Ich", "Selena", "Laura"]);
+  ]).toEqual(["Mein Plan", "Selena", "Laura"]);
 });
 it("distinguishes matching first names with surname initials", () => {
   expect([

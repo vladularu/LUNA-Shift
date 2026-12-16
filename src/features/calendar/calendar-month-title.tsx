@@ -1,5 +1,5 @@
 import { memo, useContext } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { formatMonthTitle } from "@/engine/calendar";
 import { CONTROL_HEIGHT, SCREEN_LAYOUT } from "@/theme/tokens";
@@ -22,7 +22,9 @@ export const CalendarMonthTitle = memo(function CalendarMonthTitle({
   const safeTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
   const { fontScale } = useLunaWindowDimensions();
   const omitPlannerToolbar =
-    plannerActive && fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
+    Platform.OS !== "ios" &&
+    plannerActive &&
+    fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
   const title =
     month.slice(0, 4) === referenceMonth.slice(0, 4)
       ? formatMonthTitle(month).replace(/\s+\d{4}$/, "")

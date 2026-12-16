@@ -1,6 +1,6 @@
 import type { GlassViewProps } from "expo-glass-effect";
 import { memo, useContext, useState } from "react";
-import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { Platform, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import Animated, {
   Extrapolation,
@@ -78,7 +78,10 @@ export const CalendarHeader = memo(function CalendarHeader({
   const { fontScale } = useLunaWindowDimensions();
   const showPageTitle = pageTitle && viewMode === "MONTH";
   const omitPlannerToolbar =
-    showPageTitle && plannerActive && fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
+    Platform.OS !== "ios" &&
+    showPageTitle &&
+    plannerActive &&
+    fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
   const year = month.slice(0, 4);
   const monthName = formatMonthTitle(month).replace(/\s+\d{4}$/, "");
   const title =

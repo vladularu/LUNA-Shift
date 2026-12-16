@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, jest } from "@jest/globals";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, renderHook, waitFor, within } from "@testing-library/react-native";
+import { getAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import type { SharingCalendarView, SharingController } from "@/domain/sharing-ui-contract";
 import { PrivateCloudContext } from "@/features/private-cloud/private-cloud-context";
 import { Platform, StyleSheet } from "react-native";
@@ -98,7 +99,7 @@ function AccountFilters({
   );
 }
 
-it("shows stable short names beside avatars while keeping full names and selection accessible", async () => {
+it("shows stable short names below avatars while keeping full names and selection accessible", async () => {
   mockController = {
     ...mockController,
     calendars: [
@@ -110,7 +111,10 @@ it("shows stable short names beside avatars while keeping full names and selecti
   const screen = await render(<AccountFilters />);
   for (const initials of ["VU", "SM", "LT", "ÉG"])
     expect(screen.getByText(initials, { includeHiddenElements: true })).toBeTruthy();
-  expect(screen.getByText("Selena")).toBeTruthy();
+  expect(screen.getByText("Mein Plan")).toHaveStyle({ textAlign: "center", fontWeight: "600" });
+  expect(screen.queryByText("Ich")).toBeNull();
+  expect(screen.getByText("Selena")).toHaveStyle({ textAlign: "center" });
+  expect(screen.getByText("Laura")).toHaveStyle({ fontWeight: "400" });
   expect(screen.getByText("Laura")).toBeTruthy();
   expect(screen.queryByText("Selena Müller")).toBeNull();
   expect(screen.queryByText("Laura Trost")).toBeNull();
@@ -124,17 +128,40 @@ it("shows stable short names beside avatars while keeping full names and selecti
     expect(button).toHaveStyle({
       minWidth: MINIMUM_TOUCH_TARGET,
       minHeight: 48,
+      flexDirection: "column",
+      alignItems: "center",
+      width: 74,
     });
+});
+
+it("allows a second line for longer names without fixing the row height", async () => {
+  mockController = {
+    ...mockController,
+    calendars: [
+      { ...foreign, name: "Maximiliane Sommer" },
+      { ...foreign, id: "other", name: "Maximiliane Schwarz" },
+    ],
+  };
+  const screen = await render(<AccountFilters />);
+  const viewport = screen.getByTestId("calendar-person-filter-viewport");
+  expect(StyleSheet.flatten(viewport.props.style).height).toBeUndefined();
+  expect(screen.getByText("Maximiliane Sommer").props.numberOfLines).toBe(2);
+  expect(screen.getByText("Maximiliane Schwarz").props.numberOfLines).toBe(2);
 });
 
 it("shows only the ready signed-in account photo and clears it during account changes", async () => {
   mockController = { ...mockController, calendars: [foreign] };
   const photoUri = "data:image/jpeg;base64,/9j/AAAA";
   const screen = await render(<AccountFilters photoUri={photoUri} />);
-  expect(
-    screen.getByTestId("calendar-person-photo", { includeHiddenElements: true }).props.source.uri,
-  ).toBe(photoUri);
-  expect(screen.getByTestId("calendar-person-photo", { includeHiddenElements: true })).toHaveStyle({
+  const avatar = screen.getByTestId("calendar-own-avatar");
+  expect(avatar).toHaveStyle({ transform: [{ translateX: -2 }] });
+  expect(within(avatar).queryByText("Mein Plan")).toBeNull();
+  expect(within(avatar).queryByText("SM", { includeHiddenElements: true })).toBeNull();
+  const photo = within(avatar).getByTestId("calendar-person-photo", {
+    includeHiddenElements: true,
+  });
+  expect(photo.props.source.uri).toBe(photoUri);
+  expect(photo).toHaveStyle({
     width: 40,
     height: 40,
   });
@@ -164,6 +191,31 @@ it("falls back to initials after an image error and tries a replacement photo", 
   ).toBe("file:///new-photo.jpg");
 });
 
+it("fades every profile without unmounting the row or leaving invisible buttons active", async () => {
+  mockController = { ...mockController, calendars: [foreign] };
+  const clock = await renderHook(() => useSharedValue(0));
+  const progress = clock.result.current;
+  const props = { ownVisible: true, onOwnVisible: jest.fn(), plannerProgress: progress };
+  const screen = await render(<SharedCalendarFilters {...props} />);
+  const row = screen.getByTestId("calendar-planner-profiles");
+  const viewport = screen.getByTestId("calendar-person-filter-viewport");
+  await screen.rerender(<SharedCalendarFilters {...props} plannerActive />);
+  await act(() => {
+    progress.value = 0.5;
+  });
+  expect(getAnimatedStyle(row)).toMatchObject({ opacity: 0 });
+  expect(row.props.pointerEvents).toBe("none");
+  expect(screen.queryByRole("button", { name: "Meinen Kalender anzeigen" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Selena Müller anzeigen" })).toBeNull();
+  await act(() => {
+    progress.value = 0;
+  });
+  await screen.rerender(<SharedCalendarFilters {...props} />);
+  expect(getAnimatedStyle(row)).toMatchObject({ opacity: 1 });
+  expect(screen.getByTestId("calendar-person-filter-viewport")).toBe(viewport);
+  expect(screen.getByRole("button", { name: "Meinen Kalender anzeigen" })).toBeTruthy();
+});
+
 it("keeps the first filter viewport and own button while startup hydrates and sharing changes", async () => {
   const onOwnVisible = jest.fn();
   const screen = await render(<SharedCalendarFilters ownVisible onOwnVisible={onOwnVisible} />);
@@ -181,7 +233,9 @@ it("keeps the first filter viewport and own button while startup hydrates and sh
     await screen.rerender(<SharedCalendarFilters ownVisible onOwnVisible={onOwnVisible} />);
     expect(screen.getByRole("button", { name: "Meinen Kalender anzeigen" })).toBe(own);
     expect(screen.getByTestId("calendar-person-filter-viewport")).toBe(viewport);
-    expect(viewport).toHaveStyle({ height: 48 });
+    expect(viewport).toHaveStyle({ minHeight: 67 });
+    expect(own).toHaveStyle({ width: 74, alignItems: "center" });
+    expect(viewport.props.contentContainerStyle).toMatchObject({ paddingHorizontal: 3 });
     expect(Boolean(screen.queryByRole("button", { name: "Selena Müller anzeigen" }))).toBe(
       next.calendars.length > 0,
     );
@@ -213,7 +267,7 @@ it("adds shared visibility controls inside the same horizontal row", async () =>
   await fireEvent.press(screen.getByRole("button", { name: "Selena Müller anzeigen" }));
   await waitFor(() => expect(mockSetVisible).toHaveBeenCalledWith("foreign", false));
   expect(onOwnVisible).not.toHaveBeenCalled();
-  expect(viewport).toHaveStyle({ height: 48, marginBottom: 6 });
+  expect(viewport).toHaveStyle({ minHeight: 67, marginBottom: 4 });
 });
 
 it("keeps person controls responsive during cloud work and pending local saves", async () => {
@@ -351,8 +405,8 @@ it.each(["layout", "scroll"] as const)(
     expect(screen.queryByText("Diagnosecode: APP_RENDER_FAILED")).toBeNull();
     expect(loadProfilePhotos).toHaveBeenLastCalledWith(
       kind === "layout"
-        ? ["person-0", "person-1"]
-        : Array.from({ length: 5 }, (_, index) => "person-" + (index + 8)),
+        ? ["person-0", "person-1", "person-2"]
+        : Array.from({ length: 5 }, (_, index) => "person-" + (index + 9)),
       expect.any(String),
     );
     expect(errors).not.toHaveBeenCalled();
@@ -360,8 +414,8 @@ it.each(["layout", "scroll"] as const)(
 );
 
 it.each([
-  { platform: "ios", height: 48 },
-  { platform: "android", height: 68 },
+  { platform: "ios", height: 70 },
+  { platform: "android", height: 84 },
 ] as const)(
   "keeps named person controls at large system text sizes on $platform",
   async ({ platform, height }) => {
@@ -375,7 +429,8 @@ it.each([
     mockController = { ...mockController, calendars: [foreign] };
     const screen = await render(<AccountFilters />);
     expect(
-      StyleSheet.flatten(screen.getByTestId("calendar-person-filter-viewport").props.style).height,
+      StyleSheet.flatten(screen.getByTestId("calendar-person-filter-viewport").props.style)
+        .minHeight,
     ).toBe(height);
     expect(screen.getByText("Selena")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Selena Müller anzeigen" })).toBeEnabled();

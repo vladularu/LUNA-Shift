@@ -51,6 +51,7 @@ function Tree({
   active = true,
   stampMode = false,
   stampTransitionProgress,
+  plannerOffset,
   month = "2026-01",
   userProfile = profile,
   showHolidays = true,
@@ -63,6 +64,7 @@ function Tree({
   active?: boolean;
   stampMode?: boolean;
   stampTransitionProgress?: SharedValue<number>;
+  plannerOffset?: SharedValue<number>;
   month?: string;
   userProfile?: UserProfile;
   showHolidays?: boolean;
@@ -76,6 +78,7 @@ function Tree({
       viewMode={mode}
       active={active}
       bottomReserve={55}
+      plannerOffset={plannerOffset}
       headerOverlap={headerOverlap}
       onSelectMonth={onSelectMonth}
       onTransitionStart={onStart}
@@ -347,6 +350,33 @@ describe("shared live calendar scene", () => {
         opacity: value,
       });
       expect(screen.getByTestId("quick-stamp-outline-2026-01-09")).toBe(outline);
+    }
+  });
+
+  it("moves all six weeks and their targets together while leaving the May title outside the moving grid", async () => {
+    const clock = await renderHook(() => useSharedValue(0));
+    const offset = clock.result.current;
+    const screen = await render(
+      <Tree month="2027-05" headerOverlap={180} stampMode plannerOffset={offset} />,
+    );
+    await fireEvent(screen.getByTestId("calendar-shared-scene"), "layout", {
+      nativeEvent: { layout: { width: 430, height: 700 } },
+    });
+    const hidden = { includeHiddenElements: true };
+    const grid = screen.getByTestId("calendar-planner-grid-2027-05");
+    const day = within(grid).getByTestId("calendar-day-2027-05-31");
+    const title = screen.getByTestId("calendar-month-title-2027-05", hidden);
+    expect(within(grid).queryByTestId("calendar-month-title-2027-05", hidden)).toBeNull();
+    expect(within(grid).getByTestId("calendar-month-weekdays", hidden)).toBeTruthy();
+    const week = (700 - 55 - 180 - 32) / 6;
+    for (const shift of [-20, -46, -15, 0]) {
+      await act(() => {
+        offset.value = shift;
+      });
+      expect(getAnimatedStyle(grid)).toMatchObject({ transform: [{ translateY: shift }] });
+      expect(screen.getByTestId("calendar-month-title-2027-05", hidden)).toBe(title);
+      expect(screen.getByTestId("calendar-day-2027-05-31")).toBe(day);
+      expect(day).toHaveStyle({ height: week, top: 180 + 32 + 5 * week });
     }
   });
 

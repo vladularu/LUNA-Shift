@@ -1,4 +1,6 @@
 import { Pressable, ScrollView, View } from "react-native";
+import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
+import { plannerProfileOpacity } from "./quick-planner-control-motion";
 import { useContext, useEffect, useId, useRef, useState } from "react";
 import { PrivateCloudContext } from "@/features/private-cloud/private-cloud-context";
 import { useSharingUiController } from "@/features/sharing/sharing-ui-provider";
@@ -6,18 +8,25 @@ import { usePalette } from "@/theme/palette";
 import { Text } from "@/ui/text";
 import { CALENDAR_AVATAR_SIZE, PersonAvatar } from "@/ui/person-avatar";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
-import { CALENDAR_PERSON_WIDTH, calendarPersonLabels } from "./calendar-person-labels";
-import { MINIMUM_TOUCH_TARGET, SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
+import { OWN_CALENDAR_LABEL, calendarPersonLabels } from "./calendar-person-labels";
+import { MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import { SharingStatus } from "@/features/sharing/sharing-ui-elements";
 import { TYPOGRAPHY } from "@/theme/typography";
 import type { SharingController } from "@/domain/sharing-ui-contract";
 
-const PERSON_FILTER_LIFT = SPACING.xs + SPACING.xxs;
+const PERSON_FILTER_LIFT = SPACING.md;
+const OWN_AVATAR_STYLE = { transform: [{ translateX: -SPACING.xxs / 2 }] };
 
-export function SharedCalendarFilters(props: {
+type FilterProps = {
   readonly ownVisible: boolean;
   readonly onOwnVisible: (visible: boolean) => void;
-}) {
+  readonly plannerProgress?: SharedValue<number>;
+  readonly plannerOffset?: Readonly<SharedValue<number>>;
+  readonly profileSpace?: SharedValue<number>;
+  readonly plannerActive?: boolean;
+};
+
+export function SharedCalendarFilters(props: FilterProps) {
   const controller = useSharingUiController();
   if (!controller) return null;
   return <Filters {...props} controller={controller} />;
@@ -26,11 +35,18 @@ function Filters({
   controller,
   ownVisible,
   onOwnVisible,
-}: {
-  readonly controller: SharingController;
-  readonly ownVisible: boolean;
-  readonly onOwnVisible: (visible: boolean) => void;
-}) {
+  plannerProgress,
+  plannerOffset,
+  profileSpace,
+  plannerActive = false,
+}: FilterProps & { readonly controller: SharingController }) {
+  const profiles = useAnimatedStyle(() => ({
+    opacity: plannerProfileOpacity(plannerProgress?.get() ?? 0),
+  }));
+  const status = useAnimatedStyle(() => ({
+    transform: [{ translateY: plannerOffset?.get() ?? 0 }],
+  }));
+  useEffect(() => () => profileSpace?.set(0), [profileSpace]);
   const palette = usePalette();
   const { fontScale } = useLunaWindowDimensions();
   const cloud = useContext(PrivateCloudContext);
@@ -56,7 +72,7 @@ function Filters({
   const rows = [
     {
       id: "own",
-      name: "Ich",
+      name: OWN_CALENDAR_LABEL,
       color: palette.text,
       visible: ownVisible,
       profilePhotoUri: ownPhotoUri,
@@ -64,17 +80,15 @@ function Filters({
     ...controller.calendars.filter((item) => !item.isOwner),
   ];
   const labels = calendarPersonLabels(rows);
-  const largeText = fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
-  const labelLines = rows.length > 1 || !largeText ? 2 : 1;
-  const personWidth =
-    largeText && rows.length > 1
-      ? Math.max(
-          MINIMUM_TOUCH_TARGET,
-          Math.min(viewport.width - SPACING.lg * 2, Math.ceil(CALENDAR_PERSON_WIDTH * fontScale)),
-        )
-      : CALENDAR_PERSON_WIDTH;
-  const personStride = personWidth + SPACING.sm;
-  const first = Math.max(0, Math.floor((viewport.offset - SPACING.lg) / personStride));
+  // Anchor the entire first touch target to the leading edge, even for a single plan.
+  const inset = SPACING.xs / 2;
+  const personWidth = Math.ceil(74 * fontScale);
+  const gap = Math.max(
+    SPACING.xs,
+    Math.min(MINIMUM_TOUCH_TARGET, (viewport.width - inset * 2 - 4 * personWidth) / 3),
+  );
+  const personStride = personWidth + gap;
+  const first = Math.max(0, Math.floor((viewport.offset - inset) / personStride));
   const count = Math.ceil(viewport.width / personStride) + 1;
   const photoIds = rows
     .slice(first, first + Math.min(count, 8))
@@ -92,90 +106,113 @@ function Filters({
     [loadPhotos, photoViewId],
   );
   return (
-    // Move the row into the header spacing while preserving the position of the grid and notices.
-    <View style={{ marginTop: -PERSON_FILTER_LIFT }}>
-      <ScrollView
-        testID="calendar-person-filter-viewport"
-        horizontal
-        onLayout={(event) => {
-          // Native events are released before queued state updaters may run.
-          const width = event.nativeEvent.layout.width;
-          setViewport((old) => (old.width === width ? old : { ...old, width }));
-        }}
-        onScroll={(event) => {
-          const offset = event.nativeEvent.contentOffset.x;
-          setViewport((old) => (old.offset === offset ? old : { ...old, offset }));
-        }}
-        scrollEventThrottle={100}
-        style={{
-          height: Math.max(
-            CALENDAR_AVATAR_SIZE,
-            Math.ceil(TYPOGRAPHY.caption.lineHeight * fontScale * labelLines),
-          ),
-          flexGrow: 0,
-          marginBottom: PERSON_FILTER_LIFT - (CALENDAR_AVATAR_SIZE - MINIMUM_TOUCH_TARGET),
-        }}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: SPACING.lg, gap: SPACING.sm }}
+    <View pointerEvents="box-none" style={{ marginTop: -PERSON_FILTER_LIFT }}>
+      <Animated.View
+        testID="calendar-planner-profiles"
+        style={profiles}
+        pointerEvents={plannerActive ? "none" : "box-none"}
+        accessibilityElementsHidden={plannerActive}
+        importantForAccessibility={plannerActive ? "no-hide-descendants" : "auto"}
+        onLayout={({ nativeEvent }) =>
+          profileSpace?.set(Math.max(0, nativeEvent.layout.height - PERSON_FILTER_LIFT))
+        }
       >
-        {rows.map((row) => (
-          <Pressable
-            key={row.id}
-            accessibilityRole="button"
-            accessibilityLabel={
-              row.id === "own" ? "Meinen Kalender anzeigen" : `${row.name} anzeigen`
-            }
-            accessibilityHint="Tippen blendet die Dienste ein oder aus."
-            accessibilityState={{ selected: row.visible }}
-            onPress={() => {
-              if (row.id === "own") onOwnVisible(!ownVisible);
-              else setVisible(row.id, !row.visible);
-            }}
-            style={{
-              width: personWidth,
-              minWidth: MINIMUM_TOUCH_TARGET,
-              minHeight: CALENDAR_AVATAR_SIZE,
-              flexDirection: "row",
-              gap: SPACING.xs,
-              alignItems: "center",
-              justifyContent: "flex-start",
-            }}
-          >
-            <PersonAvatar
-              size={CALENDAR_AVATAR_SIZE}
-              key={row.id === "own" ? (ownUser?.id ?? "guest") : row.id}
-              name={row.id === "own" ? ownUser?.displayName || "Ich" : row.name}
-              color={row.color}
-              selected={row.visible}
-              photoUri={row.id === "own" ? ownPhotoUri : row.profilePhotoUri}
-            />
-            <Text
-              accessible={false}
-              numberOfLines={labelLines}
+        <ScrollView
+          testID="calendar-person-filter-viewport"
+          horizontal
+          onLayout={(event) => {
+            // Native events are released before queued state updaters may run.
+            const width = event.nativeEvent.layout.width;
+            setViewport((old) => (old.width === width ? old : { ...old, width }));
+          }}
+          onScroll={(event) => {
+            const offset = event.nativeEvent.contentOffset.x;
+            setViewport((old) => (old.offset === offset ? old : { ...old, offset }));
+          }}
+          scrollEventThrottle={100}
+          style={{
+            minHeight:
+              CALENDAR_AVATAR_SIZE +
+              SPACING.xxs / 2 +
+              Math.ceil(TYPOGRAPHY.caption.lineHeight * fontScale),
+            flexGrow: 0,
+            marginBottom: SPACING.xxs,
+          }}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: inset, gap }}
+        >
+          {rows.map((row) => (
+            <Pressable
+              key={row.id}
+              accessibilityRole="button"
+              accessibilityLabel={
+                row.id === "own" ? "Meinen Kalender anzeigen" : `${row.name} anzeigen`
+              }
+              accessibilityHint="Tippen blendet die Dienste ein oder aus."
+              accessibilityState={{ selected: row.visible }}
+              onPress={() => {
+                if (row.id === "own") onOwnVisible(!ownVisible);
+                else setVisible(row.id, !row.visible);
+              }}
               style={{
-                ...TYPOGRAPHY.caption,
-                color: palette.text,
-                flex: 1,
-                opacity: row.visible ? 1 : 0.6,
+                width: personWidth,
+                minWidth: MINIMUM_TOUCH_TARGET,
+                minHeight: CALENDAR_AVATAR_SIZE,
+                flexDirection: "column",
+                gap: SPACING.xxs / 2,
+                alignItems: "center",
+                justifyContent: "flex-start",
               }}
             >
-              {labels.get(row.id)}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <SharingStatus busy={false} failed={failed || controller.error} />
-      {controller.offline && !failed && !controller.error ? (
-        <Text
-          style={{ ...TYPOGRAPHY.caption, color: palette.textMuted, paddingHorizontal: SPACING.lg }}
-        >
-          {controller.calendars.some(
-            (calendar) => calendar.visible && calendar.syncState === "offline",
-          )
-            ? "Offline · Gespeicherter Stand"
-            : "Offline · Freigaben werden später aktualisiert"}
-        </Text>
-      ) : null}
+              <View
+                testID={row.id === "own" ? "calendar-own-avatar" : undefined}
+                style={row.id === "own" ? OWN_AVATAR_STYLE : undefined}
+              >
+                <PersonAvatar
+                  size={CALENDAR_AVATAR_SIZE}
+                  key={row.id === "own" ? (ownUser?.id ?? "guest") : row.id}
+                  name={row.id === "own" ? ownUser?.displayName || "Ich" : row.name}
+                  color={row.color}
+                  selected={row.visible}
+                  photoUri={row.id === "own" ? ownPhotoUri : row.profilePhotoUri}
+                />
+              </View>
+              <Text
+                accessible={false}
+                numberOfLines={2}
+                style={{
+                  ...TYPOGRAPHY.caption,
+                  color: palette.text,
+                  width: "100%",
+                  textAlign: "center",
+                  fontWeight: row.visible ? "600" : TYPOGRAPHY.caption.fontWeight,
+                  opacity: row.visible ? 1 : 0.6,
+                }}
+              >
+                {labels.get(row.id)}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      </Animated.View>
+      <Animated.View pointerEvents="box-none" style={status}>
+        <SharingStatus busy={false} failed={failed || controller.error} />
+        {controller.offline && !failed && !controller.error ? (
+          <Text
+            style={{
+              ...TYPOGRAPHY.caption,
+              color: palette.textMuted,
+              paddingHorizontal: SPACING.lg,
+            }}
+          >
+            {controller.calendars.some(
+              (calendar) => calendar.visible && calendar.syncState === "offline",
+            )
+              ? "Offline · Gespeicherter Stand"
+              : "Offline · Freigaben werden später aktualisiert"}
+          </Text>
+        ) : null}
+      </Animated.View>
     </View>
   );
 }

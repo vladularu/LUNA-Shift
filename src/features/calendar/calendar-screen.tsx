@@ -5,18 +5,9 @@ import type { SharedCalendarDayEntry } from "./shared-calendar-display";
 import { useSharedCalendarDays } from "./use-shared-calendar-days";
 import { calendarDesignRoute } from "@/navigation/calendar-design-route";
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from "expo-router";
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, View } from "react-native";
-import Animated, { useReducedMotion, useSharedValue } from "react-native-reanimated";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+import Animated, { useSharedValue } from "react-native-reanimated";
 
 import {
   usePflegeShiftEntries,
@@ -61,6 +52,7 @@ import {
 import { consumeShiftSelectionPopupRestore } from "@/features/calendar/quick-entry-navigation";
 import { QuickEntryPopup } from "@/features/calendar/quick-entry-popup";
 import { SharedCalendarFilters } from "./shared-calendar-filters";
+import { useCalendarPlannerMotion } from "./use-calendar-planner-motion";
 import { QuickPlannerDock } from "@/features/calendar/quick-planner-dock";
 import { CalendarQuickOverlay } from "./calendar-quick-overlay";
 import { stampToolSelectedAnnouncement } from "@/features/calendar/stamp-accessibility";
@@ -73,7 +65,6 @@ import { parseMonthRouteParam, type RouteParam } from "@/navigation/route-params
 import { useActiveMonthCoordinator } from "@/navigation/active-month";
 import { SoftScrollAnchor, SoftScrollScope } from "@/ui/soft-scroll-layout";
 import { usePalette } from "@/theme/palette";
-import { SPACING } from "@/theme/tokens";
 import { selectionFeedback } from "@/ui/haptics";
 import { LoadFailureView, LoadingView } from "@/ui/loading-view";
 import { useThemeStatusBar } from "@/ui/use-theme-status-bar";
@@ -87,8 +78,6 @@ interface QuickPopupState {
 
 export function CalendarScreen() {
   const palette = usePalette();
-  const safeTop = useContext(SafeAreaInsetsContext)?.top ?? 0;
-  const topEffectHeight = Math.max(0, safeTop - SPACING.xxs);
   useThemeStatusBar();
   const isFocused = useIsFocused();
   const preferences = useCalendarPreferences();
@@ -155,7 +144,10 @@ export function CalendarScreen() {
   const [headerDirection, setHeaderDirection] = useState<"NEXT" | "PREVIOUS">("NEXT");
   const [headerTransition, setHeaderTransition] = useState<"SPATIAL" | "CROSSFADE">("SPATIAL");
   const [plannerMode, setPlannerMode] = useState(false);
-  const plannerTransition = useSharedValue(0);
+  const { screenRef, ...motion } = useCalendarPlannerMotion(
+    preferences.viewMode === "MONTH",
+    plannerMode,
+  );
   const [plannerBusy, setPlannerBusy] = useState(false);
   const [plannerError, setPlannerError] = useState<string | null>(null);
   const [stampTool, setStampTool] = useState<QuickEntryStampAction | null>(null);
@@ -314,7 +306,7 @@ export function CalendarScreen() {
       pagerRevision: pagerResetRevision,
       isFocused,
       months,
-      reduceMotion: useReducedMotion(),
+      reduceMotion: motion.reduced,
       resetTransientUi: resetTodayUi,
       setHeaderDirection,
       setHeaderTransition,
@@ -480,7 +472,6 @@ export function CalendarScreen() {
     [openQuickEditor, saveStampAction],
   );
 
-  const calendarBottomReserve = process.env.EXPO_OS === "ios" ? 55 : 0;
   const moveYear = useCallback(
     (amount: number) => {
       calendarPerformance.begin("request-year-step", addMonths(visibleMonth, amount * 12));
@@ -512,7 +503,7 @@ export function CalendarScreen() {
     selectedDayOpacity: dayHighlightOpacity,
     showHolidays: preferences.showHolidays,
     stampMode: plannerMode,
-    stampTransitionProgress: plannerTransition,
+    stampTransitionProgress: motion.plannerTransition,
     stampToolLabel: stampTool?.label ?? null,
     testMonths,
     isFocused,
@@ -524,6 +515,7 @@ export function CalendarScreen() {
 
   const calendar = (
     <View
+      ref={screenRef}
       testID="calendar-screen"
       style={{ flex: 1, backgroundColor: palette.background }}
       onLayout={viewport.measureViewport}
@@ -532,8 +524,8 @@ export function CalendarScreen() {
       <SoftScrollScope>
         <SoftScrollAnchor
           existingOverlap
-          topEffectHeight={topEffectHeight}
-          showEffect={controller.mode === "MONTH" && topEffectHeight > 0}
+          topEffectHeight={motion.topEffectHeight}
+          showEffect={controller.mode === "MONTH" && motion.topEffectHeight > 0}
         >
           <View
             testID="calendar-header-measure"
@@ -558,19 +550,23 @@ export function CalendarScreen() {
               onOpenDisplay={openCalendarDisplay}
               onOpenYear={openYear}
               plannerActive={plannerMode}
-              plannerTransition={plannerTransition}
+              plannerTransition={motion.plannerTransition}
               referenceMonth={currentMonth(timeZone)}
               transition={headerTransition}
               viewMode={controller.mode}
             />
             <SharedCalendarFilters
+              {...motion.filters}
               ownVisible={preferences.showShifts}
               onOwnVisible={preferences.setShowShifts}
             />
-            <CalendarHeaderNotices plannerError={plannerError} preferences={preferences} />
+            <Animated.View pointerEvents="box-none" style={motion.noticeMotion}>
+              <CalendarHeaderNotices plannerError={plannerError} preferences={preferences} />
+            </Animated.View>
           </View>
         </SoftScrollAnchor>
         <SharedCalendarScene
+          plannerOffset={motion.plannerOffset}
           onViewportLayout={viewport.measureScene}
           headerOverlap={headerOverlap}
           showBackground={false}
@@ -581,7 +577,7 @@ export function CalendarScreen() {
           month={visibleMonth}
           viewMode={preferences.viewMode}
           active={isFocused}
-          bottomReserve={calendarBottomReserve}
+          bottomReserve={motion.bottomReserve}
           onSelectMonth={openMonth}
         >
           <View
@@ -642,6 +638,7 @@ export function CalendarScreen() {
         ) : null}
         {preferences.viewMode !== "MONTH" ? null : (
           <QuickPlannerDock
+            {...motion.dock}
             active={isFocused}
             actions={quickPlannerActions}
             activeKey={stampTool?.key ?? null}
@@ -650,7 +647,6 @@ export function CalendarScreen() {
             onClose={closePlanning}
             onSelectAction={selectPlannerAction}
             open={plannerMode}
-            transitionProgress={plannerTransition}
             windowOverlay={false}
           />
         )}
