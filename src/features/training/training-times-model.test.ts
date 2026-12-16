@@ -236,7 +236,7 @@ describe("school/pause input without inferred legal facts", () => {
     expect(isAmbiguousTime(night.date, "02:30", true, zone)).toBe(true);
     expect(() =>
       trainingTimesFromDraft({ ...empty(), pauseMode: "intervals", pauses: [p] }, night, zone),
-    ).toThrow("zweimal");
+    ).toThrow("Diese Uhrzeit kommt 2-mal vor. Wähle das 1. oder 2. Vorkommen.");
     const draft = {
       ...empty(),
       pauseMode: "intervals" as const,

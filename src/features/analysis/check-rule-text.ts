@@ -4,15 +4,15 @@ import { durationComparison } from "./youth-check-presentation";
 
 type Explanation = readonly [rule: string, method: string];
 const hours: Explanation = [
-  "Die werktägliche Arbeitszeit beträgt regulär höchstens acht Stunden. Bis zu zehn Stunden sind mit entsprechendem Ausgleich möglich.",
+  "Die werktägliche Arbeitszeit beträgt regulär höchstens 8 Stunden. Bis zu 10 Stunden sind mit entsprechendem Ausgleich möglich.",
   "LUNA vergleicht die erfasste Arbeitszeit nach Abzug der Pausen mit dem Prüfmaßstab.",
 ];
 const pauses: Explanation = [
-  "Bei mehr als sechs Stunden Arbeit sind regulär 30 Minuten Pause nötig, bei mehr als neun Stunden 45 Minuten. Einzelne Pausen müssen mindestens 15 Minuten dauern.",
-  "LUNA vergleicht die eingetragenen Pausen mit der Arbeitszeit. Eine Unterbrechung zwischen zwei Diensten ist nicht automatisch eine Ruhepause.",
+  "Bei mehr als 6 Stunden Arbeit sind regulär 30 Minuten Pause nötig, bei mehr als 9 Stunden 45 Minuten. Einzelne Pausen müssen mindestens 15 Minuten dauern.",
+  "LUNA vergleicht die eingetragenen Pausen mit der Arbeitszeit. Eine Unterbrechung zwischen 2 Diensten ist nicht automatisch eine Ruhepause.",
 ];
 const rest: Explanation = [
-  "Nach der Arbeit sind regulär elf Stunden ununterbrochene Ruhezeit vorgesehen. Eine Verkürzung ist nur unter bestimmten Voraussetzungen möglich.",
+  "Nach der Arbeit sind regulär 11 Stunden ununterbrochene Ruhezeit vorgesehen. Eine Verkürzung ist nur unter bestimmten Voraussetzungen möglich.",
   "LUNA vergleicht das Ende des vorherigen Dienstes mit dem Beginn des nächsten Dienstes.",
 ];
 const replacement: Explanation = [
@@ -24,17 +24,17 @@ const gaps: Explanation = [
   "LUNA vergleicht die Zeitangaben der betroffenen Einträge.",
 ];
 const youthWeek =
-  "LUNA zählt jeden Tag mit Arbeitszeit von Montag bis Sonntag. Ein Nachtdienst kann für zwei Tage zählen.";
+  "LUNA zählt jeden Tag mit Arbeitszeit von Montag bis Sonntag. Ein Nachtdienst kann für 2 Tage zählen.";
 const school: Explanation = [
   "Berufsschule und Prüfungen können auf die Arbeitszeit angerechnet werden.",
   "LUNA berücksichtigt die hinterlegten Ausbildungsangaben. Aus einer Dienstbezeichnung allein lässt sich die Anrechnung nicht bestimmen.",
 ];
 const youthRest: Explanation = [
-  "Jugendliche brauchen zwischen zwei Arbeitstagen mindestens 12 Stunden ununterbrochene Freizeit.",
+  "Jugendliche brauchen zwischen 2 Arbeitstagen mindestens 12 Stunden ununterbrochene Freizeit.",
   rest[1],
 ];
 const five: Explanation = [
-  "Jugendliche dürfen regulär an höchstens fünf Tagen pro Woche arbeiten. Die beiden freien Tage sollen möglichst aufeinanderfolgen.",
+  "Jugendliche dürfen regulär an höchstens 5 Tagen pro Woche arbeiten. Die beiden freien Tage sollen möglichst aufeinanderfolgen.",
   youthWeek,
 ];
 const weekend: Explanation = [
@@ -51,7 +51,7 @@ const rules: Readonly<Record<string, Explanation>> = {
   ARBZG_4_BREAK: pauses,
   ARBZG_4_INTERRUPTION: pauses,
   ARBZG_4_CONTINUOUS: [
-    "Regulär darfst du höchstens sechs Stunden ohne Ruhepause arbeiten.",
+    "Regulär darfst du höchstens 6 Stunden ohne Ruhepause arbeiten.",
     "LUNA prüft, wie lange du am Stück arbeitest. Für eine genaue Einordnung ist die Lage der Pausen entscheidend.",
   ],
   ARBZG_5_REST_10H: rest,
@@ -78,7 +78,7 @@ const rules: Readonly<Record<string, Explanation>> = {
   SHIFT_OVERLAP: gaps,
   TIME_PLAUSIBILITY: gaps,
   JARBSCHG_8_DAILY: [
-    "Jugendliche dürfen regulär höchstens acht Stunden am Tag arbeiten.",
+    "Jugendliche dürfen regulär höchstens 8 Stunden am Tag arbeiten.",
     "LUNA zählt die Arbeitszeit pro Kalendertag. Bei einem Dienst über Mitternacht wird die gesamte Pause vorsorglich an beiden Tagen abgezogen.",
   ],
   JARBSCHG_8_WEEK: [
@@ -86,7 +86,7 @@ const rules: Readonly<Record<string, Explanation>> = {
     "LUNA summiert die Arbeitszeit von Montag bis Sonntag und zieht Pausen ab. Überschneidungen zählen nur einmal.",
   ],
   JARBSCHG_11_BREAK_DURATION: [
-    "Bei mehr als 4½ Stunden Arbeit sind mindestens 30 Minuten Pause nötig, bei mehr als sechs Stunden mindestens 60 Minuten.",
+    "Bei mehr als 4,5 Stunden Arbeit sind mindestens 30 Minuten Pause nötig, bei mehr als 6 Stunden mindestens 60 Minuten.",
     pauses[1],
   ],
   JARBSCHG_11_BREAK_PLACEMENT: [
@@ -94,7 +94,7 @@ const rules: Readonly<Record<string, Explanation>> = {
     "LUNA kennt nur die Gesamtdauer der eingetragenen Pausen. Ihre genaue Lage lässt sich damit nicht prüfen.",
   ],
   JARBSCHG_12_SPAN: [
-    "Die Schichtzeit darf für Jugendliche regulär höchstens zehn Stunden betragen.",
+    "Die Schichtzeit darf für Jugendliche regulär höchstens 10 Stunden betragen.",
     "LUNA misst vom ersten Dienstbeginn bis zum letzten Dienstende aller Dienste mit demselben Startdatum.",
   ],
   JARBSCHG_13_REST: youthRest,
@@ -105,7 +105,7 @@ const rules: Readonly<Record<string, Explanation>> = {
   ],
   JARBSCHG_16_17_WEEKEND: weekend,
   JARBSCHG_17_FREE_SUNDAYS: [
-    "Mindestens zwei Sonntage im Monat müssen für Jugendliche frei bleiben.",
+    "Mindestens 2 Sonntage im Monat müssen für Jugendliche frei bleiben.",
     "LUNA zählt die Sonntage im Kalendermonat, an denen du arbeitest. Auch ein Nachtdienst kann in einen Sonntag hineinreichen.",
   ],
   JARBSCHG_18_PROTECTED: [

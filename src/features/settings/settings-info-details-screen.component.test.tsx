@@ -110,23 +110,45 @@ describe("SettingsInfoDetailsScreen visible information", () => {
   it("starts with a worked example and keeps the estimate disclaimer visible", async () => {
     mockParams = { section: "CALCULATION" };
     const screen = await render(<SettingsInfoDetailsScreen />);
-    expect(screen.getByRole("button", { name: "Arbeitszeit", expanded: true })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Arbeitszeit & Zeitkonto", expanded: true }),
+    ).toBeVisible();
     for (const value of ["8:30 h", "0:30 h", "8:00 h"])
       expect(screen.getByText(value)).toBeVisible();
-    await fireEvent.press(screen.getByText("Arbeitszeit"));
+    await fireEvent.press(screen.getByText("Arbeitszeit & Zeitkonto"));
     expect(screen.queryByText("8:00 h")).toBeNull();
+    for (const title of ["Arbeitszeit", "Gehalt & Zuschläge", "Prüfungen & Genauigkeit"])
+      expect(screen.getByRole("header", { name: title })).toBeVisible();
     for (const name of [
       "Pausen",
+      "Nachtdienste & Tageswechsel",
+      "Urlaub, Krankheit & Abwesenheiten",
+      "Gehaltsberechnung",
       "Feiertage & Zuschläge",
       "Tarifliche Überstunden",
+      "Steuern & Nettogehalt",
+      "Anspruch & Auszahlung",
       "Dienstplan-Check",
+      "Mögliche Abweichungen",
     ]) {
       await fireEvent.press(screen.getByRole("button", { name, expanded: false }));
     }
+    expect(screen.getByText("18:00–18:30 Uhr")).toBeVisible();
+    expect(screen.getByText("00:00–06:00 Uhr")).toBeVisible();
+    expect(screen.getByText(/ergänzt LUNA noch 5 Stunden/)).toBeVisible();
+    expect(screen.getByText("3.450,00 €")).toBeVisible();
+    expect(screen.getByText(/Steuerklasse, Kirchensteuer/)).toBeVisible();
+    expect(screen.getByText("Januar")).toBeVisible();
+    expect(screen.getByText("März")).toBeVisible();
+    expect(screen.getByText(/Im Prüfstatus siehst du/)).toBeVisible();
+    expect(screen.getByText(/rückwirkende Korrekturen/)).toBeVisible();
     expect(screen.getByText(/gesamte Pausendauer.*Zeitpunkt/)).toBeVisible();
     expect(screen.getByText(/Überschneidungen.*minutengenau/)).toBeVisible();
     expect(screen.getByText(/Tariflich bestätigt.*Tarifprofil/)).toBeVisible();
     expect(screen.getByText(/Zeiten aus allen Beschäftigungen/)).toBeVisible();
+    await fireEvent.press(screen.getByRole("button", { name: "Pausen", expanded: true }));
+    expect(screen.queryByText("18:00–18:30 Uhr")).toBeNull();
+    expect(screen.getByText("März")).toBeVisible();
     expect(
       screen.getByText(/weder deine Gehaltsabrechnung noch eine Rechtsberatung/),
     ).toBeVisible();

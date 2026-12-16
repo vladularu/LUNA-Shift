@@ -440,7 +440,7 @@ describe("Einordnung der acht Betriebsregeln", () => {
       target: "6 Tage pro Woche",
       planned: "7 Tage",
       difference: "1 Tag mehr",
-      explanation: "In dieser Woche ist ein Arbeitstag mehr eingeplant als vereinbart.",
+      explanation: "In dieser Woche ist 1 Arbeitstag mehr eingeplant als vereinbart.",
     });
   });
   it("zeigt die tatsächliche Überschreitung im mehrwöchigen Durchschnitt", () => {

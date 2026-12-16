@@ -15,7 +15,7 @@ describe("SettingsInfoDetailsScreen location disclosure", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Ortssuche & Karten" }));
     expect(
-      screen.getByText(/Ab drei Zeichen.*iPhone an Apple.*Android an den Suchdienst des Systems/),
+      screen.getByText(/Ab 3 Zeichen.*iPhone an Apple.*Android an den Suchdienst des Systems/),
     ).toBeVisible();
     expect(
       screen.getByText(

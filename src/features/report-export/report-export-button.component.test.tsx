@@ -105,7 +105,7 @@ describe("Exportbedienung", () => {
       expect(layout).toHaveProp("selection", "standard");
       expect(screen.getByRole("switch", { name: "Gehaltsprognose einfügen" })).toBeChecked();
       await fireEvent(layout, "selectionChange", { nativeEvent: { selection: "compact" } });
-      expect(screen.getByText(/auf einer Seite/)).toBeTruthy();
+      expect(screen.getByText(/auf 1 Seite/)).toBeTruthy();
       await fireEvent.press(screen.getByRole("switch", { name: "Gehaltsprognose einfügen" }));
       await fireEvent.press(screen.getByRole("button", { name: "PDF erstellen und teilen" }));
       expect(mockLoadNetTimeline).not.toHaveBeenCalled();
@@ -213,7 +213,7 @@ describe("Exportbedienung", () => {
     const screen = await render(<ReportExportButton period="2026" />);
     expect(screen.getByText(/Jahresbericht als PDF/)).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Bericht exportieren" }));
-    expect(screen.getByText(/zwölf Monatszeilen/)).toBeTruthy();
+    expect(screen.getByText(/12 Monatszeilen/)).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "PDF erstellen und teilen" }));
     await act(async () => {
       mockSchedule?.();

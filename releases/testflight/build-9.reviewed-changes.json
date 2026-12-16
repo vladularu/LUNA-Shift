@@ -9059,8 +9059,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "e78d550ec49bf8f81d3ee4813da9fde5f5649283e3ed8055bebff3cdd4cd81e1",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise."
+      "sha256": "db26295fd494d01147bb276ad95e0596e1f2248e7c7441305f4b682acedccabf",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9347,8 +9347,8 @@
     {
       "path": "src/features/analysis/check-prerequisites-card.tsx",
       "kind": "modified",
-      "sha256": "9c4532d7d9bc8007db31e4be522f6a444e136a06e46703d18aa90a78df75f458",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Prüfstatus verwendet auf iOS das vorhandene LUNA-Popup mit dem zugehörigen Schließen-Button. iOS Preview 64, Update d240156d: Gesetzliche und tarifliche Prüfhinweise anzeigen und Empfehlungen aus dem Preview-Umfang ausblenden. Preview-Kandidat für Build 64. Das Warnsymbol nutzt den festen Akzentwert. Der Hinweistext bezieht den dafür lesbaren Farbwert aus dem Theme. iPhone-Abnahme ausstehend. iOS Preview. Nur der hervorgehobene eingeschränkte Prüfstatus bekommt den gemeinsamen Warnkreis."
+      "sha256": "7305346db069bfc6d978ab96111895a0128458b87945bd9860d1a14b74699a37",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Prüfstatus verwendet auf iOS das vorhandene LUNA-Popup mit dem zugehörigen Schließen-Button. iOS Preview 64, Update d240156d: Gesetzliche und tarifliche Prüfhinweise anzeigen und Empfehlungen aus dem Preview-Umfang ausblenden. Preview-Kandidat für Build 64. Das Warnsymbol nutzt den festen Akzentwert. Der Hinweistext bezieht den dafür lesbaren Farbwert aus dem Theme. iPhone-Abnahme ausstehend. iOS Preview. Nur der hervorgehobene eingeschränkte Prüfstatus bekommt den gemeinsamen Warnkreis. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/check-presentation.ts",
@@ -9365,8 +9365,8 @@
     {
       "path": "src/features/analysis/check-runner-egg.tsx",
       "kind": "modified",
-      "sha256": "9459d911aa890760a840e018b310254eab642bb1b2ffd9520c3c7033bda6f4a8",
-      "reason": "Im abgeschlossenen leeren Dienstplan-Check steht der Dino allein. Doppeltipp und Prüfstatus in der Bedienungshilfe bleiben erhalten. Auf dem iPhone mit Preview Build 56 am 22. November 2026 bestätigt."
+      "sha256": "742e75bf2979a3a3161d9595355e4c2b2235af2c6db473214620a17d72d544d6",
+      "reason": "Im abgeschlossenen leeren Dienstplan-Check steht der Dino allein. Doppeltipp und Prüfstatus in der Bedienungshilfe bleiben erhalten. Auf dem iPhone mit Preview Build 56 am 22. November 2026 bestätigt. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/check-scope-disclosure.tsx",
@@ -9425,8 +9425,8 @@
     {
       "path": "src/features/analysis/compliance-timeline.ts",
       "kind": "modified",
-      "sha256": "c6cf77d6bcaccadc100b388ca22d2f0f2b4dee5398bfbff4376378a2cbb421dc",
-      "reason": " User-authorized scientific night/recovery rules: fourth consecutive night and post-series free time below 24/48 hours, after at least two nights. Keep Info icons, neutral surfaces and petrol borders. Local implementation verified with 10506 unit and 1918 component tests. Preview OTA explicitly authorized on 2026-11-08; device acceptance of the new rules remains pending. Preserve the served Preview e6a1ade7, including Luftig and annual-net/PDF parity. User-requested local check correction: Explain the real end of the final duty without counting an overnight tail as an additional duty. Preserve all other accepted Preview sources; no device acceptance or release is asserted."
+      "sha256": "ab6685e0b43d4145672eb49e9d6b5f431c7c1cc58609b30a3aa7607c631d56f9",
+      "reason": " User-authorized scientific night/recovery rules: fourth consecutive night and post-series free time below 24/48 hours, after at least two nights. Keep Info icons, neutral surfaces and petrol borders. Local implementation verified with 10506 unit and 1918 component tests. Preview OTA explicitly authorized on 2026-11-08; device acceptance of the new rules remains pending. Preserve the served Preview e6a1ade7, including Luftig and annual-net/PDF parity. User-requested local check correction: Explain the real end of the final duty without counting an overnight tail as an additional duty. Preserve all other accepted Preview sources; no device acceptance or release is asserted. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/dashboard-cards.tsx",
@@ -9593,20 +9593,20 @@
     {
       "path": "src/features/analysis/planning-hint-presentation.ts",
       "kind": "added",
-      "sha256": "f689aabb98d5b98b9d4ac36fac815fca0ad979a24dc9dedb4391d5f062bbf9f5",
-      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-requested local check correction: Use dynamic weekend facts and the correct BGW recommendation, keeping observation thresholds separate from legal or source-imposed limits. Preserve all other accepted Preview sources; no device acceptance or release is asserted. Weekend implementation: Show concise observed free-weekend counts and the two-in-four-weeks planning criterion. Compact-list implementation: Provide concise row titles, explicit affected weekend periods and mutually exclusive 24/48-hour recovery wording. Simple end-user check: Keep recommendations concise and retain exclusive 24/48-hour guidance, showing actual free time without the redundant subtraction in list rows."
+      "sha256": "135d808da86405cde94fda8a1acecce22d1eaee36f3e283d448e34746270dfff",
+      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-requested local check correction: Use dynamic weekend facts and the correct BGW recommendation, keeping observation thresholds separate from legal or source-imposed limits. Preserve all other accepted Preview sources; no device acceptance or release is asserted. Weekend implementation: Show concise observed free-weekend counts and the two-in-four-weeks planning criterion. Compact-list implementation: Provide concise row titles, explicit affected weekend periods and mutually exclusive 24/48-hour recovery wording. Simple end-user check: Keep recommendations concise and retain exclusive 24/48-hour guidance, showing actual free time without the redundant subtraction in list rows. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/premium-details-screen.tsx",
       "kind": "modified",
-      "sha256": "88ae92dfa1c557ac3b5e179a91527d963ce8ef13a43cf248cf647586c92ca0bb",
-      "reason": "Preview Rust net package 2, 2026-11-15: Replace only the activated earned-month SFN data call with the same native net hook; preserve all rendered JSX, original earned perspective and the disabled legacy behavior. iPhone package-2 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die tariflich erarbeiteten Dienstzuschläge und prüft deren Steueraufteilung bei einem offenen Abwesenheitsaufschlag. Preview Build 57, U/K-Automatik: Zeigt den geschätzten U/K-Aufschlag getrennt von den Zeitzuschlägen sowie offene Referenzmonate. U/K-Preview: Integriert berechnete Urlaubszuschläge in die reguläre Zuschlagsansicht. Preview Build 57: Explains open amounts without attributing TV-UK to the TVöD paragraph. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. Öffnet die vorhandene Zuschlagsansicht je Dienst für eigenes Gehalt. Lokale Korrektur für iOS Preview 65. Zeigt die Einspringzulagen mit Datum und Betrag in den Zuschlagsdetails. iOS Preview. Zeigt offene Dienstangaben mit dem Warnkreis unter Beibehaltung der VoiceOver-Beschriftung."
+      "sha256": "48b08c926d9ebaf37ca6305b2369e0d5734653a15eeb646e090a1634259b240c",
+      "reason": "Preview Rust net package 2, 2026-11-15: Replace only the activated earned-month SFN data call with the same native net hook; preserve all rendered JSX, original earned perspective and the disabled legacy behavior. iPhone package-2 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die tariflich erarbeiteten Dienstzuschläge und prüft deren Steueraufteilung bei einem offenen Abwesenheitsaufschlag. Preview Build 57, U/K-Automatik: Zeigt den geschätzten U/K-Aufschlag getrennt von den Zeitzuschlägen sowie offene Referenzmonate. U/K-Preview: Integriert berechnete Urlaubszuschläge in die reguläre Zuschlagsansicht. Preview Build 57: Explains open amounts without attributing TV-UK to the TVöD paragraph. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. Öffnet die vorhandene Zuschlagsansicht je Dienst für eigenes Gehalt. Lokale Korrektur für iOS Preview 65. Zeigt die Einspringzulagen mit Datum und Betrag in den Zuschlagsdetails. iOS Preview. Zeigt offene Dienstangaben mit dem Warnkreis unter Beibehaltung der VoiceOver-Beschriftung. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/rest-check-details.tsx",
       "kind": "added",
-      "sha256": "859053cd6cd8ea7a38d0d8f1cfa96d94b6a9661e3158732233f3b037949ab1b1",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iOS Preview. Der unterschrittene Prüfmaßstab erhält das gemeinsame Warnsymbol. iOS Preview 67. Vergleicht die gespeicherte Ruhezeit mit dem verwendeten Maßstab und nennt den Zeitpunkt für dessen Erreichen. iOS Preview 67. Unterscheidet Ruhezeit und Prüfgrundlage für Jugendliche und Erwachsene."
+      "sha256": "0a7dc6a14e1acc00feaebe7c58fca624b288af9bc6b671c3f8be5413000fdacb",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. iOS Preview. Der unterschrittene Prüfmaßstab erhält das gemeinsame Warnsymbol. iOS Preview 67. Vergleicht die gespeicherte Ruhezeit mit dem verwendeten Maßstab und nennt den Zeitpunkt für dessen Erreichen. iOS Preview 67. Unterscheidet Ruhezeit und Prüfgrundlage für Jugendliche und Erwachsene. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/rule-computation.tsx",
@@ -9647,14 +9647,14 @@
     {
       "path": "src/features/analysis/tariff-assessment-screen.tsx",
       "kind": "modified",
-      "sha256": "a98eb44178326a1be2e0ae058b2e7c3483833cc7e8eefbc0125a0c1b161f139e",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2)."
+      "sha256": "029aba5bc547060da47afe1af6f5737590b8d5c4d252f7d9e4501304db82e69d",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/tariff-check-details.tsx",
       "kind": "added",
-      "sha256": "f3eb2ffe12455257d149b54205583be7ba17f2255e82ff4523fa4bfdaa6a4f32",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Tarifhinweise mit Datumskacheln zeigen die Dienste direkt in diesen Kacheln. iOS Preview 67. Zeigt Vergleich und Tarifquelle unter Beibehaltung von Einschränkungen und gespeicherten Angaben. iOS Preview 67. Zeigt die Tarifregel vor der Quelle und trennt die Methode."
+      "sha256": "d9645516ca6575eb267e9b4d27f6affce075483bc0e83e3a0f1db188c5789c76",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Tarifhinweise mit Datumskacheln zeigen die Dienste direkt in diesen Kacheln. iOS Preview 67. Zeigt Vergleich und Tarifquelle unter Beibehaltung von Einschränkungen und gespeicherten Angaben. iOS Preview 67. Zeigt die Tarifregel vor der Quelle und trennt die Methode. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/tariff-check-period.tsx",
@@ -9665,8 +9665,8 @@
     {
       "path": "src/features/analysis/tariff-check-presentation.ts",
       "kind": "added",
-      "sha256": "63082818d0d23fd3b598a613f9464ae5a569bf21013b5095a08bb16c1651fa63",
-      "reason": "Simple end-user check: Project tariff observations to concise end-user wording while distinguishing planned observations, true unavailability and definite evidence without asserting a violation. Authorized Preview OTA 2026-11-09: apply tested chronological duty lists, concise tariff details, and start-day weekly checks with assumed sixth-day operational reasons for all supported tariff policies. Preserve all other existing Preview sources. Device acceptance remains pending. User-authorized Variant C implementation and Preview OTA on 2026-11-09: Use concise case-relevant tariff rules, retain genuine scope failures and source text, and avoid unconditional generic unknown-setting warnings. iPhone acceptance remains pending; accepted TestFlight baseline unchanged. iOS Preview 67. Erzeugt Vergleichstexte für Wochen, Sonntage und freie Tage aus den vorhandenen Tarifdaten. iOS Preview 67. Zählt freie Tage ohne gesonderten Bestätigungshinweis und vermeidet Wiederholungen."
+      "sha256": "33764a9e0fc47d9e159642c48957626c28ec31a9cdc09a706095d652a5e7d18b",
+      "reason": "Simple end-user check: Project tariff observations to concise end-user wording while distinguishing planned observations, true unavailability and definite evidence without asserting a violation. Authorized Preview OTA 2026-11-09: apply tested chronological duty lists, concise tariff details, and start-day weekly checks with assumed sixth-day operational reasons for all supported tariff policies. Preserve all other existing Preview sources. Device acceptance remains pending. User-authorized Variant C implementation and Preview OTA on 2026-11-09: Use concise case-relevant tariff rules, retain genuine scope failures and source text, and avoid unconditional generic unknown-setting warnings. iPhone acceptance remains pending; accepted TestFlight baseline unchanged. iOS Preview 67. Erzeugt Vergleichstexte für Wochen, Sonntage und freie Tage aus den vorhandenen Tarifdaten. iOS Preview 67. Zählt freie Tage ohne gesonderten Bestätigungshinweis und vermeidet Wiederholungen. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/use-annual-net-pay.ts",
@@ -9737,8 +9737,8 @@
     {
       "path": "src/features/analysis/weekend-assessment-summary.tsx",
       "kind": "added",
-      "sha256": "fe84bef63facbffc8628883acf1c7cad1c761a9f2d25cf38b18b025bff570f96",
-      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Dienstplan-Check im Preview-Export: Teilt die Auswahl betroffener Wochenenden und die Bewertung unvollständiger Zeiträume mit dem Bericht. iOS Preview. Nutzt die effektive Schriftgröße für die Wochenendübersicht."
+      "sha256": "17f3adb846f777ab46ff2136cde050e245f168a9d62b53ce050b91965d8a9edf",
+      "reason": "Abgenommene iOS-Preview-Darstellung mit Zählung sichtbarer Planungshinweise und passenden Symbolen. Dienstplan-Check im Preview-Export: Teilt die Auswahl betroffener Wochenenden und die Bewertung unvollständiger Zeiträume mit dem Bericht. iOS Preview. Nutzt die effektive Schriftgröße für die Wochenendübersicht. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/worktime-card.tsx",
@@ -10169,8 +10169,8 @@
     {
       "path": "src/features/onboarding/onboarding-screen.tsx",
       "kind": "modified",
-      "sha256": "046b5e482fcd7918d67adfbce8f22df87aeb78a8218f1d8bbae42bbee2b18560",
-      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding mit den vorhandenen Farben und Sperrzuständen. Führt vier kurze Fragen zum Arbeitsmodell im am iPhone abgenommenen Onboarding ein. Zeigt offene Antworten in der Zusammenfassung und speichert sie unverfälscht. Mondglas-Onboarding. Verknüpft die Themen mit den vier einzelnen Fragen, dem Entwurf, der Bearbeitung, Übersicht und Kontoauswahl. Übernimmt weiterhin erst am Ende das Profil. Koppelt die Tastaturleiste an die aktive Zahleneingabe und berücksichtigt Kopfzeile und feste Aktionen beim Scrollen. Hält das Glas-Häkchen direkt über der Tastatur im festen Onboarding-Rahmen."
+      "sha256": "2ea04df136f99c567661b9981022849a07c4a4b64d4c075f160d796616540ff4",
+      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding mit den vorhandenen Farben und Sperrzuständen. Führt vier kurze Fragen zum Arbeitsmodell im am iPhone abgenommenen Onboarding ein. Zeigt offene Antworten in der Zusammenfassung und speichert sie unverfälscht. Mondglas-Onboarding. Verknüpft die Themen mit den vier einzelnen Fragen, dem Entwurf, der Bearbeitung, Übersicht und Kontoauswahl. Übernimmt weiterhin erst am Ende das Profil. Koppelt die Tastaturleiste an die aktive Zahleneingabe und berücksichtigt Kopfzeile und feste Aktionen beim Scrollen. Hält das Glas-Häkchen direkt über der Tastatur im festen Onboarding-Rahmen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/onboarding/onboarding-start-art.tsx",
@@ -10187,8 +10187,8 @@
     {
       "path": "src/features/onboarding/percentage-slider.tsx",
       "kind": "modified",
-      "sha256": "3f183a7f5d40673cba6da1849cd1d7658398d291d9eaaa9f6bad836e19eaa8bf",
-      "reason": "Keep the selected percentage preset stable until the user releases the slider."
+      "sha256": "84045ba3f666739d921d4d155085b9a720ca9df320a653d306e87987cddf8fe6",
+      "reason": "Keep the selected percentage preset stable until the user releases the slider. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/private-cloud/private-cloud-screen.tsx",
@@ -10205,8 +10205,8 @@
     {
       "path": "src/features/report-export/report-document.ts",
       "kind": "modified",
-      "sha256": "bfdda80eb789830fcf24c07adf5547285128a2932d25417b39161d8cb6af2d2c",
-      "reason": "Use Dienstfolgen & Erholung in human-readable export labels and scope text. Preserve internal keys and complete export coverage. iPhone visual acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-requested local check correction: Use readable German labels for the newly exported weekend facts; do not change exported values or pay calculations. Preserve all other accepted Preview sources; no device acceptance or release is asserted. Weekend implementation: Label new weekend evidence readably in exports while preserving salary and time calculations. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. VKA-Preview § 21: Gibt den VKA-Aufschlag im TypeScript-Berichtsexport aus. Preview Build 57: Names continued pay consistently in exports across agreements. Dienstplan-Check im Preview-Export: Ergänzt die Berichtsdaten und die Auswahl für den Dienstplan-Check als CSV."
+      "sha256": "25c28c895dc25ae0ebd21638c561381dbb67dc787bb6580cce1f8c0e97e02376",
+      "reason": "Use Dienstfolgen & Erholung in human-readable export labels and scope text. Preserve internal keys and complete export coverage. iPhone visual acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-requested local check correction: Use readable German labels for the newly exported weekend facts; do not change exported values or pay calculations. Preserve all other accepted Preview sources; no device acceptance or release is asserted. Weekend implementation: Label new weekend evidence readably in exports while preserving salary and time calculations. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. VKA-Preview § 21: Gibt den VKA-Aufschlag im TypeScript-Berichtsexport aus. Preview Build 57: Names continued pay consistently in exports across agreements. Dienstplan-Check im Preview-Export: Ergänzt die Berichtsdaten und die Auswahl für den Dienstplan-Check als CSV. Ziffern für Mengen und Seitenzahlen in Exportauswahl, Hinweisen und Bericht. Unveränderte Berechnung."
     },
     {
       "path": "src/features/report-export/report-export-action.tsx",
@@ -10229,8 +10229,8 @@
     {
       "path": "src/features/report-export/report-pdf.ts",
       "kind": "modified",
-      "sha256": "a87c3e2da0f0eb9ffc787f6a485f8caf0b3e0216b7d7fe286ccd8e5397a0b56a",
-      "reason": "User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Dienstplan-Check im Preview-Export: Zeigt Prüfstatus, Kategorien, Monatsbezug und Umfang des sichtbaren Ausschnitts im PDF. Zeigt im Standard-Monatsbericht mehr datierte Befunde mit Kategorie und berücksichtigt Betriebsregeln auch bei gekürzter Liste. iOS Preview 64, Update d240156d: PDF-Ausgabe und exportierte Prüfergebnisse an den sichtbaren gesetzlichen und betrieblichen Prüfumfang anpassen."
+      "sha256": "2e9115500108ac01a3736f5eaa1c6ce40681f9dcb835a6adb8d27894b25a182a",
+      "reason": "User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Dienstplan-Check im Preview-Export: Zeigt Prüfstatus, Kategorien, Monatsbezug und Umfang des sichtbaren Ausschnitts im PDF. Zeigt im Standard-Monatsbericht mehr datierte Befunde mit Kategorie und berücksichtigt Betriebsregeln auch bei gekürzter Liste. iOS Preview 64, Update d240156d: PDF-Ausgabe und exportierte Prüfergebnisse an den sichtbaren gesetzlichen und betrieblichen Prüfumfang anpassen. Ziffern für Mengen und Seitenzahlen in Exportauswahl, Hinweisen und Bericht. Unveränderte Berechnung."
     },
     {
       "path": "src/features/report-export/report-view-data.ts",
@@ -10271,8 +10271,8 @@
     {
       "path": "src/features/salary/net-pay-automatic-entry-card.tsx",
       "kind": "modified",
-      "sha256": "32341225c90c310ad287244df6a120f6f975f926074d0cefe13a3e1b38d857fc",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls."
+      "sha256": "44f7e24565fdb4e2ac4ff5bfbf42dc73a7b2b730082f10e6c98bb0a911a03867",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/salary/net-pay-automatic-screen.component.test.tsx",
@@ -10457,8 +10457,8 @@
     {
       "path": "src/features/settings/appearance-calendar-preview.tsx",
       "kind": "modified",
-      "sha256": "deca6558ea53bcfc6167783f8691ee189cc86ac8ffdb98593c06b5dfe678d2f7",
-      "reason": "Keep the fixed two-week preview using the medium native widget metrics. Without a photo, match the month grid surface in both themes and draw a continuous weekend band. Preserve the existing photo overlay, shift detail, date markers and holiday colors. Die Zwei-Wochen-Vorschau spiegelt die grossen Dienstzeichen ohne Zeitangabe im Symbolmodus."
+      "sha256": "500c18eec81796b0afdf88c13326b0c15249091ba9f7d2acc886f93d41e2028d",
+      "reason": "Keep the fixed two-week preview using the medium native widget metrics. Without a photo, match the month grid surface in both themes and draw a continuous weekend band. Preserve the existing photo overlay, shift detail, date markers and holiday colors. Die Zwei-Wochen-Vorschau spiegelt die grossen Dienstzeichen ohne Zeitangabe im Symbolmodus. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/settings/appearance-mode-control.tsx",
@@ -10559,8 +10559,8 @@
     {
       "path": "src/features/settings/settings-screen.tsx",
       "kind": "modified",
-      "sha256": "26edcb0e58b8df1572ea0451c691f4941ce98ef11cf711bfd658fe1206d1d807",
-      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift. Zeigt die Symbolauswahl auf unterstützten iPhones unter Mehr im Abschnitt „Deine App“ direkt vor „Kalender gestalten“. iOS Preview: Im Menü stehen Daten & Datenschutz und So rechnet LUNA."
+      "sha256": "1fe4b322d472685d1cd7e8ebef86eb752451f3aba54cef281fea501a43a11e97",
+      "reason": "Adopt the verified guided net-pay entry point while omitting the experimental scroll-edge test route. iOS Preview. Stabilisiert die Anordnung unter Mehr bei großer Systemschrift. Zeigt die Symbolauswahl auf unterstützten iPhones unter Mehr im Abschnitt „Deine App“ direkt vor „Kalender gestalten“. iOS Preview: Im Menü stehen Daten & Datenschutz und So rechnet LUNA. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/settings/shift-color-scheme-picker.tsx",
@@ -10685,8 +10685,8 @@
     {
       "path": "src/features/workplace/finding-details.tsx",
       "kind": "added",
-      "sha256": "a2ba028afe8d8589490c855077016ef0b6f002f9ac4843eb4e08cc53347d117a",
-      "reason": "Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. iOS Preview 67. Zeigt die Vorgabe, den Dienstplan und die Abweichung sowie eine kurze Prüfgrundlage im Hinweis. iOS Preview 67. Verwendet die gemeinsamen Vergleichszeilen auch bei Betriebsregeln."
+      "sha256": "39f5c58abed30f2822ce0bf2a9ceed601fe819f3c06102b985a5078da19a0bce",
+      "reason": "Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. iOS Preview 67. Zeigt die Vorgabe, den Dienstplan und die Abweichung sowie eine kurze Prüfgrundlage im Hinweis. iOS Preview 67. Verwendet die gemeinsamen Vergleichszeilen auch bei Betriebsregeln. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
     },
     {
       "path": "src/features/workplace/flow-layout.tsx",
@@ -10697,8 +10697,8 @@
     {
       "path": "src/features/workplace/overview.tsx",
       "kind": "added",
-      "sha256": "30071e953fe473b65a9aaff87bf0c2751279aaef706214633f61749e10152912",
-      "reason": "Group workplace preferences by topic and show their current and scheduled values. Use the shared topic icons in workplace settings. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Übersicht der Betriebsregeln im regulären Einstellungsdesign ohne Sprechblase und Mond."
+      "sha256": "69cd8e201a7569c651884c4efa653eea28c4e4af15b9bde793c6f72c97e6ee16",
+      "reason": "Group workplace preferences by topic and show their current and scheduled values. Use the shared topic icons in workplace settings. Betriebsregeln verwenden dieselbe native Hinweisansicht, Listenzeile und Dienstübersicht wie die vorhandenen Prüfpunkte. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Übersicht der Betriebsregeln im regulären Einstellungsdesign ohne Sprechblase und Mond. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
     },
     {
       "path": "src/features/workplace/panel.tsx",
@@ -10709,14 +10709,14 @@
     {
       "path": "src/features/workplace/questions.ts",
       "kind": "added",
-      "sha256": "cf8a8663672d8b41787d61bc04c2958cb0b2b3b523181e70e099b4793689806e",
-      "reason": "Enthält die Pflegefragen, die Tarif- und Gesetzeserklärungen sowie die Eingabeformate für eigene Antworten. Use the short weekend and night topic labels approved for the iPhone screens. Simplify the workplace questions and preserve existing stored answers. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück."
+      "sha256": "d83ec49818e3263248aee4e2099d3dbf06cc53ab4f50ba07d43037aa796e30cd",
+      "reason": "Enthält die Pflegefragen, die Tarif- und Gesetzeserklärungen sowie die Eingabeformate für eigene Antworten. Use the short weekend and night topic labels approved for the iPhone screens. Simplify the workplace questions and preserve existing stored answers. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
     },
     {
       "path": "src/features/workplace/rule-flow.tsx",
       "kind": "added",
-      "sha256": "8fcbbd1d187370ce08ce21a5043d8ce11a81d5209a3753e4a70f641a94b0986f",
-      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen. Preview Build 64: Die zusätzliche untere Zurück-Aktion erscheint in der Übersicht der betrieblichen Sonderregelungen. Betriebsregeln mit eigener Themenauswahl und Detailfenstern für bestehende Felder. Bestätigung vor dem Ersetzen datierter Regeln. Verbindlichkeit für neue Planungsregeln vorbelegen, bei individuell verkürzter Ruhezeit explizit wählen. Ausgleich und Dienstart direkt im Fachdialog anzeigen, gespeicherte Werte erhalten. Textlink zur geführten Einrichtung wie in der ursprünglichen Übersicht."
+      "sha256": "65e027c149c079dacdee6072ec6d734217e8f1cb56ddd88bfd25fadb7fbecede",
+      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen. Preview Build 64: Die zusätzliche untere Zurück-Aktion erscheint in der Übersicht der betrieblichen Sonderregelungen. Betriebsregeln mit eigener Themenauswahl und Detailfenstern für bestehende Felder. Bestätigung vor dem Ersetzen datierter Regeln. Verbindlichkeit für neue Planungsregeln vorbelegen, bei individuell verkürzter Ruhezeit explizit wählen. Ausgleich und Dienstart direkt im Fachdialog anzeigen, gespeicherte Werte erhalten. Textlink zur geführten Einrichtung wie in der ursprünglichen Übersicht. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
     },
     {
       "path": "src/features/workplace/store.tsx",
@@ -11147,8 +11147,8 @@
     {
       "path": "src/features/day-editor/shift-edit-overview.tsx",
       "kind": "added",
-      "sha256": "425bd0effceb6da52c7e602851220a70d6ce7b97bee0d1241d33207ed8612e21",
-      "reason": "Kennzeichnet den Krankheitsausfall in der Tageskarte auch bei ganztägigen Einträgen."
+      "sha256": "a146ea0474745d82a900af0ad240bcb345cf8b07ef50411641355bbaa8a724d8",
+      "reason": "Kennzeichnet den Krankheitsausfall in der Tageskarte auch bei ganztägigen Einträgen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/location/location-preview.tsx",
@@ -11321,8 +11321,8 @@
     {
       "path": "src/features/day-editor/absence-pay-fields.tsx",
       "kind": "added",
-      "sha256": "6810ec14f042f57b253326bf2fcd102ffad6e17cc0f78d88e1080802f56c1783",
-      "reason": "VKA-Preview § 21: Ermöglicht die Erfassung von bezahltem Ausfall und optionalem Referenznachweis bei Urlaub oder Krankheit. Preview Build 57, U/K-Automatik: Zeigt Tagessatz und Ausnahmen hinter einer freiwilligen Detailaktion. U/K-Preview: Zeigt den automatischen Tagessatz für Urlaub und Krankheit ohne Abrechnungsformular. Preview Build 57: Shows daily estimates or continued training pay in the calendar editor. iOS Preview. Zeigt aufklappbare U/K-Details und erklärt, wo die fehlende Angabe einzutragen ist."
+      "sha256": "6e81981e2b88af9917430b1630740c2fc70e9372a8b3904ad929ca8f9e6a78a1",
+      "reason": "VKA-Preview § 21: Ermöglicht die Erfassung von bezahltem Ausfall und optionalem Referenznachweis bei Urlaub oder Krankheit. Preview Build 57, U/K-Automatik: Zeigt Tagessatz und Ausnahmen hinter einer freiwilligen Detailaktion. U/K-Preview: Zeigt den automatischen Tagessatz für Urlaub und Krankheit ohne Abrechnungsformular. Preview Build 57: Shows daily estimates or continued training pay in the calendar editor. iOS Preview. Zeigt aufklappbare U/K-Details und erklärt, wo die fehlende Angabe einzutragen ist. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/day-editor/use-entry-editor-draft.ts",
@@ -11429,8 +11429,8 @@
     {
       "path": "src/features/report-export/report-export-options.tsx",
       "kind": "modified",
-      "sha256": "0a7b096a1f12f256fc00cc90c25e748b6f58ffaab6b0efacb33d0cefc6491069",
-      "reason": "Dienstplan-Check im Preview-Export: Bietet die separate Befund-CSV neben der bestehenden Dienstliste an. Die LUNA-Optionskarte bündelt Format, Umfang, CSV-Inhalt und Gehaltsprognose mit nativen Auswahlmenüs und einer gemeinsamen Teilen-Aktion. Nach iPhone-Sichtprüfung erhält die Exportkarte über Dateiformat 12 Punkte Innenabstand."
+      "sha256": "c00026703493ec47cc4315950ad0e0cce4bc7e1c0d5ec64c0b65899a46581dec",
+      "reason": "Dienstplan-Check im Preview-Export: Bietet die separate Befund-CSV neben der bestehenden Dienstliste an. Die LUNA-Optionskarte bündelt Format, Umfang, CSV-Inhalt und Gehaltsprognose mit nativen Auswahlmenüs und einer gemeinsamen Teilen-Aktion. Nach iPhone-Sichtprüfung erhält die Exportkarte über Dateiformat 12 Punkte Innenabstand. Ziffern für Mengen und Seitenzahlen in Exportauswahl, Hinweisen und Bericht. Unveränderte Berechnung."
     },
     {
       "path": "src/features/report-export/report-formats.ts",
@@ -11441,8 +11441,8 @@
     {
       "path": "src/features/report-export/share-report.native.ts",
       "kind": "modified",
-      "sha256": "ede3d1186de144b8bd2c3cb10e8b8d13c0f52368d1e34dccfd099af6c7bee8b6",
-      "reason": "Dienstplan-Check im Preview-Export: Teilt die ausgewählte CSV mit zutreffendem Dateinamen auf dem iPhone. Wiederholt den iOS-Druck bei einer Extraseite mit einer kürzeren Befundliste. Preview-Sammelstand. Schreibt native Kalender- und Prüfbericht-CSV in den bestehenden temporären Teilen-Ablauf."
+      "sha256": "dfe21f944b618e199a46622ee4b58073da369a1e63b45f76ddac3ef80894836e",
+      "reason": "Dienstplan-Check im Preview-Export: Teilt die ausgewählte CSV mit zutreffendem Dateinamen auf dem iPhone. Wiederholt den iOS-Druck bei einer Extraseite mit einer kürzeren Befundliste. Preview-Sammelstand. Schreibt native Kalender- und Prüfbericht-CSV in den bestehenden temporären Teilen-Ablauf. Ziffern für Mengen und Seitenzahlen in Exportauswahl, Hinweisen und Bericht. Unveränderte Berechnung."
     },
     {
       "path": "src/features/dienstplan-check/check-occurrences.ts",
@@ -11681,8 +11681,8 @@
     {
       "path": "src/features/onboarding/onboarding-work-time.tsx",
       "kind": "modified",
-      "sha256": "5231742a3bcc73d9c1eb209739f4c8fae26e5d41d943fe452fbfad095a97f84a",
-      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Arbeitszeitangaben. Mondglas-Onboarding. Ersetzt den Schieberegler durch Stundeneingabe, Prozentpillen und zugängliche Feinschritte. Hält Wochenstunden und Prozentwahl bei der iOS-Eingabe zusammen und markiert den Wert beim Fokussieren. Verwendet dieselbe dezente Rückmeldung für Prozentoptionen."
+      "sha256": "f4f66f6aa6f91502193edcaf2f1ac2a78fcd197da2d98102b0a9304281323ef8",
+      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Arbeitszeitangaben. Mondglas-Onboarding. Ersetzt den Schieberegler durch Stundeneingabe, Prozentpillen und zugängliche Feinschritte. Hält Wochenstunden und Prozentwahl bei der iOS-Eingabe zusammen und markiert den Wert beim Fokussieren. Verwendet dieselbe dezente Rückmeldung für Prozentoptionen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
     },
     {
       "path": "src/features/sharing/calendar-access-screen.tsx",
@@ -11885,8 +11885,8 @@
     {
       "path": "src/features/workplace/rule-visuals.tsx",
       "kind": "added",
-      "sha256": "b19c38a388e7facfc1e6a7eaf9928132fe403c97aa693b76652db6463be9dcb0",
-      "reason": "Lokale Farben, Mondglas-Hintergrund und Texthervorhebungen für die Betriebsregeln."
+      "sha256": "21c7f283302b2435bb8c2646c3a12d9cdc9c9d77238c20575af987e3503a0191",
+      "reason": "Lokale Farben, Mondglas-Hintergrund und Texthervorhebungen für die Betriebsregeln. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
     },
     {
       "path": "src/theme/workplace.ts",
@@ -12058,9 +12058,9 @@
     },
     {
       "path": "src/features/workplace/finding-comparison.ts",
-      "sha256": "194f5d80ab5bd5686606ef97cad8856ddad65d0d4a0d951b7bafec60ca6de413",
+      "sha256": "ace221e6d5a46c056687705b02dd39274cb504ecbad57f5685cbecb5f92b0b18",
       "kind": "added",
-      "reason": "iOS Preview 67. Formuliert den Vergleich für alle acht Betriebsregeln inklusive Wochenenden, Nachtblöcken und Dienstwechseln."
+      "reason": "iOS Preview 67. Formuliert den Vergleich für alle acht Betriebsregeln inklusive Wochenenden, Nachtblöcken und Dienstwechseln. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
     },
     {
       "path": "src/features/analysis/check-comparison-rows.tsx",
@@ -12070,9 +12070,9 @@
     },
     {
       "path": "src/features/analysis/check-rule-text.ts",
-      "sha256": "e2be0281479c01f87fdb2047f9849ae6d198554178b0b6a0e0c6a9758a29c98e",
+      "sha256": "a8361a0ef0a587257dfeea7308a389995b0a0a6f3a0223f7e8e58251e32ec51d",
       "kind": "added",
-      "reason": "iOS Preview 67. Ordnet den Prüfungen Regeltext und Erläuterung zur Berechnung zu."
+      "reason": "iOS Preview 67. Ordnet den Prüfungen Regeltext und Erläuterung zur Berechnung zu. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/analysis/comparison-duration.ts",
@@ -12082,9 +12082,9 @@
     },
     {
       "path": "src/features/analysis/youth-check-presentation.ts",
-      "sha256": "679932ef08f4a2597273e908f4f469da11dd2df6b1a15c8cdf921ea9d83e0422",
+      "sha256": "85c813072dc35ff37b058447361c9d1b55005123e7941ff6f800d37f428c8a81",
       "kind": "added",
-      "reason": "iOS Preview 67. Vergleicht die tatsächlichen Dienste und die regulären Grenzen für Jugendliche."
+      "reason": "iOS Preview 67. Vergleicht die tatsächlichen Dienste und die regulären Grenzen für Jugendliche. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
     },
     {
       "path": "src/features/calendar/calendar-person-labels.ts",
@@ -12106,15 +12106,51 @@
     },
     {
       "path": "src/features/settings/settings-info-pages.tsx",
-      "sha256": "0d934b2b3b96ada013fed309c2f41451b584916a2f8695fc190a5a355e1022ee",
+      "sha256": "89c53dc08dad2b29abfce67a58005ede009970e7ff4211ef4f436461af4d777c",
       "kind": "added",
-      "reason": "iOS Preview: Freigegebener LUNA-Entwurf mit Markenlogo, aufklappbaren Berechnungs- und Datenschutzhinweisen, Rechenbeispiel und einzigem Rückweg im Kopfbereich. Geräteprüfung offen. Infoseiten: die Symbole und Ist-Zeit nutzen in Hell und Dunkel dasselbe Gelb. Die beiden Detailseiten öffnen die Abschnitte gleitend. Variante A: Ist-Zeit im Beispiel in kräftiger Standardschriftfarbe ohne Schatten. Mondgelb der Symbole und restliche Inhalte bleiben gleich."
+      "reason": "iOS Preview: Freigegebener LUNA-Entwurf mit Markenlogo, aufklappbaren Berechnungs- und Datenschutzhinweisen, Rechenbeispiel und einzigem Rückweg im Kopfbereich. Geräteprüfung offen. Infoseiten: die Symbole und Ist-Zeit nutzen in Hell und Dunkel dasselbe Gelb. Die beiden Detailseiten öffnen die Abschnitte gleitend. Variante A: Ist-Zeit im Beispiel in kräftiger Standardschriftfarbe ohne Schatten. Mondgelb der Symbole und restliche Inhalte bleiben gleich. So rechnet LUNA erklärt elf Themen in drei Gruppen mit Beispielen. Unveränderte Berechnung und Animation. Bestehende 11 Rechenthemen und Datenschutzhinweise mit Ziffern und einheitlichen Geldbeträgen."
     },
     {
       "path": "src/features/settings/info-disclosure.tsx",
       "sha256": "e439fd3ddcf04a8c15d2c3c2cb166f9e49660323b1de29ff48c0edbea31c0ed6",
       "kind": "added",
       "reason": "iOS Preview: Öffnen in 450 ms, Schließen in 365 ms, drehender Pfeil, Abbruch beim erneuten Tippen und reduzierte Bewegung. Geräteprüfung offen. Variante A: Abschnitte gleiten in der Liste ohne automatisches Scrollen. Beim Schließen wird die Leseposition bis zum Zurückscrollen gehalten. iPhone-Prüfung offen."
+    },
+    {
+      "path": "src/features/analysis/night-sequence-explanation-card.tsx",
+      "sha256": "4dd325c30ac4fe6d928a159ee4eb219cd00dce2e187524b9ef13a336aa3c2f52",
+      "kind": "modified",
+      "reason": "Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
+    },
+    {
+      "path": "src/features/settings/calendar-image-opacity-control.tsx",
+      "sha256": "6471cfea1216e9095c2262c21a01673ea9fcb35ffd44b2689c13cc67d449231e",
+      "kind": "modified",
+      "reason": "Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+    },
+    {
+      "path": "src/features/settings/own-remuneration-form.ts",
+      "sha256": "dd74e3ab0d2f388473b24260744c151c00577e3a2f5716a084dbc3651497f659",
+      "kind": "modified",
+      "reason": "Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+    },
+    {
+      "path": "src/features/training/training-times-model.ts",
+      "sha256": "fdce3d7a91611b02c2b3e36f907f2d26d947fb0655bceb1894a0e8225ca447cd",
+      "kind": "modified",
+      "reason": "Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+    },
+    {
+      "path": "src/features/workplace/rule-background.tsx",
+      "sha256": "acb61f96cf7b6ff8f92cb0aebf3fcec29f6d3457ede953fc4d3bd69b92d49ca4",
+      "kind": "added",
+      "reason": "Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
+    },
+    {
+      "path": "src/ui/quantity-text.ts",
+      "sha256": "ba9d48cc3acdcae33e0c9331a4fd701fb2fff13a7f0591a0613d62f4fb05ed0d",
+      "kind": "added",
+      "reason": "Begrenzte Zifferndarstellung für erzeugte deutsche Hinweise aus der bestehenden Engine. Keine Änderung der Rohdaten."
     }
   ]
 }

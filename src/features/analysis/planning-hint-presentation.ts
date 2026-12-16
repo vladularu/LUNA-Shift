@@ -127,7 +127,7 @@ export function planningHintPresentation(
         recoveryNote: null,
         scientificNight: false,
         policyNote:
-          "Ein freies Wochenende umfasst Samstag und Sonntag. Gezählt werden vier volle Wochen von Montag bis Sonntag; dies ist keine gesetzliche Mindestgrenze. Unvollständige Zeiträume lösen keinen Befund aus.",
+          "Ein freies Wochenende umfasst Samstag und Sonntag. Gezählt werden 4 volle Wochen von Montag bis Sonntag. Das ist keine gesetzliche Mindestgrenze. Unvollständige Zeiträume lösen keinen Befund aus.",
         sources: [PLANNING_WEEKEND_POLICY.source],
         weekendAssessment: assessment,
         weekendPeriod: { from: selected.from, until: selected.until },

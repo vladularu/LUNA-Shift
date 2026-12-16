@@ -74,7 +74,7 @@ export function TariffCheckDetails({
       ? presentation.limitation
       : week
         ? "LUNA zählt jeden Tag mit Dienstbeginn einmal. Die Woche beginnt am Montag und endet am Sonntag."
-        : "LUNA prüft die angezeigten zwei Wochen. Ein Dienst über Mitternacht kann an beiden Tagen zählen.";
+        : "LUNA prüft die angezeigten 2 Wochen. Ein Dienst über Mitternacht kann an beiden Tagen zählen.";
   const source = comparison ? (
     <View style={{ gap: SPACING.xs }}>
       <Text style={[body, sourceLinked && checkSourceLinkStyle(palette)]}>
@@ -127,7 +127,7 @@ export function TariffCheckDetails({
               : evidence.ruleId === "TARIFF_FREE_DAYS"
                 ? "Dienste im Prüfzeitraum"
                 : calendar?.dates.length === 7 && calendar.recorded.length === 7
-                  ? "Dienstbeginn an sieben Tagen"
+                  ? "Dienstbeginn an 7 Tagen"
                   : "Dienstbeginn im Prüfzeitraum"
             : undefined
         }
@@ -172,7 +172,7 @@ export function TariffCheckDetails({
         {presentation.status !== "unavailable" ? (
           <Text style={body}>
             {week
-              ? "Für den sechsten Tag setzt LUNA betriebliche Gründe voraus."
+              ? "Für den 6. Tag setzt LUNA betriebliche Gründe voraus."
               : "Ein anderer betrieblicher Bezugszeitraum kann die Einordnung ändern."}
           </Text>
         ) : null}

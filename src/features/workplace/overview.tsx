@@ -59,7 +59,7 @@ export function ruleSummary(id: QuestionId, r?: WorkplaceRule): string {
     case "average":
       return "Ø " + r.count.toLocaleString("de-DE") + " Tage über " + r.weeks + " Wochen";
     case "alternate":
-      return "Jedes zweite Wochenende";
+      return "Jedes 2. Wochenende";
     case "monthly":
       return r.count + " freie WE pro Monat";
     case "rolling":

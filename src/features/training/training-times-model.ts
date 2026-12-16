@@ -91,7 +91,7 @@ function instant(
   if (!earlier.toPlainDateTime().equals(local) || !later.toPlainDateTime().equals(local))
     throw new Error("Diese Uhrzeit existiert wegen der Zeitumstellung nicht.");
   if (earlier.epochMilliseconds !== later.epochMilliseconds && occurrence === "unknown")
-    throw new Error("Diese Uhrzeit kommt zweimal vor. Bitte erstes oder zweites Vorkommen wählen.");
+    throw new Error("Diese Uhrzeit kommt 2-mal vor. Wähle das 1. oder 2. Vorkommen.");
   return (occurrence === "later" ? later : earlier).toInstant().toString();
 }
 function intervalsFromDraft(

@@ -100,12 +100,12 @@ export function youthComparison(
           ],
           summary:
             count === 7
-              ? "Du bist an allen sieben Tagen eingeteilt."
+              ? "Du bist an allen 7 Tagen eingeteilt."
               : !recorded.includes(dates[6])
                 ? "Du bist von Montag bis Samstag eingeteilt."
                 : !recorded.includes(dates[0])
                   ? "Du bist von Dienstag bis Sonntag eingeteilt."
-                  : "Du hast diese Woche nur einen freien Tag.",
+                  : "Du hast diese Woche nur 1 freien Tag.",
         };
       }
       case "JARBSCHG_17_FREE_SUNDAYS": {
@@ -127,7 +127,7 @@ export function youthComparison(
               ["Freie Sonntage", String(free)],
             ],
             summary: free
-              ? "Du hast diesen Monat nur einen Sonntag frei."
+              ? "Du hast diesen Monat nur 1 Sonntag frei."
               : "Du hast diesen Monat an jedem Sonntag Dienst.",
           };
         return;

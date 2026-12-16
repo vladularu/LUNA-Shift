@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -214,10 +215,10 @@ export function CheckPrerequisitesCard({
                 {generalIssues.map((issue) => (
                   <View key={issue.id} style={{ gap: SPACING.xs }}>
                     <Text style={{ color: palette.text, ...TYPOGRAPHY.small, fontWeight: "500" }}>
-                      {issue.title}
+                      {quantityText(issue.title)}
                     </Text>
                     <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>
-                      {issue.description}
+                      {quantityText(issue.description)}
                     </Text>
                   </View>
                 ))}

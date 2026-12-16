@@ -114,7 +114,7 @@ export function ownNumber(text: string, label: string, max: number, min = 0): nu
   const value = text.trim();
   if (!/^\d+(?:[,.]\d{1,2})?$/u.test(value))
     throw new ValidationError(
-      `${label}: Bitte eine Zahl mit höchstens zwei Nachkommastellen eingeben.`,
+      `${label}: Bitte eine Zahl mit höchstens 2 Nachkommastellen eingeben.`,
     );
   const [whole, fraction = ""] = value.replace(",", ".").split(".");
   const scaled = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));

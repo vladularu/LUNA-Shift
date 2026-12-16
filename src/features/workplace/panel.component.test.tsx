@@ -206,14 +206,14 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
         const s = await render(panel(period));
         expect(await s.findByLabelText("Betriebsregeln: 1 Hinweis")).toBeTruthy();
         expect(s.getByLabelText("Dienstplan-Check, 1 Meldung")).toBeTruthy();
-        await fireEvent.press(await s.findByText("Zwei Wochenenden hintereinander mit Dienst"));
+        await fireEvent.press(await s.findByText("2 Wochenenden hintereinander mit Dienst"));
         expect(await s.findByText("Einordnung")).toBeVisible();
         expect(s.getByTestId("check-weekend-2026-11-14")).toBeVisible();
         expect(s.getByTestId("check-weekend-2026-11-21")).toBeVisible();
         expect(s.getAllByText("06:00–14:00")).toHaveLength(2);
         await fireEvent.press(s.getByText("Prüfgrundlage"));
         expect(s.getByText("Vereinbart")).toBeVisible();
-        expect(s.getByText("Jedes zweite Wochenende frei")).toBeVisible();
+        expect(s.getByText("Jedes 2. Wochenende frei")).toBeVisible();
         expect(s.getByText("Beide Wochenenden belegt")).toBeVisible();
         expect(s.getByText("1 freies Wochenende fehlt")).toBeVisible();
         expect(s.getByText(/Ohne festes Startdatum/)).toBeVisible();
@@ -268,16 +268,16 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
       expect((await second.findByLabelText(label)).props.accessibilityState.checked).toBe(false);
       await fireEvent.press(second.getByText("Regeln bearbeiten"));
       expect(await second.findByText("Deine Betriebsregeln")).toBeVisible();
-      expect(second.getByText(/Jedes zweite Wochenende/)).toBeVisible();
+      expect(second.getByText(/Jedes 2\. Wochenende/)).toBeVisible();
       await second.unmount();
 
       const check = await render(panel("2026-11"));
-      expect(check.queryByText("Zwei Wochenenden hintereinander mit Dienst")).toBeNull();
+      expect(check.queryByText("2 Wochenenden hintereinander mit Dienst")).toBeNull();
       await check.rerender(panel());
       await fireEvent(await check.findByLabelText(label), "valueChange", true);
       expect(check.getByLabelText(label).props.accessibilityState.checked).toBe(true);
       await check.rerender(panel("2026-11"));
-      expect(await check.findByText("Zwei Wochenenden hintereinander mit Dienst")).toBeVisible();
+      expect(await check.findByText("2 Wochenenden hintereinander mit Dienst")).toBeVisible();
     } finally {
       mockEntries = [];
     }
@@ -504,5 +504,63 @@ describe("Betriebsregeln beim ersten Dienstplan-Check", () => {
     await fireEvent.press(s.getByText("Zum Dienstplan-Check"));
     await waitFor(() => expect(s.queryByText("Fragen starten")).toBeNull());
     expect(s.queryByText("Deine Betriebsregeln")).toBeNull();
+  });
+});
+describe("Hintergrund der Betriebsregeln", () => {
+  it("unterscheidet die aktuelle Nachtgrenze von der Empfehlung und speichert nichts", async () => {
+    const written = jest.fn();
+    const panel = setup(
+      {
+        handled: true,
+        exceptions: [],
+        history: [
+          {
+            from: "0001-01-01",
+            rules: { night: { mode: "limit", count: 4, source: "agreed", onRequest: false } },
+          },
+        ],
+      },
+      written,
+    );
+    const s = await render(panel());
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
+    await fireEvent.press(await s.findByText("Nachtdienste am Stück"));
+    await fireEvent.press(s.getByText("Hintergrund"));
+    expect(await s.findByText("Nachtdienste in Folge")).toBeVisible();
+    expect(s.getByText("max. 3 Nächte")).toBeVisible();
+    expect(s.getByText("max. 4 Nächte")).toBeVisible();
+    expect(s.getByText("1 Nacht darüber")).toBeVisible();
+    await fireEvent.press(s.getByText("Fertig"));
+    await fireEvent.changeText(s.getByLabelText("Anzahl Nächte"), "2");
+    await fireEvent.press(s.getByText("Hintergrund"));
+    expect(await s.findByText("1 Nacht darunter")).toBeVisible();
+    await fireEvent.press(s.getByText("Fertig"));
+    expect(s.getByDisplayValue("2")).toBeVisible();
+    await fireEvent.changeText(s.getByLabelText("Anzahl Nächte"), "3");
+    await fireEvent.press(s.getByText("Hintergrund"));
+    expect(await s.findByText("Entspricht der Empfehlung")).toBeVisible();
+    await fireEvent.press(s.getByText("Fertig"));
+    await fireEvent.changeText(s.getByLabelText("Anzahl Nächte"), "");
+    await fireEvent.press(s.getByText("Hintergrund"));
+    expect(await s.findByText("max. 3 Nächte")).toBeVisible();
+    expect(s.queryByText("Deine Einstellung")).toBeNull();
+    expect(written).not.toHaveBeenCalled();
+  });
+  it("erklärt die gesetzliche Ruhezeit und den Ausgleich getrennt vom Pflegebeispiel", async () => {
+    const s = await render(setup({ handled: true, exceptions: [], history: [] })());
+    await fireEvent.press(await s.findByText("Regeln bearbeiten"));
+    await fireEvent.press(await s.findByText("Ruhezeit zwischen Diensten"));
+    await fireEvent.press(s.getByText("Hintergrund"));
+    expect(await s.findByText("Gesetzliche Ruhezeit")).toBeVisible();
+    for (const value of [
+      "mind. 11 Stunden",
+      "mind. 10 Stunden",
+      "mind. 12 Stunden",
+      "1 Kalendermonat oder 4 Wochen",
+    ])
+      expect(s.getByText(value)).toBeVisible();
+    await fireEvent.press(s.getByText("Fertig"));
+    await fireEvent.press(s.getByText("Pflegebeispiel"));
+    expect(await s.findByText(/21:00 Uhr.*07:00 Uhr.*10 Stunden/)).toBeVisible();
   });
 });

@@ -29,7 +29,7 @@ export function CheckRunnerEgg({ active = true }: { readonly active?: boolean })
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Prüfungs-Dino"
-      accessibilityHint={`${SUPPORTED_CHECKS_EMPTY} Zwei schnelle Tipps öffnen eine kleine Spielpause.`}
+      accessibilityHint={`${SUPPORTED_CHECKS_EMPTY} Tippe 2-mal schnell, um eine kleine Spielpause zu öffnen.`}
       onPress={() => {
         if (!active) return;
         const now = Date.now();

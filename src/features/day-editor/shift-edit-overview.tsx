@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import { StyleSheet, View } from "react-native";
 import { usePflegeShiftProfile } from "@/application/pflegeshift-provider";
 import { useRuleCatalogRuntime } from "@/application/rule-catalog-runtime-provider";
@@ -178,7 +179,7 @@ function AbsenceOverviewMetrics({
       durationLabel={type === "SICK" ? "Zeitgutschrift" : "Arbeitszeit"}
       label={preview.label ?? "U/K-Aufschlag"}
       amount={preview.value}
-      detail={preview.reason}
+      detail={preview.reason ? quantityText(preview.reason) : preview.reason}
     />
   );
 }

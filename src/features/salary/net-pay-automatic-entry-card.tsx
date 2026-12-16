@@ -182,7 +182,7 @@ export function NetPayAutomaticEntryCard({
                     Netto einmal einrichten
                   </NetPayWorkflowAction>
                   <NetPayWorkflowText>
-                    Alle Angaben auf einer Seite – danach automatisch.
+                    Alle Angaben auf 1 Seite – danach automatisch.
                   </NetPayWorkflowText>
                 </>
               ) : (

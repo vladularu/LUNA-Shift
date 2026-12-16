@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import { Temporal } from "@js-temporal/polyfill";
 import type { ComplianceIssue, ShiftEntry } from "@/domain/types";
 import { calculateTimedShiftBounds } from "@/engine/working-time";
@@ -200,7 +201,15 @@ export function complianceTimeline(
   }
   if (series)
     title = `${nightSequence?.countIsMinimum ? "Mindestens " : ""}${series.count} ${series.unit} hintereinander`;
-  return { related, missing, rest, series, title, note, nightSequence };
+  return {
+    related,
+    missing,
+    rest,
+    series,
+    title: quantityText(title),
+    note: quantityText(note),
+    nightSequence,
+  };
 }
 
 export function restDuration(minutes: number): string {

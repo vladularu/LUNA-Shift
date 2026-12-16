@@ -76,7 +76,7 @@ export function ruleHint(id: QuestionId, draft?: Draft) {
       break;
     case "limit": {
       if (id === "series") return "Zähle über das *Wochenende* hinweg weiter.";
-      if (id === "night") return "Ein freier Tag *unterbricht die Folge* deiner Nachtdienste.";
+      if (id === "night") return "1 freier Tag *unterbricht die Folge* deiner Nachtdienste.";
       if (id === "week") {
         const n = Number(draft.count);
         if (n >= 1 && n <= 7 && Number.isInteger(n))
@@ -88,7 +88,7 @@ export function ruleHint(id: QuestionId, draft?: Draft) {
             (n === 7
               ? "bleibt kein Tag frei."
               : n === 6
-                ? "bleibt *ein Tag frei*."
+                ? "bleibt *1 Tag frei*."
                 : "bleiben *" + (7 - n) + " Tage frei*.")
           );
         return "Die Grenze gilt für *jede Woche* von Montag bis Sonntag.";

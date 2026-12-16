@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import { Temporal } from "@js-temporal/polyfill";
 import { CheckComparisonRows } from "@/features/analysis/check-comparison-rows";
 import { useMemo, useState } from "react";
@@ -147,7 +148,7 @@ export function WorkplaceFindingDetails({
             {finding.clarification && (
               <>
                 <Text style={{ ...body, fontWeight: "600" }}>Ausgleich und Grundlage offen</Text>
-                <Text style={body}>{finding.clarification}</Text>
+                <Text style={body}>{quantityText(finding.clarification)}</Text>
               </>
             )}
           </>

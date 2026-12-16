@@ -84,7 +84,7 @@ export async function shareReport(
               "Der Dienstplan-Check passt nicht auf die vorgesehene PDF-Seite. Bitte wähle Kompakt oder CSV.",
             );
           throw new ReportExportError(
-            `iOS hat ${result.numberOfPages} PDF-Seiten erstellt. Für ${options.layout === "compact" ? "Kompakt ist eine Seite" : "Standard sind höchstens drei Seiten"} vorgesehen. Bitte wähle ${options.layout === "compact" ? "Standard oder CSV" : "CSV"}.`,
+            `iOS hat ${result.numberOfPages} PDF-Seiten erstellt. Für ${options.layout === "compact" ? "Kompakt ist 1 Seite" : "Standard sind höchstens 3 Seiten"} vorgesehen. Bitte wähle ${options.layout === "compact" ? "Standard oder CSV" : "CSV"}.`,
           );
         }
         try {

@@ -547,7 +547,7 @@ export function OnboardingScreen({
       target: "model",
       title: step === "plan" ? "Dienstplan prüfen" : "Arbeitsmodell",
       icon: ShieldCheck,
-      value: modelComplete ? modelStatus : "Vier Fragen zum Arbeitsmodell",
+      value: modelComplete ? modelStatus : "4 Fragen zum Arbeitsmodell",
     },
     {
       target: 3,

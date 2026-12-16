@@ -1,3 +1,4 @@
+import { quantityText } from "@/ui/quantity-text";
 import { Temporal } from "@js-temporal/polyfill";
 import type { ComparisonRows } from "./check-comparison-rows";
 import { checkPeriodLabel } from "./check-period-label";
@@ -23,7 +24,7 @@ const regularWork = "Die Wochenprüfung berücksichtigt alle zugehörigen Dienst
 const scope =
   "Ob die Regel für dich gilt, lässt sich aus deinen gespeicherten Tarifangaben nicht sicher erkennen.";
 const fortnight =
-  "Verglichen werden die gezeigten zwei Wochen. Ein abweichender betrieblicher Bezugszeitraum kann die Einordnung ändern.";
+  "Verglichen werden die gezeigten 2 Wochen. Ein abweichender betrieblicher Bezugszeitraum kann die Einordnung ändern.";
 const regularSundays =
   "In deinem Arbeitsmodell ist Sonn- und Feiertagsarbeit noch nicht hinterlegt.";
 const mixed = "Innerhalb des Zeitraums ändert sich die Tarifzuordnung oder eine Prüfgrundlage.";
@@ -106,17 +107,17 @@ const translations = new Map<string, readonly string[]>([
   [
     "Bestätige den Zeitraum für den Fünftagedurchschnitt und die notwendigen betrieblichen Gründe für eine Sechstagewoche.",
     [
-      "Beim Fünftagedurchschnitt kommt es zusätzlich auf den betrieblichen Ausgleichszeitraum an.",
-      "Betriebliche Gründe für einen sechsten Arbeitstag sind nicht automatisch belegt.",
+      "Für den Schnitt von 5 Arbeitstagen zählt auch der betriebliche Ausgleichszeitraum.",
+      "Betriebliche Gründe für einen 6. Arbeitstag sind nicht automatisch belegt.",
     ],
   ],
   [
     "Die notwendigen betrieblichen oder dienstlichen Gründe für einen sechsten Tag sind zu prüfen.",
-    ["Betriebliche Gründe für einen sechsten Arbeitstag sind nicht automatisch belegt."],
+    ["Betriebliche Gründe für einen 6. Arbeitstag sind nicht automatisch belegt."],
   ],
   [
     "Die dringenden betrieblichen oder dienstlichen Gründe für einen sechsten Tag sind zu prüfen.",
-    ["Dringende betriebliche Gründe für einen sechsten Arbeitstag sind nicht automatisch belegt."],
+    ["Dringende betriebliche Gründe für einen 6. Arbeitstag sind nicht automatisch belegt."],
   ],
 ]);
 const unavailableCauses = new Set([
@@ -207,21 +208,24 @@ export function tariffCheckPresentation(
           ? "7 Diensttage in einer Woche"
           : `${count} Diensttage in einer Kalenderwoche`
         : freeDays && count
-          ? `${count} Tage mit Dienst in zwei Wochen`
+          ? `${count} Tage mit Dienst in 2 Wochen`
           : title.trim() || "Tarifhinweis";
   const averageFive = evidence.source.url === TARIFF_TIME_POLICIES.TVUK.source.url;
   const summary = sunday
-    ? `${constraints.includes(regularSundays) ? "Bei regelmäßiger Sonn- und Feiertagsarbeit soll von zwei freien Tagen innerhalb von zwei Wochen einer" : "Von zwei freien Tagen innerhalb von zwei Wochen soll einer"} auf einen Sonntag fallen.`
+    ? (constraints.includes(regularSundays)
+        ? "Bei regelmäßiger Sonn- und Feiertagsarbeit sind in 2 Wochen 2 freie Tage vorgesehen. "
+        : "In 2 Wochen sind 2 freie Tage vorgesehen. ") +
+      "Davon soll 1 Tag auf einen Sonntag fallen."
     : week
-      ? `Der Tarif sieht ${averageFive ? "durchschnittlich " : ""}fünf Arbeitstage vor, bei betrieblichen Gründen auch sechs.`
+      ? `Der Tarif sieht ${averageFive ? "durchschnittlich " : ""}5 Arbeitstage vor, bei betrieblichen Gründen auch 6 Arbeitstage.`
       : freeDays
-        ? `Bei regelmäßiger Sonn- und Feiertagsarbeit sind in zwei Wochen zwei ${averageFive ? "zusammenhängende " : ""}freie Tage vorgesehen.`
+        ? `Bei regelmäßiger Sonn- und Feiertagsarbeit sind in 2 Wochen 2 ${averageFive ? "zusammenhängende " : ""}freie Tage vorgesehen.`
         : "Für diesen Zeitraum ist ein Tarifhinweis hinterlegt.";
   const limitation =
     sunday || freeDays
       ? fortnight
       : week
-        ? TARIFF_WEEKLY_CHECK_ASSUMPTION
+        ? quantityText(TARIFF_WEEKLY_CHECK_ASSUMPTION)
         : "Für eine genauere Aussage reichen die verfügbaren Tarifangaben nicht aus.";
   return {
     title: shortTitle,
@@ -322,7 +326,7 @@ function tariffComparison(e: TariffComplianceEvidence): TariffCheckPresentation[
         ["Eingeplant", "7 Tage"],
         ["Abweichung", "1 Tag mehr"],
       ],
-      detail: "Du bist an allen sieben Tagen dieser Woche eingeteilt.",
+      detail: "Du bist an allen 7 Tagen dieser Woche eingeteilt.",
       preview: "Prüfmaßstab 6 Tage · 1 Tag mehr",
     };
   }
@@ -342,7 +346,7 @@ function tariffComparison(e: TariffComplianceEvidence): TariffCheckPresentation[
         tvuk && empty >= 2
           ? "Deine freien Tage liegen nicht direkt hintereinander."
           : empty
-            ? "In diesen zwei Wochen hast du nur einen freien Tag."
+            ? "In diesen 2 Wochen hast du nur 1 freien Tag."
             : "Du bist an allen 14 Tagen eingeteilt.",
       preview: tvuk
         ? "Keine 2 Tage am Stück ohne Dienst"
