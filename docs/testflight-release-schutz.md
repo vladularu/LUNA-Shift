@@ -67,7 +67,58 @@ Das ausgewählte Release-Ziel enthält den Fingerprint des signierten Production
 
 Die bestehende Build-9-Referenz und ihr Standardablauf bleiben erhalten. Sobald Build 14 bereits ein OTA erhält, lehnt der Erstveröffentlichungsweg weitere Updates ab. Die TestFlight-Geräteabnahme wird gesondert dokumentiert.
 
-## Neue Referenz nach Geräteabnahme
+## Folgeupdates für iOS Build 15
+
+`build-15.first-ota.json` hält die native Identität, die erste Preview-Abnahme und den ursprünglichen Export fest. Die erste Auslieferung mit leerer Production-Runtime ist historisch. Für weitere Updates immer `--build 15 --follow-up` verwenden. Ohne Build-Auswahl gilt weiterhin der Build-9-Pfad.
+
+`build-15.accepted.json` enthält den zuletzt bestätigten Production-Vorgänger mit seinen ausgelieferten Bytes als SHA-256-Werte. Die erste Übernahme stammt aus dem Auslieferungsprotokoll der Monatsauswertung [#474](https://github.com/vladularu/LUNA-Shift/pull/474) und der zugehörigen TestFlight-Rückmeldung vom 17.12.2026. Diese Rückmeldung gilt für die Monatsauswertung. Sie ersetzt keine Abnahme anderer Funktionen. Die bisherige Build-9-Quellprüfung und die begründeten Einzelabweichungen bleiben bei jedem Schritt aktiv.
+
+### Lokal prüfen
+
+```powershell
+node scripts/verify-testflight-baseline.mjs --build 15
+node --test scripts/testflight-baseline.test.mjs scripts/publish-testflight-ota.test.mjs scripts/accept-testflight-baseline.test.mjs
+```
+
+Der erste Aufruf braucht weder Zugangsdaten noch frühere Exportverzeichnisse. `matchesAcceptedSource` zeigt, ob die aktuelle App noch der abgenommenen Version entspricht. `liveBaselineVerified` bleibt ohne `--live` falsch.
+
+### Neuen Kandidaten vorbereiten
+
+Die Vorbereitung benötigt einen bereits geprüften iOS-Production-Export unter `dist/` und den Nachweis der auf dem iPhone abgenommenen Preview. Sie erstellt selbst keinen Export und kontaktiert keine Dienste. Das Eingabedokument hat die folgenden Felder wie das Objekt `preview` in der ersten Referenz.
+
+- `build`, `runtime`, `updateId` und `group` der tatsächlichen iOS-Preview
+- `sourceDigest` aus der Quellprüfung des abgenommenen Preview-Standes
+- `bundleSha256` der Preview und `assetsSha256` ihrer vollständigen Assetliste. Letzterer ist SHA-256 über die kompakte JSON-Darstellung der sortierten Zeichenketten `key:sha256`. Die Bundles der Kanäle können sich unterscheiden. Die Assetliste muss zum neuen Export passen.
+- `deviceAcceptance` mit `status` gleich `accepted`, derselben `updateId`, `confirmedOn` im Format `YYYY-MM-DD` und der tatsächlichen `confirmation` vom iPhone
+
+```powershell
+node scripts/prepare-testflight-15.mjs artifacts/preview.json dist/ios-production
+node scripts/verify-testflight-baseline.mjs --build 15 --follow-up
+```
+
+Die Beispielpfade bezeichnen die neu bereitgestellten Eingaben. Das erste Kommando erzeugt einmalig `releases/testflight/build-15.candidate.json` und überschreibt keinen bestehenden Plan. Den Plan mit den Freigaben abgleichen und für den Vorgang unverändert aufbewahren. Er bindet den Vorgänger, die abgenommene Preview, den Quellstand und den exakten Export. Eine Änderung am Vorgänger macht ihn ungültig. Die Anzahl der Assets darf sich zwischen Auslieferungen ändern.
+
+### Nach gesonderter OTA-Freigabe
+
+```powershell
+node scripts/verify-testflight-baseline.mjs --live --build 15 --follow-up
+node scripts/publish-testflight-ota.mjs --build 15 --follow-up --dry-run
+node scripts/publish-testflight-ota.mjs --build 15 --follow-up --publish --message "Freigegebene Änderung"
+```
+
+Nur nach erfolgreichem Trockenlauf mit unveränderten Eingaben veröffentlichen. Die Live-Prüfung liest die aktuellen Kanäle und überprüft zusätzlich die Update-Gruppen. Vor der Veröffentlichung prüft der Publisher erneut die Quell- und Schutzdateien, den Production-Vorgänger, die Preview und die Exportbytes. Bei unklarem Auslieferungsergebnis zuerst den Kanal abgleichen und keinen zweiten Versuch automatisch starten.
+
+### Nächsten Vorgänger festhalten
+
+Die Geräteabnahme bleibt nach der Auslieferung offen. Erst nach echter Bestätigung aller vier unten beschriebenen Abläufe den Nachweis mit `build` gleich `15` und der konkreten Update-ID anlegen. Den Kandidaten bis dahin unverändert lassen. Für die spätere Abnahme die drei Pfade aus demselben Veröffentlichungsvorgang verwenden.
+
+```powershell
+node scripts/accept-testflight-baseline.mjs --build 15 --plan artifacts/testflight-release/<id>/plan.json --result artifacts/testflight-release/<id>/result.json --evidence artifacts/testflight-release/<id>/device-acceptance.json
+```
+
+Die Prüfung vergleicht Plan, Ergebnis, Gerätefeedback, Quellstand, native Identität und erneut alle live ausgelieferten Bytes. Sie schreibt nur die lokale Build-15-Referenz und lässt die Build-9-Dateien unverändert. Den verbrauchten Kandidaten danach mit dem Vorgang archivieren und die neue Referenz separat über den Git-Workflow sichern.
+
+## Neue Referenz nach Geräteabnahme für Build 9
 
 Eine Bestätigung einzelner Funktionen reicht nicht aus, die gesamte neue OTA als abgenommen zu markieren. Der Nachweis muss zur Update-ID und zum `sourceDigest` aus Plan/Ergebnis gehören und die vier Flows zuordnen:
 

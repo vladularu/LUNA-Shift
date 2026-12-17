@@ -47,7 +47,9 @@ Die Referenz unter `releases/testflight/` beschreibt die zuletzt auf dem iPhone 
 
 Jede Abweichung muss in `build-9.reviewed-changes.json` mit exaktem Pfad, Art, Kandidaten-Hash und konkreter Begründung erklärt sein. Unbekannte Änderungen und veraltete Freigaben schlagen fehl. Keine Wildcards und kein automatisches Nachziehen aller aktuellen Hashes. Fachlogik, Darstellung und gespeicherte Daten sind dabei getrennt zu beurteilen.
 
-Vor einer ausdrücklich freigegebenen TestFlight-OTA:
+Für **Build 15** gilt der [Ablauf für Folgeupdates](docs/testflight-release-schutz.md#folgeupdates-für-ios-build-15). Die lokale Prüfung mit `node scripts/verify-testflight-baseline.mjs --build 15` liest die versionierte Produktionsreferenz. Folgeupdates benötigen einen geprüften Kandidaten und die explizite Auswahl `--build 15 --follow-up`. Die Abnahme dieses Vorgängers ist von der Build-9-Quellreferenz getrennt.
+
+Vor einer ausdrücklich freigegebenen TestFlight-OTA für **Build 9**:
 
 1. `node scripts/verify-testflight-baseline.mjs --live` ausführen und den identischen App-/Asset-Quellstand der Preview-Abnahme nachweisen. Kanalabhängige Umgebung und native Runtime bleiben eigene Prüfungen.
 2. `node scripts/publish-testflight-ota.mjs --dry-run` ausführen. Dies lädt die Production-Umgebung, prüft die Pflichtfälle und den tatsächlichen Fingerprint, veröffentlicht aber nichts.

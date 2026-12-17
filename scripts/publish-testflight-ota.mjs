@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BASELINE_PATH,
@@ -17,8 +18,19 @@ import {
   sha256,
 } from "./testflight-baseline.mjs";
 
+import {
+  FIRST_15,
+  ACCEPTED_15,
+  CANDIDATE_15,
+  assetDigest,
+  assertPreviewAcceptance,
+  build15Target,
+  readBuild15,
+} from "./testflight-build15.mjs";
+
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const FIRST_BUILD_14_TARGET = "releases/testflight/build-14.first-ota.json";
+export { assertPreviewAcceptance };
 export function parseOptions(args) {
   const options = {
     build: 9,
@@ -28,11 +40,14 @@ export function parseOptions(args) {
   };
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
+    if (args.indexOf(arg) !== index) throw new Error("Duplicate OTA option: " + arg);
     if (arg === "--dry-run") options.dryRun = true;
+    else if (arg === "--follow-up") options.followUp = true;
     else if (arg === "--publish") options.publish = true;
     else if (arg === "--build") {
       const build = args[++index];
-      if (build !== "9" && build !== "14") throw new Error("Unsupported TestFlight build");
+      if (build !== "9" && build !== "14" && build !== "15")
+        throw new Error("Unsupported TestFlight build");
       options.build = Number(build);
     } else if (["--message", "--prepared", "--plan-sha"].includes(arg)) {
       const value = args[++index];
@@ -51,11 +66,15 @@ export function parseOptions(args) {
       !/^[a-f0-9]{64}$/.test(options.planSha))
   )
     throw new Error("Invalid prepared release path or checksum");
+  if (options.prepared && args.length !== 4)
+    throw new Error("Prepared plans cannot override release options");
   if (options.dryRun && options.publish) throw new Error("Choose either dry run or publication");
   if (!options.prepared && !options.dryRun && !options.publish)
     throw new Error("Choose --dry-run or --publish explicitly");
   if (options.publish && !args.includes("--message"))
     throw new Error("Publication requires an explicit release message");
+  if (options.followUp && (options.build !== 15 || options.prepared))
+    throw new Error("A follow-up release explicitly targets Build 15");
   return options;
 }
 export async function executeRelease(plan, steps) {
@@ -72,6 +91,7 @@ export async function executeRelease(plan, steps) {
   const exported = await steps.exportBundle();
   await steps.source();
   await steps.live();
+  await steps.source();
   await steps.exportUnchanged(exported);
   const update = await steps.publish(exported);
   const delivery = await steps.verifyDelivery(update, exported);
@@ -114,12 +134,22 @@ function npxScript() {
   if (!candidate) throw new Error("Cannot locate the npx CLI installed with Node.js");
   return candidate;
 }
-function fileHashes(root) {
+export function fileHashes(root, build, followUp) {
   return Object.fromEntries(
     [
       BASELINE_PATH,
       REVIEW_PATH,
       FIRST_BUILD_14_TARGET,
+      ...(followUp ? [CANDIDATE_15] : []),
+      ...(build === 15
+        ? [
+            FIRST_15,
+            ACCEPTED_15,
+            "scripts/testflight-build15.mjs",
+            "scripts/prepare-testflight-15.mjs",
+            "scripts/accept-testflight-baseline.mjs",
+          ]
+        : []),
       "scripts/testflight-baseline.mjs",
       "scripts/verify-testflight-baseline.mjs",
       "scripts/publish-testflight-ota.mjs",
@@ -127,9 +157,19 @@ function fileHashes(root) {
     ].map((path) => [path, sha256(readFileSync(join(root, path)))]),
   );
 }
+function exportPath(root, file) {
+  const absolute = confinedPath(root, file);
+  let path = root;
+  for (const part of relative(root, absolute).split(sep)) {
+    path = join(path, part);
+    if (lstatSync(path).isSymbolicLink()) throw new Error("Export cannot contain symbolic links");
+  }
+  return absolute;
+}
+
 export function exportSnapshot(root, output) {
-  const exportRoot = confinedPath(root, output);
-  const metadataPath = confinedPath(exportRoot, "metadata.json");
+  const exportRoot = exportPath(root, output);
+  const metadataPath = exportPath(exportRoot, "metadata.json");
   const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
   if (
     metadata.version !== 0 ||
@@ -138,9 +178,9 @@ export function exportSnapshot(root, output) {
   )
     throw new Error("Expected a single iOS export");
   const ios = metadata.fileMetadata.ios;
-  const bundlePath = confinedPath(exportRoot, ios.bundle);
+  const bundlePath = exportPath(exportRoot, ios.bundle);
   const assets = ios.assets.map((entry) => {
-    const path = confinedPath(exportRoot, entry.path);
+    const path = exportPath(exportRoot, entry.path);
     return { key: basename(entry.path), path, sha256: sha256(readFileSync(path)) };
   });
   if (new Set(assets.map((entry) => entry.key)).size !== assets.length)
@@ -154,13 +194,12 @@ export function exportSnapshot(root, output) {
     assets,
   };
 }
-export function checkedBuild14Export(root, target) {
+export function checkedExport(root, target) {
   const exported = exportSnapshot(root, target.productionExport);
   assert.equal(exported.metadataSha256, target.productionMetadataSha256);
   assert.equal(exported.bundleSha256, target.productionBundleSha256);
   assert.equal(exported.assets.length, target.assetCount);
-  const assetHashes = exported.assets.map(({ key, sha256 }) => key + ":" + sha256).sort();
-  assert.equal(sha256(JSON.stringify(assetHashes)), target.productionAssetsSha256);
+  assert.equal(assetDigest(exported.assets), target.productionAssetsSha256);
   return exported;
 }
 
@@ -175,6 +214,7 @@ export function assertExportUnchanged(exported) {
 }
 function fetchUpdate(target, channel, fetchImplementation = fetch) {
   return fetchImplementation("https://u.expo.dev/" + target.projectId, {
+    redirect: "error",
     headers: {
       "expo-channel-name": channel,
       "expo-platform": "ios",
@@ -187,22 +227,54 @@ function fetchUpdate(target, channel, fetchImplementation = fetch) {
   });
 }
 
-function releaseTarget(root, candidate, build) {
+function releaseTarget(root, candidate, build, followUp) {
+  if (followUp && build !== 15) throw new Error("Invalid follow-up build");
   if (build === 9) return candidate.baseline;
-  if (build !== 14) throw new Error("Unsupported TestFlight build");
-  const target = JSON.parse(readFileSync(join(root, FIRST_BUILD_14_TARGET), "utf8"));
+  if (build !== 14 && build !== 15) throw new Error("Unsupported TestFlight build");
+  let target;
+  if (build === 15) {
+    const references = readBuild15(root, candidate.baseline.projectId);
+    if (followUp) {
+      const plan = JSON.parse(readFileSync(join(root, CANDIDATE_15), "utf8"));
+      target = build15Target(references, plan, candidate.report.sourceDigest);
+    } else {
+      target = references.first;
+    }
+  } else {
+    target = JSON.parse(readFileSync(join(root, FIRST_BUILD_14_TARGET), "utf8"));
+  }
   assert.equal(target.build, build);
   assert.equal(target.projectId, candidate.baseline.projectId);
   assert.equal(
     candidate.report.sourceDigest,
     target.sourceDigest,
-    "The source differs from the iPhone-approved Build 14 candidate",
+    "The source differs from the selected Build " + build + " candidate",
   );
   return target;
 }
 
-// This path is scoped to the first OTA for the signed, embedded Build 14 runtime.
-export async function verifyFirstBuild14Release(target, build, fetchImplementation = fetch) {
+export function assertUpdateGroup(records, update, runtime, branch) {
+  const ios = records.filter((record) => record.platform === "ios");
+  assert.equal(ios.length, 1, "Expected exactly one iOS update in the group");
+  assert.equal(ios[0].id, update.updateId);
+  assert.equal(ios[0].group, update.group);
+  assert.equal(ios[0].branch, branch);
+  assert.equal(ios[0].runtimeVersion, runtime);
+  assert.equal(ios[0].isRollBackToEmbedded, false);
+}
+
+function checkGroup(root, artifacts, branch, update, runtime) {
+  const records = JSON.parse(
+    runNode(
+      root,
+      [npxScript(), "--yes", "eas-cli@latest", "update:view", update.group, "--json"],
+      join(artifacts, branch + "-group.log"),
+    ),
+  );
+  assertUpdateGroup(records, update, runtime, branch);
+}
+
+function verifySignedBuild(target, build) {
   assert.equal(build.id, target.buildId);
   assert.equal(build.status, "FINISHED");
   assert.equal(build.distribution, "STORE");
@@ -211,6 +283,41 @@ export async function verifyFirstBuild14Release(target, build, fetchImplementati
   assert.equal(build.gitCommitHash, target.buildCommit);
   assert.equal(build.updateChannel?.name, "production");
   assert.equal(build.runtime?.version, target.runtime);
+}
+
+async function checkFollowUp(root, artifacts, target, build) {
+  const { assets } = checkedExport(root, target);
+  checkGroup(root, artifacts, "preview", target.preview, target.preview.runtime);
+  checkGroup(root, artifacts, "production", target.predecessor, target.runtime);
+  await verifyBuild15FollowUp(target, build, fetch, assets);
+}
+
+export async function verifyBuild15FollowUp(
+  target,
+  build,
+  fetchImplementation = fetch,
+  assets = target.preview.assets,
+) {
+  assert.equal(target.build, 15);
+  verifySignedBuild(target, build);
+  assertPreviewAcceptance(target);
+  await verifyPublished(
+    { ...target, runtime: target.preview.runtime },
+    { id: target.preview.updateId, group: target.preview.group },
+    { ...target.preview, assets },
+    { channel: "preview", fetchImplementation, attempts: 1 },
+  );
+  await verifyPublished(
+    target,
+    { id: target.predecessor.updateId, group: target.predecessor.group },
+    target.predecessor,
+    { fetchImplementation, attempts: 1 },
+  );
+}
+
+// A first OTA must still have the embedded application as its only predecessor.
+export async function verifyFirstRelease(target, build, fetchImplementation = fetch) {
+  verifySignedBuild(target, build);
   const preview = await fetchUpdate(
     { projectId: target.projectId, runtime: target.preview.runtime },
     "preview",
@@ -228,7 +335,21 @@ export async function verifyFirstBuild14Release(target, build, fetchImplementati
   );
   assert.equal(manifest.assets?.length, target.assetCount);
   const live = await fetchUpdate(target, "production", fetchImplementation);
-  assert.equal(live.status, 204, "The Production predecessor for Build 14 needs to be reviewed");
+  assert.equal(
+    live.status,
+    204,
+    "The Production predecessor for Build " + target.build + " needs to be reviewed",
+  );
+  if (target.build === 15) {
+    const hashes = manifest.assets
+      .map(({ key, hash }) => key + ":" + Buffer.from(hash, "base64url").toString("hex"))
+      .sort();
+    assert.equal(
+      sha256(JSON.stringify(hashes)),
+      target.preview.assetsSha256,
+      "Preview assets changed",
+    );
+  }
 }
 
 function readAssetRequestHeaders(contentType, raw) {
@@ -246,11 +367,16 @@ function readAssetRequestHeaders(contentType, raw) {
   return {};
 }
 
-async function verifyPublished(target, update, exported) {
+async function verifyPublished(
+  target,
+  update,
+  exported,
+  { channel = "production", fetchImplementation = fetch, attempts = 6 } = {},
+) {
   let manifest;
   let assetRequestHeaders = {};
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const response = await fetchUpdate(target, "production");
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const response = await fetchUpdate(target, channel, fetchImplementation);
     if (response.status === 200) {
       const contentType = response.headers.get("content-type") ?? "";
       const raw = await response.text();
@@ -260,17 +386,19 @@ async function verifyPublished(target, update, exported) {
         break;
       }
     } else if (response.status !== 204) {
-      throw new Error("Production update manifest HTTP " + response.status);
+      throw new Error(channel + " update manifest HTTP " + response.status);
     }
-    await new Promise((done) => setTimeout(done, 2000));
+    if (attempt + 1 < attempts) await new Promise((done) => setTimeout(done, 2000));
   }
+  const variant = channel === "production" ? "production" : "internal";
+  const bundleId = channel === "production" ? "com.lunashift.app" : "com.pflegeshift.app.internal";
   if (
     manifest?.id !== update.id ||
     manifest.runtimeVersion !== target.runtime ||
-    manifest.extra?.expoClient?.extra?.appVariant !== "production" ||
-    manifest.extra?.expoClient?.ios?.bundleIdentifier !== "com.lunashift.app"
+    manifest.extra?.expoClient?.extra?.appVariant !== variant ||
+    manifest.extra?.expoClient?.ios?.bundleIdentifier !== bundleId
   )
-    throw new Error("Published update is not served to the expected TestFlight client");
+    throw new Error("The expected update is not served on " + channel);
   const expected = new Map(exported.assets.map((asset) => [asset.key, asset]));
   if (
     manifest.assets.length !== expected.size ||
@@ -294,7 +422,8 @@ async function verifyPublished(target, update, exported) {
         const url = new URL(entry.remote.url);
         if (url.origin !== "https://assets.eascdn.net" || !entry.sha256)
           throw new Error("Unexpected update asset");
-        const response = await fetch(url, {
+        const response = await fetchImplementation(url, {
+          redirect: "error",
           headers: assetRequestHeaders[entry.remote.key] ?? {},
           signal: AbortSignal.timeout(30000),
         });
@@ -332,6 +461,7 @@ async function preparedRelease(root, options) {
   if (
     plan.schemaVersion !== 1 ||
     typeof plan.dryRun !== "boolean" ||
+    (plan.followUp !== undefined && typeof plan.followUp !== "boolean") ||
     !/^[a-f0-9]{64}$/.test(plan.sourceDigest ?? "")
   )
     throw new Error("Invalid release plan");
@@ -351,21 +481,22 @@ async function preparedRelease(root, options) {
       "Release source changed after preflight",
     );
     assert.deepEqual(
-      fileHashes(root),
+      fileHashes(root, plan.build, plan.followUp),
       plan.guardHashes,
       "Release guard or accepted baseline changed after preflight",
     );
-    const target = releaseTarget(root, candidate, plan.build ?? 9);
+    const target = releaseTarget(root, candidate, plan.build ?? 9, plan.followUp);
     assert.equal(target.runtime, plan.runtime);
     assert.equal(target.projectId, plan.projectId);
     assert.equal(target.buildId, plan.buildId);
     return target;
   };
   const target = check();
+  if (target.build === 15 && !plan.dryRun) assertPreviewAcceptance(target);
   const { build } = JSON.parse(readFileSync(join(root, "eas.json"), "utf8"));
   // Release contract tests use their standard environment. The iOS export uses the Store profile.
   const bundleEnvironment =
-    target.build === 14
+    target.build === 14 || target.build === 15
       ? { ...process.env, ...build.production.env, ...build.production.ios.env }
       : process.env;
   const npx = npxScript();
@@ -385,7 +516,8 @@ async function preparedRelease(root, options) {
           join(artifacts, "build.log"),
         ),
       );
-      await verifyFirstBuild14Release(target, build);
+      if (plan.followUp) await checkFollowUp(root, artifacts, target, build);
+      else await verifyFirstRelease(target, build);
     },
     environment: async () => {
       if (
@@ -401,7 +533,7 @@ async function preparedRelease(root, options) {
         config.extra?.eas?.projectId !== target.projectId
       )
         throw new Error("Unexpected production app configuration");
-      if (target.build === 14) checkedBuild14Export(root, target);
+      if (target.build === 14 || target.build === 15) checkedExport(root, target);
     },
     contracts: async () => {
       runNode(
@@ -420,7 +552,7 @@ async function preparedRelease(root, options) {
         ),
       ).hash,
     exportBundle: async () => {
-      if (target.build === 14) return checkedBuild14Export(root, target);
+      if (target.build === 14 || target.build === 15) return checkedExport(root, target);
       runNode(
         root,
         [
@@ -438,7 +570,10 @@ async function preparedRelease(root, options) {
       );
       return exportSnapshot(root, output);
     },
-    exportUnchanged: async (exported) => assertExportUnchanged(exported),
+    exportUnchanged: async (exported) => {
+      if (plan.followUp) checkedExport(root, target);
+      assertExportUnchanged(exported);
+    },
     publish: async (exported) => {
       const result = JSON.parse(
         runNode(
@@ -479,18 +614,77 @@ async function preparedRelease(root, options) {
         );
       return { id: result[0].id, group: result[0].group };
     },
-    verifyDelivery: async (update, exported) => verifyPublished(target, update, exported),
+    verifyDelivery: async (update, exported) => {
+      const delivery = await verifyPublished(target, update, exported);
+      if (target.build === 15)
+        checkGroup(
+          root,
+          artifacts,
+          "production",
+          { updateId: update.id, group: update.group },
+          target.runtime,
+        );
+      return delivery;
+    },
   };
   const result = await executeRelease(plan, steps);
   writeFileSync(join(artifacts, "result.json"), JSON.stringify(result, null, 2) + "\n");
   console.log(JSON.stringify(result, null, 2));
 }
+export function verifyBuild15Local(root, candidate, followUp) {
+  const { accepted } = readBuild15(root, candidate.baseline.projectId);
+  if (followUp) checkedExport(root, releaseTarget(root, candidate, 15, true));
+  return {
+    build: 15,
+    runtime: accepted.runtime,
+    baselineUpdateId: accepted.updateId,
+    acceptedSourceDigest: accepted.sourceDigest,
+    matchesAcceptedSource: accepted.sourceDigest === candidate.report.sourceDigest,
+    candidateVerified: followUp,
+  };
+}
+
+// This checks the accepted production update independently of unpublished work.
+export async function verifyBuild15Live(root, followUp = false) {
+  const candidate = checkCandidate(root);
+  const { first, accepted } = readBuild15(root, candidate.baseline.projectId);
+  const target = followUp ? releaseTarget(root, candidate, 15, true) : accepted;
+  return verifyBuild15Delivery(root, first, target, followUp);
+}
+
+export async function verifyBuild15Delivery(root, first, target, followUp = false) {
+  const artifacts = join(root, "artifacts/testflight-release", randomUUID());
+  mkdirSync(artifacts, { recursive: true });
+  const build = JSON.parse(
+    runNode(
+      root,
+      [npxScript(), "--yes", "eas-cli@latest", "build:view", target.buildId, "--json"],
+      join(artifacts, "build.log"),
+    ),
+  );
+  if (followUp) {
+    await checkFollowUp(root, artifacts, target, build);
+  } else {
+    verifySignedBuild(first, build);
+    checkGroup(root, artifacts, "production", target, target.runtime);
+    await verifyPublished(target, { id: target.updateId, group: target.group }, target, {
+      attempts: 1,
+    });
+  }
+  return target.runtime;
+}
+
 export async function main(args) {
   const root = resolve(import.meta.dirname, "..");
   const options = parseOptions(args);
   if (options.prepared) return preparedRelease(root, options);
   const candidate = checkCandidate(root);
-  const target = releaseTarget(root, candidate, options.build);
+  if (options.followUp && !existsSync(join(root, CANDIDATE_15)))
+    throw new Error("Missing Build 15 candidate. Run scripts/prepare-testflight-15.mjs first.");
+  const guardHashes = fileHashes(root, options.build, options.followUp);
+  const target = releaseTarget(root, candidate, options.build, options.followUp);
+  if (target.build === 15 && options.publish) assertPreviewAcceptance(target);
+  if (options.followUp) checkedExport(root, target);
   const relative = "artifacts/testflight-release/" + randomUUID() + "/plan.json";
   const planPath = confinedPath(root, relative);
   mkdirSync(dirname(planPath), { recursive: true });
@@ -505,7 +699,8 @@ export async function main(args) {
     projectId: target.projectId,
     buildId: target.buildId,
     createdAt: new Date().toISOString(),
-    guardHashes: fileHashes(root),
+    followUp: options.followUp,
+    guardHashes,
   };
   const raw = JSON.stringify(plan, null, 2) + "\n";
   writeFileSync(planPath, raw);

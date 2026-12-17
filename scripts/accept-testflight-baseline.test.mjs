@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { acceptedBaselineFromReceipt } from "./accept-testflight-baseline.mjs";
+import {
+  acceptedBaselineFromReceipt,
+  acceptedBuild15FromReceipt,
+} from "./accept-testflight-baseline.mjs";
+import { assetDigest } from "./testflight-build15.mjs";
 import { inventoryDigest } from "./testflight-baseline.mjs";
 const id = "00000000-0000-4000-8000-000000000001",
   hash = "a".repeat(64);
@@ -71,5 +75,51 @@ test("rejects another update, another source, an unverified delivery or evidence
     const f = fixture();
     mutate(f);
     assert.throws(() => acceptedBaselineFromReceipt(f.plan, f.result, f.evidence));
+  }
+});
+test("Build 15 acceptance requires the exact published successor and all four flows", () => {
+  const { plan, result, evidence } = fixture();
+  const target = {
+    build: 15,
+    buildId: id,
+    projectId: id,
+    runtime: result.runtime,
+    sourceDigest: plan.sourceDigest,
+    productionBundleSha256: hash,
+    productionAssetsSha256: assetDigest([result.delivery.verified[0]]),
+    assetCount: 1,
+    predecessor: { updateId: id.replace(/1$/, "2"), group: id.replace(/1$/, "3") },
+  };
+  Object.assign(plan, {
+    build: 15,
+    followUp: true,
+    dryRun: false,
+    buildId: id,
+    projectId: id,
+    runtime: target.runtime,
+  });
+  result.build = 15;
+  evidence.build = 15;
+  const accepted = acceptedBuild15FromReceipt(plan, result, evidence, target);
+  assert.equal(accepted.build, 15);
+  assert.equal(accepted.assetsSha256, target.productionAssetsSha256);
+  assert.equal(accepted.deviceAcceptance.updateId, id);
+  assert.throws(() => acceptedBaselineFromReceipt(plan, result, evidence));
+  for (const change of [
+    (f) => (f.evidence.flows.netPay = "pending"),
+    (f) => (f.evidence.build = 9),
+    (f) => (f.plan.dryRun = true),
+    (f) => (f.plan.followUp = false),
+    (f) => (f.result.delivery.verified[0].sha256 = "b".repeat(64)),
+    (f) => (f.plan.runtime = "other"),
+    (f) => (f.target.productionBundleSha256 = "b".repeat(64)),
+    (f) => (f.target.predecessor.updateId = id),
+    (f) => (f.target.predecessor.group = id),
+    (f) => (f.evidence.updateId = "other"),
+    (f) => (f.plan.sourceInventory[0].sha256 = hash.replace("a", "b")),
+  ]) {
+    const f = structuredClone({ plan, result, evidence, target });
+    change(f);
+    assert.throws(() => acceptedBuild15FromReceipt(f.plan, f.result, f.evidence, f.target));
   }
 });
