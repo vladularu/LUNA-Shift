@@ -1,3 +1,5 @@
+import { monthCategory, MonthCheckSummary } from "./annual-check-split";
+
 import { restFindingKeys } from "@/engine/workplace-resolution";
 import { WorkplacePanel } from "@/features/workplace/panel";
 import { router, useLocalSearchParams } from "expo-router";
@@ -76,7 +78,12 @@ function ComplianceDetailsContent({ bottomPadding }: { readonly bottomPadding: n
     ruleResolver,
     shifts: window?.ok ? window.value : EMPTY_SHIFTS,
   });
-  const sourceCompliance = monthlyCompliance.result;
+  const area = params.area;
+  const category = typeof area === "string" ? area : undefined;
+  const sourceCompliance = useMemo(
+    () => (monthlyCompliance.result ? monthCategory(monthlyCompliance.result, category) : null),
+    [monthlyCompliance.result, category],
+  );
   const compliance =
     sourceCompliance === null ? null : selectVisibleCompliance(sourceCompliance, false);
 
@@ -96,11 +103,10 @@ function ComplianceDetailsContent({ bottomPadding }: { readonly bottomPadding: n
   if (!ready || profile === null) return <LoadingView />;
 
   const { start, end } = monthRange(month);
-  const area = params.area;
   const windowFailure = window?.ok === false ? window : null;
   const calculationFailed = windowFailure !== null || monthlyCompliance.error !== null;
   const selectedArea =
-    area === "legal" &&
+    (area === "legal" || area === "statutory" || area === "tariff") &&
     !calculationFailed &&
     (compliance === null || checkDisplayProjection(compliance).issues.length > 0)
       ? "legal"
@@ -134,15 +140,21 @@ function ComplianceDetailsContent({ bottomPadding }: { readonly bottomPadding: n
           style={{ marginVertical: SPACING.lg }}
         />
       );
+
     return (
-      <ComplianceDayList
-        area={selectedArea}
-        hasWorkplaceFindings={workplaceCount > 0}
-        compliance={sourceCompliance}
-        showPlanning={false}
-        shifts={window?.ok ? window.value : EMPTY_SHIFTS}
-        timeZone={profile.timeZone}
-      />
+      <>
+        {area === "annual" || area === "statutory" || area === "tariff" ? (
+          <MonthCheckSummary result={sourceCompliance} />
+        ) : null}
+        <ComplianceDayList
+          area={selectedArea}
+          hasWorkplaceFindings={workplaceCount > 0}
+          compliance={sourceCompliance}
+          showPlanning={false}
+          shifts={window?.ok ? window.value : EMPTY_SHIFTS}
+          timeZone={profile.timeZone}
+        />
+      </>
     );
   };
 

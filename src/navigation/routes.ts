@@ -71,10 +71,18 @@ export function shiftAnalysisRoute(month: string) {
 
 export type AnnualDetailSection = "WORK" | "CHECK" | "PAY" | "NET" | "PREMIUM" | "SHIFTS";
 
-export function annualDetailsRoute(year: number, section: AnnualDetailSection) {
+export function annualDetailsRoute(
+  year: number,
+  section: AnnualDetailSection,
+  area?: "legal" | "workplace",
+) {
   return Object.freeze({
     pathname: "/annual-details" as const,
-    params: Object.freeze({ month: requireMonth(`${year}-01`), section }),
+    params: Object.freeze({
+      month: requireMonth(`${year}-01`),
+      section,
+      ...(section === "CHECK" && area ? { area } : {}),
+    }),
   });
 }
 
@@ -126,7 +134,10 @@ export function premiumDetailsRoute(month: string) {
 
 export type MonthlyCheckArea = "legal" | "planning" | "workplace";
 
-export function complianceDetailsRoute(month: string, area?: MonthlyCheckArea) {
+export function complianceDetailsRoute(
+  month: string,
+  area?: MonthlyCheckArea | "statutory" | "tariff" | "annual",
+) {
   const normalizedMonth = requireMonth(month);
   return Object.freeze({
     pathname: "/compliance-details" as const,

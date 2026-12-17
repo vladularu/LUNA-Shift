@@ -23,13 +23,18 @@ import {
   premiumDetailsRoute,
 } from "@/navigation/routes";
 import { LoadFailureView, LoadingView } from "@/ui/loading-view";
+import { AnnualCheckSource } from "./annual-check-source";
 import { AnnualReportDetails } from "./annual-report-view";
 import { useAnnualReportInputs } from "./use-annual-report-inputs";
 import { useSimpleAnnualReport as useDeferredAnnualReport } from "./use-simple-annual-report";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
 
 export function AnnualDetailsScreen() {
-  const params = useLocalSearchParams<{ month?: RouteParam; section?: RouteParam }>();
+  const params = useLocalSearchParams<{
+    month?: RouteParam;
+    section?: RouteParam;
+    area?: RouteParam;
+  }>();
   const parsedMonth = parseMonthRouteParam(params.month);
   const parsedSection = parseEnumRouteParam(params.section, [
     "WORK",
@@ -81,13 +86,13 @@ export function AnnualDetailsScreen() {
     );
 
   const report = annual.report ?? annual.coreReport;
-  const backInFooter = section === "WORK" || section === "PREMIUM" || section === "NET";
+  const area = params.area === "legal" || params.area === "workplace" ? params.area : undefined;
   return (
     <BackFooterLayout
       footerTestID="annual-details-back-footer"
       label="Zurück zur Auswertung"
       onPress={() => router.back()}
-      showFooter={backInFooter || section === "CHECK" || section === "PAY"}
+      showFooter
     >
       {(bottomPadding) => (
         <>
@@ -125,28 +130,39 @@ export function AnnualDetailsScreen() {
           ) : !ready || !report ? (
             <LoadingView label="Jahresauswertung wird berechnet …" />
           ) : (
-            <AnnualReportDetails
-              bottomPadding={section === "CHECK" || section === "PAY" ? bottomPadding : undefined}
-              report={report}
-              pending={annual.report === null}
-              section={section}
-              testMonths={testMonths}
-              onSelectMonth={(month) =>
-                router.push(
-                  section === "SHIFTS"
-                    ? shiftAnalysisRoute(month)
-                    : section === "WORK"
-                      ? worktimeDetailsRoute(month)
-                      : section === "CHECK"
-                        ? complianceDetailsRoute(month)
-                        : section === "PREMIUM"
-                          ? premiumDetailsRoute(month)
-                          : section === "NET"
-                            ? netPayForecastRoute(month)
-                            : salaryRoute(month),
-                )
-              }
-            />
+            <AnnualCheckSource
+              entries={entries}
+              profile={profile}
+              resolver={resolver}
+              report={section === "CHECK" ? annual.report : null}
+            >
+              {(splits) => (
+                <AnnualReportDetails
+                  splits={splits}
+                  bottomPadding={bottomPadding}
+                  initialArea={area}
+                  report={report}
+                  pending={annual.report === null}
+                  section={section}
+                  testMonths={testMonths}
+                  onSelectMonth={(month, checkArea) =>
+                    router.push(
+                      section === "SHIFTS"
+                        ? shiftAnalysisRoute(month)
+                        : section === "WORK"
+                          ? worktimeDetailsRoute(month)
+                          : section === "CHECK"
+                            ? complianceDetailsRoute(month, checkArea ?? "annual")
+                            : section === "PREMIUM"
+                              ? premiumDetailsRoute(month)
+                              : section === "NET"
+                                ? netPayForecastRoute(month)
+                                : salaryRoute(month),
+                    )
+                  }
+                />
+              )}
+            </AnnualCheckSource>
           )}
         </>
       )}

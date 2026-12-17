@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 export function WorktimeCard({
   target,
+  detail = false,
   actual,
   balance,
   balanceAccent,
@@ -22,6 +23,7 @@ export function WorktimeCard({
   children,
   footer,
 }: {
+  readonly detail?: boolean;
   readonly target: string;
   readonly actual: string;
   readonly balance: string;
@@ -45,6 +47,7 @@ export function WorktimeCard({
   return (
     <SurfaceCard>
       <AnalysisCardHeader
+        icon={detail ? "clock-outline" : undefined}
         title="Arbeitszeit"
         label={`Stunden, ${actualLabel} ${withUnit(actual)}, Soll ${withUnit(target)}, Saldo ${withUnit(balance)}`}
         onPress={onPress}
@@ -100,7 +103,7 @@ export function WorktimeCard({
       {children ? (
         <View style={{ paddingHorizontal: CARD_METRICS.contentInset }}>{children}</View>
       ) : null}
-      {!stacked || caption || footer ? (
+      {(!stacked && !detail) || caption || footer ? (
         <CardFooterLine caption={caption}>{footer}</CardFooterLine>
       ) : null}
     </SurfaceCard>

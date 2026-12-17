@@ -351,7 +351,7 @@ describe("analysis overview cards", () => {
     expect(screen.queryByText(/TVöD/)).toBeNull();
   });
 
-  it("keeps year and active months on one compact line", async () => {
+  it("shows the full year in one compact date range", async () => {
     const onOpenMonth = jest.fn();
     const screen = await render(
       <AnalysisYearHeader
@@ -371,7 +371,7 @@ describe("analysis overview cards", () => {
       minHeight: 44,
       marginHorizontal: -8,
     });
-    expect(screen.getByText("2026 7 Monate mit Einträgen")).toBeTruthy();
+    expect(screen.getByText("1. Jan. – 31. Dez. 2026")).toBeTruthy();
     expect(screen.queryByText("7 Monate mit Einträgen")).toBeNull();
     expect(screen.getByRole("button", { name: "Nächstes Jahr, aktuell 2026" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Monatsauswertung öffnen" }));

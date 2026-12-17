@@ -18,11 +18,13 @@ import { timeCreditLabel } from "./special-duty-time-presentation";
 export function ShiftAnalysisDetails({
   analysis,
   creditsAvailable = true,
+  detail = false,
   caption,
   onPress,
   timeCredits = [],
 }: {
   readonly analysis: MonthlyShiftTypeAnalysis;
+  readonly detail?: boolean;
   readonly creditsAvailable?: boolean;
   readonly caption?: string;
   readonly onPress?: () => void;
@@ -84,6 +86,7 @@ export function ShiftAnalysisDetails({
   return (
     <AnalysisListCard
       title="Schichten"
+      headerIcon={detail ? "calendar-outline" : undefined}
       compactAtLargeText
       onPress={onPress}
       caption={

@@ -23,6 +23,7 @@ import { EmptyState, SurfaceCard } from "@/ui/design-system";
 import { PrimaryButton } from "@/ui/form-controls";
 import { LoadFailureView, LoadingView } from "@/ui/loading-view";
 import { ReportScrollView } from "@/ui/report-layout";
+import { CheckPeriod } from "./check-summary-card";
 import { AnalysisDetailSummaryCard } from "./analysis-detail-layout";
 import { AnalysisCoverageNote } from "./analysis-coverage-note";
 import { WorktimeCard } from "./analysis-report-cards";
@@ -127,8 +128,9 @@ export function WorktimeDetailsScreen() {
   return (
     <WorktimePage>
       <Stack.Screen options={{ title: "Stunden" }} />
-      <AnalysisDetailSummaryCard title="Deine Stunden" period={formatMonthTitle(month)} />
+      <CheckPeriod period={formatMonthTitle(month)} />
       <WorktimeCard
+        detail
         actualLabel={
           summary.ok && summary.value.timeAccountMinutes !== undefined ? "Zeitkonto" : undefined
         }
@@ -174,6 +176,7 @@ export function WorktimeDetailsScreen() {
       ) : (
         <>
           <ShiftAnalysisDetails
+            detail
             analysis={shiftTypeAnalysis}
             creditsAvailable={summary.ok}
             timeCredits={summary.ok ? summary.value.specialDutyTimeCredits : undefined}
