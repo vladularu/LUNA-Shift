@@ -1,13 +1,19 @@
 import { WorkplaceCheckSummary } from "@/features/workplace/check-summary";
 import { restFindingKeys } from "@/engine/workplace-resolution";
 import { incompleteSpecialDuties } from "@/domain/special-duty-review";
+import { MonthMeter } from "./month-meter";
 import { router } from "expo-router";
 import type { MonthlyComplianceResult, UserProfile } from "@/domain/types";
 import { formatMinutes, formatPreciseMinutes } from "@/engine/working-time";
 import { salaryTariffCaption } from "@/features/salary/provisional-tariff-caption";
 import { selectVisibleCompliance } from "./check-visibility";
 import type { MonthlyAnalysisCalculation } from "./monthly-analysis";
-import { complianceDetailsRoute, salaryRoute, netPayForecastRoute } from "@/navigation/routes";
+import {
+  complianceDetailsRoute,
+  salaryRoute,
+  netPayForecastRoute,
+  worktimeDetailsRoute,
+} from "@/navigation/routes";
 import { AnalysisDashboard, PayListCard, WorkListCard, NetListCard } from "./dashboard-cards";
 import { MonthlyCheckCard } from "./monthly-check-card";
 import { EarnedPremiumsCard } from "./salary-overview-cards";
@@ -163,6 +169,10 @@ export function MonthOverview({
       cards={{
         WORK: (
           <WorkListCard
+            onPress={() => {
+              const route = worktimeDetailsRoute(month);
+              router.push({ ...route, params: { ...route.params, section: "MONTH_WORK" } });
+            }}
             actualLabel={hasAccount ? "Zeitkonto" : undefined}
             actual={
               summary.ok
@@ -206,7 +216,20 @@ export function MonthOverview({
                 </View>
               ) : null
             }
-          />
+          >
+            {summary.ok &&
+            summary.value.timeAccountMinutes !== null &&
+            !summary.value.specialDutyNotes?.length &&
+            summary.value.targetMinutes > 0 ? (
+              <MonthMeter
+                target
+                ratio={
+                  (summary.value.timeAccountMinutes ?? summary.value.actualMinutes) /
+                  summary.value.targetMinutes
+                }
+              />
+            ) : null}
+          </WorkListCard>
         ),
         CHECK: (
           <WorkplaceCheckSummary
@@ -235,6 +258,7 @@ export function MonthOverview({
         ),
         PREMIUM: (
           <EarnedPremiumsCard
+            projection={projectionPending || salaryError ? undefined : projection}
             month={month}
             amount={earned && earnedKnown ? earned.timePremiumAmount : null}
             absenceAmount={
@@ -251,6 +275,7 @@ export function MonthOverview({
         ),
         PAY: (
           <PayListCard
+            monthly
             reserveLoadingSpace
             onPress={() => router.push(salaryRoute(month))}
             status={
@@ -308,7 +333,20 @@ export function MonthOverview({
                   : !salaryReady
                     ? "Tarif oder Monatsbrutto hinterlegen"
                     : paymentHint
-                      ? paymentHint
+                      ? projection?.contributions.some(
+                          (part) =>
+                            part.group === "PREMIUMS" &&
+                            part.amountCents > 0 &&
+                            part.claimMonth !== month,
+                        ) &&
+                        !projection.contributions.some(
+                          (part) =>
+                            part.amountCents > 0 &&
+                            part.claimMonth !== month &&
+                            part.group !== "PREMIUMS",
+                        )
+                        ? paymentHint.replace(/^Zulagen aus /u, "Zeitzuschläge aus ")
+                        : paymentHint
                       : manualSalary
                         ? "Manuell hinterlegtes Monatsbrutto"
                         : "Unverbindliche Schätzung"

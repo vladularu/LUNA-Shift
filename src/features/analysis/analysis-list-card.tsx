@@ -132,6 +132,7 @@ export function AnalysisListCard({
   bodyMinHeight,
   headerValue,
   compactAtLargeText = false,
+  monthly = false,
 }: PropsWithChildren<{
   readonly title: string;
   readonly label?: string;
@@ -144,8 +145,10 @@ export function AnalysisListCard({
   readonly bodyMinHeight?: number;
   readonly headerValue?: string;
   readonly compactAtLargeText?: boolean;
+  readonly monthly?: boolean;
 }>) {
   const { fontScale } = useLunaWindowDimensions();
+  const palette = usePalette();
   const compact = compactAtLargeText && fontScale >= 1.3;
   return (
     <SurfaceCard>
@@ -162,13 +165,29 @@ export function AnalysisListCard({
         accessibilityState={{ busy }}
         style={{
           paddingHorizontal: CARD_METRICS.contentInset,
-          paddingTop: compact ? 0 : CARD_METRICS.contentTopPadding,
+          paddingTop: compact || monthly ? 0 : CARD_METRICS.contentTopPadding,
           minHeight: bodyMinHeight,
         }}
       >
         {children}
       </View>
-      {!compact || caption || footer ? (
+      {monthly && !footer ? (
+        caption ? (
+          <Text
+            testID="analysis-card-caption"
+            style={{
+              ...TYPOGRAPHY.footnote,
+              ...cardTextStyle(palette, "note"),
+              paddingHorizontal: CARD_METRICS.contentInset,
+              paddingBottom: SPACING.lg,
+            }}
+          >
+            {caption}
+          </Text>
+        ) : (
+          <View style={{ height: SPACING.sm }} />
+        )
+      ) : !compact || caption || footer ? (
         <CardFooterLine caption={caption}>{footer}</CardFooterLine>
       ) : null}
     </SurfaceCard>
@@ -178,6 +197,8 @@ export function AnalysisValueRow({
   label,
   value,
   total = false,
+  emphasis = false,
+  accessibleName,
   onPress,
   icon,
   iconColor,
@@ -189,6 +210,8 @@ export function AnalysisValueRow({
   readonly label: string;
   readonly value: string;
   readonly total?: boolean;
+  readonly emphasis?: boolean;
+  readonly accessibleName?: string;
   readonly first?: boolean;
   readonly onPress?: () => void;
   readonly icon?: ComponentProps<typeof Ionicons>["name"];
@@ -206,7 +229,7 @@ export function AnalysisValueRow({
     minHeight: minimumHeight,
     paddingVertical: CARD_METRICS.rowPaddingVertical,
     gap: SPACING.sm,
-    borderTopWidth: 0,
+    borderTopWidth: emphasis ? 1 : 0,
     borderTopColor: p.cardSeparator,
     flexDirection: stacked ? ("column" as const) : ("row" as const),
     alignItems: stacked ? ("stretch" as const) : ("center" as const),
@@ -232,6 +255,7 @@ export function AnalysisValueRow({
             flex: 1,
             ...TYPOGRAPHY.body,
             ...cardTextStyle(p, "label"),
+            ...(emphasis ? { ...TYPOGRAPHY.bodyStrong, color: p.text } : {}),
           }}
         >
           {label}
@@ -270,7 +294,7 @@ export function AnalysisValueRow({
       </View>
     </>
   );
-  const accessibilityLabel = label + ": " + value;
+  const accessibilityLabel = accessibleName ?? label + ": " + value;
   return onPress ? (
     <Pressable
       accessibilityRole="button"

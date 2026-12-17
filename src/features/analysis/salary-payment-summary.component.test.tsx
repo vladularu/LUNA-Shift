@@ -132,8 +132,9 @@ describe("separate earned and payout salary cards", () => {
       />,
     );
     const earned = within(screen.getByTestId("analysis-card-body-Zuschläge erarbeitet"));
-    expect(earned.getByText("Einspringzulage · brutto")).toBeTruthy();
-    expect(earned.getByText(formatEuro(75.5))).toBeTruthy();
+    expect(earned.getByText("Einspringzulagen")).toBeTruthy();
+    expect(earned.getAllByText(formatEuro(75.5)).length).toBeGreaterThan(0);
+    expect(earned.getByText("Zuschläge brutto")).toBeTruthy();
     const paid = within(screen.getByTestId("analysis-card-body-Gehalt"));
     expect(paid.getByText("Einspringzulage")).toBeTruthy();
     expect(paid.getByText(formatEuro(100))).toBeTruthy();
@@ -212,14 +213,14 @@ describe("separate earned and payout salary cards", () => {
   });
 
   it.each([
-    { platform: "ios", lag: 0, fontScale: 1, reservesInfo: true },
-    { platform: "ios", lag: 1, fontScale: 1, reservesInfo: true },
-    { platform: "ios", lag: 2, fontScale: 1, reservesInfo: true },
-    { platform: "ios", lag: 2, fontScale: 2, reservesInfo: true },
-    { platform: "android", lag: 2, fontScale: 2, reservesInfo: false },
+    { platform: "ios", lag: 0, fontScale: 1 },
+    { platform: "ios", lag: 1, fontScale: 1 },
+    { platform: "ios", lag: 2, fontScale: 1 },
+    { platform: "ios", lag: 2, fontScale: 2 },
+    { platform: "android", lag: 2, fontScale: 2 },
   ] as const)(
     "keeps readiness cash visible on $platform in the earned month at lag $lag and font scale $fontScale",
-    async ({ platform, lag, fontScale, reservesInfo }) => {
+    async ({ platform, lag, fontScale }) => {
       jest.replaceProperty(Platform, "OS", platform);
       jest
         .spyOn(
@@ -284,12 +285,10 @@ describe("separate earned and payout salary cards", () => {
       expect(screen.queryByText("Erarbeitet im Oktober 2026")).toBeNull();
       const earnedCard = screen.getByTestId("analysis-card-body-Zuschläge erarbeitet").parent!;
       const card = within(earnedCard);
-      if (reservesInfo) {
-        expect(card.getByTestId("card-info-zone").props.style.minHeight).toBeGreaterThanOrEqual(44);
-      } else {
-        expect(card.queryByTestId("card-info-zone")).toBeNull();
-      }
-      expect(card.queryByTestId("analysis-card-caption")).toBeNull();
+      expect(card.getByTestId("analysis-card-caption")).toHaveTextContent(
+        "Auszahlung im " + ["Oktober", "November", "Dezember"][lag] + " 2026",
+      );
+      expect(card.getByText("Zuschläge brutto")).toBeVisible();
     },
   );
   it("keeps earned amounts and work in October while payout follows September", async () => {
@@ -306,10 +305,10 @@ describe("separate earned and payout salary cards", () => {
     await screen.rerender(shifted.node);
     expect(
       screen.getByLabelText(
-        `Zeitzuschläge · brutto: ${formatEuro(original.projection.pay.timePremiumAmount)}`,
+        `Zeitzuschläge: ${formatEuro(original.projection.pay.timePremiumAmount)}`,
       ),
     ).toBeTruthy();
-    expect(screen.getAllByText("Zulagen aus September 2026")).toHaveLength(1);
+    expect(screen.getAllByText("Zeitzuschläge aus September 2026")).toHaveLength(1);
     expect(screen.queryByText("Für Oktober 2026")).toBeNull();
     expect(screen.queryByRole("tab")).toBeNull();
     expect(screen.getByLabelText(/^Ist:/).props.accessibilityLabel).toBe(originalWork);
@@ -352,7 +351,7 @@ describe("separate earned and payout salary cards", () => {
   it("uses the second previous source month and leaves incomplete sources visibly open", async () => {
     const complete = view(2);
     const screen = await render(complete.node);
-    expect(screen.getByText("Zulagen aus August 2026")).toBeTruthy();
+    expect(screen.getByText("Zeitzuschläge aus August 2026")).toBeTruthy();
     const incomplete = view(
       2,
       context.entries.filter((entry) => !entry.date.startsWith("2026-08")),
@@ -416,7 +415,9 @@ describe("separate earned and payout salary cards", () => {
         screen.getByLabelText(`Grundgehalt: ${formatEuro(pay.personalBaseAmount)}`),
       ).toBeTruthy();
       expect(
-        screen.getByLabelText(`Zeitzuschläge: ${formatEuro(pay.timePremiumAmount)}`),
+        within(screen.getByTestId("analysis-card-body-Gehalt")).getByLabelText(
+          `Zeitzuschläge: ${formatEuro(pay.timePremiumAmount)}`,
+        ),
       ).toBeTruthy();
       expect(
         screen.getByLabelText(
@@ -433,8 +434,8 @@ describe("separate earned and payout salary cards", () => {
       ).toBeTruthy();
       expect(screen.getByText("Passendes Netto")).toBeTruthy();
       expect(
-        screen.getByLabelText(
-          `Zeitzuschläge · brutto: ${formatEuro(data.pay.ok ? data.pay.value.timePremiumAmount : null)}`,
+        within(screen.getByTestId("analysis-card-body-Zuschläge erarbeitet")).getByLabelText(
+          `Zeitzuschläge: ${formatEuro(data.pay.ok ? data.pay.value.timePremiumAmount : null)}`,
         ),
       ).toBeTruthy();
       expect(screen.queryByRole("button", { name: /^Gehalt & Netto,/ })).toBeNull();

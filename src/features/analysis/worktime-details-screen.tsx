@@ -1,3 +1,4 @@
+import { MonthWorkChart } from "./month-work-chart";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { targetCalculationCaption } from "./target-calculation-caption";
 import { ShiftAnalysisDetails } from "./shift-analysis-details";
@@ -47,7 +48,8 @@ export function WorktimeDetailsScreen() {
   const palette = usePalette();
   const params = useLocalSearchParams<{ month?: RouteParam; section?: RouteParam }>();
   const parsed = parseMonthRouteParam(params.month);
-  const parsedSection = parseEnumRouteParam(params.section, ["WORK", "SHIFTS"]);
+  const parsedSection = parseEnumRouteParam(params.section, ["WORK", "SHIFTS", "MONTH_WORK"]);
+  const monthly = parsedSection.status === "valid" && parsedSection.value === "MONTH_WORK";
   const shiftsOnly = parsedSection.status === "valid" && parsedSection.value === "SHIFTS";
   const { profile: savedProfile, calculationProfile } = usePflegeShiftProfile();
   const profile = calculationProfile ?? savedProfile;
@@ -127,7 +129,12 @@ export function WorktimeDetailsScreen() {
 
   return (
     <WorktimePage>
-      <Stack.Screen options={{ title: "Stunden" }} />
+      <Stack.Screen
+        options={{
+          title: "Stunden",
+          ...(monthly ? { gestureResponseDistance: { start: 0, end: 32 } } : {}),
+        }}
+      />
       <CheckPeriod period={formatMonthTitle(month)} />
       <WorktimeCard
         detail
@@ -155,6 +162,15 @@ export function WorktimeDetailsScreen() {
         }
         balanceAccent={balanceAccent}
       />
+      {monthly && profile && summary.ok ? (
+        <MonthWorkChart
+          key={month}
+          summary={summary.value}
+          entries={data.monthShifts}
+          profile={profile}
+          resolver={resolver}
+        />
+      ) : null}
       {summary.ok && summary.value.specialDutyNotes?.length ? (
         <AnalysisCoverageNote message={summary.value.specialDutyNotes.join(" ")} />
       ) : null}

@@ -103,7 +103,7 @@ export function WorktimeCard({
       {children ? (
         <View style={{ paddingHorizontal: CARD_METRICS.contentInset }}>{children}</View>
       ) : null}
-      {(!stacked && !detail) || caption || footer ? (
+      {(!stacked && !detail && !children) || caption || footer ? (
         <CardFooterLine caption={caption}>{footer}</CardFooterLine>
       ) : null}
     </SurfaceCard>

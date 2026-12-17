@@ -1,4 +1,6 @@
-import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { type PanGesture, type TapGesture } from "react-native-gesture-handler";
+import { getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { router } from "expo-router";
 import { Platform } from "react-native";
@@ -587,14 +589,14 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     const screen = await render(<AnalysisScreen />);
     const salary = screen.getByRole("button", { name: /^Gehalt,/ });
     const label = salary.props.accessibilityLabel;
-    expect(screen.getByText("Zulagen aus September 2026")).toBeTruthy();
+    expect(screen.getByText("Zeitzuschläge aus September 2026")).toBeTruthy();
     mockFocused = false;
     await screen.rerender(<AnalysisScreen />);
     mockSalaryInputsStatus = "loading";
     mockFocused = true;
     await screen.rerender(<AnalysisScreen />);
     expect(screen.getByRole("button", { name: label })).toBeTruthy();
-    expect(screen.getByText("Zulagen aus September 2026")).toBeTruthy();
+    expect(screen.getByText("Zeitzuschläge aus September 2026")).toBeTruthy();
     expect(screen.queryByText("Wird berechnet …")).toBeNull();
     mockSalaryInputsStatus = "ready";
     mockPreparedSalaryPending = true;
@@ -914,7 +916,11 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     const screen = await render(<AnalysisScreen />);
     expect(screen.getByText("Brutto geschätzt")).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Zuschläge erarbeitet,/ })).toBeTruthy();
-    expect(screen.getByText("Zeitzuschläge · brutto")).toBeTruthy();
+    expect(
+      within(screen.getByTestId("analysis-card-body-Zuschläge erarbeitet")).getByText(
+        "Zeitzuschläge",
+      ),
+    ).toBeTruthy();
     expect(screen.getByText("Brutto geschätzt")).toBeTruthy();
     expect(screen.getByText("Unverbindliche Schätzung")).toBeTruthy();
     expect(screen.queryByText("Monatsbrutto")).toBeNull();
@@ -1175,7 +1181,11 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     };
     const screen = await render(<AnalysisScreen />);
     expect(screen.getByRole("button", { name: /^Gehalt,/ })).toBeTruthy();
-    expect(screen.getByText("Zeitzuschläge · brutto")).toBeTruthy();
+    expect(
+      within(screen.getByTestId("analysis-card-body-Zuschläge erarbeitet")).getByText(
+        "Zeitzuschläge",
+      ),
+    ).toBeTruthy();
     expect(screen.getByText("Brutto geschätzt")).toBeTruthy();
     expect(screen.queryByText("Manuell hinterlegtes Monatsbrutto")).toBeNull();
     await expectStatementBase(screen, "Grundentgelt", /^4\.690,55/);
@@ -1471,17 +1481,60 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     expect(mockActiveMonthCoordinator.setMonth).not.toHaveBeenCalled();
   });
 
-  it("shows a static worktime card without a calculation caption", async () => {
+  it("opens the daily chart only via the monthly worktime card", async () => {
     mockRouteMonth = "2026-12";
+    mockEntries = [{ ...januaryShift(), date: "2026-12-31" }];
     const screen = await render(<AnalysisScreen />);
-    expect(screen.queryByRole("button", { name: /^Stunden,/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Stunden,/ })).toBeEnabled();
     expect(screen.queryByText(/^Grundlage:/)).toBeNull();
     expect(screen.getByLabelText(/^Soll:/)).toBeTruthy();
     expect(screen.getByLabelText(/^Ist:/)).toBeTruthy();
     expect(screen.getByLabelText(/^Stundensaldo:/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole("header", { name: "Arbeitszeit" }));
-    await fireEvent.press(screen.getByTestId("worktime-values"));
-    expect(router.push).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole("button", { name: /^Stunden,/ }));
+    expect(router.push).toHaveBeenLastCalledWith({
+      pathname: "/worktime-details",
+      params: { month: "2026-12", section: "MONTH_WORK" },
+    });
+    await screen.unmount();
+    mockAnnualSection = "MONTH_WORK";
+    const details = await render(<WorktimeDetailsScreen />);
+    const chart = details.getByRole("adjustable", { name: "Monatsverlauf" });
+    expect(chart.props.accessibilityValue.now).toBe(31);
+    expect(chart.props.accessibilityValue.text).toContain("Ist 7:30 h");
+    await act(async () => {
+      chart.props.onAccessibilityAction({ nativeEvent: { actionName: "decrement" } });
+    });
+    expect(details.getByRole("adjustable").props.accessibilityValue.text).toContain("Ist 0:00 h");
+    expect(details.getByText("Bis 30. Dezember")).toBeTruthy();
+    await fireEvent(chart, "layout", { nativeEvent: { layout: { width: 320, height: 170 } } });
+    const tap = () => getByGestureTestId("month-work-tap") as TapGesture;
+    const pan = () => getByGestureTestId("month-work-pan") as PanGesture;
+    await act(async () => {
+      tap().handlers.onEnd?.({ x: 160 } as never, true);
+    });
+    expect(details.getByText("Bis 16. Dezember")).toBeTruthy();
+    await act(async () => {
+      pan().handlers.onStart?.({ x: 160 } as never);
+      pan().handlers.onUpdate?.({ x: 350 } as never);
+    });
+    expect(details.getByText("Bis 31. Dezember")).toBeTruthy();
+    await act(async () => {
+      pan().handlers.onUpdate?.({ x: -10 } as never);
+    });
+    expect(details.getByText("Bis 1. Dezember")).toBeTruthy();
+    await act(async () => {
+      pan().handlers.onUpdate?.({ x: 83 } as never);
+      pan().handlers.onEnd?.({ x: 83 } as never, true);
+    });
+    expect(details.getByText("Bis 9. Dezember")).toBeTruthy();
+    await act(async () => {
+      tap().handlers.onEnd?.({ x: 260 } as never, false);
+    });
+    expect(details.getByText("Bis 9. Dezember")).toBeTruthy();
+    await details.unmount();
+    mockAnnualSection = "WORK";
+    const annual = await render(<WorktimeDetailsScreen />);
+    expect(annual.queryByText("Monatsverlauf")).toBeNull();
     expect(mockActiveMonthCoordinator.setMonth).not.toHaveBeenCalled();
   });
 

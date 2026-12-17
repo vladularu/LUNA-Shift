@@ -11,7 +11,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { usePflegeShiftProfile, usePflegeShiftStatus } from "@/application/pflegeshift-provider";
 import { appResumeHref } from "@/navigation/app-resume-state";
 import type { MonthlyComplianceResult, ShiftEntry } from "@/domain/types";
-import { currentMonth } from "@/engine/calendar";
+import { currentMonth, formatMonthTitle } from "@/engine/calendar";
 import { AnalysisViewControls } from "./analysis-view-controls";
 import { MonthOverview } from "./month-overview";
 import { AnnualReportRuleFailure } from "@/features/analysis/annual-report-failure";
@@ -23,7 +23,6 @@ import { AnalysisCoverageNote } from "@/features/analysis/analysis-coverage-note
 import {
   AnalysisMonthHeader,
   ExpandableHighlightCard,
-  formatMonthRangeLabel,
 } from "@/features/analysis/analysis-overview-cards";
 import { AnnualReportScreen } from "@/features/analysis/annual-report-view";
 import { useAnnualReportInputs } from "@/features/analysis/use-annual-report-inputs";
@@ -107,7 +106,7 @@ export function AnalysisScreen({
       />
     ) : (
       <AnalysisMonthHeader
-        label={formatMonthRangeLabel(pageHeader?.visibleMonth ?? pageMonth)}
+        label={formatMonthTitle(pageHeader?.visibleMonth ?? pageMonth)}
         onOpenYear={() => changePeriod("YEAR")}
         onPrevious={() => move(-1)}
         onNext={() => move(1)}

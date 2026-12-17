@@ -293,6 +293,7 @@ export function NetListCard({
 }
 
 export function PayListCard({
+  monthly = false,
   partial = false,
   provisional = false,
   duties = [],
@@ -315,6 +316,7 @@ export function PayListCard({
   reserveLoadingSpace = false,
 }: {
   readonly onPress: () => void;
+  readonly monthly?: boolean;
   readonly base?: number | null;
   readonly partial?: boolean;
   readonly provisional?: boolean;
@@ -339,7 +341,7 @@ export function PayListCard({
   const hasAnnualRow = !!annualPayments || annualPaymentPresent || annualPaymentExpected;
   const annualRow = hasAnnualRow ? (
     <AnalysisValueRow
-      reserveDisclosure
+      reserveDisclosure={!monthly}
       label="Jahressonderzahlung"
       value={
         annualPaymentPresent || !!annualPayments
@@ -365,6 +367,7 @@ export function PayListCard({
   return (
     <AnalysisListCard
       title="Gehalt"
+      monthly={monthly}
       label={"Gehalt, " + (status ?? (loading ? "Wird berechnet …" : formatEuro(gross ?? null)))}
       onPress={onPress}
       caption={inputWarning || duties.length ? undefined : caption}
@@ -380,12 +383,12 @@ export function PayListCard({
       }
     >
       {status ? (
-        <AnalysisValueRow reserveDisclosure first label="Status" value={status} />
+        <AnalysisValueRow reserveDisclosure={!monthly} first label="Status" value={status} />
       ) : manual ? (
         <>
           {(hasAnnualRow || substitutionAmount > 0) && base != null ? (
             <AnalysisValueRow
-              reserveDisclosure
+              reserveDisclosure={!monthly}
               first
               label="Monatsbrutto"
               value={formatEuro(base)}
@@ -393,16 +396,17 @@ export function PayListCard({
           ) : null}
           {substitutionAmount > 0 && (
             <AnalysisValueRow
-              reserveDisclosure
+              reserveDisclosure={!monthly}
               label="Einspringzulage"
               value={formatEuro(substitutionAmount)}
             />
           )}
           {annualRow}
           <AnalysisValueRow
-            reserveDisclosure
+            reserveDisclosure={!monthly}
             first
             total
+            emphasis={monthly}
             label={
               partial ? "Bekanntes Brutto" : provisional ? "Brutto vorläufig" : "Brutto geschätzt"
             }
@@ -413,7 +417,7 @@ export function PayListCard({
         <>
           {base != null ? (
             <AnalysisValueRow
-              reserveDisclosure
+              reserveDisclosure={!monthly}
               first
               label={manual ? "Monatsbrutto" : "Grundgehalt"}
               value={formatEuro(base)}
@@ -421,7 +425,7 @@ export function PayListCard({
           ) : null}
           {!manual && premiums != null ? (
             <AnalysisValueRow
-              reserveDisclosure
+              reserveDisclosure={!monthly}
               first={base == null}
               label="Zeitzuschläge"
               value={formatEuro(premiums)}
@@ -429,30 +433,31 @@ export function PayListCard({
           ) : null}
           {!manual && !!overtime ? (
             <AnalysisValueRow
-              reserveDisclosure
+              reserveDisclosure={!monthly}
               label="Überstundenvergütung"
               value={formatEuro(overtime)}
             />
           ) : null}
           {!manual && !!allowances ? (
             <AnalysisValueRow
-              reserveDisclosure
+              reserveDisclosure={!monthly}
               label="Weitere Zulagen"
               value={formatEuro(allowances)}
             />
           ) : null}
           {substitutionAmount > 0 && (
             <AnalysisValueRow
-              reserveDisclosure
+              reserveDisclosure={!monthly}
               label="Einspringzulage"
               value={formatEuro(substitutionAmount)}
             />
           )}
           {annualRow}
           <AnalysisValueRow
-            reserveDisclosure
+            reserveDisclosure={!monthly}
             first={base == null && premiums == null}
             total
+            emphasis={monthly}
             label={
               partial ? "Bekanntes Brutto" : provisional ? "Brutto vorläufig" : "Brutto geschätzt"
             }

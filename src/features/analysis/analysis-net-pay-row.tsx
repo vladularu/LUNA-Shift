@@ -1,3 +1,4 @@
+import { MonthMeter } from "./month-meter";
 import { View } from "react-native";
 import { usePflegeShiftTestData } from "@/application/pflegeshift-provider";
 import { useNetPayProfile } from "@/features/salary/use-net-pay-profile";
@@ -95,6 +96,18 @@ function NetPayContent({
     forecast?.result.status === "unavailable" &&
     (forecast.result.reason === "Die vollständige Brutto-Gehaltsprognose fehlt." ||
       forecast.result.reason === model.dutyPaymentIssue);
+  const share =
+    card &&
+    !blocked &&
+    !model.pending &&
+    model.status === "ready" &&
+    available &&
+    !netPayForecastLabel(available.pay) &&
+    available.pay.amounts?.grossCents > 0 &&
+    available.pay.netCents >= 0 &&
+    available.pay.netCents <= available.pay.amounts.grossCents
+      ? available.pay.netCents / available.pay.amounts.grossCents
+      : null;
   const label =
     forecast?.annualPayment && !forecast.annualPayment.netIncluded
       ? "Netto ohne Sonderzahlung"
@@ -102,7 +115,9 @@ function NetPayContent({
         ? "Netto vor Zusatzversorgung"
         : available && forecast?.pensionOmitted
           ? "Netto vor Zusatzversorgung"
-          : "Voraussichtliches Netto";
+          : share !== null
+            ? "Netto geschätzt"
+            : "Voraussichtliches Netto";
   const value = blocked
     ? "Im Testmonat gesperrt"
     : available
@@ -127,7 +142,8 @@ function NetPayContent({
             : null;
   const content = (
     <View testID="analysis-net-pay-row">
-      <AnalysisValueRow first label={label} value={value} total reserveDisclosure />
+      <AnalysisValueRow first label={label} value={value} total reserveDisclosure={!card} />
+      {share !== null ? <MonthMeter ratio={share} /> : null}
       {notice && !card ? (
         <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted, paddingBottom: SPACING.md }}>
           {notice}
@@ -146,12 +162,17 @@ function NetPayContent({
   return card ? (
     <AnalysisListCard
       title="Netto"
+      monthly
       label="Netto"
       onPress={card.onPress}
       caption={
         incompleteDutyGross || card.inputWarning
           ? undefined
-          : (notice ?? card.caption ?? "Unverbindliche Netto-Schätzung")
+          : (notice ??
+            card.caption ??
+            (share === null
+              ? "Unverbindliche Netto-Schätzung"
+              : `${(share * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} % vom Brutto`))
       }
       footer={
         card.inputWarning ??
