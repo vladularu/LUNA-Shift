@@ -1,3 +1,5 @@
+import { deductionEuro, SalaryFold, SummaryHeader, shareLabel } from "./salary-summary-ui";
+import { CardSeparator, SurfaceCard } from "@/ui/design-system";
 import type { ReactNode } from "react";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
@@ -12,7 +14,6 @@ import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { NetPayText } from "./net-pay-controls";
 import { netPayEuro, netPayForecastEuro, netPayForecastLabel } from "./net-pay-format";
 
-import { CardSeparator } from "@/ui/design-system";
 import {
   SalaryAmountRow,
   SalaryNavigationRow,
@@ -240,6 +241,9 @@ export function NetPayDeductionDetails({
   const rows = [...deductions.rows].sort(
     (first, second) => order.indexOf(first.id) - order.indexOf(second.id),
   );
+  const insurance = rows.filter((row) => row.id.endsWith("-insurance"));
+  const contributions = insurance.reduce((sum, row) => sum + row.amountCents, 0);
+  const gross = pay.amounts.grossCents;
   return (
     <View style={{ gap: SPACING.lg }}>
       {compact ? (
@@ -251,68 +255,122 @@ export function NetPayDeductionDetails({
           Deine Abzüge
         </Text>
       ) : (
-        <SalarySectionCard title="Abzüge insgesamt">
+        <SurfaceCard>
+          <Text
+            accessibilityRole="header"
+            style={{
+              ...TYPOGRAPHY.bodyStrong,
+              color: palette.text,
+              paddingHorizontal: SPACING.lg,
+              paddingTop: SPACING.lg,
+              paddingBottom: SPACING.sm,
+            }}
+          >
+            Abzüge insgesamt
+          </Text>
           <Text
             accessible
-            accessibilityLabel={`Abzüge insgesamt: ${netPayEuro(deductions.totalCents)}, ${formatMonthTitle(month)}`}
+            accessibilityLabel={`Abzüge insgesamt: ${deductionEuro(deductions.totalCents)}, ${formatMonthTitle(month)}`}
             selectable
             style={{
               ...(compactAmount ? TYPOGRAPHY.highlightCount : TYPOGRAPHY.highlightValue),
               color: palette.text,
-              padding: SPACING.lg,
+              paddingHorizontal: SPACING.lg,
+              paddingBottom: SPACING.md,
               fontVariant: ["tabular-nums"],
             }}
           >
-            {netPayEuro(deductions.totalCents).replaceAll("\u00a0", " ")}
+            {deductionEuro(deductions.totalCents).replaceAll("\u00a0", " ")}
           </Text>
-        </SalarySectionCard>
+          {gross > 0 && deductions.totalCents >= 0 && deductions.totalCents <= gross ? (
+            <View style={{ paddingHorizontal: SPACING.lg, paddingBottom: SPACING.lg }}>
+              <NetPayText>{shareLabel(deductions.totalCents, gross)} des Gesamtbruttos</NetPayText>
+            </View>
+          ) : null}
+        </SurfaceCard>
       )}
       {notice ? <NetPayText>{notice}</NetPayText> : null}
-      <SalarySectionCard title="Steuern und Sozialversicherung">
-        {rows.map((row, index) => (
-          <View key={row.id}>
-            {index ? <CardSeparator /> : null}
-            <SalaryAmountRow label={row.label} value={netPayEuro(row.amountCents)} quiet />
-          </View>
-        ))}
-      </SalarySectionCard>
-      <SalarySectionCard title="Berechnungsgrundlagen">
-        <SalaryAmountRow
-          label="Steuerbrutto"
-          value={netPayEuro(pay.amounts.taxableGrossCents)}
-          quiet
-        />
-        <CardSeparator />
-        <SalaryAmountRow
-          label="Brutto für Sozialversicherung"
-          value={netPayEuro(pay.amounts.socialInsuranceGrossCents)}
-          quiet
-        />
-        {notice ? (
-          <>
-            <CardSeparator />
-            <SalaryAmountRow
-              label="Netto rechnerisch (vorläufig)"
-              value={netPayEuro(pay.netCents)}
-              quiet
-            />
-          </>
-        ) : null}
-        <CardSeparator />
-        <View style={{ padding: SPACING.lg, gap: SPACING.sm }}>
-          {basisNotes.map((note) => (
-            <Text key={note} style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-              {note}
+      <SurfaceCard>
+        {rows.map((row, index) => {
+          const isInsurance = insurance.includes(row);
+          if (isInsurance && insurance[0] !== row) return null;
+          return (
+            <View key={row.id}>
+              {index ? <CardSeparator visible /> : null}
+              {isInsurance ? (
+                <SalaryFold
+                  icon="shield-outline"
+                  title="Sozialversicherung"
+                  deduction
+                  chevronAfterTitle
+                  amount={netPayEuro(contributions)}
+                  initialOpen
+                >
+                  {insurance.map((item) => (
+                    <View key={item.id}>
+                      <CardSeparator visible />
+                      <SalaryAmountRow
+                        label={item.label}
+                        value={netPayEuro(item.amountCents)}
+                        quiet
+                      />
+                    </View>
+                  ))}
+                </SalaryFold>
+              ) : (
+                <SummaryHeader
+                  deduction
+                  icon={
+                    row.id === "supplementary-pension" ? "document-text-outline" : "cash-multiple"
+                  }
+                  title={row.label}
+                  amount={netPayEuro(row.amountCents)}
+                />
+              )}
+            </View>
+          );
+        })}
+      </SurfaceCard>
+      <SurfaceCard>
+        <SalaryFold icon="calculator-outline" title="Berechnungsgrundlagen" initialOpen>
+          <CardSeparator visible />
+          <SalaryAmountRow
+            label="Steuerbrutto"
+            value={netPayEuro(pay.amounts.taxableGrossCents)}
+            quiet
+          />
+          <CardSeparator />
+          <SalaryAmountRow
+            label="Brutto für Sozialversicherung"
+            value={netPayEuro(pay.amounts.socialInsuranceGrossCents)}
+            quiet
+          />
+          {notice ? (
+            <>
+              <CardSeparator />
+              <SalaryAmountRow
+                label="Netto rechnerisch (vorläufig)"
+                value={netPayEuro(pay.netCents)}
+                quiet
+              />
+            </>
+          ) : null}
+          <CardSeparator />
+          <View style={{ padding: SPACING.lg, gap: SPACING.sm }}>
+            {basisNotes.map((note) => (
+              <Text key={note} style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
+                {note}
+              </Text>
+            ))}
+            <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
+              Krankenversicherung einschließlich Zusatzbeitrag.
             </Text>
-          ))}
-          <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-            Krankenversicherung einschließlich Zusatzbeitrag.
-          </Text>
-          <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-            Geschätzte Abzüge · Die tatsächliche Auszahlung kann abweichen.
-          </Text>
-        </View>
-      </SalarySectionCard>
+            <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
+              Geschätzte Abzüge · Die tatsächliche Auszahlung kann abweichen.
+            </Text>
+          </View>
+        </SalaryFold>
+      </SurfaceCard>
       {pensionOmitted ? (
         <NetPayText>
           {pay.pension && pay.pension.scheme !== "NONE"

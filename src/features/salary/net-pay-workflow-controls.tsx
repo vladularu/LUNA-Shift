@@ -182,6 +182,7 @@ export function NetPayWorkflowSelect<T extends string>({
   searchable = false,
   compact = false,
   separator: _separator,
+  payroll = false,
   luna = false,
 }: {
   readonly label: string;
@@ -192,6 +193,7 @@ export function NetPayWorkflowSelect<T extends string>({
   readonly searchable?: boolean;
   readonly compact?: boolean;
   readonly separator?: boolean;
+  readonly payroll?: boolean;
   readonly luna?: boolean;
 }) {
   const palette = usePalette();
@@ -284,7 +286,7 @@ export function NetPayWorkflowSelect<T extends string>({
         borderTopColor: palette.separator,
       }}
     >
-      {compact ? null : (
+      {compact || payroll ? null : (
         <Text
           maxFontSizeMultiplier={TEXT_MAX_SCALE}
           style={{ color: palette.textMuted, ...TYPOGRAPHY.label }}
@@ -323,28 +325,32 @@ export function NetPayWorkflowSelect<T extends string>({
         }}
         style={({ pressed }) => ({
           minHeight: CONTROL_HEIGHT.regular,
-          paddingHorizontal: compact ? SPACING.lg : SPACING.md,
-          paddingVertical: compact ? SPACING.lg : 10,
+          paddingHorizontal: compact || payroll ? SPACING.lg : SPACING.md,
+          paddingVertical: payroll ? SPACING.md : compact ? SPACING.lg : 10,
           flexDirection: "row",
           alignItems: "center",
           gap: SPACING.sm,
-          borderWidth: compact ? 0 : 1,
+          borderWidth: compact || payroll ? 0 : 1,
           borderColor: palette.border,
           borderRadius: RADII.control,
           borderCurve: "continuous",
-          backgroundColor: compact ? "transparent" : palette.surfaceRaised,
+          backgroundColor: compact || payroll ? "transparent" : palette.surfaceRaised,
           opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
         })}
       >
+        {payroll ? <Ionicons name="calendar-outline" color={palette.text} size={21} /> : null}
         <View style={{ flex: 1, gap: SPACING.xs }}>
+          {payroll ? (
+            <Text style={{ ...TYPOGRAPHY.bodyStrong, color: palette.text }}>{label}</Text>
+          ) : null}
           {compact ? (
             <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>{label}</Text>
           ) : null}
           <Text
             maxFontSizeMultiplier={TEXT_MAX_SCALE}
             style={{
-              color: selected ? palette.text : palette.textMuted,
-              ...TYPOGRAPHY.body,
+              color: selected && !payroll ? palette.text : palette.textMuted,
+              ...(payroll ? TYPOGRAPHY.small : TYPOGRAPHY.body),
             }}
           >
             {selected?.label ?? "Bitte auswählen"}
@@ -354,7 +360,7 @@ export function NetPayWorkflowSelect<T extends string>({
           accessibilityElementsHidden
           name={compact ? "chevron-forward" : expanded ? "chevron-up" : "chevron-down"}
           size={18}
-          color={palette.textMuted}
+          color={payroll ? palette.text : palette.textMuted}
         />
       </Pressable>
       {expanded && compact ? (

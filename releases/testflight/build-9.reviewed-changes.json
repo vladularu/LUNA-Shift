@@ -8483,8 +8483,8 @@
     {
       "path": "package-lock.json",
       "kind": "modified",
-      "sha256": "e4a12b27bd76bcedea0c52a680c182487121b913d2eaa83fafb0bd9814f72547",
-      "reason": "User-authorized maintenance on 2026-11-10: retain the reviewed Vitest/Vite security updates and complete dependency-audit wiring; align the ten Expo SDK 57 patch packages using the matching SDK 57 documentation; remove only expo-auth-session and @bsky.app/expo-scroll-edge-effect after import, dynamic/native reference and package-peer checks. Active Apple/browser authentication retains expo-apple-authentication, expo-web-browser, expo-linking and expo-crypto. No major SDK migration or stored-data/schema change. A new Preview build and iPhone acceptance are required for the changed native runtime; this source review grants neither release nor device approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 local update changes Ajv's fast-uri resolution from 3.1.8 to 3.1.9 for GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h and GHSA-333x-w4r6-6crp while keeping Expo SDK 57. The subsequent local dependency fix pins node-forge 1.4.4, updates the Expo fingerprint and TypeScript-ESLint package paths, and removes the affected glob 13 and minimatch 10 resolutions. Finding #2 locks @jimp/jpeg-js 2.2.1 for local server integration tests as a development dependency. Expo SDK 57 remains the app baseline. The authorized offline change on 2026-12-01 removes the direct declaration and locked entry for @types/jest. All other lockfile entries match the prior source. Aktualisiert ausschließlich die transitive Abhängigkeit cross-spawn von 7.0.6 auf 7.1.2 für den CI-Abhängigkeitscheck. Gezieltes Lockfile-Update für GHSA-cf2h-pxjq-68xw und GHSA-37g9-w4hg-h9qr. Aktualisiert minimatch auf 11.0.10 und ws auf 7.5.14 beziehungsweise 8.23.1 innerhalb der vorhandenen Versionsbereiche. Local Build 12 audit follow-up pins the advisory-fixed glob and terser patch versions within the existing Expo SDK 57 dependency ranges."
+      "sha256": "66da320add3f4139f5dc31c1b52688d87257bea7d2ac652eec0146952306560f",
+      "reason": "User-authorized maintenance on 2026-11-10: retain the reviewed Vitest/Vite security updates and complete dependency-audit wiring; align the ten Expo SDK 57 patch packages using the matching SDK 57 documentation; remove only expo-auth-session and @bsky.app/expo-scroll-edge-effect after import, dynamic/native reference and package-peer checks. Active Apple/browser authentication retains expo-apple-authentication, expo-web-browser, expo-linking and expo-crypto. No major SDK migration or stored-data/schema change. A new Preview build and iPhone acceptance are required for the changed native runtime; this source review grants neither release nor device approval. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The user-authorized 2026-11-30 local update changes Ajv's fast-uri resolution from 3.1.8 to 3.1.9 for GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h and GHSA-333x-w4r6-6crp while keeping Expo SDK 57. The subsequent local dependency fix pins node-forge 1.4.4, updates the Expo fingerprint and TypeScript-ESLint package paths, and removes the affected glob 13 and minimatch 10 resolutions. Finding #2 locks @jimp/jpeg-js 2.2.1 for local server integration tests as a development dependency. Expo SDK 57 remains the app baseline. The authorized offline change on 2026-12-01 removes the direct declaration and locked entry for @types/jest. All other lockfile entries match the prior source. Aktualisiert ausschließlich die transitive Abhängigkeit cross-spawn von 7.0.6 auf 7.1.2 für den CI-Abhängigkeitscheck. Gezieltes Lockfile-Update für GHSA-cf2h-pxjq-68xw und GHSA-37g9-w4hg-h9qr. Aktualisiert minimatch auf 11.0.10 und ws auf 7.5.14 beziehungsweise 8.23.1 innerhalb der vorhandenen Versionsbereiche. Local Build 12 audit follow-up pins the advisory-fixed glob and terser patch versions within the existing Expo SDK 57 dependency ranges. Dev-only Vite 8.1.7 and Rolldown 1.1.7, including platform bindings and their optional WASM runtime, address GHSA-p4f5-76q4-ffq7."
     },
     {
       "path": "package.json",
@@ -9599,8 +9599,8 @@
     {
       "path": "src/features/analysis/premium-details-screen.tsx",
       "kind": "modified",
-      "sha256": "48b08c926d9ebaf37ca6305b2369e0d5734653a15eeb646e090a1634259b240c",
-      "reason": "Preview Rust net package 2, 2026-11-15: Replace only the activated earned-month SFN data call with the same native net hook; preserve all rendered JSX, original earned perspective and the disabled legacy behavior. iPhone package-2 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die tariflich erarbeiteten Dienstzuschläge und prüft deren Steueraufteilung bei einem offenen Abwesenheitsaufschlag. Preview Build 57, U/K-Automatik: Zeigt den geschätzten U/K-Aufschlag getrennt von den Zeitzuschlägen sowie offene Referenzmonate. U/K-Preview: Integriert berechnete Urlaubszuschläge in die reguläre Zuschlagsansicht. Preview Build 57: Explains open amounts without attributing TV-UK to the TVöD paragraph. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. Öffnet die vorhandene Zuschlagsansicht je Dienst für eigenes Gehalt. Lokale Korrektur für iOS Preview 65. Zeigt die Einspringzulagen mit Datum und Betrag in den Zuschlagsdetails. iOS Preview. Zeigt offene Dienstangaben mit dem Warnkreis unter Beibehaltung der VoiceOver-Beschriftung. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert."
+      "sha256": "cd4bec8e261e8795eba3e7fd99d713cc7e1002d08e1ebf6d282a47fe0460ae49",
+      "reason": "Preview Rust net package 2, 2026-11-15: Replace only the activated earned-month SFN data call with the same native net hook; preserve all rendered JSX, original earned perspective and the disabled legacy behavior. iPhone package-2 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die tariflich erarbeiteten Dienstzuschläge und prüft deren Steueraufteilung bei einem offenen Abwesenheitsaufschlag. Preview Build 57, U/K-Automatik: Zeigt den geschätzten U/K-Aufschlag getrennt von den Zeitzuschlägen sowie offene Referenzmonate. U/K-Preview: Integriert berechnete Urlaubszuschläge in die reguläre Zuschlagsansicht. Preview Build 57: Explains open amounts without attributing TV-UK to the TVöD paragraph. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. Öffnet die vorhandene Zuschlagsansicht je Dienst für eigenes Gehalt. Lokale Korrektur für iOS Preview 65. Zeigt die Einspringzulagen mit Datum und Betrag in den Zuschlagsdetails. iOS Preview. Zeigt offene Dienstangaben mit dem Warnkreis unter Beibehaltung der VoiceOver-Beschriftung. Mengen, Fristen und Schwellen im Dienstplan-Check und in Gehaltsanzeigen als Ziffern. Fachliche Prüfungen unverändert. Einspringzulagen getrennt und aufklappbar unter der Übersicht, Rückweg im Seitenkopf. Gewohnten schwebenden Zurück-Button wieder einblenden."
     },
     {
       "path": "src/features/analysis/rest-check-details.tsx",
@@ -9749,8 +9749,8 @@
     {
       "path": "src/features/analysis/worktime-details-screen.tsx",
       "kind": "modified",
-      "sha256": "e06d3a07a29f8c8e706d4f41bc594ffeb169c7fbd8d89139ac1e297427714759",
-      "reason": "Monatliche Stundenansicht in iOS Preview 56: Hebt einen positiven Stundensaldo mit derselben grünen Farbe wie den Mehrstundenabschnitt der Jahresansicht hervor."
+      "sha256": "cdf6286e5923b67ee75a962912ff284ce8f5568c667dc3d52cb34db3a3aafa33",
+      "reason": "Monatliche Stundenansicht in iOS Preview 56: Hebt einen positiven Stundensaldo mit derselben grünen Farbe wie den Mehrstundenabschnitt der Jahresansicht hervor. Schwebender Rückweg in Stunden und Schichten."
     },
     {
       "path": "src/features/calendar/calendar-header-notices.tsx",
@@ -9929,8 +9929,8 @@
     {
       "path": "src/features/calendar/shift-selection-panel.tsx",
       "kind": "modified",
-      "sha256": "a644c5537792ff2b6bcb5066ff4d3b1e4dea4ef6b8fd7bf656979ff9f80a9a40",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top safe inset within the fixed header in the full-screen quick selection. Keep native sheet spacing. Preview device acceptance pending. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Die Schließen-Aktion der Dienstauswahl verwendet die gemeinsame Glasfläche mit den standardisierten Aktionsmaßen. iPhone-Abnahme ausstehend. iOS Preview 65. Schließen und der gegenüberliegende Platzhalter verwenden die gleiche zentrale Mindestgröße."
+      "sha256": "8737c215f489557f0c15b5fbcd7071a8ac3898bbfdf3adc90551ef93caa52f11",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top safe inset within the fixed header in the full-screen quick selection. Keep native sheet spacing. Preview device acceptance pending. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Die Schließen-Aktion der Dienstauswahl verwendet die gemeinsame Glasfläche mit den standardisierten Aktionsmaßen. iPhone-Abnahme ausstehend. iOS Preview 65. Schließen und der gegenüberliegende Platzhalter verwenden die gleiche zentrale Mindestgröße. Zurück auch bei eigenständiger Dienstauswahl, Verhalten im Sheet beibehalten."
     },
     {
       "path": "src/features/calendar/use-calendar-performance.ts",
@@ -9983,8 +9983,8 @@
     {
       "path": "src/features/day-editor/appointment-recurrence-overlay.tsx",
       "kind": "modified",
-      "sha256": "bbd4bef67f0ee1c4dd623fcf525426ef533977ecff8ba6a99b64b9cbdec558c3",
-      "reason": "Preview-only preservation of src/features/day-editor/appointment-recurrence-overlay.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Abbrechen und Übernehmen der Wiederholung werden im gemeinsamen Glasstil gerendert. iPhone-Abnahme ausstehend. Verwendet im Terminfenster die LUNA-Auswahl für Erinnerungen und Wiederholungen und zeigt die eingestellte Weckzeit an. iOS Preview 65. Wiederholungen für Termine verwenden einheitliche horizontale Abstände."
+      "sha256": "0d5b901ccc8937bb4773b3d09e58f8214822a41d265ff0bb55c40969227604d7",
+      "reason": "Preview-only preservation of src/features/day-editor/appointment-recurrence-overlay.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Abbrechen und Übernehmen der Wiederholung werden im gemeinsamen Glasstil gerendert. iPhone-Abnahme ausstehend. Verwendet im Terminfenster die LUNA-Auswahl für Erinnerungen und Wiederholungen und zeigt die eingestellte Weckzeit an. iOS Preview 65. Wiederholungen für Termine verwenden einheitliche horizontale Abstände. Wiederholungsintervall und Einheit gemeinsam markieren und Zusammenfassung einheitlich darstellen. Intervall und Einheit der eigenen Wiederholung über plattformspezifische Rollen wählen."
     },
     {
       "path": "src/features/day-editor/day-editor-components.tsx",
@@ -10031,20 +10031,20 @@
     {
       "path": "src/features/day-editor/entry-options.tsx",
       "kind": "modified",
-      "sha256": "460bbdd5c325e9767f1b20afd0ae3e37897e3010a2818c2acaef8292a402e266",
-      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending. Preview-Sammelstand. Verwendet das vorhandene Wecker-Auswahlblatt auch mit der Beschriftung für Termine. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Bestätigung von Erinnerung und Pause nutzt die gemeinsame Glaspille mit dem gewohnten blauen Aktionswert. iPhone-Abnahme ausstehend. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. iOS Preview 65. Eintragsoptionen verwenden den gemeinsamen Dialogabstand."
+      "sha256": "dff3bcb9f05be025f5d041431ba57b196a3350cc47228d81582762e7da00d9f0",
+      "reason": "Preview-only preservation of src/features/day-editor/entry-options.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Preserve the accepted Preview active UI byte-for-byte at AST level and remove only the same proven-unused exports as the master cleanup. No app data, native config, package or TestFlight change. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: include the top inset in the fixed header of the full-screen reminder, break, and alarm dialogs. Preview device acceptance pending. Preview-Sammelstand. Verwendet das vorhandene Wecker-Auswahlblatt auch mit der Beschriftung für Termine. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Bestätigung von Erinnerung und Pause nutzt die gemeinsame Glaspille mit dem gewohnten blauen Aktionswert. iPhone-Abnahme ausstehend. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. iOS Preview 65. Eintragsoptionen verwenden den gemeinsamen Dialogabstand. Erinnerungsabstand mit der jeweils gewählten Einheit eingeben."
     },
     {
       "path": "src/features/day-editor/entry-text-editor-session.ts",
       "kind": "added",
-      "sha256": "0f05d54792a4bf5beb50130be2d9d4071606b0f2703b3cb86b854860bc043c44",
-      "reason": "Übergibt Texte und Rückgabeaktion lokal an die Eingabemaske. Die Navigation erhält nur die Kennung. Lokale Korrektur für iOS Preview 65. Verwendet die bestehende Editor-Navigation für den optionalen Dienstbetrag."
+      "sha256": "11e559c46519c53c067f0fac82d38f3d7444cd9cb71804b28319ba963895d529",
+      "reason": "Übergibt Texte und Rückgabeaktion lokal an die Eingabemaske. Die Navigation erhält nur die Kennung. Lokale Korrektur für iOS Preview 65. Verwendet die bestehende Editor-Navigation für den optionalen Dienstbetrag. Der Texteditor verarbeitet nur Titel und Notizen."
     },
     {
       "path": "src/features/day-editor/entry-text-editor.tsx",
       "kind": "added",
-      "sha256": "25e27bf05068beea6299111bfb97b8374a049b6d254a60f2769e8f1172a214ae",
-      "reason": "Bearbeitet Titel und Notizen mit nativer Tastatur in einem lokalen Entwurf, der erst beim Bestätigen übernommen wird. Bezieht die Safe Area direkt vom nativen Modal und hält die Kopfaktionen unter der Statusleiste. Verwendet im Eingabeblatt dieselbe Kopfzeile, dieselben Farben und dieselben Feldabstände wie die Ortssuche. Preview-Kandidat für Build 64. Die Grundfläche des modalen Texteditors folgt zentral dem Graphit-Token für Sheets. iPhone-Abnahme ausstehend. Lokale Korrektur für iOS Preview 65. Verwendet den LUNA-Editor mit Dezimaltastatur und Bestätigung in der Kopfzeile. Preview 65 uses the header confirmation alone for the substitution bonus, without the iOS number-pad accessory."
+      "sha256": "1fed9d91656815cdde4be29ba19561bef3982da4d88d9e95e44d8abeedaeca82",
+      "reason": "Bearbeitet Titel und Notizen mit nativer Tastatur in einem lokalen Entwurf, der erst beim Bestätigen übernommen wird. Bezieht die Safe Area direkt vom nativen Modal und hält die Kopfaktionen unter der Statusleiste. Verwendet im Eingabeblatt dieselbe Kopfzeile, dieselben Farben und dieselben Feldabstände wie die Ortssuche. Preview-Kandidat für Build 64. Die Grundfläche des modalen Texteditors folgt zentral dem Graphit-Token für Sheets. iPhone-Abnahme ausstehend. Lokale Korrektur für iOS Preview 65. Verwendet den LUNA-Editor mit Dezimaltastatur und Bestätigung in der Kopfzeile. Preview 65 uses the header confirmation alone for the substitution bonus, without the iOS number-pad accessory. Einspringzulage mit Euro-Schnelltasten bearbeiten. Titel und Notizen bleiben Texteingaben. Titel und Notizen verwenden den gemeinsamen LUNA-Editor."
     },
     {
       "path": "src/features/day-editor/shift-edit-overlay.tsx",
@@ -10055,14 +10055,14 @@
     {
       "path": "src/features/day-editor/shift-notification-overlay.tsx",
       "kind": "modified",
-      "sha256": "257c6d72ff3ccc32788e324047968b46654ad2f1ecdf410fae71feea36936762",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Die Erinnerungsaktionen verwenden die zentrale Glaspille. Zeitwahl und Anwendung bleiben über dieselben Ereignisse bedienbar. iPhone-Abnahme ausstehend. iOS Preview 65. Diensthinweise und Weckerauswahl verwenden zentrale Abstände und einen runden Schließknopf. Die Weckfunktion bleibt unverändert."
+      "sha256": "bfd1e91beb58d5ddfb63d77dfdcbe9273770f951b832116aa3e703865f0522b8",
+      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Die Erinnerungsaktionen verwenden die zentrale Glaspille. Zeitwahl und Anwendung bleiben über dieselben Ereignisse bedienbar. iPhone-Abnahme ausstehend. iOS Preview 65. Diensthinweise und Weckerauswahl verwenden zentrale Abstände und einen runden Schließknopf. Die Weckfunktion bleibt unverändert. Erinnerungsabstand mit gemeinsamer Markierung und Segmenten für Richtung und Bezug. Abstand und Einheit nativ wählen und schnelle Änderungen im Entwurf unabhängig zusammenführen."
     },
     {
       "path": "src/features/day-editor/shift-overtime-fields.tsx",
       "kind": "modified",
-      "sha256": "d32bae29683aba96c46fa01964c6bebdf46b24dcb822a743d918dda2e8842ba5",
-      "reason": "Preview-only preservation of src/features/day-editor/shift-overtime-fields.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview. Fragt bei bestätigten Überstunden nach der Planung und zeigt die Auswirkung auf U/K."
+      "sha256": "3be96c2552b3ca16e694e3ae94fed5023929884989285ab69c5946d700ff7798",
+      "reason": "Preview-only preservation of src/features/day-editor/shift-overtime-fields.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. iOS Preview. Fragt bei bestätigten Überstunden nach der Planung und zeigt die Auswirkung auf U/K. Überstunden in Minuten ohne Dezimaltrennzeichen eingeben."
     },
     {
       "path": "src/features/day-editor/special-duty-choice.tsx",
@@ -10085,8 +10085,8 @@
     {
       "path": "src/features/day-editor/standby-agreement-fields.tsx",
       "kind": "modified",
-      "sha256": "1ba83210c1862a6f8e9170fe5911a32b88d94d49e3579ea0bbfb810fa83acba7",
-      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen."
+      "sha256": "41198ad77295f531578de0df1170b3b8d68c0adbe2e2fb7b0628778582bdbad7",
+      "reason": "User-approved special-duty recovery: direct billing entry and explicitly selected, revision-guarded atomic transfer within the same employment period, preserving individual duty facts. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Bereitschaftsnummer und Stundenentgelt mit passenden Eingabegrenzen bearbeiten."
     },
     {
       "path": "src/features/day-editor/standby-billing-transfer-fields.tsx",
@@ -10115,8 +10115,8 @@
     {
       "path": "src/features/day-editor/substitution-bonus-fields.tsx",
       "kind": "added",
-      "sha256": "f1a46a9bf60f5ca0b84404afc7a6a62e33556892a87d3d18cf6aea79d6f4f02d",
-      "reason": "Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst. Lokale Korrektur für iOS Preview 65. Öffnet für den Betrag die LUNA-Eingabe mit Bestätigung. Preview 65 uses the shared editor row and label style for the substitution switch."
+      "sha256": "37f88baea2a6820db3553e610ad71ba6fab7e7b9cfc95cb5565e4b521c741959",
+      "reason": "Quellprüfung für iOS Preview 65. Erfasst und validiert die einmalige Einspringzulage im einzelnen Dienst. Lokale Korrektur für iOS Preview 65. Öffnet für den Betrag die LUNA-Eingabe mit Bestätigung. Preview 65 uses the shared editor row and label style for the substitution switch. Einspringzulage direkt im Zahlenfenster ändern und erst nach Bestätigung in den Entwurf übernehmen."
     },
     {
       "path": "src/features/day-editor/use-standby-billing-review.tsx",
@@ -10139,8 +10139,8 @@
     {
       "path": "src/features/onboarding/onboarding-controls.tsx",
       "kind": "modified",
-      "sha256": "a80adfb04db95c9ac1a06d932612de9976e269d4bdbb6f0e734acabbd666b2f7",
-      "reason": "Use the shared native iOS menu for simple onboarding selections, preserve numeric and string values, and retain the existing modal on other platforms. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Mondglas-Onboarding. Ergänzt zugängliche Auswahlpillen und gestaltet die Auswahlfelder passend zum Dialog. Gibt beim Antippen von Auswahlzeilen und Formularoptionen sanftes Feedback."
+      "sha256": "8975586e96f56492b038c3f94b407d846a602b46be4eef926fbe879ef111f870",
+      "reason": "Use the shared native iOS menu for simple onboarding selections, preserve numeric and string values, and retain the existing modal on other platforms. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Mondglas-Onboarding. Ergänzt zugängliche Auswahlpillen und gestaltet die Auswahlfelder passend zum Dialog. Gibt beim Antippen von Auswahlzeilen und Formularoptionen sanftes Feedback. Zahleneingabe bei der Einrichtung über den gemeinsamen Editor öffnen."
     },
     {
       "path": "src/features/onboarding/onboarding-header.tsx",
@@ -10157,8 +10157,8 @@
     {
       "path": "src/features/onboarding/onboarding-salary.tsx",
       "kind": "modified",
-      "sha256": "cfc5ba85bf179adb86ec5ceb474d83f709c2dfaeb6a655a7a4aecd7e6dfe6039",
-      "reason": "Use the stationary page reveal when switching salary views. Mondglas-Onboarding. Führt mit LUNA durch Tarifwahl oder Bruttoeingabe bei unverändert optionaler Gehaltsangabe. Markiert den Bruttowert beim Fokussieren und hält die Monatsangabe zusammen mit dem Feld sichtbar."
+      "sha256": "634c278b35255265545539bcf5963703fd3f55ebf873ceb154379d436debd277",
+      "reason": "Use the stationary page reveal when switching salary views. Mondglas-Onboarding. Führt mit LUNA durch Tarifwahl oder Bruttoeingabe bei unverändert optionaler Gehaltsangabe. Markiert den Bruttowert beim Fokussieren und hält die Monatsangabe zusammen mit dem Feld sichtbar. Bruttogehalt bei der Einrichtung als Monatsbetrag im Zahleneditor erfassen. Bruttobeispiel als Text mit eigener Zeilenhöhe darstellen und Platz für die Währung lassen."
     },
     {
       "path": "src/features/onboarding/onboarding-screen.styles.ts",
@@ -10253,8 +10253,8 @@
     {
       "path": "src/features/salary/annual-salary-payment-editor.tsx",
       "kind": "modified",
-      "sha256": "0f4b4225553122d32559a7030f56185fc34b21575b2ac349e51a086a1d7821d0",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Der Editor für die Jahressonderzahlung verwendet die vorhandene LUNA-Karte und den blauen iOS-Glasbutton zum Speichern."
+      "sha256": "bc2aeb73b6b64adbf40e516cd9ce4cbbbd3300324b85673b8cccc8d641a379ea",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Der Editor für die Jahressonderzahlung verwendet die vorhandene LUNA-Karte und den blauen iOS-Glasbutton zum Speichern. Jahressonderzahlung und Bemessungswerte in Euro sowie SV-Tage als ganze Zahlen eingeben."
     },
     {
       "path": "src/features/salary/annual-salary-proposal.ts",
@@ -10271,14 +10271,14 @@
     {
       "path": "src/features/salary/net-pay-automatic-entry-card.tsx",
       "kind": "modified",
-      "sha256": "44f7e24565fdb4e2ac4ff5bfbf42dc73a7b2b730082f10e6c98bb0a911a03867",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+      "sha256": "c6c05ee20d2fbb1b1c060f416d3f0b634aad850836d14246c32cc78cf84ede92",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung. Monochrome Netto-Einstellungen mit direktem Einstieg in die bestehende Monatsseite."
     },
     {
       "path": "src/features/salary/net-pay-automatic-screen.component.test.tsx",
       "kind": "modified",
-      "sha256": "03329faad76ac1f1245e63c3bb1a4e96e9fa511d8fab258c59476b52d9437f8c",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Korrektur für Build 64. Sichert die neutrale 48-pt-Speicheraktion im rechten Netto-Toolbarplatz und den vollständigen Speichervorgang ab. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Prüft den vollständigen blauen Speichern-Button im rechten Toolbarplatz und die Ausführung des Speichervorgangs. iPhone-Nachprüfung ausstehend. Preview Build 64: Prüft die beiden Zurück-Aktionen in Gehalt und Netto-Prognose innerhalb der bestehenden Monatsnavigation. iOS Preview. Simuliert die Bildschirmmaße für die Nettoautomatik direkt am nativen Dimensionsmodul."
+      "sha256": "183d46c3095df630ab3c1ad06d766ad65502b4dedaa00aabc83cc258c9237284",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Korrektur für Build 64. Sichert die neutrale 48-pt-Speicheraktion im rechten Netto-Toolbarplatz und den vollständigen Speichervorgang ab. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Prüft den vollständigen blauen Speichern-Button im rechten Toolbarplatz und die Ausführung des Speichervorgangs. iPhone-Nachprüfung ausstehend. Preview Build 64: Prüft die beiden Zurück-Aktionen in Gehalt und Netto-Prognose innerhalb der bestehenden Monatsnavigation. iOS Preview. Simuliert die Bildschirmmaße für die Nettoautomatik direkt am nativen Dimensionsmodul. Prüft Monatsnavigation über den Kopf, aufklappbare Abzüge und Filterwechsel mit Dienstende am Folgetag. Prüft die iOS-Auszahlungszeile, den signierten Abzugsbetrag und den schwebenden Zurück-Button. Prüft die Übernahme eines älteren Profils mit der eindeutigen Auswahl „Keine Zusatzversorgung“ und unverändertem Speicherwert NONE."
     },
     {
       "path": "src/features/salary/net-pay-automatic-screen.tsx",
@@ -10295,8 +10295,8 @@
     {
       "path": "src/features/salary/net-pay-salary-summary.tsx",
       "kind": "modified",
-      "sha256": "e4a407aa993c06bdbc0bc69ba4a1e2af5a3c369314212954de9d009cd18ed0b0",
-      "reason": "Bounded unused-export cleanup. User-authorized cleanup 2026-11-11: remove only the listed proven-unused exports after current master and the preserved iOS Preview both show no identifier, import, literal, native or route consumer. Keep active neighboring behavior, stored data, packages, native configuration, accepted TestFlight baseline and visible UI unchanged. No TestFlight publication is authorized. Removed: NetPayDetailAmount. iOS Preview. Richtet die Nettoübersicht an der effektiven Textgröße aus."
+      "sha256": "04577ad483de29d68715bf20ad1a0bd1ca2de8d7716d73e945e049c820d839ed",
+      "reason": "Bounded unused-export cleanup. User-authorized cleanup 2026-11-11: remove only the listed proven-unused exports after current master and the preserved iOS Preview both show no identifier, import, literal, native or route consumer. Keep active neighboring behavior, stored data, packages, native configuration, accepted TestFlight baseline and visible UI unchanged. No TestFlight publication is authorized. Removed: NetPayDetailAmount. iOS Preview. Richtet die Nettoübersicht an der effektiven Textgröße aus. Abzüge mit Anteil, gruppierter Sozialversicherung und aufklappbaren Grundlagen. Minus beim Gesamtbetrag der Abzüge statt als Symbol vor der Überschrift. Nur für die Sozialversicherung den Pfeil am Titel aktivieren."
     },
     {
       "path": "src/features/salary/net-pay-screen.tsx",
@@ -10307,20 +10307,20 @@
     {
       "path": "src/features/salary/net-pay-service-details.tsx",
       "kind": "modified",
-      "sha256": "18c36f78060b60f61b89a3ab2f348ade67120f48f42f297f66286e8ed579ad81",
-      "reason": "Zuschläge je Dienst uses the shared LUNA dialog for the iPhone-accepted detail view. U/K-Preview: Zeigt U/K im Gesamtbetrag, als Filter und pro Tag mit steuerpflichtigem Anteil. Am ausgewählten Ausfalltag den vorgesehenen Auszahlungsmonat anzeigen. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Zeigt feste Euro-Zuschlagssätze im vorhandenen Dienst-Info-Dialog."
+      "sha256": "44a4ce470abfff6612e84840e1e99aae10fe71bc15b51f047cd12f2806ab4764",
+      "reason": "Zuschläge je Dienst uses the shared LUNA dialog for the iPhone-accepted detail view. U/K-Preview: Zeigt U/K im Gesamtbetrag, als Filter und pro Tag mit steuerpflichtigem Anteil. Am ausgewählten Ausfalltag den vorgesehenen Auszahlungsmonat anzeigen. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Zeigt feste Euro-Zuschlagssätze im vorhandenen Dienst-Info-Dialog. Zuschlagsart über Auswahlfenster, Monats- und Dienstbeträge getrennt."
     },
     {
       "path": "src/features/salary/net-pay-setting-rows.tsx",
       "kind": "modified",
-      "sha256": "8d72bce9e7b5c034579ba665b699d428e78f31960275e18ca796967dd2c6e698",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. iOS Preview. Nutzt die gemeinsame Schriftgrenze für die Netto-Einstellungszeilen."
+      "sha256": "e7fbf8ded4f8da70c10fdf2afade6800fbbf82e49f0dfa46b625e11d1aaa6493",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. iOS Preview. Nutzt die gemeinsame Schriftgrenze für die Netto-Einstellungszeilen. Öffnet die beiden Netto-Dialoge über die vorhandenen Zusammenfassungen. Reguläre und kompakte Netto-Betragsfelder mit Monatsbezug bearbeiten. Format der Nettobeträge beim Öffnen unverändert lassen."
     },
     {
       "path": "src/features/salary/net-pay-settings-screen.tsx",
       "kind": "modified",
-      "sha256": "fc418bdbe009ac2acceb0cc3879e281c1f3b20f9b9a6470ebfe71377cfecdc96",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Preview Build 64: Die normalen Netto-Einstellungen erhalten zusätzlich zum Pfeil oben eine Zurück-Aktion unter dem Formular mit demselben Navigationsziel."
+      "sha256": "1eefcadbe6a0173e947e27bea2711b797cf4a52faae70a6c8c0456981a64f4cb",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Preview Build 64: Die normalen Netto-Einstellungen erhalten zusätzlich zum Pfeil oben eine Zurück-Aktion unter dem Formular mit demselben Navigationsziel. Schwebender Rückweg ohne abgetrennte Fußleiste mit dynamischem Scrollabstand."
     },
     {
       "path": "src/features/salary/net-pay-sheet.tsx",
@@ -10331,8 +10331,8 @@
     {
       "path": "src/features/salary/net-pay-workflow-controls.tsx",
       "kind": "modified",
-      "sha256": "8f36b879880a4b449d705bb085ab238306e9af1cf5eb5e31e64d0240bae8db9c",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. iOS Preview. Nutzt die gemeinsame Schriftgrenze für die Steuerelemente der Nettoberechnung."
+      "sha256": "3a369dc6cf6bf18ed22ff0e88679842d2ef38add5dc9505e07b8e60d83faf2a8",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. iOS Preview. Nutzt die gemeinsame Schriftgrenze für die Steuerelemente der Nettoberechnung. Kompakte Auswahl des Auszahlungszeitpunkts in der Gehaltskarte. Einheitliche Abstände und Beschriftung der Auszahlungszeile."
     },
     {
       "path": "src/features/salary/provisional-tariff-caption.ts",
@@ -10362,7 +10362,7 @@
       "path": "src/features/salary/salary-details-screen.tsx",
       "kind": "modified",
       "sha256": "73ed68fe97ee3e31b75f4fb1c4cf68ca50550f0173be5bf1cdf0290b24e68235",
-      "reason": "Preview salary preparation package5, 2026-11-16: Pass only the existing active month to the annual data hook so it shares the exact prepared salary/cache with the parent report. Entire JSX and every other original byte protected against accepted package4. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Vorschau: Entfernt die Monatspfeile bei Gehaltsbestandteilen und zeigt den aus der Route übernommenen Monat in der bestehenden Kopfzeile. Erhält die Kennzeichnung des vorläufigen Ergebnisses und die zugehörigen Werte beim Öffnen der Gehaltsdetails."
+      "reason": "Preview salary preparation package5, 2026-11-16: Pass only the existing active month to the annual data hook so it shares the exact prepared salary/cache with the parent report. Entire JSX and every other original byte protected against accepted package4. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Vorschau: Entfernt die Monatspfeile bei Gehaltsbestandteilen und zeigt den aus der Route übernommenen Monat in der bestehenden Kopfzeile. Erhält die Kennzeichnung des vorläufigen Ergebnisses und die zugehörigen Werte beim Öffnen der Gehaltsdetails. Für Abzüge nur die vorhandene Navigation im Kopf anzeigen. Schwebender Rückweg auch bei Abzügen und Diensten."
     },
     {
       "path": "src/features/salary/salary-month-input.ts",
@@ -10373,20 +10373,20 @@
     {
       "path": "src/features/salary/salary-payroll-content.tsx",
       "kind": "modified",
-      "sha256": "9462297e20948cd6edaa19be8326ce78e89a90c7ee7511b591364137aaffaf2c",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. VKA-Preview § 21: Zeigt Betrag, Zahl der Ausfalltage und Tagessatz in der Gehaltsaufstellung. Zeigt im Nettobeleg die vorläufige Summe, das bekannte Brutto und den betroffenen Ausfalltag. U/K-Preview: Zeigt Vollzeitbetrag und anteilige Wochenstunden direkt bei der festen TVöD-Zulage. Preview Build 57: Labels the continued-pay item accurately across agreements. Zeigt eigene Zulagen und Hinweise in der vorhandenen Gehalts- und Netto-Ansicht. Zeigt offene eigene Beträge einmal, benennt den Anspruchsmonat und verlinkt auf die Gehaltsangaben. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. iOS Preview. Begrenzt die Layoutskalierung der Gehaltsabrechnung."
+      "sha256": "67ed31d0a97035cdc9b51a54fc85dedf24d1ad2fa809663f67896208add543cc",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. VKA-Preview § 21: Zeigt Betrag, Zahl der Ausfalltage und Tagessatz in der Gehaltsaufstellung. Zeigt im Nettobeleg die vorläufige Summe, das bekannte Brutto und den betroffenen Ausfalltag. U/K-Preview: Zeigt Vollzeitbetrag und anteilige Wochenstunden direkt bei der festen TVöD-Zulage. Preview Build 57: Labels the continued-pay item accurately across agreements. Zeigt eigene Zulagen und Hinweise in der vorhandenen Gehalts- und Netto-Ansicht. Zeigt offene eigene Beträge einmal, benennt den Anspruchsmonat und verlinkt auf die Gehaltsangaben. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. iOS Preview. Begrenzt die Layoutskalierung der Gehaltsabrechnung. Brutto nach Monat und Zulagen, Netto mit geprüftem Anteil und eigenem Einstellungszugang. Eingerückte Trennlinie und gemeinsame Betragsformatierung."
     },
     {
       "path": "src/features/salary/salary-payroll-settings.tsx",
       "kind": "modified",
-      "sha256": "4ca3c0f249388747e6248b0594ee82bd2f96d57a60e910e9443064a684edb5ca",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls."
+      "sha256": "bdf1c57a476b4cefc0049123e86b63f1669b830dec005abc522e4a658a5946b2",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Zeitpunkt der Auszahlung in der Übersicht anzeigen. Kompakte Auszahlung mit Zusatzinformation bei mehreren oder ungeklärten Monaten."
     },
     {
       "path": "src/features/salary/salary-screen.tsx",
       "kind": "modified",
       "sha256": "ec9dc0aab44fcf397002d0867ad10a71b03bfc8f83cbca2738138aa564635a86",
-      "reason": "Paket 4 correction: keep separated gross/net detail presentations and existing monthly report export, remove provisional peer links now that both have independent overview entry cards. Vorschau: Entfernt den direkten Monatswechsel aus Gehalt und Netto-Prognose. Der Kopf und der Export verwenden den ausgewählten Berichtsmonat. Reicht die für den gewählten Auszahlungsmonat geprüften Grundlagen in den Nettobeleg durch. Preview Build 64: Gehalt und Netto-Prognose zeigen zusätzlich zum Pfeil oben den Zurück-Button unten."
+      "reason": "Paket 4 correction: keep separated gross/net detail presentations and existing monthly report export, remove provisional peer links now that both have independent overview entry cards. Vorschau: Entfernt den direkten Monatswechsel aus Gehalt und Netto-Prognose. Der Kopf und der Export verwenden den ausgewählten Berichtsmonat. Reicht die für den gewählten Auszahlungsmonat geprüften Grundlagen in den Nettobeleg durch. Preview Build 64: Gehalt und Netto-Prognose zeigen zusätzlich zum Pfeil oben den Zurück-Button unten. Gehaltsansichten mit Rückweg im Kopf ohne überlagernde Fußleiste. Zurück zur Auswertung wieder in Gehalt und Netto-Prognose."
     },
     {
       "path": "src/features/salary/salary-service-presentation.ts",
@@ -10397,8 +10397,8 @@
     {
       "path": "src/features/salary/salary-ui.tsx",
       "kind": "modified",
-      "sha256": "ada7cab3072fe383e1e82b4b09cb90b7a884025136974b3b279e5a74d2f24403",
-      "reason": "Paket 2: Preserve the previously accepted Preview-specific styling/assertions in this file. Keep top/lateral safe areas on the wrapper and move footerless bottom protection into scroll-content padding. Preserve back-footer clearance and navigation on all other salary details. Add invisible layout test identifiers. Preview device acceptance pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: keep lateral safe insets on the page, and include the status-bar inset in the fixed salary header so the existing soft scroll edge can extend into that area. Preview device acceptance pending. Vorschau: Entfernt die Monatsnavigation, nachdem beide Aufrufer die vorhandene Monatsbeschriftung im Header verwenden. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Kandidat für Build 64. Gehalt und Netto verwenden dieselbe Mindesthöhe und dasselbe vertikale Raster für Kartenköpfe. iPhone-Abnahme ausstehend. iOS Preview. Warnt bei offenen Gehaltsangaben mit dem zentralen Kreissymbol. iOS Preview. Richtet die gemeinsamen Gehaltszeilen an der effektiven Schrift aus."
+      "sha256": "500b4b76637237b85a21a1e1007eb192059c9c5fcb8a92ef6872b49a81a17215",
+      "reason": "Paket 2: Preserve the previously accepted Preview-specific styling/assertions in this file. Keep top/lateral safe areas on the wrapper and move footerless bottom protection into scroll-content padding. Preserve back-footer clearance and navigation on all other salary details. Add invisible layout test identifiers. Preview device acceptance pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. iOS Preview header correction: keep lateral safe insets on the page, and include the status-bar inset in the fixed salary header so the existing soft scroll edge can extend into that area. Preview device acceptance pending. Vorschau: Entfernt die Monatsnavigation, nachdem beide Aufrufer die vorhandene Monatsbeschriftung im Header verwenden. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Kandidat für Build 64. Gehalt und Netto verwenden dieselbe Mindesthöhe und dasselbe vertikale Raster für Kartenköpfe. iPhone-Abnahme ausstehend. iOS Preview. Warnt bei offenen Gehaltsangaben mit dem zentralen Kreissymbol. iOS Preview. Richtet die gemeinsamen Gehaltszeilen an der effektiven Schrift aus. Monochrome Dienstsymbole in den Zuschlagszeilen. Gemeinsamer schwebender Zurück-Button auf allen Gehaltsseiten mit automatisch gemessenem Abstand."
     },
     {
       "path": "src/features/salary/special-duty-pay-card.tsx",
@@ -10517,8 +10517,8 @@
     {
       "path": "src/features/settings/manual-salary-extras.tsx",
       "kind": "added",
-      "sha256": "46c6a40ebade7950f8601af6fc73526be59c59e6f3f9d63748ead67733e36db2",
-      "reason": "Verwendet native Uhrzeitfelder, kontrastierende Auswahlpillen und die LUNA-Kartenabstände. Speichert die Teilmonatsregel auch ohne Zuschläge und weitere Zulagen. Entfernt die Teilmonatsauswahl für feste Zulagen. Zentriert kleinere Auswahlpillen und setzt die beiden Betragsfelder bei ausreichendem Platz nebeneinander. Gibt Zuschlagsbetrag und Bezugsstundenlohn feste numerische Spalten und hält die Breite beim Tippen stabil. Verwendet für zusammentreffende Zuschläge das vorhandene native iOS-Auswahlmenü und übernimmt die Wahl in den Formularentwurf. iOS Preview 65. Nur der sichtbare Bezugslohn eines Prozentzuschlags aktualisiert die gemeinsame Basis. Ein Hinweis erklärt die Auswirkung auf andere Prozentzuschläge. iOS Preview. Nutzt die effektive Textgröße für manuelle Gehaltszusätze."
+      "sha256": "41ef686e913868db70ff975024b542838eac429b3c85f0be6ce3f5f80845f8c8",
+      "reason": "Verwendet native Uhrzeitfelder, kontrastierende Auswahlpillen und die LUNA-Kartenabstände. Speichert die Teilmonatsregel auch ohne Zuschläge und weitere Zulagen. Entfernt die Teilmonatsauswahl für feste Zulagen. Zentriert kleinere Auswahlpillen und setzt die beiden Betragsfelder bei ausreichendem Platz nebeneinander. Gibt Zuschlagsbetrag und Bezugsstundenlohn feste numerische Spalten und hält die Breite beim Tippen stabil. Verwendet für zusammentreffende Zuschläge das vorhandene native iOS-Auswahlmenü und übernimmt die Wahl in den Formularentwurf. iOS Preview 65. Nur der sichtbare Bezugslohn eines Prozentzuschlags aktualisiert die gemeinsame Basis. Ein Hinweis erklärt die Auswirkung auf andere Prozentzuschläge. iOS Preview. Nutzt die effektive Textgröße für manuelle Gehaltszusätze. Zuschlag, Bezugslohn und Monatszulage mit passender Einheit erfassen. Zuschläge und Zulagen im Tastaturstil bestätigen, Bezeichnung im Texteditor."
     },
     {
       "path": "src/features/settings/profile-date-field.tsx",
@@ -10535,8 +10535,8 @@
     {
       "path": "src/features/settings/profile-value-field.tsx",
       "kind": "added",
-      "sha256": "5dce4b4ceebd599b800e03b3c57dc0dbd37ba42710cedeb6bebfe50a8661ad8a",
-      "reason": "Direct inline editing of weekly hours and employer with a pencil and a single header save was accepted in iOS Preview Build 56, update group e2b40896-774d-4026-ad41-4c16ce4a5c8a."
+      "sha256": "09ed6ae208308bce90ba041b208ae61876e6c56c81bde656739496fa187e002f",
+      "reason": "Direct inline editing of weekly hours and employer with a pencil and a single header save was accepted in iOS Preview Build 56, update group e2b40896-774d-4026-ad41-4c16ce4a5c8a. Wochenarbeitszeit im gemeinsamen Zahlenfenster bearbeiten. Arbeitgeber als Textentwurf bearbeiten."
     },
     {
       "path": "src/features/settings/settings-editor-screen.tsx",
@@ -10589,20 +10589,20 @@
     {
       "path": "src/features/sharing/sharing-flow-layout.tsx",
       "kind": "modified",
-      "sha256": "91be2225133c47d6f2153e8f524492783ae654a6794ef17baed8943084ca76c9",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Kopfaktionen in Einladungsansichten verwenden den gemeinsamen Glasbutton. Kopf- und Seitenabstände folgen dem zentralen Raster. iPhone-Abnahme ausstehend."
+      "sha256": "b65fb63deef4f1a55b93787419a521a4191565db9fb2eceeb2b0123de46c58f6",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Preview-Kandidat für Build 64. Kopfaktionen in Einladungsansichten verwenden den gemeinsamen Glasbutton. Kopf- und Seitenabstände folgen dem zentralen Raster. iPhone-Abnahme ausstehend. Zurück auf der Wiederaufnahmeseite, unveränderte modale Einladung."
     },
     {
       "path": "src/features/sharing/sharing-ui-elements.tsx",
       "kind": "modified",
-      "sha256": "b50f77dd35d7cf584de7ec1f4c3ab612d1d392b6aeec4ac614814a1f0cf4b4c8",
-      "reason": "Die Anmeldung verwendet Apples Systembutton und eine Glasfläche mit dem ursprünglichen monochromen Google-Logo. iOS Preview. Nutzt die effektive Textgröße für die Freigabezeilen."
+      "sha256": "aa51b308b89119ecaa3536ce13d805f9ade577553d83911ab35624ce2c217ddd",
+      "reason": "Die Anmeldung verwendet Apples Systembutton und eine Glasfläche mit dem ursprünglichen monochromen Google-Logo. iOS Preview. Nutzt die effektive Textgröße für die Freigabezeilen. Optionaler Scrollabstand für eigenständige Freigabeseiten."
     },
     {
       "path": "src/features/templates/compact-input-row.tsx",
       "kind": "modified",
-      "sha256": "3d7a2508ecb88818b9ed898026515865c08416e86d3eb64bb317e08c9dce20e6",
-      "reason": "Schließt die Tastatur bei der Titeleingabe über die iOS-Taste Fertig. Preview Build 64: Die Titelzeile der Dienstvorlage nutzt die kompakte Mindesthöhe und behält bei großer Schrift ihren vertikalen Abstand. iOS Preview. Begrenzt die Layoutskalierung kompakter Eingabezeilen."
+      "sha256": "a0f970b70ed837e784031e0f44bca13a0e207a66c955cb0512902852561e47f8",
+      "reason": "Schließt die Tastatur bei der Titeleingabe über die iOS-Taste Fertig. Preview Build 64: Die Titelzeile der Dienstvorlage nutzt die kompakte Mindesthöhe und behält bei großer Schrift ihren vertikalen Abstand. iOS Preview. Begrenzt die Layoutskalierung kompakter Eingabezeilen. Numerische Eingabe der kompakten Vorlagenzeile an den gemeinsamen Editor anbinden. Textfelder der Vorlage im LUNA-Editor öffnen."
     },
     {
       "path": "src/features/templates/shift-template-list.tsx",
@@ -10715,8 +10715,8 @@
     {
       "path": "src/features/workplace/rule-flow.tsx",
       "kind": "added",
-      "sha256": "65e027c149c079dacdee6072ec6d734217e8f1cb56ddd88bfd25fadb7fbecede",
-      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen. Preview Build 64: Die zusätzliche untere Zurück-Aktion erscheint in der Übersicht der betrieblichen Sonderregelungen. Betriebsregeln mit eigener Themenauswahl und Detailfenstern für bestehende Felder. Bestätigung vor dem Ersetzen datierter Regeln. Verbindlichkeit für neue Planungsregeln vorbelegen, bei individuell verkürzter Ruhezeit explizit wählen. Ausgleich und Dienstart direkt im Fachdialog anzeigen, gespeicherte Werte erhalten. Textlink zur geführten Einrichtung wie in der ursprünglichen Übersicht. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert."
+      "sha256": "61b4f435f7d232f7952f820814d91f4041959b6839fcc2e1211b56c713dddff7",
+      "reason": "Use individual answer screens, relevant follow-up questions and per-rule editing with validity dates. Align the stepper, offer both validity scopes and disclose optional details. Betriebsregel-Details mit Dienstnachweisen und überarbeitete Eingabe für die iPhone-Preview. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Die Wochenfrage unterscheidet die Obergrenze pro Kalenderwoche, den Durchschnitt und Arbeitstage am Stück. Der Hinweis nennt nur die Kalenderwoche von Montag bis Sonntag. Verwendet den blauen Glasbutton für den Einstieg, das Weitergehen und das Speichern der Regel. Der Fragebogen verwendet das native iOS-Auswahlmenü und wählt für neue Regeln den gesamten Zeitraum vor. Datierte Regeln bleiben im Datumsmodus. Öffnet die betrieblichen Sonderregelungen im bestehenden Dialog des Dienstplan-Checks und der Einstellungen. Preview Build 64: Die zusätzliche untere Zurück-Aktion erscheint in der Übersicht der betrieblichen Sonderregelungen. Betriebsregeln mit eigener Themenauswahl und Detailfenstern für bestehende Felder. Bestätigung vor dem Ersetzen datierter Regeln. Verbindlichkeit für neue Planungsregeln vorbelegen, bei individuell verkürzter Ruhezeit explizit wählen. Ausgleich und Dienstart direkt im Fachdialog anzeigen, gespeicherte Werte erhalten. Textlink zur geführten Einrichtung wie in der ursprünglichen Übersicht. Betriebsregeln mit themenspezifischem Hintergrund, Pflegebeispielen und Zahlenvergleich. Regelwerte und gespeicherte Vereinbarungen bleiben unverändert. Zahlenfenster der Betriebsregeln um Einheiten für Stunden, Wochen, Nächte und Tage ergänzen. Freitexte der Betriebsregeln im gemeinsamen Editor bearbeiten."
     },
     {
       "path": "src/features/workplace/store.tsx",
@@ -10931,8 +10931,8 @@
     {
       "path": "src/theme/tokens.ts",
       "kind": "modified",
-      "sha256": "29573570585f4c083774355a26744959bbb98e490f20d479cd563fbfc4e19fda",
-      "reason": "iOS Preview. Entfernt die nicht mehr verwendeten festen Farben des Krankheitsausfalls. iOS Preview: Gemeinsame Akzent- und Kartenfarben der drei Informationsseiten für helle und dunkle Darstellung. Einheitliches Mondgelb und dezenter Schatten auf hellen Flächen der Informationsseiten."
+      "sha256": "e0af1a1a0eee2c52cab04aa464f4ba4f7ef014cf6abc3c85a832462ea91553fc",
+      "reason": "iOS Preview. Entfernt die nicht mehr verwendeten festen Farben des Krankheitsausfalls. iOS Preview: Gemeinsame Akzent- und Kartenfarben der drei Informationsseiten für helle und dunkle Darstellung. Einheitliches Mondgelb und dezenter Schatten auf hellen Flächen der Informationsseiten. Nicht mehr benötigte gelbe Symbolfarbe und zugehörigen Schatten der Infoseiten entfernen."
     },
     {
       "path": "src/theme/typography.ts",
@@ -10943,8 +10943,8 @@
     {
       "path": "src/ui/back-footer-layout.tsx",
       "kind": "modified",
-      "reason": "User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. Preview Build 64: Netto-Einstellungen und Dienstvorlagen können die gemeinsame Zurück-Leiste unter dem Scrollbereich platzieren und den unteren sicheren Abstand berücksichtigen.",
-      "sha256": "14de3c193a926757e2ff91474808f5d6b2cc4364b06767896b88bb0f8a71dbc8"
+      "reason": "User-reported iPhone header regressions 2026-11-17, local correction: Reserve the complete safe area and a control row for 44pt glass buttons; retain the iOS native content-pop recognizer within a 32pt edge region away from photo controls; render info-sheet ScrollView as a direct native screen child to use Screens 4.26.2 frame correction instead of legacy nested frame replacement. Preserve all current Preview widget/analysis changes, native glass, data, calculations, packages and accepted TestFlight baseline. Local verification only; the new iPhone acceptance and additional OTA approval are pending. Preview Build 64: Netto-Einstellungen und Dienstvorlagen können die gemeinsame Zurück-Leiste unter dem Scrollbereich platzieren und den unteren sicheren Abstand berücksichtigen. Blendet die Zurück-Pille bei geöffneter Tastatur oder Zahleneingabe aus und bewahrt den Scrollabstand.",
+      "sha256": "9615534fc54f6fe536030c90dcff2b69ebfc3dc82f9c6351b2f1edde132de3e2"
     },
     {
       "path": "src/ui/confirm-action.ts",
@@ -10991,14 +10991,14 @@
     {
       "path": "src/ui/luna-choice-menu.ios.tsx",
       "kind": "added",
-      "sha256": "2e52dabed11a71994360acc6a6e72ee70a2020bd691a44230600351e1ba8bb39",
-      "reason": "Preserve the Preview native iOS choice menu and give every visible option a stable automation identifier. Mondglas-Onboarding. Verwendet nur für die Einrichtung helle iOS-Menüs mit Kapselrahmen."
+      "sha256": "2811d76e427f260ba8f8fc20669a8d396122d76bb6c9ac1772fbc2714f296c01",
+      "reason": "Preserve the Preview native iOS choice menu and give every visible option a stable automation identifier. Mondglas-Onboarding. Verwendet nur für die Einrichtung helle iOS-Menüs mit Kapselrahmen. Kalendersymbol, Titel und Auswahl für die Auszahlung im nativen iOS-Menü. Inline-Menü der Krankenversicherung zeigt nur den Wert, damit die Beschriftung der Zeile nicht doppelt erscheint. Richtet Beschriftung, Auswahl und Pfeile in der eingerückten Versicherungszeile im gleichen nativen HStack zentriert aus. Entfernt die nicht mehr verwendete Sonderausrichtung der Krankenversicherung. Entspricht wieder dem vorherigen geprüften Menü. Unterstützt ein natives Menü über einer bereits ausgerichteten Zeile. Eine mittige SwiftUI-Zeile zeichnet das Schild, die beiden Texte und die Pfeile und bildet die gesamte Tippfläche. Inhalt der nativen Versicherungszeile mit gleichen vertikalen Innenabständen und ganzer Tippfläche anzeigen. Die native Versicherungszeile zeichnet Text, Symbole, Hintergrund und Tippfläche gemeinsam. Der Host übernimmt keinen zweiten Containerabstand."
     },
     {
       "path": "src/ui/luna-choice-menu.tsx",
       "kind": "added",
-      "sha256": "7072c598de5a9215c5cbc5bbab4fe7b41b21dae8bc75087776bf0d5185585d65",
-      "reason": "Preserve the verified Preview shared API and platform fallback for the choice menu. Mondglas-Onboarding. Erlaubt ein optionales Erscheinungsbild für Auswahlfelder im Onboarding."
+      "sha256": "f38dbbd014168fea0685e4d9653af5a8defa80de3eb576d408df5ce3021ecdf2",
+      "reason": "Preserve the verified Preview shared API and platform fallback for the choice menu. Mondglas-Onboarding. Erlaubt ein optionales Erscheinungsbild für Auswahlfelder im Onboarding. Optionale Gestaltung für die Auszahlungszeile. Unterstützt das optionale Layout insetRow für die Zeile in der Krankenversicherung. Entfernt die nicht mehr benötigte Layoutoption insetRow. Unterstützt ein natives Menü über einer bereits ausgerichteten Zeile. Die Versicherungszeile nutzt eine vollständige native Menübeschriftung."
     },
     {
       "path": "src/ui/month-navigator.tsx",
@@ -11081,8 +11081,8 @@
     {
       "path": "src/ui/selection-sheet.tsx",
       "kind": "modified",
-      "sha256": "c402144283396d235fccbcfa411de89738a71c3a55b2a717856877e3f40dc4b0",
-      "reason": "Add opt-in full-height layout, optional header action and cancel-row omission for check details; preserve existing default layout and gesture behavior. Correct the iOS calendar-format crash and apply the selected LUNA card layout and dismissible detail sheet across legal, tariff and planning findings; preserve calculations, thresholds and recorded duties. Round the read-only LUNA check sheet and duty tiles; remove the extra menu, single-duty edit shortcut and sharing action at the user request; preserve finding facts and all calculation rules. User-requested native Schichtzulage parity correction 2026-11-11: Remove the superseded check-only custom frame/header/full-height modes and restore the generic picker sheet. Preserve the native accessibility focus behavior and its web-only guard. Preview-only refinement of the authorized OTA; calculations, rules, stored data, packages, native binaries and the accepted TestFlight baseline remain unchanged. Physical iPhone acceptance is pending. User-requested native check-window delivery: preserve the concurrent published cold-start salary OTA 01a1cc4e-b87c-7811-80f7-623c00c1ef6c byte for byte. Place the transient finding handoff in navigation, outside calculation sources, so this UI-only change keeps the released calculation/cache identity. Native iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The two salary dialogs opt into clipped rounded corners, grouped color, and the LUNA close footer. Der Export kann den unteren Sicherheitsabstand im geöffneten Modal messen und beim Drehen aktualisieren. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Erlaubt den einzelnen Schließen-Button im Kopf des kompakten LUNA-Zeitraumdialogs. iOS Preview 64, Update d240156d: Nach einer kurzen Ziehgeste wieder zuverlässig den ausgewählten Dienst öffnen. Preview-Kandidat für Build 64. Die modale Schließen-Aktion verwendet den gemeinsamen Glasbutton und seine 48-pt-Bedienfläche. iPhone-Abnahme ausstehend."
+      "sha256": "7f4d2c444e528a57fb0e109f03807c5509688a853d59a9d4709d22d2a1c77e2d",
+      "reason": "Add opt-in full-height layout, optional header action and cancel-row omission for check details; preserve existing default layout and gesture behavior. Correct the iOS calendar-format crash and apply the selected LUNA card layout and dismissible detail sheet across legal, tariff and planning findings; preserve calculations, thresholds and recorded duties. Round the read-only LUNA check sheet and duty tiles; remove the extra menu, single-duty edit shortcut and sharing action at the user request; preserve finding facts and all calculation rules. User-requested native Schichtzulage parity correction 2026-11-11: Remove the superseded check-only custom frame/header/full-height modes and restore the generic picker sheet. Preserve the native accessibility focus behavior and its web-only guard. Preview-only refinement of the authorized OTA; calculations, rules, stored data, packages, native binaries and the accepted TestFlight baseline remain unchanged. Physical iPhone acceptance is pending. User-requested native check-window delivery: preserve the concurrent published cold-start salary OTA 01a1cc4e-b87c-7811-80f7-623c00c1ef6c byte for byte. Place the transient finding handoff in navigation, outside calculation sources, so this UI-only change keeps the released calculation/cache identity. Native iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. The two salary dialogs opt into clipped rounded corners, grouped color, and the LUNA close footer. Der Export kann den unteren Sicherheitsabstand im geöffneten Modal messen und beim Drehen aktualisieren. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Erlaubt den einzelnen Schließen-Button im Kopf des kompakten LUNA-Zeitraumdialogs. iOS Preview 64, Update d240156d: Nach einer kurzen Ziehgeste wieder zuverlässig den ausgewählten Dienst öffnen. Preview-Kandidat für Build 64. Die modale Schließen-Aktion verwendet den gemeinsamen Glasbutton und seine 48-pt-Bedienfläche. iPhone-Abnahme ausstehend. Optionaler fester Suchbereich mit stabiler Dialoghöhe nur für die Kassenauswahl. Hinweis und Suche innerhalb der gemessenen Kopfzeile. Optionale weiche Unterkante mit gemessenem Platz für den Glasbutton in beiden Versicherungsdialogen. Option für zentrierte Überschrift und linkes Schließen im Zahlenfenster. Bestehende Dialoge behalten ihre Darstellung. Mittigen Titel im Zahlenfenster links ausgleichen, damit Schließen rechts sitzt. Optionale mittige Überschrift mit bündigem Zurück-Button und weichem Übergang zu den Aktionen. Die Schließgeste bei nativen Rollen auf den Kopfbereich begrenzen, damit die Rollen Wischgesten erhalten."
     },
     {
       "path": "src/ui/shift-color-picker-sheet.tsx",
@@ -11093,8 +11093,8 @@
     {
       "path": "src/ui/shift-symbol-picker.tsx",
       "kind": "modified",
-      "sha256": "51399052f4d9358476296655ec27042b6785c48c5ee86edb219889338d4fdc7e",
-      "reason": "iOS Preview 56. Use the shared filled renderer for built-in symbols while keeping the custom text option. iOS Preview 65. Die Symbolauswahl verwendet einheitliche runde Felder und Markierungen."
+      "sha256": "1554e0d06e3e7a0b027e4c4b3e3149e34b70daa05150601c0b69b97501d938c5",
+      "reason": "iOS Preview 56. Use the shared filled renderer for built-in symbols while keeping the custom text option. iOS Preview 65. Die Symbolauswahl verwendet einheitliche runde Felder und Markierungen. Eigenes Kürzel im Textfenster eingeben."
     },
     {
       "path": "src/ui/shift-symbol.tsx",
@@ -11105,8 +11105,8 @@
     {
       "path": "src/ui/soft-scroll-layout.tsx",
       "kind": "added",
-      "sha256": "df8ac2d128aaedfefd8e63d00449e8855128df2a43acbebdb5a97558c7cf5bbd",
-      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Allow a top anchor to use a bounded absolute effect height while the fixed header remains in layout. Keep the default overlapping anchor behavior and the existing below-header extension for other screens."
+      "sha256": "0f293ec80d7c03ded0e267eed0b37ad969734423837ad22104ef0c68bc8a68e1",
+      "reason": "iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Allow a top anchor to use a bounded absolute effect height while the fixed header remains in layout. Keep the default overlapping anchor behavior and the existing below-header extension for other screens. Expliziten unteren Indikatorabstand bei weicher oberer Scrollkante erhalten."
     },
     {
       "path": "src/ui/tab-root-header.tsx",
@@ -11171,8 +11171,8 @@
     {
       "path": "src/features/day-editor/special-duty-controls.tsx",
       "kind": "modified",
-      "sha256": "ad74f764a9e0ea28bc8a7c023ea5c04883109293e0e68c02585e323e8c150a71",
-      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. iOS Preview. Markiert offene Angaben in der Bereitschaftsabrechnung mit dem Warnkreis. iOS Preview. Begrenzt die Layoutskalierung der Sonderdienstfelder."
+      "sha256": "141c3b5bd8c743411b9fe033fbda0420fb079de2fb899a46d8e6b5ab6f5e9b9b",
+      "reason": "Native iOS choices and LUNA reminders from verified Preview Build 56, including the duty overview fields. iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. iOS Preview. Markiert offene Angaben in der Bereitschaftsabrechnung mit dem Warnkreis. iOS Preview. Begrenzt die Layoutskalierung der Sonderdienstfelder. Sonderdienst-Minuten mit ganzzahligen Schritten und bestehender Längenbegrenzung bearbeiten."
     },
     {
       "path": "src/features/salary/net-pay-date-sheet.ios.tsx",
@@ -11195,8 +11195,8 @@
     {
       "path": "src/features/salary/net-pay-setup-form.tsx",
       "kind": "modified",
-      "sha256": "7a28f8d50b9da3a89373c8592d83932182d45d02a9bdfbe1f8629fe27d4c333a",
-      "reason": "Net-pay setup offers the two calculated monthly amounts. Previously stored payroll cases can be corrected individually. Supported training is determined by the existing tariff profile. The user accepted the net-pay form on iPhone Preview Build 57 with update 01a22474-ec40-7d95-a399-56b6b3b68230. Preview-Korrektur für Build 64. Speichern im schmalen Netto-Kopfbereich verwendet einen vollständig sichtbaren neutralen Glas-Haken mit zugänglicher Beschriftung. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Verwendet im schmalen Netto-Kopfbereich wieder die blaue Speicherpille mit Text und kompaktem Innenabstand. iPhone-Nachprüfung ausstehend."
+      "sha256": "ca245ac8a08bb76410e3b4773e15ace4d316348e1730e01efd6faf2f96f8fc16",
+      "reason": "Net-pay setup offers the two calculated monthly amounts. Previously stored payroll cases can be corrected individually. Supported training is determined by the existing tariff profile. The user accepted the net-pay form on iPhone Preview Build 57 with update 01a22474-ec40-7d95-a399-56b6b3b68230. Preview-Korrektur für Build 64. Speichern im schmalen Netto-Kopfbereich verwendet einen vollständig sichtbaren neutralen Glas-Haken mit zugänglicher Beschriftung. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Verwendet im schmalen Netto-Kopfbereich wieder die blaue Speicherpille mit Text und kompaktem Innenabstand. iPhone-Nachprüfung ausstehend. Verbindet die neuen Versicherungsdialoge mit dem bestehenden Entwurf. Eingaben im Einrichtungsassistenten bleiben erhalten. Einheiten und Dezimalstellen für Kinderfreibetrag, Faktor und Versicherungsbeiträge im Zahleneditor."
     },
     {
       "path": "src/features/salary/net-pay-validity.tsx",
@@ -11513,8 +11513,8 @@
     {
       "path": "src/ui/form-controls.tsx",
       "kind": "modified",
-      "sha256": "bca7d1a8bd83c06a05045c464843738caac58e98ba4513c277e42d9f9406a948",
-      "reason": "Preview-Kandidat für Build 64. Primäre, sekundäre und destruktive Formularaktionen verwenden die gemeinsame Glaspille und erhalten ihre Busy-Zustände. iPhone-Abnahme ausstehend. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. iOS Preview. Nutzt die sichtbare Schriftgröße für Formularumbrüche."
+      "sha256": "1129b03597381b7217f4a7a38477350eb022657830802e7b2bf9b73f9d477b63",
+      "reason": "Preview-Kandidat für Build 64. Primäre, sekundäre und destruktive Formularaktionen verwenden die gemeinsame Glaspille und erhalten ihre Busy-Zustände. iPhone-Abnahme ausstehend. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. iOS Preview. Nutzt die sichtbare Schriftgröße für Formularumbrüche. Leitet numerische Formularfelder an den gemeinsamen Zahleneditor weiter und belässt Texteingaben nativ. Die iOS-Zeitrolle für den Wecker innerhalb der Karte zentrieren."
     },
     {
       "path": "src/ui/glass-appearance.ts",
@@ -11555,8 +11555,8 @@
     {
       "path": "src/features/day-editor/alarm-sheet.tsx",
       "kind": "added",
-      "sha256": "b770ae7faa908b3a56ba26ca781e05b15c0fcb6e666f8e28d2623c0e3f9c0af6",
-      "reason": "Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags."
+      "sha256": "b198bfdbf3ce040d696ada8c9f6774ee6fa81be53b73123a0668a49bc02c04cf",
+      "reason": "Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Wecker mit zwei Auswahlsegmenten, zentrierter Uhrzeit und kontrastreichem Abschluss."
     },
     {
       "path": "src/infrastructure/database/shift-template-repository.ts",
@@ -11663,8 +11663,8 @@
     {
       "path": "src/features/account/account-name-screen.tsx",
       "kind": "modified",
-      "sha256": "3c8ad14a281b288a100a88f259382ea4f25601a3859af24f478077f8e2aa5385",
-      "reason": "iOS Preview. Bemisst das Namensformular nach der effektiven Textgröße."
+      "sha256": "8e80bfd8d90f855284525b856ea8399453aa2c22853a25664a70531546491ee5",
+      "reason": "iOS Preview. Bemisst das Namensformular nach der effektiven Textgröße. Zurück im schwebenden Glasstil, während des Speicherns gesperrt. Vor- und Nachname im gemeinsamen Textfenster bearbeiten."
     },
     {
       "path": "src/features/day-editor/special-duty-time-block.tsx",
@@ -11681,8 +11681,8 @@
     {
       "path": "src/features/onboarding/onboarding-work-time.tsx",
       "kind": "modified",
-      "sha256": "f4f66f6aa6f91502193edcaf2f1ac2a78fcd197da2d98102b0a9304281323ef8",
-      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Arbeitszeitangaben. Mondglas-Onboarding. Ersetzt den Schieberegler durch Stundeneingabe, Prozentpillen und zugängliche Feinschritte. Hält Wochenstunden und Prozentwahl bei der iOS-Eingabe zusammen und markiert den Wert beim Fokussieren. Verwendet dieselbe dezente Rückmeldung für Prozentoptionen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+      "sha256": "c229601633d93a3001ab75ceed51ff7013ab2612541742e56726fb778a467c12",
+      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Arbeitszeitangaben. Mondglas-Onboarding. Ersetzt den Schieberegler durch Stundeneingabe, Prozentpillen und zugängliche Feinschritte. Hält Wochenstunden und Prozentwahl bei der iOS-Eingabe zusammen und markiert den Wert beim Fokussieren. Verwendet dieselbe dezente Rückmeldung für Prozentoptionen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung. Wochenstunden bei der Einrichtung im Zahleneditor erfassen."
     },
     {
       "path": "src/features/sharing/calendar-access-screen.tsx",
@@ -11711,8 +11711,8 @@
     {
       "path": "src/features/settings/profile-manual-salary-fields.tsx",
       "kind": "added",
-      "sha256": "f26f5f6bc5316dc2afc0e32d95eb1c9eb62766121801bdbe1c4f911f12186e0c",
-      "reason": "iOS Preview. Trennt die Felder für Stundenlohn, Monatsbrutto und eigene Zuschläge vom Tarifbereich."
+      "sha256": "cbd5a1c3ab75791ae6aac1aee49c6167c055a55b1cef1866f8017ccf8f5b1155",
+      "reason": "iOS Preview. Trennt die Felder für Stundenlohn, Monatsbrutto und eigene Zuschläge vom Tarifbereich. Bruttolohn je Stunde oder Monat im Zahleneditor eingeben."
     },
     {
       "path": "src/features/settings/profile-salary-fields.tsx",
@@ -11729,8 +11729,8 @@
     {
       "path": "src/features/settings/profile-work-fields.tsx",
       "kind": "added",
-      "sha256": "ce8d5d09214c8f5ee5611a9218b31b8fae6d3d78a713e1672a98e064bbcbd243",
-      "reason": "iOS Preview. Trennt Arbeitgeber, persönliche Angaben, Wochenarbeitszeit und Arbeitsort in eigenständige Formularbereiche."
+      "sha256": "67999b6eed89171a49004fa1d984425521ee16e880849374c02dca2fdae8b01b",
+      "reason": "iOS Preview. Trennt Arbeitgeber, persönliche Angaben, Wochenarbeitszeit und Arbeitsort in eigenständige Formularbereiche. Freitexteditor für Name und Arbeitgeber, Arbeitszeit ohne Vollmarkierung."
     },
     {
       "path": "src/features/settings/use-profile-salary.ts",
@@ -11813,8 +11813,8 @@
     {
       "path": "src/features/onboarding/onboarding-form.tsx",
       "kind": "added",
-      "sha256": "1e54910862cd9c70cb6ca0ba47103ca823807c44d1525819e592ebb1a2a0db6a",
-      "reason": "Mondglas-Onboarding. Teilt Beschriftungen, Hinweise und Abstände der LUNA-Formulare. Teilt die helle iOS-Dezimaltastatur mit Glas-Häkchen und hält beim Öffnen das Zahlenfeld im sichtbaren Bereich. Bindet das Glas-Häkchen an die iOS-Tastatursichtbarkeit, unabhängig von wiederverwendeten Textfeldern."
+      "sha256": "17ad829da16cc75d999d15fa0c8bc91987dd373026a3c74bb141b665ea70c242",
+      "reason": "Mondglas-Onboarding. Teilt Beschriftungen, Hinweise und Abstände der LUNA-Formulare. Teilt die helle iOS-Dezimaltastatur mit Glas-Häkchen und hält beim Öffnen das Zahlenfeld im sichtbaren Bereich. Bindet das Glas-Häkchen an die iOS-Tastatursichtbarkeit, unabhängig von wiederverwendeten Textfeldern. Zahleneingabe ohne Zwischenmarkierung."
     },
     {
       "path": "src/features/onboarding/onboarding-mondglas.tsx",
@@ -11879,8 +11879,8 @@
     {
       "path": "src/features/workplace/rule-fields.tsx",
       "kind": "added",
-      "sha256": "9691fc85ea8ae52e295151ac365a364b11b26683ec77099016e6162b6351974c",
-      "reason": "Gemeinsame Eingabe- und Anzeigeelemente für Grenzen, Gültigkeit und Regelangaben."
+      "sha256": "e7893445889094ccb0f64e85e826b5d3b0c978028ac422ed7296b7195389c246",
+      "reason": "Gemeinsame Eingabe- und Anzeigeelemente für Grenzen, Gültigkeit und Regelangaben. Tage und Nächte der Betriebsregeln als ganze Zahlen eingeben."
     },
     {
       "path": "src/features/workplace/rule-visuals.tsx",
@@ -12106,15 +12106,15 @@
     },
     {
       "path": "src/features/settings/settings-info-pages.tsx",
-      "sha256": "89c53dc08dad2b29abfce67a58005ede009970e7ff4211ef4f436461af4d777c",
+      "sha256": "0c307c749008f14b04a138197f483b74f6bdb5bc6be11670a0925609d336a7e8",
       "kind": "added",
-      "reason": "iOS Preview: Freigegebener LUNA-Entwurf mit Markenlogo, aufklappbaren Berechnungs- und Datenschutzhinweisen, Rechenbeispiel und einzigem Rückweg im Kopfbereich. Geräteprüfung offen. Infoseiten: die Symbole und Ist-Zeit nutzen in Hell und Dunkel dasselbe Gelb. Die beiden Detailseiten öffnen die Abschnitte gleitend. Variante A: Ist-Zeit im Beispiel in kräftiger Standardschriftfarbe ohne Schatten. Mondgelb der Symbole und restliche Inhalte bleiben gleich. So rechnet LUNA erklärt elf Themen in drei Gruppen mit Beispielen. Unveränderte Berechnung und Animation. Bestehende 11 Rechenthemen und Datenschutzhinweise mit Ziffern und einheitlichen Geldbeträgen."
+      "reason": "iOS Preview: Freigegebener LUNA-Entwurf mit Markenlogo, aufklappbaren Berechnungs- und Datenschutzhinweisen, Rechenbeispiel und einzigem Rückweg im Kopfbereich. Geräteprüfung offen. Infoseiten: die Symbole und Ist-Zeit nutzen in Hell und Dunkel dasselbe Gelb. Die beiden Detailseiten öffnen die Abschnitte gleitend. Variante A: Ist-Zeit im Beispiel in kräftiger Standardschriftfarbe ohne Schatten. Mondgelb der Symbole und restliche Inhalte bleiben gleich. So rechnet LUNA erklärt elf Themen in drei Gruppen mit Beispielen. Unveränderte Berechnung und Animation. Bestehende 11 Rechenthemen und Datenschutzhinweise mit Ziffern und einheitlichen Geldbeträgen. Themensymbole, Sterne und Hinweiszeichen auf den drei Infoseiten in Schwarz und Weiß darstellen."
     },
     {
       "path": "src/features/settings/info-disclosure.tsx",
-      "sha256": "e439fd3ddcf04a8c15d2c3c2cb166f9e49660323b1de29ff48c0edbea31c0ed6",
+      "sha256": "504072b67852c1c914666a29f3d9828ee7328ded453cc4c030015af4d5d752b1",
       "kind": "added",
-      "reason": "iOS Preview: Öffnen in 450 ms, Schließen in 365 ms, drehender Pfeil, Abbruch beim erneuten Tippen und reduzierte Bewegung. Geräteprüfung offen. Variante A: Abschnitte gleiten in der Liste ohne automatisches Scrollen. Beim Schließen wird die Leseposition bis zum Zurückscrollen gehalten. iPhone-Prüfung offen."
+      "reason": "iOS Preview: Öffnen in 450 ms, Schließen in 365 ms, drehender Pfeil, Abbruch beim erneuten Tippen und reduzierte Bewegung. Geräteprüfung offen. Variante A: Abschnitte gleiten in der Liste ohne automatisches Scrollen. Beim Schließen wird die Leseposition bis zum Zurückscrollen gehalten. iPhone-Prüfung offen. Optionale monochrome Darstellung der aufklappbaren Gehaltsgruppen. Bestehenden animierten Pfeil optional innerhalb der Beschriftung ausgeben. Pfeile der Infoseiten auch im geöffneten Zustand ohne gelbe Farbe und ohne goldenen Schatten anzeigen."
     },
     {
       "path": "src/features/analysis/night-sequence-explanation-card.tsx",
@@ -12151,6 +12151,90 @@
       "sha256": "ba9d48cc3acdcae33e0c9331a4fd701fb2fff13a7f0591a0613d62f4fb05ed0d",
       "kind": "added",
       "reason": "Begrenzte Zifferndarstellung für erzeugte deutsche Hinweise aus der bestehenden Engine. Keine Änderung der Rohdaten."
+    },
+    {
+      "path": "src/features/salary/salary-summary-ui.tsx",
+      "sha256": "650d1b8087f4a65a585b1b62fcc2beb0268bfebf392283f72dd5391288266152",
+      "kind": "added",
+      "reason": "Gemeinsame Summen, aufklappbare Gruppen und anteilige Balken für Netto und steuerfreie Zuschläge. Gemeinsame Formatierung für den Abzugsbetrag ohne negatives Nullzeichen. Pfeil neben die Beschriftung setzen und rechts den normalen Betragsabschluss beibehalten."
+    },
+    {
+      "path": "src/features/salary/service-summary-ui.tsx",
+      "sha256": "98ce42b3b2e76fbfa979ce2a3d5427799d46a4f6a47e0f6ef8502c0dbe9f5685",
+      "kind": "added",
+      "reason": "Zuschlagsübersicht, Filter und aufklappbare Dienstberechnung mit Steuer- und Beitragsanteilen."
+    },
+    {
+      "path": "app/calendar-sharing.tsx",
+      "sha256": "e7f4d5e2c4bd2a9358d8088182c3cd318eafc84640f6408cc6c3f0c59825162e",
+      "kind": "modified",
+      "reason": "Zurück auch bei nicht verfügbaren Freigaben nur auf eigenständigen Seiten."
+    },
+    {
+      "path": "app/sharing-invite.tsx",
+      "sha256": "615ef735ceb3504b3c45b1b5b9db75efdba0e3e18f9786c7f8cd66c6a2a0d8f7",
+      "kind": "modified",
+      "reason": "Schwebender Zurück-Button mit sicherem Rückweg zum Kalender beim Direktaufruf."
+    },
+    {
+      "path": "src/features/sharing/sharing-invite-screen.tsx",
+      "sha256": "3f33a10fd31b5103cf49e4920ad46dff3a27d31943373969464dd4709667521b",
+      "kind": "modified",
+      "reason": "Scrollabstand für den schwebenden Zurück-Button der Einladungsseite. Anzeigenamen als Textentwurf bearbeiten."
+    },
+    {
+      "path": "src/features/salary/net-pay-insurance-sheets.tsx",
+      "sha256": "442a436d14a8c11be789a942963a7683a0cab81fb5cc94aa8278e357163ae3bb",
+      "kind": "added",
+      "reason": "Krankenversicherung mit direkt sichtbarer Beitragswahl und gleitender Eingabe. Zusatzversorgung mit feststehender Suche und gruppierten Kassen. iPhone-Prüfung offen. Beide Versicherungsdialoge nutzen die weiche untere Scrollkante und den gemeinsamen Kartenradius. iPhone-Nachprüfung offen. Nutzt eine gemeinsame native Zeile neben dem Schild. Die weichen Scrollkanten und der Glasbutton bleiben erhalten. iPhone-Nachprüfung offen. Die iOS-Versicherungskarte verwendet eine gemeinsame Zeile für beide Symbole und beide Texte. Die LUNA-Scrollübergänge und Glasbuttons bleiben unverändert. Zusatzbeitrag als Prozentwert im Zahlenfenster C bearbeiten."
+    },
+    {
+      "path": "src/features/salary/net-pay-insurance-row.tsx",
+      "sha256": "b5b7c0c587e5b8fd8c026e445fb2e9076c1e64f714b348b5525cd8f352b6f4fb",
+      "kind": "added",
+      "reason": "Stellt alle vier Elemente in einer mittig ausgerichteten Kartenzeile dar und öffnet die native iOS-Auswahl. Visuelle iPhone-Prüfung offen. Stellt das native iOS-Menü wieder her und belässt beide Texte und Symbole in derselben mittig ausgerichteten Reihe. Entfernt die transparente Bedienebene über der Versicherungsauswahl. Pille der Versicherungsart mit unverändertem Platz für die Folgezeilen höher anordnen. Separate Hintergrundfläche und manuelle Verschiebung der Versicherungsart entfernt."
+    },
+    {
+      "path": "src/ui/entry-keyboard.ts",
+      "sha256": "aaff640147a6ccbc524b4e365d174cdb8bfee30bb88fcb8f76df98e49b3cc372",
+      "kind": "added",
+      "reason": "Erfasst Systemtastatur und geöffnete LUNA-Zahlendialoge für die Zurück-Pille."
+    },
+    {
+      "path": "src/ui/number-input.tsx",
+      "sha256": "de8606006be7cb0f441867dc434e9081d8789fd589e0601b2990cd1dba590146",
+      "kind": "added",
+      "reason": "Öffnet für numerische Felder den gemeinsamen Zahleneditor unter Beibehaltung der Eingabereferenzen. Unterbindet native Vollmarkierung und öffnet für Freitext den gemeinsamen Editor."
+    },
+    {
+      "path": "src/ui/number-sheet.tsx",
+      "sha256": "8229df0dc9101e8c21dfb003a735497f91f1a4b84b4a8f58bd9b8afe45313722",
+      "kind": "added",
+      "reason": "LUNA-Zahlenfenster C mit lokaler Eingabe, Schnelltasten, Komma, Löschen und expliziter Übernahme. Zahlenfenster mit Schließen rechts und gemeinsamer kontrastreicher Bestätigung."
+    },
+    {
+      "path": "src/ui/text-editor.tsx",
+      "sha256": "4f651e3e90171654d46459ef2101c72d31fcd1c8bca37b11183ee4093d91b07a",
+      "kind": "added",
+      "reason": "Gemeinsamer Textentwurf mit Abbrechen, Übernehmen und LUNA-Kopfzeile."
+    },
+    {
+      "path": "src/features/day-editor/schedule-controls.tsx",
+      "sha256": "08ba9d046369d3e2aaf62ce459ad7e0ac9b3d722c092f989ffe107235b39ecd7",
+      "kind": "added",
+      "reason": "Gemeinsame animierte Auswahl, Zahlenräder und monochrome Aktionen für die drei Zeitdialoge. Plattformspezifische Rollendarstellung ausgelagert, gemeinsame Typen und LUNA-Karten erhalten."
+    },
+    {
+      "path": "src/features/day-editor/schedule-wheel.ios.tsx",
+      "sha256": "854f3334a490d379815887ccdea049ad2949cacbd7f260878e426e483011741f",
+      "kind": "added",
+      "reason": "SwiftUI-Wheels mit nativer Trägheit, Systemhaptik und stabilen Auswahlwerten für beide Dialoge."
+    },
+    {
+      "path": "src/features/day-editor/schedule-wheel.tsx",
+      "sha256": "26712535cb58829172289b390c171b443a3be73978820752b88409e76edff13f",
+      "kind": "added",
+      "reason": "Bisherige Scrollrollen für andere Plattformen unverändert beibehalten."
     }
   ]
 }

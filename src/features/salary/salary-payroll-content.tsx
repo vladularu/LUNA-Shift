@@ -1,3 +1,4 @@
+import { deductionEuro, SalarySplit, SummaryHeader, SummaryLine } from "./salary-summary-ui";
 import type { RuleResolver } from "@/rules/rule-resolver";
 import { incompleteSpecialDuties } from "@/domain/special-duty-review";
 import { SpecialDutyReviewRow } from "./special-duty-review-row";
@@ -29,7 +30,7 @@ import { CardSeparator, InlineNotice, SurfaceCard } from "@/ui/design-system";
 import { SecondaryButton } from "@/ui/form-controls";
 import Ionicons from "@/ui/icon";
 import { Text } from "@/ui/text";
-import { SalaryAmountRow, SalaryNavigationRow, SalarySectionCard } from "./salary-ui";
+import { SalaryAmountRow, SalaryNavigationRow } from "./salary-ui";
 import { salaryProfileCaption, tariffAllowanceBasis } from "./salary-composition";
 import { salaryDeductions } from "./salary-deductions";
 import {
@@ -78,10 +79,6 @@ function hasTariff(profile: UserProfile) {
     profile.nursingTrainingTariff ||
     profile.tvalPflegeTariff
   );
-}
-
-function deductionEuro(cents: number) {
-  return netPayEuro(cents === 0 ? 0 : -cents);
 }
 
 function PayrollDisclosure({
@@ -296,6 +293,14 @@ export function SalaryPayrollStatement({
       ),
     ),
   ].sort();
+  const fixedTotal = fixed.some((item) => item.value === null)
+    ? null
+    : fixed.reduce((sum, item) => sum + (item.value ?? 0), 0);
+  const canCompare =
+    available &&
+    deductions &&
+    gross === available.amounts.grossCents &&
+    available.netCents + deductions.totalCents === gross;
   return (
     <>
       <SurfaceCard testID="salary-payroll-summary-card">
@@ -317,11 +322,14 @@ export function SalaryPayrollStatement({
               accessibilityLabel={`${total.label}: ${total.amount === null ? "Nicht verfügbar" : total.label === netLabel && available ? netPayForecastEuro(available) : netPayEuro(total.amount)}`}
               style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}
             >
-              <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>{total.label}</Text>
+              <SummaryLine
+                icon={view === "salary" ? "wallet-outline" : "cash-multiple"}
+                title={total.label}
+              />
               <Text
                 selectable
                 style={{
-                  ...TYPOGRAPHY.screenTitle,
+                  ...(stacked ? TYPOGRAPHY.highlightCount : TYPOGRAPHY.highlightValue),
                   color: palette.text,
                   fontVariant: ["tabular-nums"],
                 }}
@@ -332,9 +340,25 @@ export function SalaryPayrollStatement({
                     ? netPayForecastEuro(available)
                     : netPayEuro(total.amount)}
               </Text>
+              {view === "salary" && salaryProfileCaption(profile) ? (
+                <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
+                  {salaryProfileCaption(profile)}
+                </Text>
+              ) : null}
             </View>
           ))}
         </View>
+        {view === "net" && canCompare && available && deductions ? (
+          <View
+            style={{
+              paddingHorizontal: SPACING.lg,
+              paddingBottom: SPACING.lg,
+              marginTop: -SPACING.lg,
+            }}
+          >
+            <SalarySplit first={available.netCents} second={deductions.totalCents} kind="net" />
+          </View>
+        ) : null}
         {tariffCaption ? <PayrollNote>{tariffCaption}</PayrollNote> : null}
         {view === "net" && available && netPayForecastLabel(available) ? (
           <PayrollNote>{netPayForecastLabel(available)}</PayrollNote>
@@ -342,34 +366,47 @@ export function SalaryPayrollStatement({
         {view === "net" && available && netPayCrossYearLabel(payrollTimingEstimate) ? (
           <PayrollNote>{netPayCrossYearLabel(payrollTimingEstimate)}</PayrollNote>
         ) : null}
-        {netSettings ? (
+        {afterTotals ? (
           <>
-            <CardSeparator inset={0} visible />
-            {netSettings}
+            <View style={{ marginHorizontal: SPACING.lg }}>
+              <CardSeparator inset={0} visible />
+            </View>
+            {afterTotals}
           </>
         ) : null}
       </SurfaceCard>
-      {afterTotals}
       <View testID="salary-payroll-statement" style={{ gap: REPORT_CARD_GAP }}>
         {view === "salary" ? (
-          <SalarySectionCard title="Zusammensetzung">
-            <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.md }}>
-              <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-                {formatMonthTitle(month)}
-                {salaryProfileCaption(profile) ? ` · ${salaryProfileCaption(profile)}` : ""}
-              </Text>
-            </View>
-            {fixed.map((row, index) => (
-              <View key={row.label}>
-                {index ? <CardSeparator /> : null}
-                <SalaryAmountRow
-                  label={row.label}
-                  subtitle={row.subtitle}
-                  value={row.value === null ? "Noch offen" : netPayEuro(row.value)}
-                  quiet
-                />
-              </View>
-            ))}
+          <>
+            <Text
+              accessibilityRole="header"
+              style={{
+                ...TYPOGRAPHY.sectionTitle,
+                color: palette.text,
+                paddingHorizontal: SPACING.xs,
+              }}
+            >
+              Zusammensetzung
+            </Text>
+            <SurfaceCard>
+              <SummaryHeader
+                icon="document-text-outline"
+                title={formatMonthTitle(month)}
+                amount={fixedTotal === null ? "Noch offen" : netPayEuro(fixedTotal)}
+              />
+              <CardSeparator visible />
+              {fixed.map((row, index) => (
+                <View key={row.label}>
+                  {index ? <CardSeparator /> : null}
+                  <SalaryAmountRow
+                    label={row.label}
+                    subtitle={row.subtitle}
+                    value={row.value === null ? "Noch offen" : netPayEuro(row.value)}
+                    quiet
+                  />
+                </View>
+              ))}
+            </SurfaceCard>
             {months.map((claimMonth) => {
               const source = projection.sources.find((value) => value.month === claimMonth)!;
               const sourceParts = parts.filter((part) => part.claimMonth === claimMonth);
@@ -392,18 +429,17 @@ export function SalaryPayrollStatement({
               );
               if (!visible.length && !open) return null;
               return (
-                <View key={claimMonth}>
-                  <CardSeparator />
-                  <Text
-                    style={{
-                      ...TYPOGRAPHY.small,
-                      color: palette.textMuted,
-                      paddingHorizontal: SPACING.lg,
-                      paddingTop: SPACING.lg,
-                    }}
-                  >
-                    Zulagen aus {formatMonthTitle(claimMonth)}
-                  </Text>
+                <SurfaceCard key={claimMonth}>
+                  <SummaryHeader
+                    icon="calendar-outline"
+                    title={"Zulagen aus " + formatMonthTitle(claimMonth)}
+                    amount={
+                      open
+                        ? "Noch offen"
+                        : netPayEuro(visible.reduce((sum, item) => sum + item.amountCents, 0))
+                    }
+                  />
+                  <CardSeparator visible />
                   {visible.map((part, index) => (
                     <View key={part.group}>
                       {index ? <CardSeparator /> : null}
@@ -473,43 +509,48 @@ export function SalaryPayrollStatement({
                       />
                     </>
                   ) : null}
-                </View>
+                </SurfaceCard>
               );
             })}
-            {!blocked && hasTariff(profile) ? (
-              <>
-                <CardSeparator />
-                <SalaryNavigationRow
-                  title="Zulage prüfen"
-                  subtitle={
-                    allowanceMonths.length === 1
-                      ? `Anspruch ${formatMonthTitle(allowanceMonths[0])}`
-                      : "Anspruchsmonat auswählen"
-                  }
-                  onPress={() =>
-                    onReviewAllowance(allowanceMonths.length ? allowanceMonths : [month])
-                  }
-                />
-              </>
+            {(!blocked && hasTariff(profile)) ||
+            fullAnnual > 0 ||
+            incompleteSpecialDuties(pay).length > 0 ? (
+              <SurfaceCard>
+                {!blocked && hasTariff(profile) ? (
+                  <>
+                    <SalaryNavigationRow
+                      icon="clipboard-check"
+                      title="Zulage prüfen"
+                      subtitle={
+                        allowanceMonths.length === 1
+                          ? `Anspruch ${formatMonthTitle(allowanceMonths[0])}`
+                          : "Anspruchsmonat auswählen"
+                      }
+                      onPress={() =>
+                        onReviewAllowance(allowanceMonths.length ? allowanceMonths : [month])
+                      }
+                    />
+                  </>
+                ) : null}
+                <SpecialDutyReviewRow duties={incompleteSpecialDuties(pay)} disabled={blocked} />
+                {fullAnnual > 0 ? (
+                  <>
+                    <CardSeparator />
+                    <SalaryAmountRow
+                      label="Jahressonderzahlung"
+                      value={netPayEuro(fullAnnual)}
+                      quiet
+                    />
+                  </>
+                ) : null}
+              </SurfaceCard>
             ) : null}
-            <SpecialDutyReviewRow duties={incompleteSpecialDuties(pay)} disabled={blocked} />
-            {fullAnnual > 0 ? (
-              <>
-                <CardSeparator />
-                <SalaryAmountRow label="Jahressonderzahlung" value={netPayEuro(fullAnnual)} quiet />
-              </>
-            ) : null}
-            <CardSeparator />
-            <SalaryAmountRow
-              label={grossLabel}
-              value={gross === null ? "Noch offen" : netPayEuro(gross)}
-              quiet
-              emphasizeValue
-            />
-          </SalarySectionCard>
+          </>
         ) : null}
         {view === "net" ? (
-          <SalarySectionCard title="Netto-Berechnung">
+          <SurfaceCard>
+            <SummaryHeader icon="calculator-outline" title="Netto-Berechnung" />
+            <CardSeparator visible />
             <SalaryAmountRow
               label={grossLabel}
               value={gross === null ? "Noch offen" : netPayEuro(gross)}
@@ -556,8 +597,9 @@ export function SalaryPayrollStatement({
                 Zusatzversorgung auf die Jahressonderzahlung nicht berücksichtigt.
               </PayrollNote>
             ) : null}
-          </SalarySectionCard>
+          </SurfaceCard>
         ) : null}
+        {netSettings ? <SurfaceCard>{netSettings}</SurfaceCard> : null}
         {afterStatement ? <SurfaceCard>{afterStatement}</SurfaceCard> : null}
       </View>
     </>

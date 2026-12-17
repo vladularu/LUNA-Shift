@@ -301,7 +301,7 @@ describe("work profile draft flow", () => {
     const field = screen.getByLabelText("Wochenarbeitszeit in Stunden");
     expect(field.props.value).toBe("38,5");
     expect(field.props.keyboardType).toBe("decimal-pad");
-    expect(field.props.selectTextOnFocus).toBe(true);
+    expect(field.props.selectTextOnFocus).toBe(false);
     expect(screen.getByText("Std.")).toBeTruthy();
   });
 

@@ -94,7 +94,6 @@ export function useNumberKeyboard(
         ...(Platform.OS === "ios"
           ? {
               keyboardAppearance: "light" as const,
-              selectTextOnFocus: true,
               onFocus: () => {
                 layout.current.focused = true;
                 if (Keyboard.isVisible()) reveal();

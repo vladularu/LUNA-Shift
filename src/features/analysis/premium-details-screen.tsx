@@ -1,3 +1,4 @@
+import { SalaryFold } from "@/features/salary/salary-summary-ui";
 import { quantityText } from "@/ui/quantity-text";
 import { router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
@@ -21,7 +22,7 @@ import { classifyServicesWithOpenAbsence } from "@/features/salary/net-from-know
 import { NetPayServiceDetails } from "@/features/salary/net-pay-service-details";
 import { NetPayText } from "@/features/salary/net-pay-controls";
 import { salaryMonthInput } from "@/features/salary/salary-month-input";
-import { SalaryAmountRow, SalaryPage, SalarySectionCard } from "@/features/salary/salary-ui";
+import { SalaryAmountRow, SalaryPage } from "@/features/salary/salary-ui";
 import { netPayEuro } from "@/features/salary/net-pay-format";
 import { useNetPayProfile } from "@/features/salary/use-net-pay-profile";
 import {
@@ -31,7 +32,7 @@ import {
 import { parseMonthRouteParam, type RouteParam } from "@/navigation/route-params";
 import { LoadFailureView, LoadingView } from "@/ui/loading-view";
 import { useReportMonth } from "@/navigation/use-report-month";
-import { EmptyState } from "@/ui/design-system";
+import { EmptyState, SurfaceCard } from "@/ui/design-system";
 import { incompleteSpecialDuties } from "@/domain/special-duty-review";
 import { SpecialDutyReviewRow } from "@/features/salary/special-duty-review-row";
 
@@ -145,16 +146,27 @@ export function PremiumDetailsScreen() {
 
   const { shifts, pay, profile: sourceProfile } = calculation.value;
   const substitutionCard = pay.substitutionBonuses?.length ? (
-    <SalarySectionCard title="Einspringzulagen">
-      {pay.substitutionBonuses.map((bonus) => (
-        <SalaryAmountRow
-          key={bonus.shiftId}
-          label={formatDateTitle(bonus.date)}
-          value={netPayEuro(bonus.amountCents)}
-          quiet
-        />
-      ))}
-    </SalarySectionCard>
+    <SurfaceCard>
+      <SalaryFold
+        icon="calendar-outline"
+        title="Einspringzulagen"
+        summary={
+          pay.substitutionBonuses.length +
+          (pay.substitutionBonuses.length === 1 ? " Dienst" : " Dienste") +
+          " · zusätzlich"
+        }
+        amount={netPayEuro(pay.substitutionBonuses.reduce((sum, b) => sum + b.amountCents, 0))}
+      >
+        {pay.substitutionBonuses.map((bonus) => (
+          <SalaryAmountRow
+            key={bonus.shiftId}
+            label={formatDateTitle(bonus.date)}
+            value={netPayEuro(bonus.amountCents)}
+            quiet
+          />
+        ))}
+      </SalaryFold>
+    </SurfaceCard>
   ) : null;
   if (
     !pay.ownSalary &&
@@ -202,7 +214,6 @@ export function PremiumDetailsScreen() {
   const provisional = provisionalTariffCaption(pay.provisionalTariffMonths);
   return page(
     <>
-      {substitutionCard}
       <SpecialDutyReviewRow duties={duties} inline />
       {pendingAbsence ? (
         <NetPayText>
@@ -221,6 +232,7 @@ export function PremiumDetailsScreen() {
         shifts={shifts}
         includeSpecialDutyPay
       >
+        {substitutionCard}
         {blocked ? (
           <NetPayText>Für Testdaten wird keine steuerliche Aufteilung berechnet.</NetPayText>
         ) : data.status === "error" ? (

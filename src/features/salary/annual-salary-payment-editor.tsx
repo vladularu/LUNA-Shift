@@ -294,6 +294,7 @@ export function AnnualSalaryPaymentEditor({
         >
           <Field
             label="Jahressonderzahlung brutto (€)"
+            numberEditor={{ title: "Jahressonderzahlung brutto", unit: "€" }}
             value={gross}
             onChangeText={setGross}
             keyboardType="decimal-pad"
@@ -357,6 +358,11 @@ export function AnnualSalaryPaymentEditor({
                       key={key}
                       label={label}
                       value={yearValues[key]}
+                      numberEditor={
+                        key === "socialInsuranceDays"
+                          ? { unit: "Tage" }
+                          : { unit: "€", title: label.replace(" (€)", "") }
+                      }
                       keyboardType={key === "socialInsuranceDays" ? "number-pad" : "decimal-pad"}
                       editable={!locked}
                       onChangeText={(value) =>

@@ -18,7 +18,6 @@ import {
   saveNetPayGuideSkipped,
 } from "@/infrastructure/database/preferences-repository";
 import { usePalette } from "@/theme/palette";
-import { SPACING } from "@/theme/tokens";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { LoadingView, LoadFailureView } from "@/ui/loading-view";
 import { ScreenScrollView } from "@/ui/screen-layout";
@@ -124,38 +123,39 @@ export function NetPaySettingsScreen() {
             : undefined
       }
       onValidationFailure={() => scrollRef.current?.scrollTo({ y: 0, animated: true })}
-      renderLayout={({ content, headerAction, guideStep, onGuideBack, locked }) => (
-        <>
-          <Stack.Screen
-            options={{
-              title: preview ? "Netto-Fragen testen" : "Netto-Einstellungen",
-              gestureEnabled: !onGuideBack,
-              ...pageBackButtonOptions(
-                onGuideBack ?? backToForecast,
-                onGuideBack
-                  ? "Zum vorherigen Schritt"
-                  : preview
-                    ? "Zurück"
-                    : "Zurück zur Netto-Prognose",
-                true,
-              ),
-            }}
-          />
-          {headerAction ? (
-            <Stack.Toolbar placement="right">
-              <Stack.Toolbar.View hidesSharedBackground>{headerAction}</Stack.Toolbar.View>
-            </Stack.Toolbar>
-          ) : null}
-          <NetPaySettingsLayout
-            key={guideStep ?? "settings"}
-            scrollRef={scrollRef}
-            onBack={!preview && guideStep === null ? backToForecast : undefined}
-            backDisabled={locked}
-          >
-            {content}
-          </NetPaySettingsLayout>
-        </>
-      )}
+      renderLayout={({ content, headerAction, guideStep, onGuideBack, locked }) => {
+        const back = onGuideBack ?? backToForecast;
+        const label = onGuideBack
+          ? "Zum vorherigen Schritt"
+          : preview
+            ? "Zurück"
+            : "Zurück zur Netto-Prognose";
+        return (
+          <>
+            <Stack.Screen
+              options={{
+                title: preview ? "Netto-Fragen testen" : "Netto-Einstellungen",
+                gestureEnabled: !onGuideBack,
+                ...pageBackButtonOptions(back, label, true),
+              }}
+            />
+            {headerAction ? (
+              <Stack.Toolbar placement="right">
+                <Stack.Toolbar.View hidesSharedBackground>{headerAction}</Stack.Toolbar.View>
+              </Stack.Toolbar>
+            ) : null}
+            <NetPaySettingsLayout
+              key={guideStep ?? "settings"}
+              scrollRef={scrollRef}
+              onBack={back}
+              backLabel={label}
+              backDisabled={locked}
+            >
+              {content}
+            </NetPaySettingsLayout>
+          </>
+        );
+      }}
     />
   );
 }
@@ -164,10 +164,12 @@ function NetPaySettingsLayout({
   children,
   scrollRef,
   onBack,
+  backLabel,
   backDisabled,
 }: PropsWithChildren<{
   readonly scrollRef: React.RefObject<ScrollView | null>;
-  readonly onBack?: () => void;
+  readonly onBack: () => void;
+  readonly backLabel: string;
   readonly backDisabled: boolean;
 }>) {
   const palette = usePalette();
@@ -180,20 +182,18 @@ function NetPaySettingsLayout({
     >
       <BackFooterLayout
         footerTestID="net-pay-settings-back-footer"
-        label="Zurück zur Netto-Prognose"
-        onPress={() => onBack?.()}
-        placement="below-content"
-        showFooter={onBack !== undefined}
+        label={backLabel}
+        onPress={onBack}
         disabled={backDisabled}
       >
-        {() => (
+        {(bottomPadding) => (
           <ScreenScrollView
             testID="net-pay-settings-screen"
             scrollRef={scrollRef}
             style={{ flex: 1 }}
             keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
             keyboardShouldPersistTaps="handled"
-            bottomPadding={SPACING.xl}
+            bottomPadding={bottomPadding}
           >
             {children}
           </ScreenScrollView>

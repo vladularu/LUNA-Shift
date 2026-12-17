@@ -44,6 +44,10 @@ export function ProfileManualSalaryFields({
             inputRef={manualMonthlyGrossRef}
             error={manualMonthlyGrossError}
             editable={!saving}
+            numberEditor={{
+              unit: "€",
+              period: ownDraft.baseKind === "hourly" ? "pro Stunde" : "pro Monat",
+            }}
             keyboardType="decimal-pad"
             label={
               ownDraft.baseKind === "hourly"

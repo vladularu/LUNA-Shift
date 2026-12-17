@@ -1,3 +1,4 @@
+import { NumberInput } from "@/ui/number-input";
 import { OnboardingOption } from "./onboarding-motion";
 import { MONDGLAS as M, useOnboardingPalette } from "@/theme/onboarding";
 import type { ReactNode, RefObject } from "react";
@@ -54,7 +55,8 @@ export function OnboardingWorkTime({
       <View {...field.group}>
         <View style={form.panel}>
           <View style={form.numberRow}>
-            <TextInput
+            <NumberInput
+              numberEditor={{ unit: "h", period: "pro Woche", steps: [0.5, 1, 5] }}
               ref={inputRef}
               testID="onboarding-weekly-hours"
               accessibilityLabel="Wochenstunden"

@@ -1,3 +1,4 @@
+import { NumberInput } from "@/ui/number-input";
 import { SelectionControl } from "@/ui/selection-control";
 import type { ShiftEditOverlayProps } from "./shift-edit-overlay.types";
 import { Text, TextInput } from "@/ui/text";
@@ -39,7 +40,8 @@ export function ShiftOvertimeFields({
         >
           Überstunden (Min.)
         </Text>
-        <TextInput
+        <NumberInput
+          numberEditor={{ title: "Überstunden", unit: "Min.", steps: [5, 15, 30] }}
           ref={inputRef}
           accessibilityLabel="Überstunden in Minuten"
           keyboardType="number-pad"

@@ -1,7 +1,8 @@
+import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { targetCalculationCaption } from "./target-calculation-caption";
 import { ShiftAnalysisDetails } from "./shift-analysis-details";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useMemo } from "react";
+import { useMemo, type PropsWithChildren } from "react";
 import {
   usePflegeShiftEntries,
   usePflegeShiftProfile,
@@ -32,6 +33,15 @@ import {
   timeAccountCaption,
 } from "./special-duty-time-presentation";
 
+function WorktimePage({ children }: PropsWithChildren) {
+  return (
+    <BackFooterLayout label="Zurück zur Auswertung" onPress={() => router.back()}>
+      {(bottomPadding) => (
+        <ReportScrollView bottomPadding={bottomPadding}>{children}</ReportScrollView>
+      )}
+    </BackFooterLayout>
+  );
+}
 export function WorktimeDetailsScreen() {
   const palette = usePalette();
   const params = useLocalSearchParams<{ month?: RouteParam; section?: RouteParam }>();
@@ -85,7 +95,7 @@ export function WorktimeDetailsScreen() {
     return (
       <>
         <Stack.Screen options={{ title: "Schichten" }} />
-        <ReportScrollView>
+        <WorktimePage>
           <AnalysisDetailSummaryCard
             title="Deine Schichten"
             period={formatMonthTitle(month)}
@@ -96,7 +106,7 @@ export function WorktimeDetailsScreen() {
             creditsAvailable={summary.ok}
             timeCredits={summary.ok ? summary.value.specialDutyTimeCredits : undefined}
           />
-        </ReportScrollView>
+        </WorktimePage>
       </>
     );
   const balanceMinutes =
@@ -115,7 +125,7 @@ export function WorktimeDetailsScreen() {
           : palette.success;
 
   return (
-    <ReportScrollView>
+    <WorktimePage>
       <Stack.Screen options={{ title: "Stunden" }} />
       <AnalysisDetailSummaryCard title="Deine Stunden" period={formatMonthTitle(month)} />
       <WorktimeCard
@@ -170,6 +180,6 @@ export function WorktimeDetailsScreen() {
           />
         </>
       )}
-    </ReportScrollView>
+    </WorktimePage>
   );
 }

@@ -3,7 +3,7 @@ import { fireEvent, render, waitFor, within } from "@testing-library/react-nativ
 import { describe, expect, it, jest } from "@jest/globals";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import type { MonthlyNetPaySettings } from "@/domain/net-pay-profile";
-import { SPACING } from "@/theme/tokens";
+import { NET_PAY_PENSION_OPTIONS } from "@/domain/net-pay-pension-schemes";
 import { selectNativeNetPayOption } from "@/testing/net-pay-menu-test-helpers";
 import { NetPaySetupForm } from "./net-pay-setup-form";
 
@@ -173,8 +173,9 @@ describe("one continuous net forecast settings page", () => {
     const screen = await render(element);
     expect(screen.queryByRole("radio", { name: "Versicherungsart: Gesetzlich" })).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: /^Krankenversicherung bearbeiten/ }));
-    expect(screen.getByTestId("net-pay-sheet-card")).toHaveStyle({ paddingTop: SPACING.md });
-    await selectSettingOption(screen, "Beitrag für die Prognose", "Eigener Zusatzbeitrag");
+    expectNativeValue(screen, "Versicherungsart", "Gesetzlich");
+    expect(screen.getByText("Zusatzbeitrag für die Prognose")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("radio", { name: "Eigener Zusatzbeitrag" }));
     await fireEvent.changeText(
       screen.getByLabelText("Zusatzbeitrag deiner Krankenkasse (%)"),
       "3,40",
@@ -228,7 +229,7 @@ describe("one continuous net forecast settings page", () => {
     expect(screen.getByLabelText("Weitere feste monatliche Zulage (€)").props.value).toBe("1e3");
   });
 
-  it("provides a native Fertig action for every numeric keyboard without saving or losing the draft", async () => {
+  it("lets users confirm or discard numbers without saving the settings", async () => {
     const dismiss = jest.spyOn(Native.Keyboard, "dismiss").mockImplementation(() => {});
     const { element, onSave } = setup(automatedSettings());
     const screen = await render(element);
@@ -239,18 +240,17 @@ describe("one continuous net forecast settings page", () => {
       "Weitere monatliche Netto-Abzüge (€)",
     ]) {
       const input = screen.getByLabelText(label);
-      expect(input.props.selectTextOnFocus).toBe(true);
-      expect(input.props.returnKeyType).toBe("done");
-      expect(input.props.inputAccessoryViewButtonLabel).toBe("Fertig");
-      await fireEvent(input, "submitEditing", { nativeEvent: { text: input.props.value } });
+      expect(input.props.selectTextOnFocus).toBe(false);
+      expect(input.props.showSoftInputOnFocus).toBe(false);
+      expect(input.props.inputAccessoryViewButtonLabel).toBeUndefined();
+      await fireEvent(input, "focus");
+      await fireEvent.press(screen.getByTestId("selection-sheet-header-close"));
+      await waitFor(() => expect(screen.queryByTestId("luna-number-sheet")).toBeNull());
     }
-    await fireEvent.changeText(
-      screen.getByLabelText("Weitere feste monatliche Zulage (€)"),
-      "25,50",
-    );
-    await fireEvent(screen.getByLabelText("Weitere feste monatliche Zulage (€)"), "submitEditing", {
-      nativeEvent: { text: "25,50" },
-    });
+    await fireEvent(screen.getByLabelText("Weitere feste monatliche Zulage (€)"), "focus");
+    for (const k of "25,50") await fireEvent.press(screen.getByTestId("luna-key-" + k));
+    await fireEvent.press(within(screen.getByTestId("luna-number-sheet")).getByText("Übernehmen"));
+    await waitFor(() => expect(screen.queryByTestId("luna-number-sheet")).toBeNull());
     expect(dismiss).toHaveBeenCalledTimes(5);
     expect(onSave).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Änderungen speichern" }));
@@ -369,6 +369,47 @@ describe("one continuous net forecast settings page", () => {
         automation: expect.objectContaining({ pensionScheme: "ZVK_SACHSEN" }),
       }),
     );
+  });
+  it("keeps the search above all 22 options and distinguishes no pension from unknown", async () => {
+    const { element } = setup(automatedSettings());
+    const screen = await render(element);
+    await fireEvent.press(screen.getByRole("button", { name: /^Zusatzversorgung auswählen/ }));
+    const list = within(screen.getByTestId("selection-sheet-list"));
+    expect(list.queryByLabelText("Zusatzversorgung suchen")).toBeNull();
+    expect(list.getAllByRole("radio")).toHaveLength(NET_PAY_PENSION_OPTIONS.length);
+    expect(list.getByText("Versorgungskassen")).toBeTruthy();
+    expect(list.getByText("Weiß ich nicht")).toBeTruthy();
+    expect(list.getByText("Keine Zusatzversorgung")).toBeTruthy();
+    expect(list.getByText("BAT-KF")).toBeTruthy();
+    const search = screen.getByLabelText("Zusatzversorgung suchen");
+    await fireEvent.changeText(search, "koln");
+    expect(screen.getAllByRole("radio", { name: /^Zusatzversorgung:/ })).toHaveLength(1);
+    expect(screen.getByText("KZVK Köln")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Auswahl abbrechen" }));
+    await waitFor(() => expect(screen.queryByLabelText("Zusatzversorgung suchen")).toBeNull());
+  });
+  it("restores the forecast rate and hides the contribution for private insurance", async () => {
+    const { element } = setup(automatedSettings());
+    const screen = await render(element);
+    await fireEvent.press(screen.getByRole("button", { name: /^Krankenversicherung bearbeiten/ }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Eigener Zusatzbeitrag" }));
+    await fireEvent.changeText(
+      screen.getByLabelText("Zusatzbeitrag deiner Krankenkasse (%)"),
+      "3,75",
+    );
+    await fireEvent.press(screen.getByRole("radio", { name: "Durchschnitt" }));
+    expect(screen.getByRole("radio", { name: "Durchschnitt", checked: true })).toBeTruthy();
+    expect(screen.getByText("2,90 %")).toBeTruthy();
+    await selectSettingOption(screen, "Versicherungsart", "Privat");
+    expect(screen.queryByText("Durchschnitt")).toBeNull();
+    expect(
+      within(screen.getByTestId("selection-sheet-list")).getByText(
+        "Privat versichert · Standardprognose nicht verfügbar",
+      ),
+    ).toBeTruthy();
+    await selectSettingOption(screen, "Versicherungsart", "Gesetzlich");
+    await fireEvent.press(screen.getByRole("radio", { name: "Eigener Zusatzbeitrag" }));
+    expect(screen.getByLabelText("Zusatzbeitrag deiner Krankenkasse (%)").props.value).toBe("2,90");
   });
   it("shows an empty search and resets it on reopening the fund list", async () => {
     const { element } = setup(automatedSettings(), false, "insurance");
@@ -518,7 +559,7 @@ describe("one continuous net forecast settings page", () => {
     await selectSettingOption(screen, "Hast du Kinder?", "Ja");
     await selectSettingOption(screen, "Wie viele Kinder sind unter 25?", "0");
     await fireEvent.press(screen.getByRole("button", { name: /^Krankenversicherung bearbeiten/ }));
-    await selectSettingOption(screen, "Beitrag für die Prognose", "Eigener Zusatzbeitrag");
+    await fireEvent.press(screen.getByRole("radio", { name: "Eigener Zusatzbeitrag" }));
     await fireEvent.changeText(
       screen.getByLabelText("Zusatzbeitrag deiner Krankenkasse (%)"),
       "3,40",

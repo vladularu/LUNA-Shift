@@ -158,7 +158,7 @@ describe("classical payroll presentation", () => {
     const screen = await render(<SalaryPayrollStatement {...props} />);
     const paper = within(screen.getByTestId("salary-payroll-statement"));
     expect(
-      paper.getByLabelText(`Gesamtbrutto: ${netPayEuro(props.net.amounts.grossCents)}`),
+      screen.getByLabelText(`Gesamtbrutto: ${netPayEuro(props.net.amounts.grossCents)}`),
     ).toBeTruthy();
     expect(paper.queryByLabelText(/^Netto geschätzt:/)).toBeNull();
     expect(paper.queryByRole("button", { name: /^Abzüge:/ })).toBeNull();
@@ -333,7 +333,7 @@ describe("classical payroll presentation", () => {
     );
     const paper = within(screen.getByTestId("salary-payroll-statement"));
     expect(
-      paper.getByLabelText(`Gesamtbrutto: ${netPayEuro(annual.pay.amounts.grossCents)}`),
+      screen.getByLabelText(`Gesamtbrutto: ${netPayEuro(annual.pay.amounts.grossCents)}`),
     ).toBeTruthy();
     expect(paper.getByLabelText(`Jahressonderzahlung: ${netPayEuro(50000)}`)).toBeTruthy();
   });
@@ -431,7 +431,7 @@ describe("payroll content wiring", () => {
     );
     jest.mocked(useAutomaticNetPay).mockReturnValue(forecast);
   });
-  it("places the net-pay settings in the statement card and keeps payout choice separate", async () => {
+  it("opens the monthly net settings directly from a separate card below the calculation", async () => {
     const props = fixture();
     const screen = await render(
       <SalaryPayrollContent
@@ -459,8 +459,12 @@ describe("payroll content wiring", () => {
     expect(screen.queryByRole("button", { name: "Auszahlungswechsel speichern" })).toBeNull();
     const summary = within(screen.getByTestId("salary-payroll-summary-card"));
     expect(summary.getByTestId("salary-payroll-totals")).toBeTruthy();
-    expect(summary.getByTestId("net-pay-settings-entry")).toBeTruthy();
+    expect(summary.queryByTestId("net-pay-settings-entry")).toBeNull();
+    expect(screen.getByTestId("net-share").props.style.backgroundColor).toMatch(
+      /^#(15803d|4ade80)$/i,
+    );
     await fireEvent.press(screen.getByTestId("net-pay-settings-entry"));
+    expect(screen.queryByTestId("dropdown-modal-content")).toBeNull();
     const { router } = jest.requireMock<typeof import("expo-router")>("expo-router");
     expect(router.push).toHaveBeenLastCalledWith({
       pathname: "/net-pay-settings",

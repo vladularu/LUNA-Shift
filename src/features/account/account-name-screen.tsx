@@ -1,11 +1,6 @@
+import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { useRef, useState } from "react";
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  View,
-  type TextInput as NativeTextInput,
-} from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, View } from "react-native";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { router, Stack } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -14,7 +9,8 @@ import { userFacingErrorMessage } from "@/domain/errors";
 import { usePalette } from "@/theme/palette";
 import { SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
-import { Text, TextInput } from "@/ui/text";
+import { NumberInput } from "@/ui/number-input";
+import { Text } from "@/ui/text";
 import { CardSeparator, SurfaceCard } from "@/ui/design-system";
 import { PrimaryButton } from "@/ui/form-controls";
 import { ScreenScrollView } from "@/ui/screen-layout";
@@ -28,7 +24,13 @@ export function AccountNameScreen() {
       {cloud.user ? (
         <NameForm key={cloud.user.id} accountId={cloud.user.id} />
       ) : (
-        <Text>Bitte melde dich in deinem LUNA-Konto an.</Text>
+        <BackFooterLayout onPress={() => router.back()}>
+          {(bottomPadding) => (
+            <ScreenScrollView bottomPadding={bottomPadding}>
+              <Text>Bitte melde dich in deinem LUNA-Konto an.</Text>
+            </ScreenScrollView>
+          )}
+        </BackFooterLayout>
       )}
     </>
   );
@@ -45,7 +47,6 @@ function NameForm({ accountId }: { readonly accountId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const working = useRef(false);
-  const lastInput = useRef<NativeTextInput>(null);
   async function save() {
     if (working.current || !cloud.runtime.isCurrentAccount(accountId)) return;
     working.current = true;
@@ -86,20 +87,17 @@ function NameForm({ accountId }: { readonly accountId: string }) {
         }}
       >
         <Text style={{ ...TYPOGRAPHY.body, color: palette.text, minWidth: 110 }}>{label}</Text>
-        <TextInput
-          ref={isLast ? lastInput : undefined}
+        <NumberInput
+          textEditorTitle={label}
           accessibilityLabel={label}
           value={value}
           onChangeText={onChangeText}
           editable={!busy}
           maxLength={80}
-          autoFocus={!isLast}
           autoCapitalize="words"
           autoCorrect={false}
           textContentType={isLast ? "familyName" : "givenName"}
           autoComplete={isLast ? "family-name" : "given-name"}
-          returnKeyType={isLast ? "done" : "next"}
-          onSubmitEditing={() => (isLast ? void save() : lastInput.current?.focus())}
           style={{
             ...TYPOGRAPHY.body,
             color: palette.text,
@@ -117,28 +115,33 @@ function NameForm({ accountId }: { readonly accountId: string }) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={header}
     >
-      <ScreenScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ gap: SPACING.lg, paddingTop: SPACING.xl }}
-      >
-        <SurfaceCard>
-          {row("Vorname", first, setFirst, false)}
-          <CardSeparator />
-          {row("Nachname", last, setLast, true)}
-        </SurfaceCard>
-        {error ? (
-          <Text accessibilityRole="alert" style={{ ...TYPOGRAPHY.body, color: palette.danger }}>
-            {error}
-          </Text>
-        ) : null}
-        <PrimaryButton
-          busy={busy}
-          disabled={busy || !(first.trim() || last.trim())}
-          onPress={() => void save()}
-        >
-          Fertig
-        </PrimaryButton>
-      </ScreenScrollView>
+      <BackFooterLayout disabled={busy} onPress={() => router.back()}>
+        {(bottomPadding) => (
+          <ScreenScrollView
+            bottomPadding={bottomPadding}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ gap: SPACING.lg, paddingTop: SPACING.xl }}
+          >
+            <SurfaceCard>
+              {row("Vorname", first, setFirst, false)}
+              <CardSeparator />
+              {row("Nachname", last, setLast, true)}
+            </SurfaceCard>
+            {error ? (
+              <Text accessibilityRole="alert" style={{ ...TYPOGRAPHY.body, color: palette.danger }}>
+                {error}
+              </Text>
+            ) : null}
+            <PrimaryButton
+              busy={busy}
+              disabled={busy || !(first.trim() || last.trim())}
+              onPress={() => void save()}
+            >
+              Fertig
+            </PrimaryButton>
+          </ScreenScrollView>
+        )}
+      </BackFooterLayout>
     </KeyboardAvoidingView>
   );
 }

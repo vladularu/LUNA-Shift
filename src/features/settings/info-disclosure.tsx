@@ -12,7 +12,7 @@ import Animated, {
 
 import { MOTION } from "@/theme/motion";
 import { usePalette } from "@/theme/palette";
-import { INFO_COLORS, INFO_ICON_SHADOW, SPACING } from "@/theme/tokens";
+import { SPACING } from "@/theme/tokens";
 
 const glide = Easing.bezier(0.28, 0.02, 0.22, 1);
 const opening = { duration: 450, easing: glide, reduceMotion: MOTION.reduceMotion };
@@ -46,19 +46,20 @@ export function InfoDisclosure({
   initialOpen,
   label,
   children,
+  monochrome = false,
 }: {
   title: string;
   summary?: string;
   initialOpen: boolean;
-  label: ReactNode;
+  label: ReactNode | ((chevron: ReactNode) => ReactNode);
   children: ReactNode;
+  monochrome?: boolean;
 }) {
   const palette = usePalette();
   const reduced = useReducedMotion();
   const [open, setOpen] = useState(initialOpen);
   const [height, setHeight] = useState<number | null>(null);
   const progress = useSharedValue(initialOpen ? 1 : 0);
-  const muted = palette.textMuted;
   const viewport = useAnimatedStyle(() => ({
     height: height === null && initialOpen ? ("auto" as const) : (height ?? 0) * progress.get(),
   }));
@@ -72,6 +73,19 @@ export function InfoDisclosure({
   const arrow = useAnimatedStyle(() => ({
     transform: [{ rotate: `${progress.get() * 180}deg` }],
   }));
+  const inline = typeof label === "function";
+  const chevron = (
+    <Animated.View
+      style={[!inline && styles.arrow, arrow, !inline && monochrome && { marginRight: SPACING.lg }]}
+      testID={`info-chevron-${title}`}
+    >
+      <ChevronDown
+        size={18}
+        color={monochrome ? palette.text : palette.selectionContrastSurface}
+        accessible={false}
+      />
+    </Animated.View>
+  );
   function toggle() {
     const next = !open;
     setOpen(next);
@@ -89,13 +103,14 @@ export function InfoDisclosure({
         onPress={toggle}
         style={({ pressed }) => [styles.trigger, { opacity: pressed ? 0.65 : 1 }]}
       >
-        {label}
-        <Animated.View
-          style={[styles.arrow, arrow, open && !palette.dark && INFO_ICON_SHADOW]}
-          testID={`info-chevron-${title}`}
-        >
-          <ChevronDown size={18} color={open ? INFO_COLORS.moon : muted} accessible={false} />
-        </Animated.View>
+        {typeof label === "function" ? (
+          label(chevron)
+        ) : (
+          <>
+            {label}
+            {chevron}
+          </>
+        )}
       </Pressable>
       <Animated.View
         testID={`info-viewport-${title}`}
@@ -113,6 +128,7 @@ export function InfoDisclosure({
           }}
           style={[
             styles.content,
+            monochrome && { gap: 0, paddingBottom: 0 },
             (height !== null || !initialOpen) && styles.measure,
             height !== null && content,
           ]}

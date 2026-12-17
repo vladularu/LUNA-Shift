@@ -16,6 +16,7 @@ import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { FormSection, FormStatus, HeaderSaveAction } from "@/ui/form-layout";
 import { useProfileLeaveGuard } from "@/features/settings/use-profile-leave-guard";
+import { HealthSheet, PensionSheet, insuranceOptions } from "./net-pay-insurance-sheets";
 import { NetPayValidity } from "./net-pay-validity";
 import { NetPaySettingDate } from "./net-pay-setting-date";
 import {
@@ -145,9 +146,31 @@ export function NetPaySetupForm({
   const leave = useProfileLeaveGuard(draft !== baseline, locked);
   useEffect(() => onDirtyChange?.(draft !== baseline), [draft, baseline, onDirtyChange]);
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
-  const specialInsurance =
-    form.specialCases?.includes("PRIVATE_INSURANCE") ||
-    form.specialCases?.includes("OTHER_INSURANCE_STATUS");
+  const insurance = form.specialCases?.includes("PRIVATE_INSURANCE")
+    ? "PRIVATE_INSURANCE"
+    : form.specialCases?.includes("OTHER_INSURANCE_STATUS")
+      ? "OTHER_INSURANCE_STATUS"
+      : "GKV";
+  const specialInsurance = insurance !== "GKV";
+  const useSheets = !inline && guideStep === null;
+  function changeInsurance(value: (typeof insuranceOptions)[number]["value"]) {
+    change("specialCases", [
+      ...(form.specialCases ?? []).filter(
+        (v) => v !== "PRIVATE_INSURANCE" && v !== "OTHER_INSURANCE_STATUS",
+      ),
+      ...(value === "GKV" ? [] : [value]),
+    ]);
+  }
+  function changeCustomHealth(custom: boolean) {
+    setCustomHealth(custom);
+    if (!custom) change("healthAdditionalRate", NET_PAY_HEALTH_FORECAST_RATE);
+    setError(null);
+  }
+  function changePension(value: NetPayPensionScheme) {
+    setPensionScheme(value);
+    setPensionEmployeeRate("");
+    setError(null);
+  }
   function change<K extends keyof NetPayFormValues>(key: K, value: NetPayFormValues[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     setError(null);
@@ -415,6 +438,7 @@ export function NetPaySetupForm({
                     compact={!inline}
                     label="Kinderfreibetrag laut Gehaltsabrechnung"
                     title="Kinderfreibetrag"
+                    numberEditor={{ title: "Kinderfreibetrag", steps: [0.5, 1, 2] }}
                     caption={inline ? undefined : "Laut Gehaltsabrechnung"}
                     value={form.childAllowance}
                     onChangeText={(value) => change("childAllowance", value)}
@@ -456,6 +480,7 @@ export function NetPaySetupForm({
                       compact={!inline}
                       label="Faktor laut Gehaltsabrechnung"
                       title="Faktor"
+                      numberEditor={{ title: "Faktor", precision: 3, steps: [0.001, 0.01, 0.1] }}
                       caption={inline ? undefined : "Laut Gehaltsabrechnung"}
                       value={form.factor}
                       onChangeText={(value) => change("factor", value)}
@@ -530,116 +555,131 @@ export function NetPaySetupForm({
         footer={inline ? undefined : insuranceExplanation}
       >
         <View style={{ gap: inline ? SPACING.lg : 0 }}>
-          <NetPaySettingDetails
-            compact={!inline && guideStep === null}
-            disabled={locked}
-            label="Krankenversicherung"
-            value={
-              specialInsurance
-                ? form.specialCases?.includes("PRIVATE_INSURANCE")
-                  ? "Privat versichert · Standardprognose nicht verfügbar"
-                  : "Abweichender Versicherungsfall · Standardprognose nicht verfügbar"
-                : `Gesetzlich · ${form.healthAdditionalRate} %`
-            }
-          >
-            <NetPayChoice
-              compact={!inline}
-              label="Versicherungsart"
-              separator={guideStep === null}
-              value={
-                form.specialCases?.includes("PRIVATE_INSURANCE")
-                  ? "PRIVATE_INSURANCE"
-                  : form.specialCases?.includes("OTHER_INSURANCE_STATUS")
-                    ? "OTHER_INSURANCE_STATUS"
-                    : "GKV"
-              }
-              disabled={locked}
-              options={[
-                { value: "GKV", label: "Gesetzlich" },
-                { value: "PRIVATE_INSURANCE", label: "Privat" },
-                { value: "OTHER_INSURANCE_STATUS", label: "Anderer Fall" },
-              ]}
-              onChange={(value) =>
-                change("specialCases", [
-                  ...(form.specialCases ?? []).filter(
-                    (v) => v !== "PRIVATE_INSURANCE" && v !== "OTHER_INSURANCE_STATUS",
-                  ),
-                  ...(value === "GKV" ? [] : [value]),
-                ])
-              }
-            />
-            {specialInsurance ? (
-              <View
-                style={
-                  inline ? undefined : { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.lg }
+          {useSheets ? (
+            <>
+              <NetPaySettingDetails
+                disabled={locked}
+                label="Krankenversicherung"
+                value={
+                  specialInsurance
+                    ? form.specialCases?.includes("PRIVATE_INSURANCE")
+                      ? "Privat versichert · Standardprognose nicht verfügbar"
+                      : "Abweichender Versicherungsfall · Standardprognose nicht verfügbar"
+                    : `Gesetzlich · ${form.healthAdditionalRate} %`
                 }
               >
-                <NetPayText>
-                  {form.specialCases?.includes("PRIVATE_INSURANCE")
-                    ? "Privat versichert · Standardprognose nicht verfügbar"
-                    : "Abweichender Versicherungsfall · Standardprognose nicht verfügbar"}
-                </NetPayText>
-              </View>
-            ) : (
-              <>
-                <NetPayChoice
-                  compact={!inline}
-                  label="Beitrag für die Prognose"
-                  value={customHealth}
-                  disabled={locked}
-                  options={[
-                    { value: false, label: "Durchschnitt verwenden" },
-                    { value: true, label: "Eigener Zusatzbeitrag" },
-                  ]}
-                  onChange={(custom) => {
-                    setCustomHealth(custom);
-                    if (!custom) change("healthAdditionalRate", NET_PAY_HEALTH_FORECAST_RATE);
-                    setError(null);
-                  }}
-                />
-                {customHealth ? (
-                  <Field
-                    compact={!inline}
-                    label="Zusatzbeitrag deiner Krankenkasse (%)"
-                    title="Zusatzbeitrag"
-                    caption={inline ? undefined : "Deiner Krankenkasse · %"}
-                    value={form.healthAdditionalRate}
-                    onChangeText={(value) => change("healthAdditionalRate", value)}
-                    editable={!locked}
-                    keyboardType="decimal-pad"
+                {(close) => (
+                  <HealthSheet
+                    disabled={locked}
+                    onClose={close}
+                    insurance={insurance}
+                    onInsurance={changeInsurance}
+                    custom={customHealth}
+                    onCustom={changeCustomHealth}
+                    rate={form.healthAdditionalRate}
+                    onRate={(value) => change("healthAdditionalRate", value)}
                   />
-                ) : null}
-                {!customHealth ? (
-                  <View
-                    style={
-                      inline
-                        ? undefined
-                        : { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.lg }
-                    }
-                  >
-                    <NetPayText>
-                      Gesetzlich · Zusatzbeitrag {form.healthAdditionalRate} %
-                    </NetPayText>
-                  </View>
-                ) : null}
-              </>
-            )}
-          </NetPaySettingDetails>
-          <NetPayWorkflowSelect<NetPayPensionScheme>
-            label="Zusatzversorgung"
-            luna
-            compact={!inline}
-            separator
-            value={pensionScheme}
-            disabled={locked}
-            searchable
-            options={NET_PAY_PENSION_OPTIONS}
-            onChange={(value) => {
-              setPensionScheme(value);
-              setPensionEmployeeRate("");
-              setError(null);
-            }}
-          />
+                )}
+              </NetPaySettingDetails>
+              <NetPaySettingDetails
+                disabled={locked}
+                label="Zusatzversorgung"
+                action="auswählen"
+                value={
+                  pensionScheme === "NONE"
+                    ? "Keine Zusatzversorgung"
+                    : NET_PAY_PENSION_OPTIONS.find((item) => item.value === pensionScheme)?.label
+                }
+              >
+                {(close) => (
+                  <PensionSheet
+                    disabled={locked}
+                    onClose={close}
+                    selected={pensionScheme}
+                    onSelect={changePension}
+                  />
+                )}
+              </NetPaySettingDetails>
+            </>
+          ) : (
+            <>
+              <NetPayChoice
+                compact={!inline}
+                label="Versicherungsart"
+                separator={guideStep === null}
+                value={insurance}
+                disabled={locked}
+                options={insuranceOptions}
+                onChange={changeInsurance}
+              />
+              {specialInsurance ? (
+                <View
+                  style={
+                    inline
+                      ? undefined
+                      : { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.lg }
+                  }
+                >
+                  <NetPayText>
+                    {form.specialCases?.includes("PRIVATE_INSURANCE")
+                      ? "Privat versichert · Standardprognose nicht verfügbar"
+                      : "Abweichender Versicherungsfall · Standardprognose nicht verfügbar"}
+                  </NetPayText>
+                </View>
+              ) : (
+                <>
+                  <NetPayChoice
+                    compact={!inline}
+                    label="Beitrag für die Prognose"
+                    value={customHealth}
+                    disabled={locked}
+                    options={[
+                      { value: false, label: "Durchschnitt verwenden" },
+                      { value: true, label: "Eigener Zusatzbeitrag" },
+                    ]}
+                    onChange={changeCustomHealth}
+                  />
+                  {customHealth ? (
+                    <Field
+                      compact={!inline}
+                      label="Zusatzbeitrag deiner Krankenkasse (%)"
+                      title="Zusatzbeitrag"
+                      numberEditor={{ title: "Zusatzbeitrag", unit: "%", steps: [0.1, 0.5, 1] }}
+                      caption={inline ? undefined : "Deiner Krankenkasse · %"}
+                      value={form.healthAdditionalRate}
+                      onChangeText={(value) => change("healthAdditionalRate", value)}
+                      editable={!locked}
+                      keyboardType="decimal-pad"
+                    />
+                  ) : null}
+                  {!customHealth ? (
+                    <View
+                      style={
+                        inline
+                          ? undefined
+                          : { paddingHorizontal: SPACING.lg, paddingBottom: SPACING.lg }
+                      }
+                    >
+                      <NetPayText>
+                        Gesetzlich · Zusatzbeitrag {form.healthAdditionalRate} %
+                      </NetPayText>
+                    </View>
+                  ) : null}
+                </>
+              )}
+              <NetPayWorkflowSelect<NetPayPensionScheme>
+                label="Zusatzversorgung"
+                luna
+                compact={!inline}
+                separator
+                value={pensionScheme}
+                disabled={locked}
+                searchable
+                options={NET_PAY_PENSION_OPTIONS}
+                onChange={changePension}
+              />
+            </>
+          )}
           {inline ? <NetPayText>Die Kasse steht auf deiner Gehaltsabrechnung.</NetPayText> : null}
           {showPensionDetails ? (
             <View
@@ -655,6 +695,7 @@ export function NetPaySetupForm({
                     compact={!inline}
                     label="Dein EZVK-Eigenanteil laut Abrechnung (%)"
                     title="EZVK-Eigenanteil"
+                    numberEditor={{ title: "EZVK-Eigenanteil", unit: "%", steps: [0.1, 0.5, 1] }}
                     caption={inline ? undefined : "Laut Abrechnung · %"}
                     value={pensionEmployeeRate}
                     onChangeText={(value) => {

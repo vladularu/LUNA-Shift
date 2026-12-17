@@ -245,6 +245,26 @@ describe("AppointmentEditOverlay", () => {
     expect(props.onDelete).not.toHaveBeenCalled();
   });
 
+  it("keeps the native 5-day wheel draft separate until confirmation", async () => {
+    const { props, screen } = await renderOverlay();
+    await fireEvent.press(screen.getByRole("button", { name: "Wiederholen: Niemals" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Benutzerdefiniert" }));
+    const interval = screen.getByTestId("schedule-wheel:Intervall");
+    const unit = screen.getByTestId("schedule-wheel:Einheit");
+    expect(unit.props.modifiers).toEqual(
+      expect.arrayContaining([expect.objectContaining({ style: "wheel" })]),
+    );
+    await fireEvent(interval, "selectionChange", { nativeEvent: { selection: 5 } });
+    await fireEvent(unit, "selectionChange", { nativeEvent: { selection: "DAY" } });
+    await fireEvent(interval, "selectionChange", { nativeEvent: { selection: 0 } });
+    expect(interval).toHaveProp("selection", 5);
+    expect(unit).toHaveProp("selection", "DAY");
+    expect(screen.getByText("Alle 5 Tage")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Zurück zu Wiederholungen" }));
+    expect(screen.getByRole("radio", { name: "Benutzerdefiniert" })).toBeTruthy();
+    expect(props.onRecurrenceChange).not.toHaveBeenCalled();
+  });
+
   it("keeps custom recurrence behind Benutzerdefiniert and applies its wheel selection", async () => {
     const { props, screen } = await renderOverlay();
 
@@ -257,8 +277,18 @@ describe("AppointmentEditOverlay", () => {
 
     await fireEvent.press(screen.getByRole("radio", { name: "Benutzerdefiniert" }));
     expect(screen.getByTestId("appointment-recurrence-custom")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("radio", { name: "Intervall: 3" }));
-    await fireEvent.press(screen.getByRole("radio", { name: "Einheit: Monate" }));
+    expect(screen.queryByTestId("schedule-wheel-band")).toBeNull();
+    expect(screen.getByTestId("schedule-wheel:Intervall").props.modifiers).toEqual(
+      expect.arrayContaining([expect.objectContaining({ style: "wheel" })]),
+    );
+    expect(screen.getByText("Eigene Wiederholung")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByTestId("selection-sheet-footer")).toHaveStyle({ borderTopWidth: 0 });
+    await fireEvent(screen.getByTestId("schedule-wheel:Intervall"), "selectionChange", {
+      nativeEvent: { selection: 3 },
+    });
+    await fireEvent(screen.getByTestId("schedule-wheel:Einheit"), "selectionChange", {
+      nativeEvent: { selection: "MONTH" },
+    });
     await fireEvent.press(screen.getByRole("button", { name: "Fertig" }));
 
     expect(props.onRecurrenceChange).toHaveBeenCalledWith({

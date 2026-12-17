@@ -116,7 +116,18 @@ describe("TemplateEditorScreen compact layout", () => {
       endCoordinates: { screenX: 0, screenY: 560, width: 390, height: 284 },
     };
     await renderEditor();
-    expect(screen.getByLabelText("Titel")).toHaveProp("returnKeyType", "done");
+    const trigger = screen.getByLabelText("Titel");
+    const original = trigger.props.value;
+    expect(trigger).toHaveProp("showSoftInputOnFocus", false);
+    await fireEvent(trigger, "focus");
+    const sheet = within(screen.getByTestId("entry-text-sheet"));
+    const editor = sheet.getByLabelText("Titel");
+    expect(editor).toHaveProp("returnKeyType", "done");
+    expect(editor).toHaveDisplayValue(original);
+    await fireEvent.changeText(editor, "Entwurf");
+    await fireEvent.press(sheet.getByLabelText("Abbrechen"));
+    expect(screen.queryByTestId("entry-text-sheet")).toBeNull();
+    expect(screen.getByLabelText("Titel")).toHaveDisplayValue(original);
     const form = within(screen.getByTestId("template-editor-form"));
     const footer = screen.getByTestId("template-editor-back-footer");
     expect(form.getByRole("button", { name: "Vorlage löschen" })).toBeEnabled();

@@ -11,7 +11,7 @@ import { employmentProfileAt } from "@/domain/employment-history";
 import { formatMonthTitle } from "@/engine/calendar";
 import { parseMonthRouteParam } from "@/navigation/route-params";
 import { SPACING } from "@/theme/tokens";
-import { InlineNotice, SurfaceCard } from "@/ui/design-system";
+import { InlineNotice } from "@/ui/design-system";
 import {
   NetPayWorkflowLink,
   NetPayWorkflowSelect,
@@ -132,18 +132,30 @@ export function SalaryPayrollSettings({
   }
 
   const TimingSelect = timingOnly ? SalaryChoiceMenu : NetPayWorkflowSelect;
+  const showSource =
+    !timingOnly ||
+    !payment.ready ||
+    sourceMonths.length !== 1 ||
+    sourcePlans.some((plan) => plan.unresolvedMonths.length > 0);
   const timing = (
-    <View style={{ gap: SPACING.sm, padding: timingOnly ? SPACING.lg : undefined }}>
+    <View
+      style={{ gap: SPACING.sm, paddingBottom: timingOnly && showSource ? SPACING.md : undefined }}
+    >
       <TimingSelect<LagChoice>
-        label="Zulagen werden ausgezahlt"
+        payroll={timingOnly}
+        label={timingOnly ? "Auszahlung der Zulagen" : "Zulagen werden ausgezahlt"}
         value={choice}
         options={OPTIONS}
         disabled={locked}
         onChange={(value) => void saveTiming(value)}
       />
-      <NetPayWorkflowText>
-        {payment.ready ? sourceCaption : "Auszahlungsmonat wird geladen …"}
-      </NetPayWorkflowText>
+      {showSource ? (
+        <View style={{ paddingHorizontal: timingOnly ? SPACING.lg : 0 }}>
+          <NetPayWorkflowText>
+            {payment.ready ? sourceCaption : "Auszahlungsmonat wird geladen …"}
+          </NetPayWorkflowText>
+        </View>
+      ) : null}
       {timingBusy || payment.saving ? (
         <ActivityIndicator accessibilityLabel="Auszahlungsmonat wird gespeichert" />
       ) : null}
@@ -164,7 +176,7 @@ export function SalaryPayrollSettings({
     </View>
   );
 
-  if (timingOnly) return <SurfaceCard testID="salary-payment-timing-card">{timing}</SurfaceCard>;
+  if (timingOnly) return <View testID="salary-payment-timing-card">{timing}</View>;
 
   return (
     <View style={{ gap: SPACING.lg }}>

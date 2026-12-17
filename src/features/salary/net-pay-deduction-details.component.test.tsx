@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
 import * as Native from "react-native";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
@@ -47,15 +47,18 @@ function payroll(): AvailablePay {
 }
 
 describe("separate employee deductions page", () => {
-  it("preserves the positive hero, photo row order, personal deductions and calculation bases", async () => {
+  it("preserves the signed total, photo row order, personal deductions and calculation bases", async () => {
     const pay = payroll();
     const screen = await render(
       <NetPayDeductionDetails pay={pay} month="2026-07" pensionOmitted={false} />,
     );
     expect(
       screen.getByLabelText(
-        `Abzüge insgesamt: ${netPayEuro(pay.amounts.grossCents - pay.netCents)}, Juli 2026`,
+        `Abzüge insgesamt: ${netPayEuro(pay.netCents - pay.amounts.grossCents)}, Juli 2026`,
       ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(netPayEuro(pay.netCents - pay.amounts.grossCents).replaceAll("\u00a0", " ")),
     ).toBeTruthy();
     const rows = [
       ["Lohnsteuer", pay.tax.wageTaxCents],
@@ -76,7 +79,29 @@ describe("separate employee deductions page", () => {
     expect(rows.reduce((total, [, cents]) => total + cents, 0)).toBe(
       pay.amounts.grossCents - pay.netCents,
     );
-    expect(screen.getByRole("header", { name: "Steuern und Sozialversicherung" })).toBeTruthy();
+    const insurance = () => screen.getByRole("button", { name: /^Sozialversicherung:/ });
+    const arrow = () => screen.getByTestId(/^info-chevron-Sozialversicherung:/);
+    const contribution = netPayEuro(
+      pay.socialInsurance.healthCents +
+        pay.socialInsurance.careCents +
+        pay.socialInsurance.pensionCents +
+        pay.socialInsurance.unemploymentCents,
+    ).replaceAll(" ", " ");
+    const verifyRow = () => {
+      const name = screen.getByText("Sozialversicherung");
+      expect(name.parent?.children[0] === name).toBe(true);
+      expect(arrow().parent === name.parent).toBe(true);
+      const amount = screen.getByText(contribution);
+      expect(amount.parent?.children.at(-1)).toBe(amount);
+      expect(amount.parent === name.parent?.parent?.parent).toBe(true);
+    };
+    expect(insurance().props.accessibilityState.expanded).toBe(true);
+    verifyRow();
+    await fireEvent.press(insurance());
+    expect(insurance().props.accessibilityState.expanded).toBe(false);
+    verifyRow();
+    await fireEvent.press(insurance());
+    expect(insurance().props.accessibilityState.expanded).toBe(true);
     expect(
       screen.getByLabelText(`Steuerbrutto: ${netPayEuro(pay.amounts.taxableGrossCents)}`),
     ).toBeTruthy();
@@ -131,7 +156,7 @@ describe("separate employee deductions page", () => {
     expect(screen.getByText(/Zusatzversorgung teilweise berücksichtigt/)).toBeTruthy();
     expect(
       screen.getByLabelText(
-        `Abzüge insgesamt: ${netPayEuro(pay.amounts.grossCents - pay.netCents)}, Juli 2026`,
+        `Abzüge insgesamt: ${netPayEuro(pay.netCents - pay.amounts.grossCents)}, Juli 2026`,
       ),
     ).toBeTruthy();
   });
@@ -156,7 +181,7 @@ describe("separate employee deductions page", () => {
     ).toBeTruthy();
     expect(
       screen.getByLabelText(
-        `Abzüge insgesamt: ${netPayEuro(pay.amounts.grossCents - pay.netCents)}, Januar 2027`,
+        `Abzüge insgesamt: ${netPayEuro(pay.netCents - pay.amounts.grossCents)}, Januar 2027`,
       ),
     ).toBeTruthy();
   });
@@ -167,7 +192,7 @@ describe("separate employee deductions page", () => {
     { platform: "ios", width: 320, fontScale: 1.8, scale: 1.12, compact: true },
     { platform: "android", width: 390, fontScale: 1.8, scale: 1, compact: true },
   ] as const)(
-    "retains complete positive money at $width points and font scale $fontScale on $platform",
+    "retains complete signed money at $width points and font scale $fontScale on $platform",
     async ({ platform, width, fontScale, scale, compact }) => {
       const os = jest.replaceProperty(Native.Platform, "OS", platform);
       const dimensions = jest
@@ -188,8 +213,22 @@ describe("separate employee deductions page", () => {
             `Krankenversicherung: ${netPayEuro(pay.socialInsurance.healthCents)}`,
           ),
         ).toBeTruthy();
+        if (width === 320 || fontScale >= 1.12) {
+          for (const cents of [
+            pay.tax.wageTaxCents,
+            pay.socialInsurance.healthCents +
+              pay.socialInsurance.careCents +
+              pay.socialInsurance.pensionCents +
+              pay.socialInsurance.unemploymentCents,
+            pay.pension!.employeeCents,
+          ]) {
+            expect(screen.getByText(netPayEuro(cents).replaceAll(" ", " "))).toHaveStyle({
+              textAlign: "right",
+            });
+          }
+        }
         const total = screen.getByLabelText(
-          `Abzüge insgesamt: ${netPayEuro(pay.amounts.grossCents - pay.netCents)}, Juli 2026`,
+          `Abzüge insgesamt: ${netPayEuro(pay.netCents - pay.amounts.grossCents)}, Juli 2026`,
         );
         const size = compact
           ? TYPOGRAPHY.highlightCount.fontSize

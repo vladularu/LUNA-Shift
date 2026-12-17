@@ -292,17 +292,18 @@ describe("inline classic payroll settings", () => {
     expect(screen.queryByRole("button", { name: "Weitere Netto-Angaben" })).toBeNull();
     expect(screen.queryByLabelText("Geburtsdatum (TT.MM.JJJJ)")).toBeNull();
     await fireEvent.press(
-      screen.getByRole("button", { name: "Zulagen werden ausgezahlt auswählen: Im selben Monat" }),
+      screen.getByRole("button", { name: "Auszahlung der Zulagen auswählen: Im selben Monat" }),
     );
     await fireEvent.press(
-      screen.getByRole("radio", { name: "Zulagen werden ausgezahlt: Im Folgemonat" }),
+      screen.getByRole("radio", { name: "Auszahlung der Zulagen: Im Folgemonat" }),
     );
     await waitFor(() => expect(changed).toHaveBeenCalledTimes(1));
     expect(mockPaymentSave).toHaveBeenCalledTimes(1);
     await screen.rerender(
       <SalaryPayrollSettings month="2026-10" blocked={false} timingOnly onChanged={changed} />,
     );
-    expect(screen.getByText("Zulagenmonat: September 2026")).toBeTruthy();
+    expect(screen.queryByText(/^Zulagenmonat:/)).toBeNull();
+    expect(screen.getByText("Im Folgemonat")).toBeTruthy();
     expect(mockNetSave).not.toHaveBeenCalled();
   });
 

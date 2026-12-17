@@ -1,4 +1,4 @@
-import { fireEvent, render, within } from "@testing-library/react-native";
+import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { describe, expect, it } from "@jest/globals";
 import type { PropsWithChildren, ReactElement } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -100,6 +100,11 @@ function fixture() {
   return { shifts, pay: { ...basePay, timePremiumAmount: 96.9, shiftBreakdowns }, classification };
 }
 
+async function selectFilter(screen: Awaited<ReturnType<typeof render>>, name: string) {
+  await fireEvent.press(screen.getByRole("button", { name: /^Zuschlagsart:/ }));
+  await fireEvent.press(await screen.findByRole("radio", { name }));
+  await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
+}
 describe("service premium filter summary", () => {
   it.each<[string, number, number, number]>([
     ["Nacht", 4234, 3500, 2],
@@ -112,17 +117,19 @@ describe("service premium filter summary", () => {
     const screen = await renderServices(<NetPayServiceDetails {...data} />);
     const list = within(screen.getByTestId("net-pay-service-details"));
     expect(screen.getByLabelText("Zeitzuschläge: 96,90\u00a0€")).toBeTruthy();
-    await fireEvent.press(list.getByRole("radio", { name: label }));
+    await selectFilter(screen, label);
     expect(screen.getByLabelText(`Zeitzuschläge: ${netPayEuro(paid)}`)).toBeTruthy();
     expect(
-      screen.getByText(
+      screen.getByLabelText(
         `Steuerfrei ${netPayEuro(free)} · Steuerpflichtig ${netPayEuro(paid - free)}`,
       ),
     ).toBeTruthy();
     expect(list.getAllByRole("button")).toHaveLength(count);
-    await fireEvent.press(list.getByRole("radio", { name: "Alle" }));
+    await selectFilter(screen, "Alle");
     expect(screen.getByLabelText("Zeitzuschläge: 96,90\u00a0€")).toBeTruthy();
-    expect(screen.getByText("Steuerfrei 77,00\u00a0€ · Steuerpflichtig 19,90\u00a0€")).toBeTruthy();
+    expect(
+      screen.getByLabelText("Steuerfrei 77,00\u00a0€ · Steuerpflichtig 19,90\u00a0€"),
+    ).toBeTruthy();
     expect(list.getAllByRole("button")).toHaveLength(3);
     expect(JSON.stringify(data)).toBe(original);
   });
@@ -130,7 +137,7 @@ describe("service premium filter summary", () => {
   it("filters without tax settings and falls back to All when the category disappears", async () => {
     const data = fixture();
     const screen = await renderServices(<NetPayServiceDetails {...data} classification={null} />);
-    await fireEvent.press(screen.getByRole("radio", { name: "Sonntag" }));
+    await selectFilter(screen, "Sonntag");
     expect(screen.getByLabelText("Zeitzuschläge: 20,00\u00a0€")).toBeTruthy();
     expect(screen.getByText("Steuerliche Aufteilung noch nicht verfügbar.")).toBeTruthy();
     const pay = {
@@ -142,10 +149,11 @@ describe("service premium filter summary", () => {
       })),
     };
     await screen.rerender(<NetPayServiceDetails {...data} pay={pay} classification={null} />);
-    expect(screen.getByRole("radio", { name: "Alle" }).props.accessibilityState.checked).toBe(true);
-    expect(screen.queryByRole("radio", { name: "Sonntag" })).toBeNull();
     expect(screen.getByLabelText("Zeitzuschläge: 76,90\u00a0€")).toBeTruthy();
     expect(screen.getByText("Steuerliche Aufteilung noch nicht verfügbar.")).toBeTruthy();
+    await fireEvent.press(screen.getByRole("button", { name: "Zuschlagsart: Alle" }));
+    expect(screen.getByRole("radio", { name: "Alle" }).props.accessibilityState.checked).toBe(true);
+    expect(screen.queryByRole("radio", { name: "Sonntag" })).toBeNull();
   });
 
   it("does not assign a combined holiday tax share to just one raw tariff key", async () => {
@@ -171,11 +179,13 @@ describe("service premium filter summary", () => {
     const screen = await renderServices(
       <NetPayServiceDetails {...data} pay={pay} classification={classification} />,
     );
-    await fireEvent.press(screen.getByRole("radio", { name: "Vorfeiertag" }));
+    await selectFilter(screen, "Vorfeiertag");
     expect(screen.getByLabelText("Zeitzuschläge: 42,34\u00a0€")).toBeTruthy();
     expect(screen.getByText("Steuerliche Aufteilung noch nicht verfügbar.")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("radio", { name: "Alle" }));
-    expect(screen.getByText("Steuerfrei 77,00\u00a0€ · Steuerpflichtig 19,90\u00a0€")).toBeTruthy();
+    await selectFilter(screen, "Alle");
+    expect(
+      screen.getByLabelText("Steuerfrei 77,00\u00a0€ · Steuerpflichtig 19,90\u00a0€"),
+    ).toBeTruthy();
   });
 
   it("sums multiple callout traces once under their original service", async () => {
@@ -228,17 +238,17 @@ describe("service premium filter summary", () => {
       const free = lines.reduce((sum, line) => sum + line.taxFreeCents, 0);
       expect(paid).toBeGreaterThan(0);
       expect(paid).toBeLessThan(classification.paidPremiumCents);
-      await fireEvent.press(list.getByRole("radio", { name: label }));
+      await selectFilter(screen, label);
       expect(screen.getByLabelText(`Zeitzuschläge: ${netPayEuro(paid)}`)).toBeTruthy();
       expect(
-        screen.getByText(
+        screen.getByLabelText(
           `Steuerfrei ${netPayEuro(free)} · Steuerpflichtig ${netPayEuro(paid - free)}`,
         ),
       ).toBeTruthy();
       expect(list.getAllByRole("button")).toHaveLength(1);
       expect(list.getByRole("button", { name: `So. 12.07.: ${netPayEuro(paid)}` })).toBeTruthy();
     }
-    await fireEvent.press(list.getByRole("radio", { name: "Alle" }));
+    await selectFilter(screen, "Alle");
     expect(
       screen.getByLabelText(`Zeitzuschläge: ${netPayEuro(classification.paidPremiumCents)}`),
     ).toBeTruthy();

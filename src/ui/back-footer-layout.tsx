@@ -2,6 +2,7 @@ import { useContext, useState, type ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { SCREEN_LAYOUT, SPACING } from "@/theme/tokens";
+import { useEntryKeyboardVisible } from "./entry-keyboard";
 import { SheetBackFooter } from "@/ui/sheet-back-footer";
 
 export function BackFooterLayout({
@@ -28,6 +29,7 @@ export function BackFooterLayout({
   readonly style?: StyleProp<ViewStyle>;
   readonly testID?: string;
 }) {
+  const keyboardVisible = useEntryKeyboardVisible();
   const insets = useContext(SafeAreaInsetsContext);
   const [footerHeight, setFooterHeight] = useState(48);
   const bottom = Math.max(insets?.bottom ?? 0, SPACING.md);
@@ -39,7 +41,7 @@ export function BackFooterLayout({
   const content = (
     <>
       {children(showFooter ? bottomPadding : 0)}
-      {showFooter ? (
+      {showFooter && !keyboardVisible ? (
         <View
           pointerEvents="box-none"
           testID={footerTestID}

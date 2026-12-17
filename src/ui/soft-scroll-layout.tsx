@@ -228,7 +228,7 @@ export function SoftScrollView({
   const overlaidIndicators = useMemo(
     () => ({
       ...scrollIndicatorInsets,
-      bottom: bottomInset,
+      bottom: scrollIndicatorInsets?.bottom ?? bottomInset,
       [side]: (scrollIndicatorInsets?.[side] ?? (side === "bottom" ? bottomInset : 0)) + overlap,
     }),
     [bottomInset, overlap, scrollIndicatorInsets, side],

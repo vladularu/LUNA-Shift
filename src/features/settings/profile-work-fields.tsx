@@ -36,6 +36,7 @@ export function ProfileIdentityFields({
       <InputInset>
         <Field
           label="Name"
+          textEditorTitle="Name"
           value={displayName}
           onChangeText={setDisplayName}
           maxLength={80}
@@ -47,6 +48,7 @@ export function ProfileIdentityFields({
       <InputInset>
         <Field
           label="Arbeitgeber"
+          textEditorTitle="Arbeitgeber"
           value={employerName}
           onChangeText={setEmployerName}
           maxLength={160}
@@ -87,7 +89,6 @@ export function ProfileWorkFields({
           inputRef={weeklyHoursRef}
           error={weeklyHoursError}
           keyboardType="decimal-pad"
-          selectTextOnFocus
           editable={!saving}
           value={weeklyHours}
           onChangeText={changeWeeklyHours}

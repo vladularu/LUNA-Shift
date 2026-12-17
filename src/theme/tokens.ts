@@ -160,14 +160,5 @@ export const SHARED_CALENDAR_COLORS = [
 export const QR_COLORS = { ink: "#000000", paper: "#FFFFFF" } as const;
 
 export const INFO_COLORS = {
-  moon: "#FFDA69",
-  moonShadow: "#685426",
   cardDark: "#232326",
-} as const;
-
-export const INFO_ICON_SHADOW = {
-  shadowColor: INFO_COLORS.moonShadow,
-  shadowOffset: { width: 0, height: 0.45 },
-  shadowRadius: 0.4,
-  shadowOpacity: 0.5,
 } as const;

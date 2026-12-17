@@ -90,6 +90,7 @@ describe("QuickAddScreen", () => {
     expect(screen.getByRole("header", { name: /Dienst auswählen/ })).toBeVisible();
     expect(screen.getByText(/4\. August 2026/)).toBeVisible();
     expect(screen.getByTestId("shift-selection-panel").props.entering).toBeUndefined();
+    expect(screen.getByTestId("back-footer-surface")).toBeTruthy();
 
     await fireEvent.press(screen.getByRole("button", { name: "Vorlage erstellen und eintragen" }));
     expect(router.replace).toHaveBeenLastCalledWith({

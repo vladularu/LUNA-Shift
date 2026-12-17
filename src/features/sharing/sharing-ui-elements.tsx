@@ -28,9 +28,11 @@ export function SharingParagraph({ children }: { readonly children: string }) {
     </Text>
   );
 }
-export function SharingUnavailableScreen() {
+export function SharingUnavailableScreen({
+  bottomPadding,
+}: { readonly bottomPadding?: number } = {}) {
   return (
-    <ScreenScrollView surface="groupedBackground">
+    <ScreenScrollView surface="groupedBackground" bottomPadding={bottomPadding}>
       <SurfaceCard style={{ padding: SPACING.lg, gap: SPACING.md }}>
         <SharingParagraph>Kalenderfreigaben sind noch nicht eingerichtet.</SharingParagraph>
         <SharingParagraph>Dein Kalender bleibt ohne Konto nutzbar.</SharingParagraph>

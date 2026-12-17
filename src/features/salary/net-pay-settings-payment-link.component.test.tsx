@@ -1,6 +1,6 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { describe, expect, it, jest } from "@jest/globals";
-import { Text as MockText } from "react-native";
+import { StyleSheet, Text as MockText } from "react-native";
 import type { ReactNode } from "react";
 import { NetPaySettingsScreen } from "./net-pay-settings-screen";
 
@@ -78,7 +78,14 @@ describe("allowance timing entry from net settings", () => {
     expect(screen.getByRole("button", { name: "Speichern und schließen" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Auszahlung der Zulagen" })).toBeNull();
     const footer = screen.getByTestId("net-pay-settings-back-footer");
-    expect(footer).not.toHaveStyle({ position: "absolute" });
+    expect(footer).toHaveStyle({ position: "absolute" });
+    await fireEvent(screen.getByTestId("back-footer-surface"), "layout", {
+      nativeEvent: { layout: { height: 74 } },
+    });
+    expect(
+      StyleSheet.flatten(screen.getByTestId("net-pay-settings-screen").props.contentContainerStyle)
+        .paddingBottom,
+    ).toBeGreaterThan(74);
     await fireEvent.press(
       within(footer).getByRole("button", { name: "Zurück zur Netto-Prognose" }),
     );

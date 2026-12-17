@@ -1,3 +1,4 @@
+import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { router, Stack } from "expo-router";
 import { CalendarSharingScreen } from "@/features/sharing/calendar-sharing-screen";
 import { SharingUnavailableScreen } from "@/features/sharing/sharing-ui-elements";
@@ -9,6 +10,10 @@ export default function CalendarSharingRoute({
 }: { readonly embedded?: boolean } = {}) {
   const palette = usePalette();
   const controller = useSharingUiController();
+  function close() {
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
   return (
     <>
       <Stack.Screen
@@ -22,19 +27,13 @@ export default function CalendarSharingRoute({
         }}
       />
       {controller ? (
-        <CalendarSharingScreen
-          controller={controller}
-          onClose={
-            embedded
-              ? undefined
-              : () => {
-                  if (router.canGoBack()) router.back();
-                  else router.replace("/");
-                }
-          }
-        />
-      ) : (
+        <CalendarSharingScreen controller={controller} onClose={embedded ? undefined : close} />
+      ) : embedded ? (
         <SharingUnavailableScreen />
+      ) : (
+        <BackFooterLayout onPress={close} label="Zurück zum Kalender">
+          {(bottomPadding) => <SharingUnavailableScreen bottomPadding={bottomPadding} />}
+        </BackFooterLayout>
       )}
     </>
   );

@@ -1,7 +1,8 @@
+import { NumberInput } from "@/ui/number-input";
 import { ruleType as typeScale, ruleSurface as surface, useRuleColors } from "@/theme/workplace";
 import { RADII, SPACING } from "@/theme/tokens";
 import { Text, View } from "react-native";
-import { TextInput } from "@/ui/text";
+
 import {
   ChevronRight,
   Info,
@@ -189,7 +190,8 @@ export function LimitInput({
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: 9 }}>
-          <TextInput
+          <NumberInput
+            numberEditor={{ unit: night ? "Nächte" : "Tage" }}
             accessibilityLabel={night ? "Anzahl Nächte" : "Anzahl Tage"}
             keyboardType="number-pad"
             keyboardAppearance={c.dark ? "dark" : "light"}

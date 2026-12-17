@@ -1,9 +1,10 @@
 import { Text } from "@/ui/text";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   findNodeHandle,
   KeyboardAvoidingView,
   type LayoutChangeEvent,
+  type ScrollView,
   Modal,
   Platform,
   Pressable,
@@ -29,10 +30,18 @@ import {
 } from "react-native-safe-area-context";
 
 import { MOTION } from "@/theme/motion";
+import { nativeScrollEdge } from "@/ui/native-scroll-edge";
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
 import { usePalette } from "@/theme/palette";
 import { GlassIconButton } from "@/ui/glass-icon-button";
-import { CORNER_CURVE, SHADOWS, CONTROL_HEIGHT, RADII, SPACING } from "@/theme/tokens";
+import {
+  ACTION_METRICS,
+  CORNER_CURVE,
+  SHADOWS,
+  CONTROL_HEIGHT,
+  RADII,
+  SPACING,
+} from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { scheduleAccessibilityFocus } from "@/ui/accessibility-focus";
 import { GlassBackButton } from "@/ui/glass-back-button";
@@ -53,6 +62,10 @@ export function SelectionSheet({
   closeInHeader = false,
   onBack,
   backLabel = "Zurück zur Angaben-Übersicht",
+  softFooter = false,
+  schedule = false,
+  wheelPicker = false,
+  fixedHeader,
   footer,
   contentKey,
   luna = false,
@@ -66,9 +79,13 @@ export function SelectionSheet({
   readonly cancelLabel?: string;
   readonly titleWeight?: "500" | "600";
   readonly keyboardAware?: boolean;
-  readonly closeInHeader?: boolean | "always";
+  readonly closeInHeader?: boolean | "always" | "centered";
   readonly onBack?: () => void;
   readonly backLabel?: string;
+  readonly softFooter?: boolean;
+  readonly schedule?: boolean;
+  readonly wheelPicker?: boolean;
+  readonly fixedHeader?: ReactNode;
   readonly footer?: ReactNode;
   readonly contentKey?: string;
   readonly luna?: boolean;
@@ -76,11 +93,18 @@ export function SelectionSheet({
 }) {
   const palette = usePalette();
   const lunaSheet = luna && Platform.OS === "ios";
-  const alwaysCloseInHeader = closeInHeader === "always";
+  const centeredTitle = closeInHeader === "centered";
+  const alwaysCloseInHeader = closeInHeader === "always" || centeredTitle;
   const headerClose = alwaysCloseInHeader || (closeInHeader && !lunaSheet);
   const insets = useSafeAreaInsets();
   const [modalBottom, setModalBottom] = useState(initialWindowMetrics?.insets.bottom);
   const bottomInset = useModalBottomInset ? (modalBottom ?? insets.bottom) : insets.bottom;
+  const safeBottom = Math.max(bottomInset, SPACING.md);
+  const hasFixedHeader = Boolean(fixedHeader);
+  const floating = softFooter && lunaSheet && !headerClose && !footer;
+  const BottomEdge = nativeScrollEdge?.ScrollEdgeEffect;
+  const [footerHeight, setFooterHeight] = useState(0);
+  const listRef = useRef<ScrollView>(null);
   const { height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const maxHeight = Math.min(height * 0.85, height - insets.top - SPACING.md, 740);
@@ -133,6 +157,13 @@ export function SelectionSheet({
     translateY,
   ]);
 
+  // Keep the search field and the native edge attached while replacing results.
+  useEffect(() => {
+    if (!hasFixedHeader || contentKey === undefined) return;
+    listRef.current?.scrollTo({ y: 0, animated: false });
+    scrollOffset.set(0);
+  }, [contentKey, hasFixedHeader, scrollOffset]);
+
   function showSheet() {
     closeStarted.set(false);
     setClosing(false);
@@ -166,58 +197,73 @@ export function SelectionSheet({
 
   const nativeScroll = Gesture.Native();
   function dismissGesture(source: "header" | "list") {
-    return Gesture.Pan()
-      .withTestId(`selection-sheet-${source}-drag`)
-      .enabled(!closing && !disabled)
-      .activeOffsetY([-6, 6])
-      .failOffsetX([-28, 28])
-      .onStart((event) => {
-        if (closeStarted.get() || activeDrag.get() !== null) return;
-        if (source === "list" && (scrollOffset.get() > 0 || event.translationY <= 0)) return;
-        activeDrag.set(source);
-        cancelAnimation(translateY);
-        cancelAnimation(backdropProgress);
-        dragOrigin.set(translateY.get());
-      })
-      .onUpdate((event) => {
-        if (closeStarted.get() || activeDrag.get() !== source) return;
-        const offset = Math.max(0, dragOrigin.get() + event.translationY);
-        translateY.set(offset);
-        backdropProgress.set(
-          Math.max(0, 1 - offset / Math.max((sheetHeight.get() || maxHeight) * 0.7, 1)),
-        );
-      })
-      .onFinalize((event, success) => {
-        // A tap can fail a pan without ever activating it. Only the active pan may settle the sheet.
-        if (activeDrag.get() !== source) return;
-        activeDrag.set(null);
-        if (closeStarted.get()) return;
-        if (
-          success &&
-          (event.translationY >= 88 || (event.translationY >= 12 && event.velocityY >= 900))
-        ) {
-          runOnJS(requestClose)();
-          return;
-        }
-        translateY.set(
-          withSpring(0, {
-            ...MOTION.spring.settle,
-            reduceMotion: MOTION.reduceMotion,
-          }),
-        );
-        backdropProgress.set(
-          withTiming(1, {
-            duration: MOTION.duration.fast,
-            reduceMotion: MOTION.reduceMotion,
-          }),
-        );
-      });
+    return (
+      Gesture.Pan()
+        .withTestId(`selection-sheet-${source}-drag`)
+        // Native iOS wheels own vertical drags. Keep pull-to-dismiss on the sheet header.
+        .enabled(!closing && !disabled && !(source === "list" && lunaSheet && wheelPicker))
+        .activeOffsetY([-6, 6])
+        .failOffsetX([-28, 28])
+        .onStart((event) => {
+          if (closeStarted.get() || activeDrag.get() !== null) return;
+          if (source === "list" && (scrollOffset.get() > 0 || event.translationY <= 0)) return;
+          activeDrag.set(source);
+          cancelAnimation(translateY);
+          cancelAnimation(backdropProgress);
+          dragOrigin.set(translateY.get());
+        })
+        .onUpdate((event) => {
+          if (closeStarted.get() || activeDrag.get() !== source) return;
+          const offset = Math.max(0, dragOrigin.get() + event.translationY);
+          translateY.set(offset);
+          backdropProgress.set(
+            Math.max(0, 1 - offset / Math.max((sheetHeight.get() || maxHeight) * 0.7, 1)),
+          );
+        })
+        .onFinalize((event, success) => {
+          // A tap can fail a pan without ever activating it. Only the active pan may settle the sheet.
+          if (activeDrag.get() !== source) return;
+          activeDrag.set(null);
+          if (closeStarted.get()) return;
+          if (
+            success &&
+            (event.translationY >= 88 || (event.translationY >= 12 && event.velocityY >= 900))
+          ) {
+            runOnJS(requestClose)();
+            return;
+          }
+          translateY.set(
+            withSpring(0, {
+              ...MOTION.spring.settle,
+              reduceMotion: MOTION.reduceMotion,
+            }),
+          );
+          backdropProgress.set(
+            withTiming(1, {
+              duration: MOTION.duration.fast,
+              reduceMotion: MOTION.reduceMotion,
+            }),
+          );
+        })
+    );
   }
   const headerDrag = dismissGesture("header");
   const listDrag = dismissGesture("list").simultaneousWithExternalGesture(nativeScroll);
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.get() }] }));
   const backdropStyle = useAnimatedStyle(() => ({ opacity: backdropProgress.get() }));
 
+  const closeButton =
+    lunaSheet && !headerClose ? (
+      <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm }}>
+        <SheetBackFooter
+          label={cancelLabel}
+          accessibilityLabel={cancelLabel === "Abbrechen" ? "Auswahl abbrechen" : cancelLabel}
+          icon={cancelLabel.startsWith("Zurück") ? "chevron-back" : "close"}
+          disabled={closing || disabled}
+          onPress={requestClose}
+        />
+      </View>
+    ) : null;
   return (
     <Modal
       animationType="none"
@@ -265,13 +311,14 @@ export function SelectionSheet({
             style={[
               {
                 maxHeight,
+                ...(fixedHeader ? { height: maxHeight } : {}),
                 flexShrink: 1,
                 borderTopLeftRadius: RADII.sheet,
                 borderTopRightRadius: RADII.sheet,
                 borderCurve: CORNER_CURVE,
                 backgroundColor: lunaSheet ? palette.sheetBackground : palette.surfaceRaised,
                 ...(lunaSheet ? { overflow: "hidden" } : { boxShadow: SHADOWS.overlay }),
-                paddingBottom: Math.max(bottomInset, SPACING.md),
+                paddingBottom: floating ? 0 : safeBottom,
               },
               sheetStyle,
             ]}
@@ -303,7 +350,7 @@ export function SelectionSheet({
                       style={{
                         flexDirection: "row",
                         alignItems: "center",
-                        paddingHorizontal: headerClose ? SPACING.lg : 0,
+                        paddingHorizontal: headerClose || schedule ? SPACING.lg : 0,
                         paddingBottom: headerClose ? SPACING.sm : 0,
                         gap: SPACING.sm,
                       }}
@@ -325,8 +372,11 @@ export function SelectionSheet({
                           flex: 1,
                           minHeight: CONTROL_HEIGHT.regular,
                           justifyContent: "center",
-                          paddingHorizontal: headerClose ? undefined : SPACING.lg,
-                          paddingBottom: headerClose ? 0 : SPACING.sm,
+                          paddingHorizontal: headerClose || schedule ? undefined : SPACING.lg,
+                          marginLeft: centeredTitle ? ACTION_METRICS.size + SPACING.sm : undefined,
+                          marginRight:
+                            schedule && onBack ? ACTION_METRICS.size + SPACING.sm : undefined,
+                          paddingBottom: headerClose || schedule ? 0 : SPACING.sm,
                         }}
                       >
                         <Text
@@ -334,6 +384,7 @@ export function SelectionSheet({
                           style={{
                             color: palette.text,
                             ...TYPOGRAPHY.sectionTitle,
+                            textAlign: centeredTitle || schedule ? "center" : undefined,
                             fontWeight: titleWeight ?? TYPOGRAPHY.sectionTitle.fontWeight,
                           }}
                         >
@@ -352,11 +403,15 @@ export function SelectionSheet({
                     </View>
                   </View>
                 </GestureDetector>
+                {fixedHeader}
               </SoftScrollAnchor>
               <GestureDetector gesture={listDrag}>
                 <GestureDetector gesture={nativeScroll}>
                   <SoftScrollView
-                    key={contentKey}
+                    key={fixedHeader ? undefined : contentKey}
+                    ref={fixedHeader ? listRef : undefined}
+                    contentContainerStyle={floating ? { paddingBottom: footerHeight } : undefined}
+                    scrollIndicatorInsets={floating ? { bottom: footerHeight } : undefined}
                     testID="selection-sheet-list"
                     nestedScrollEnabled
                     keyboardShouldPersistTaps={keyboardAware ? "handled" : "never"}
@@ -374,34 +429,51 @@ export function SelectionSheet({
                   </SoftScrollView>
                 </GestureDetector>
               </GestureDetector>
+              {floating ? (
+                <View
+                  testID="selection-sheet-floating-footer"
+                  pointerEvents="box-none"
+                  style={{ marginTop: -footerHeight, flexShrink: 0 }}
+                  onLayout={({ nativeEvent }) => {
+                    const h = nativeEvent.layout.height;
+                    if (h > 0) setFooterHeight(h);
+                  }}
+                >
+                  {BottomEdge ? (
+                    <BottomEdge
+                      testID="selection-sheet-bottom-edge"
+                      edge="bottom"
+                      effect="soft"
+                      pointerEvents="box-none"
+                      style={{ paddingBottom: safeBottom, position: "relative" }}
+                    >
+                      {closeButton}
+                    </BottomEdge>
+                  ) : (
+                    <View pointerEvents="box-none" style={{ paddingBottom: safeBottom }}>
+                      {closeButton}
+                    </View>
+                  )}
+                </View>
+              ) : null}
             </SoftScrollScope>
             {footer ? (
               <View
                 testID="selection-sheet-footer"
                 pointerEvents={closing ? "none" : "auto"}
                 style={{
-                  borderTopWidth: 1,
+                  borderTopWidth: schedule ? 0 : 1,
                   borderTopColor: palette.separator,
                   paddingHorizontal: SPACING.lg,
-                  paddingTop: SPACING.md,
+                  paddingTop: schedule ? 0 : SPACING.md,
                   flexShrink: 0,
                 }}
               >
                 {footer}
               </View>
             ) : null}
-            {headerClose ? null : lunaSheet ? (
-              <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.sm }}>
-                <SheetBackFooter
-                  label={cancelLabel}
-                  accessibilityLabel={
-                    cancelLabel === "Abbrechen" ? "Auswahl abbrechen" : cancelLabel
-                  }
-                  icon={cancelLabel.startsWith("Zurück") ? "chevron-back" : "close"}
-                  disabled={closing || disabled}
-                  onPress={requestClose}
-                />
-              </View>
+            {headerClose || floating ? null : lunaSheet ? (
+              closeButton
             ) : (
               <Pressable
                 accessibilityLabel={cancelLabel === "Abbrechen" ? "Auswahl abbrechen" : cancelLabel}

@@ -7,7 +7,8 @@ import { usePalette } from "@/theme/palette";
 import { SCREEN_LAYOUT, SELECTION_METRICS, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { CardSeparator, RowButton, SectionHeader, SurfaceCard } from "@/ui/design-system";
-import { Field, PrimaryButton, TimePickerField } from "@/ui/form-controls";
+import { AmountApplyButton } from "@/ui/number-sheet";
+import { Field, TimePickerField } from "@/ui/form-controls";
 import { FormStatus } from "@/ui/form-layout";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { SelectionControl } from "@/ui/selection-control";
@@ -356,6 +357,11 @@ export function ManualSalaryExtras({
                         }
                         keyboardType="decimal-pad"
                         style={{ fontVariant: ["tabular-nums"] }}
+                        numberEditor={
+                          edit.rule.rate.kind === "percent"
+                            ? { unit: "%", title: "Zuschlag" }
+                            : { unit: "€", period: "pro Stunde", title: "Zuschlag" }
+                        }
                         value={edit.rule.rate.amount}
                         onChangeText={(amount) =>
                           editPremium({ rate: { ...edit.rule.rate, amount } })
@@ -370,6 +376,7 @@ export function ManualSalaryExtras({
                           accessibilityHint="Gilt für alle deine Prozentzuschläge."
                           keyboardType="decimal-pad"
                           style={{ fontVariant: ["tabular-nums"] }}
+                          numberEditor={{ title: "Bezugslohn", unit: "€", period: "pro Stunde" }}
                           value={basis}
                           onChangeText={setBasis}
                         />
@@ -386,6 +393,7 @@ export function ManualSalaryExtras({
                 <>
                   <Field
                     label="Bezeichnung"
+                    textEditorTitle="Bezeichnung"
                     placeholder="Funktionszulage"
                     maxLength={100}
                     value={edit.item.title}
@@ -393,6 +401,7 @@ export function ManualSalaryExtras({
                   />
                   <Field
                     label="Betrag pro Monat in Euro"
+                    numberEditor={{ title: "Zulage", unit: "€", period: "pro Monat" }}
                     keyboardType="decimal-pad"
                     value={edit.item.amount}
                     onChangeText={(amount) => editAllowance({ amount })}
@@ -414,12 +423,10 @@ export function ManualSalaryExtras({
                 />
               )}
               <FormStatus error={error} />
-              <PrimaryButton
+              <AmountApplyButton
                 disabled={edit.kind === "combination" && !edit.choice}
                 onPress={() => save(dismiss)}
-              >
-                Übernehmen
-              </PrimaryButton>
+              />
               {canRemove ? (
                 <RowButton
                   title={edit.kind === "allowance" ? "Zulage entfernen" : "Zuschlag entfernen"}

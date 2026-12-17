@@ -1,3 +1,4 @@
+import { BackFooterLayout } from "@/ui/back-footer-layout";
 import { useContext, type PropsWithChildren, type ReactNode } from "react";
 import { View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -41,6 +42,17 @@ export function SharingFlowLayout({
   const palette = usePalette();
   const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, bottom: 0 };
   const surface = close ? "sheetBackground" : "groupedBackground";
+  const content = (bottomPadding?: number) => (
+    <ScreenScrollView
+      bottomPadding={bottomPadding}
+      surface={surface}
+      style={{ flex: 1 }}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{ flexGrow: 1 }}
+    >
+      {children}
+    </ScreenScrollView>
+  );
   return (
     <View style={{ flex: 1, backgroundColor: palette[surface] }}>
       <SoftScrollScope>
@@ -75,14 +87,13 @@ export function SharingFlowLayout({
             <View style={{ width: ACTION_METRICS.size }} />
           </View>
         </SoftScrollAnchor>
-        <ScreenScrollView
-          surface={surface}
-          style={{ flex: 1 }}
-          contentInsetAdjustmentBehavior="never"
-          contentContainerStyle={{ flexGrow: 1 }}
-        >
-          {children}
-        </ScreenScrollView>
+        {close ? (
+          content()
+        ) : (
+          <BackFooterLayout onPress={onBack} label="Zurück zur Übersicht">
+            {content}
+          </BackFooterLayout>
+        )}
       </SoftScrollScope>
       {footer ? (
         <View

@@ -26,7 +26,9 @@ export function parseSharingInviteToken(
 export function SharingInviteScreen({
   controller,
   token,
+  bottomPadding,
 }: {
+  readonly bottomPadding?: number;
   readonly controller: SharingController;
   readonly token: string | readonly string[] | undefined;
 }) {
@@ -41,16 +43,17 @@ export function SharingInviteScreen({
   }, [parsedToken]);
   if (!parsedToken)
     return (
-      <ScreenScrollView surface="groupedBackground">
+      <ScreenScrollView surface="groupedBackground" bottomPadding={bottomPadding}>
         <SharingParagraph>Dieser Einladungslink ist ungültig.</SharingParagraph>
         <SharingParagraph>Bitte frage nach einer neuen Einladung.</SharingParagraph>
       </ScreenScrollView>
     );
   if (controller.status === "loading") return <LoadingView label="Einladung wird vorbereitet …" />;
-  if (controller.status === "unavailable") return <SharingUnavailableScreen />;
+  if (controller.status === "unavailable")
+    return <SharingUnavailableScreen bottomPadding={bottomPadding} />;
   const name = displayName ?? controller.account?.displayName ?? "";
   return (
-    <ScreenScrollView surface="groupedBackground">
+    <ScreenScrollView surface="groupedBackground" bottomPadding={bottomPadding}>
       <SharingStatus busy={action.busy} failed={action.failed} message={action.failureMessage} />
       <SurfaceCard style={{ padding: SPACING.lg, gap: SPACING.md }}>
         <Text style={{ ...TYPOGRAPHY.sectionTitle, color: palette.text }}>
@@ -85,6 +88,7 @@ export function SharingInviteScreen({
         <View style={{ gap: SPACING.xl }}>
           <Field
             label="Dein Anzeigename"
+            textEditorTitle="Dein Anzeigename"
             value={name}
             maxLength={64}
             editable={!action.busy}
