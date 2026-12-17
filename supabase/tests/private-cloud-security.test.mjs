@@ -117,6 +117,18 @@ before(async () => {
       "utf8",
     ),
   );
+  await db.exec(
+    await readFile(
+      "supabase/migrations/20261210225634_private_cloud_entry_alarm_clock.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    await readFile(
+      "supabase/migrations/20261216070557_private_cloud_revision_conflict_http_409.sql",
+      "utf8",
+    ),
+  );
 });
 beforeEach(async () => {
   await db.exec("truncate auth.users cascade");
@@ -225,7 +237,7 @@ test("invalid schema writes leave no revision or receipt and can be corrected wi
       value.databaseSchemaVersion = 36;
     },
     (value) => {
-      value.databaseSchemaVersion = 38;
+      value.databaseSchemaVersion = 39;
     },
     (value) => {
       value.backupVersion = 20;
@@ -351,10 +363,16 @@ test("retries are idempotent even after another revision", async () => {
     /CLOUD_MUTATION_REUSED/,
   );
 });
-test("stale writers cannot overwrite newer cloud data", async () => {
-  await rpc("private_cloud_write", write());
-  await assert.rejects(rpc("private_cloud_write", write()), /CLOUD_REVISION_CONFLICT/);
-  assert.equal((await rpc("private_cloud_read")).revision, 1);
+test("stale writers receive HTTP 409 without a PostgREST serialization retry", async () => {
+  const current = { ...document, backupVersion: 27, databaseSchemaVersion: 38 };
+  const saved = await rpc("private_cloud_write", write(0, crypto.randomUUID(), current));
+  await assert.rejects(rpc("private_cloud_write", write()), {
+    code: "PT409",
+    message: "CLOUD_REVISION_CONFLICT",
+  });
+  assert.deepEqual(await rpc("private_cloud_read"), saved);
+  assert.equal((await rpc("private_cloud_history")).length, 1);
+  assert.equal((await rpc("private_cloud_write", write(saved.revision))).revision, 2);
 });
 test("another authenticated account has an independent empty cloud", async () => {
   await rpc("private_cloud_write", write());
