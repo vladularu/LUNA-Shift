@@ -1,0 +1,31 @@
+{
+  "build": 15,
+  "buildId": "f98c0c86-5254-446f-8b32-49db7454f4c4",
+  "buildCommit": "333a36a60af3b29c2d298e92010f202c25390905",
+  "projectId": "010fe78f-de53-42b8-9635-a73ea099b5fc",
+  "artifactSha256": "1951b98da5ba7d72cf0aa01798f1a3017892fd692b40ea4767f289e4fd8438ad",
+  "embeddedBundleSha256": "e796d0e4b4e61e2e2cfd4d40d478de77a1e37ab4cdf2dfd8504ca0a262df80b0",
+  "embeddedUpdateId": "e7086f60-ef96-4d3d-9d84-f201edadd6c2",
+  "runtime": "5615f3c19d6f98aafbf7410796fb14a90b400962",
+  "sourceDigest": "c292b6234a4cc873ce2e519785ebc217016bd3722f0b1c33d474ae05d41474d2",
+  "productionExport": "dist/farbring-production",
+  "productionMetadataSha256": "4806c6830972e991f3204336fde9b081d9d901dd4eaecf32fa714ca2a978daf1",
+  "productionAssetsSha256": "8a414620b3b5a7b6dff0938b253f729d4d60e6bfad521b6dcade31ae28fbddec",
+  "productionBundleSha256": "f8f659bde1fc55de8f735692389079f33c0e9574be0af6a6532531ead4b04eac",
+  "assetCount": 38,
+  "preview": {
+    "build": 67,
+    "updateId": "01a2733b-c2a3-7e43-b640-75692d1835c0",
+    "group": "831f6c90-b35d-451e-8cc9-9fe11a3310ed",
+    "runtime": "d2ffb7dc3e21a018ff8d767a287e8f9e99dddd90",
+    "sourceDigest": "c292b6234a4cc873ce2e519785ebc217016bd3722f0b1c33d474ae05d41474d2",
+    "bundleSha256": "9486b0f165108573fbb89928e76d7a41336bf844f46245d4c0529e24bfcf1772",
+    "assetsSha256": "8a414620b3b5a7b6dff0938b253f729d4d60e6bfad521b6dcade31ae28fbddec",
+    "deviceAcceptance": {
+      "status": "accepted",
+      "updateId": "01a2733b-c2a3-7e43-b640-75692d1835c0",
+      "confirmedOn": "2026-12-14",
+      "confirmation": "Ja passt TestFlight ota jetzt"
+    }
+  }
+}

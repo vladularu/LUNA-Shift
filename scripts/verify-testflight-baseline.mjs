@@ -41,21 +41,40 @@ export function runContractChecks(root) {
 
 export async function verifyTestFlight(
   root,
-  { live = false, contracts = false, fetchImplementation } = {},
+  { live = false, contracts = false, fetchImplementation, build15 = false, followUp = false } = {},
 ) {
-  const { baseline, inventory, report } = checkCandidate(root);
-  if (live)
+  const candidate = checkCandidate(root);
+  const { baseline, inventory, report } = candidate;
+  let reference = { runtime: baseline.runtime };
+  if (build15) {
+    const { verifyBuild15Local, verifyBuild15Live } = await import("./publish-testflight-ota.mjs");
+    reference = verifyBuild15Local(root, candidate, followUp);
+    if (live) await verifyBuild15Live(root, followUp);
+  } else if (live) {
     assertServedBaseline(baseline, await fetchServedManifest(baseline, fetchImplementation));
+  }
   if (contracts) runContractChecks(root);
-  return { ...report, runtime: baseline.runtime, liveBaselineVerified: live, inventory };
+  return { ...report, ...reference, liveBaselineVerified: live, inventory };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
-    if (args.some((arg) => !["--live", "--contracts"].includes(arg)))
-      throw new Error("Usage: node scripts/verify-testflight-baseline.mjs [--live] [--contracts]");
-    const result = await verifyTestFlight(resolve(import.meta.dirname, ".."), {
-      live: args.includes("--live"),
+    const live = args.includes("--live");
+    const followUp = args.includes("--follow-up");
+    const build15 = args.includes("--build");
+    const flags = args.filter((arg) => !["--live", "--contracts", "--follow-up"].includes(arg));
+    if (
+      new Set(args).size !== args.length ||
+      (build15 ? flags.join(" ") !== "--build 15" : flags.length || followUp)
+    )
+      throw new Error(
+        "Usage: node scripts/verify-testflight-baseline.mjs [--live] [--contracts] [--build 15 [--follow-up]]",
+      );
+    const root = resolve(import.meta.dirname, "..");
+    const result = await verifyTestFlight(root, {
+      live,
+      build15,
+      followUp,
       contracts: args.includes("--contracts"),
     });
     const { inventory, ...summary } = result;
