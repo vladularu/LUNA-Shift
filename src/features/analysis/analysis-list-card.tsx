@@ -13,11 +13,13 @@ import { selectionFeedback } from "@/ui/haptics";
 
 export function AnalysisCardHeader({
   title,
+  icon,
   label,
   onPress,
   accessory,
   value,
 }: {
+  readonly icon?: ComponentProps<typeof Ionicons>["name"];
   readonly title: string;
   readonly label?: string;
   readonly onPress?: () => void;
@@ -30,6 +32,7 @@ export function AnalysisCardHeader({
   const stacked = fontScale >= 1.3 || width < 360;
   const heading = (
     <>
+      {icon ? <Ionicons name={icon} size={20} color={p.text} accessibilityElementsHidden /> : null}
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={TEXT_MAX_SCALE}
@@ -123,6 +126,7 @@ export function AnalysisListCard({
   children,
   caption,
   footer,
+  headerIcon,
   headerAccessory,
   busy = false,
   bodyMinHeight,
@@ -134,6 +138,7 @@ export function AnalysisListCard({
   readonly onPress?: () => void;
   readonly caption?: string;
   readonly footer?: ReactNode;
+  readonly headerIcon?: ComponentProps<typeof Ionicons>["name"];
   readonly headerAccessory?: ReactNode;
   readonly busy?: boolean;
   readonly bodyMinHeight?: number;
@@ -148,6 +153,7 @@ export function AnalysisListCard({
         title={title}
         label={label}
         onPress={onPress}
+        icon={headerIcon}
         accessory={headerAccessory}
         value={headerValue}
       />

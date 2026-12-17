@@ -46,7 +46,6 @@ export function AnalysisMonthHeader({
 
 export function AnalysisYearHeader({
   year,
-  activeMonthCount,
   onPrevious,
   onNext,
   onOpenMonth,
@@ -59,7 +58,7 @@ export function AnalysisYearHeader({
 }) {
   return (
     <AnalysisPeriodHeader
-      label={`${year} ${activeMonthCount ?? "…"} Monate mit Einträgen`}
+      label={`1. Jan. – 31. Dez. ${year}`}
       compactSingleLine
       nextAccessibilityLabel={`Nächstes Jahr, aktuell ${year}`}
       onNext={onNext}

@@ -1,10 +1,12 @@
+import { annualPlot } from "./annual-hours-plot";
+import { splitFindings, monthCategory, MonthCheckSummary } from "./annual-check-split";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 import { router } from "expo-router";
 import { annualDetailsRoute } from "@/navigation/routes";
 
-import type { ShiftEntry, ShiftType } from "@/domain/types";
+import type { MonthlyComplianceResult, ShiftEntry, ShiftType } from "@/domain/types";
 import { WorkplaceDataContext } from "@/features/workplace/store";
 import { LIGHT_PALETTE } from "@/theme/palette";
 import type { AnnualReport } from "@/features/analysis/annual-report";
@@ -277,6 +279,10 @@ describe("annual report view", () => {
   it("uses calm list cards and retains the selected year", async () => {
     const screen = await render(<AnnualReportScreen {...props} />);
     expect(screen.getByRole("header", { name: "Auswertung" })).toBeTruthy();
+    expect(screen.queryByLabelText(/^Monatswert /)).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: /^Gesetz & Tarif:/ }));
+    expect(router.push).toHaveBeenLastCalledWith(annualDetailsRoute(2026, "CHECK", "legal"));
+
     expect(screen.getByTestId("analysis-year-toolbar")).toBeTruthy();
     expect(screen.queryByText("Dienstverteilung")).toBeNull();
     expect(screen.queryByText("Jahresverlauf")).toBeNull();
@@ -455,6 +461,10 @@ describe("annual report view", () => {
       screen.getByRole("button", { name: /^November 2026, 1 Betriebshinweis/ }),
     );
     expect(onSelectMonth).toHaveBeenCalledWith("2026-11");
+    await fireEvent.press(screen.getByRole("tab", { name: "Betriebshinweise" }));
+    expect(screen.queryByRole("button", { name: /^August 2026,/ })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: /^November 2026,/ }));
+    expect(onSelectMonth).toHaveBeenLastCalledWith("2026-11", "workplace");
   });
 
   it("opens the affected month from the full year check details", async () => {
@@ -533,7 +543,12 @@ describe("annual report view", () => {
     );
     expect(screen.getByText("28.700,00 €")).toBeTruthy();
     expect(screen.getByText("Brutto-Teilsumme · 7 von 12 Monaten")).toBeTruthy();
-    expect(screen.getByText("7 von 12")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^Monatswert / })).toHaveLength(12);
+    await fireEvent.press(screen.getByLabelText(/^Monatswert März 2026:/));
+    expect(onSelectMonth).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText(/^Details für März/));
+    expect(onSelectMonth).toHaveBeenCalledWith("2026-03");
+
     expect(screen.getByText("1.470,00 €")).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /2026,/ })).toHaveLength(12);
     expect(screen.getByRole("button", { name: /^Zeitzuschläge:/ })).toBeTruthy();
@@ -622,6 +637,9 @@ it("opens yearly premiums separately and keeps the selected month for the detail
   };
   const overview = await render(<AnnualReportScreen {...props} report={withPremiums} />);
   expect(overview.queryByRole("button", { name: /^Zeitzuschläge:/ })).toBeNull();
+  await fireEvent.press(overview.getByRole("button", { name: "Zuschläge erarbeitet" }));
+  expect(router.push).toHaveBeenLastCalledWith(annualDetailsRoute(2026, "PREMIUM"));
+
   await overview.rerender(
     <AnnualReportDetails
       report={withPremiums}
@@ -710,7 +728,10 @@ describe("independent annual net", () => {
     const select = jest.fn();
     await screen.rerender(<AnnualReportDetails {...props} section="NET" onSelectMonth={select} />);
     expect(screen.queryByText("Netto-Prognose")).toBeNull();
-    expect(screen.getByText("Netto 2026")).toBeTruthy();
+    expect(screen.getByText("Netto-Teilsumme")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Monatswert Dezember 2026: Nicht verfügbar"));
+    expect(screen.getByLabelText("Details für Dezember · Nicht verfügbar")).toBeTruthy();
+
     expect(screen.queryByText("Noch nicht eingerichtet")).toBeNull();
     expect(screen.getByRole("button", { name: "Dezember 2026: Nicht verfügbar" })).toBeTruthy();
     expect(screen.queryByText("Gehaltsprognose")).toBeNull();
@@ -732,4 +753,82 @@ describe("independent annual net", () => {
     expect(screen.getByText("Netto-Angaben nicht verfügbar")).toBeTruthy();
     expect(screen.queryByText("0,00 €")).toBeNull();
   });
+});
+it("shows only the month and hours below the curve and retains accessible balances", async () => {
+  const select = jest.fn();
+  const months = report.months.map((m, i) =>
+    i === 11
+      ? { ...m, actualMinutes: 10026, targetMinutes: 8778, balanceMinutes: 1248 }
+      : i === 8
+        ? { ...m, actualMinutes: 10134, targetMinutes: 10164, balanceMinutes: -30 }
+        : m,
+  );
+  const screen = await render(
+    <AnnualReportDetails
+      {...props}
+      section="WORK"
+      report={{ ...report, months }}
+      onSelectMonth={select}
+    />,
+  );
+  expect(screen.queryByText(/über Soll/i)).toBeNull();
+  const december = within(screen.getByLabelText(/^Details für Dezember .*\+20:48 h$/));
+  expect(december.getByText("Dezember")).toBeTruthy();
+  expect(december.getByText("167:06 h")).toBeTruthy();
+  expect(december.queryByText(/Soll|\+20:48/)).toBeNull();
+  await fireEvent.press(screen.getByLabelText(/^Monatswert September/));
+  const september = within(screen.getByLabelText(/^Details für September .*0:30 h unter Soll$/));
+  expect(september.getByText("September")).toBeTruthy();
+  expect(september.getByText("168:54 h")).toBeTruthy();
+  expect(september.queryByText(/Soll|0:30/)).toBeNull();
+  await fireEvent.press(screen.getByLabelText(/^Monatswert August/));
+  await fireEvent.press(screen.getByLabelText(/^Details für August/));
+  expect(select).toHaveBeenLastCalledWith("2026-08");
+});
+it("breaks the Soll line at missing targets and marks small excesses without changing the scale", () => {
+  const plot = annualPlot([
+    { month: "01", value: 9785, target: 9702 },
+    { month: "02", value: 23, target: null },
+    { month: "03", value: null, target: 8000 },
+    { month: "04", value: 0, target: 0 },
+  ]);
+  expect(plot.line.match(/M/g)).toHaveLength(2);
+  expect(plot.points.map((p) => p.excess)).toEqual([true, false, false, false]);
+  expect(plot.points[0].small).toBe(true);
+  expect(plot.points[2].top).toBeNull();
+});
+it("separates tariff from statutory and counts youth findings once", async () => {
+  const source = {
+    issues: ["JARBSCHG_8_WEEK", "TARIFF_SHIFT", "ARBZG_5_REST", "TARIFF_SCOPE"].map((rule, i) => ({
+      id: String(i),
+      rule,
+      kind: "LEGAL",
+      severity: i === 0 ? "critical" : "warning",
+      date: "2026-08-03",
+    })),
+  } as unknown as MonthlyComplianceResult;
+  const split = splitFindings(source);
+  expect(split).toMatchObject({ statutory: 2, tariff: 1, youth: 1 });
+  const summary = await render(<MonthCheckSummary result={source} />);
+  expect(summary.getByText("Davon 1 zur Jugendprüfung")).toBeTruthy();
+  expect(summary.getByText("2 Hinweise")).toBeTruthy();
+  expect(summary.getByText("1 Hinweis")).toBeTruthy();
+  await summary.unmount();
+  expect(monthCategory(source, "statutory").issues).toHaveLength(2);
+  expect(monthCategory(source, "tariff").issues.map((i) => i.rule)).toEqual(["TARIFF_SHIFT"]);
+  const select = jest.fn();
+  const screen = await render(
+    <AnnualReportDetails
+      {...props}
+      section="CHECK"
+      report={report}
+      splits={{ "2026-08": split }}
+      onSelectMonth={select}
+    />,
+  );
+  await fireEvent.press(screen.getByRole("tab", { name: "Gesetz" }));
+  expect(screen.getByText("2 Gesetz · davon 1 zur Jugendprüfung")).toBeTruthy();
+  await fireEvent.press(screen.getByRole("tab", { name: "Tarif" }));
+  await fireEvent.press(screen.getByText("1 Tarif"));
+  expect(select).toHaveBeenLastCalledWith("2026-08", "tariff");
 });

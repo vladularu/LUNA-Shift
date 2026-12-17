@@ -1,3 +1,5 @@
+import { Text } from "@/ui/text";
+import { TYPOGRAPHY } from "@/theme/typography";
 import { router } from "expo-router";
 import { formatMinutes } from "@/engine/working-time";
 import {
@@ -8,10 +10,19 @@ import {
 import { WorkplaceCheckSummary } from "@/features/workplace/check-summary";
 import { annualDetailsRoute } from "@/navigation/routes";
 import type { AnnualReport } from "./annual-report";
-import { addCheckCounts, type CheckCounts } from "./check-visibility";
-import { AnalysisDashboard, CheckListCard, PayListCard, WorkListCard } from "./dashboard-cards";
+import { isCheckLimited } from "./check-visibility";
+
+import { SurfaceCard, RowButton, CardSeparator, CardFooterLine } from "@/ui/design-system";
+import { View } from "react-native";
+import { usePalette } from "@/theme/palette";
+import { SPACING } from "@/theme/tokens";
+
+import { formatEuro } from "./salary-summary-card";
+import { CHECK_TITLE, LEGAL_TARIFF_TITLE } from "./check-copy";
+
+import { checkCountLabel, AnalysisDashboard, PayListCard, WorkListCard } from "./dashboard-cards";
 import { ShiftAnalysisCard } from "./shift-analysis-card";
-import { AnalysisListCard, AnalysisValueRow } from "./analysis-list-card";
+import { AnalysisCardHeader, AnalysisListCard, AnalysisValueRow } from "./analysis-list-card";
 import { AnnualNetPayCard } from "./annual-net-pay-view";
 import type { AnnualNetPayState } from "./use-annual-net-pay";
 import { provisionalTariffCaption } from "@/features/salary/provisional-tariff-caption";
@@ -29,17 +40,12 @@ export function AnnualOverview({
   readonly salaryError?: string | null;
   readonly net?: AnnualNetPayState;
 }) {
-  const empty: CheckCounts = { criticalCount: 0, warningCount: 0, infoCount: 0 };
-  const categories =
-    report.months.length > 0 && report.months.every((m) => m.checkCounts)
-      ? report.months.reduce(
-          (sum, m) => ({
-            legal: addCheckCounts(sum.legal, m.checkCounts!.legal),
-            planning: addCheckCounts(sum.planning, m.checkCounts!.planning),
-          }),
-          { legal: empty, planning: empty },
-        )
-      : undefined;
+  const p = usePalette();
+  const legalCount = report.criticalCount + report.warningCount + (report.infoCount ?? 0);
+  const active = report.activeMonthCount;
+  const activeLabel = active === 1 ? "1 Monat mit Einträgen" : active + " Monate mit Einträgen";
+  const withHours = report.months.filter((m) => m.actualMinutes > 0).length;
+  const premiumMonths = report.months.filter((m) => m.timePremiumAmount != null);
   const checkStatus = pending
     ? "Wird geprüft …"
     : !report.complianceCoverageComplete
@@ -84,6 +90,11 @@ export function AnnualOverview({
                     : "Nicht verfügbar"
                   : timeAccountBalance({ ...report, balanceMinutes: report.balanceMinutes }) + " h"
             }
+            footer={
+              pending ? (
+                <Text style={{ color: p.textMuted, ...TYPOGRAPHY.caption }}>{activeLabel}</Text>
+              ) : undefined
+            }
             caption={
               pending
                 ? "Erfasste Zeiten · Soll und Saldo werden berechnet."
@@ -92,7 +103,7 @@ export function AnnualOverview({
                     ? "Erfasste Zeiten · Soll und Saldo nicht berechenbar"
                     : report.targetStatus === "PROVISIONAL"
                       ? "Aus den Arbeitszeitangaben der Monate berechnet."
-                      : undefined))
+                      : withHours + " von 12 Monaten mit Ist-Zeit"))
             }
           />
         ),
@@ -101,28 +112,99 @@ export function AnnualOverview({
             period={String(report.year)}
             restKeys={report.months.flatMap((m) => m.legalRestKeys ?? [])}
           >
-            {(workplaceCount) => (
-              <CheckListCard
-                workplaceCount={workplaceCount}
-                counts={{
-                  criticalCount: report.criticalCount,
-                  warningCount: report.warningCount,
-                  infoCount: report.infoCount ?? 0,
-                  prerequisiteCount: report.prerequisiteCount,
-                  scopeCount: report.scopeCount,
-                }}
-                categories={categories}
-                showPlanning={false}
-                status={checkStatus}
-                onPress={() => router.push(annualDetailsRoute(report.year, "CHECK"))}
-                caption={
-                  !pending && !report.complianceCoverageComplete
-                    ? "Für die vollständige Jahresprüfung fehlen Berechnungsdaten."
-                    : undefined
-                }
-              />
-            )}
+            {(workplaceCount = 0) => {
+              const total = legalCount + workplaceCount;
+              const limited = isCheckLimited(report);
+              const status = checkStatus ?? (limited ? "Prüfung eingeschränkt" : undefined);
+              const label =
+                checkStatus ??
+                (total
+                  ? total + (total === 1 ? " Meldung" : " Meldungen")
+                  : (status ?? "Keine sichtbaren Auffälligkeiten"));
+              const open = (area?: "legal" | "workplace") =>
+                router.push(annualDetailsRoute(report.year, "CHECK", area));
+              return (
+                <SurfaceCard>
+                  <AnalysisCardHeader title={CHECK_TITLE} />
+                  {!checkStatus && total > 0 ? (
+                    <View style={{ paddingHorizontal: SPACING.lg }}>
+                      {legalCount > 0 ? (
+                        <>
+                          <CardSeparator inset={0} visible />
+                          <AnalysisValueRow
+                            label={LEGAL_TARIFF_TITLE}
+                            dot={p.legalCheckBorder}
+                            value={checkCountLabel({
+                              criticalCount: report.criticalCount,
+                              warningCount: report.warningCount,
+                              infoCount: report.infoCount ?? 0,
+                            })}
+                            onPress={() => open("legal")}
+                          />
+                        </>
+                      ) : null}
+                      {workplaceCount > 0 ? (
+                        <>
+                          <CardSeparator inset={0} visible />
+                          <AnalysisValueRow
+                            label="Betriebsregeln"
+                            dot={p.textMuted}
+                            value={
+                              workplaceCount + (workplaceCount === 1 ? " Hinweis" : " Hinweise")
+                            }
+                            onPress={() => open("workplace")}
+                          />
+                        </>
+                      ) : null}
+                    </View>
+                  ) : null}
+                  <RowButton
+                    title={
+                      checkStatus ??
+                      (total > 1
+                        ? "Alle " + total + " Hinweise"
+                        : total === 1
+                          ? "1 Hinweis ansehen"
+                          : label)
+                    }
+                    accessibilityLabel={CHECK_TITLE + ", " + label}
+                    onPress={() => open()}
+                  />
+                  {!pending && !report.complianceCoverageComplete ? (
+                    <CardFooterLine caption="Für die vollständige Jahresprüfung fehlen Berechnungsdaten." />
+                  ) : limited && total > 0 ? (
+                    <CardFooterLine caption="Prüfung eingeschränkt" />
+                  ) : null}
+                </SurfaceCard>
+              );
+            }}
           </WorkplaceCheckSummary>
+        ),
+        PREMIUM: (
+          <AnalysisListCard
+            title="Zuschläge erarbeitet"
+            label="Zuschläge erarbeitet"
+            onPress={() => router.push(annualDetailsRoute(report.year, "PREMIUM"))}
+            caption={
+              !pending && detailed && premiumMonths.length
+                ? [premiumMonths.length + " von 12 Monaten berechnet", provisional]
+                    .filter(Boolean)
+                    .join(" · ")
+                : undefined
+            }
+          >
+            <AnalysisValueRow
+              first
+              label="Zeitzuschläge · brutto"
+              value={
+                pending
+                  ? "Wird berechnet …"
+                  : detailed && premiumMonths.length > 0 && report.availablePayMonthCount > 0
+                    ? formatEuro(report.premiumAmount)
+                    : "Nicht verfügbar"
+              }
+            />
+          </AnalysisListCard>
         ),
         PAY: (
           <PayListCard

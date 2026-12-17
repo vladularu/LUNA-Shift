@@ -9083,8 +9083,8 @@
     {
       "path": "src/features/analysis/analysis-list-card.tsx",
       "kind": "modified",
-      "sha256": "d3f6e94d60ac41a555c59b70f352dbe92ba8696a280a7a55ced2d5d644a90f3f",
-      "reason": "Paket 2: Preserve the previously accepted Preview-specific styling/assertions in this file. Replace navigation-only ellipsis-circle disclosure icons in card headers and value rows with chevrons. Preserve handlers, amounts, availability, widths and accessibility. Preview device acceptance pending. Übergibt den Hinweis an den vorhandenen Kartenfuß unter der Trennlinie. Preview-Kandidat für Build 64. Auswertungskarten nutzen die zentrale Mindesthöhe und die gemeinsamen vertikalen Abstände ihrer Kartenköpfe. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Ermöglicht bei großer Schrift kompaktere Abstände und überspringt leere Fußzeilen ausgewählter Karten. iOS Preview. Richtet Kartenlayout und Betragszeilen nach der begrenzten Textgröße aus."
+      "sha256": "48ea386d941bcaffbc3b8513cdd12a2583fe37b7e22f5561dda9d25c015c4b81",
+      "reason": "Paket 2: Preserve the previously accepted Preview-specific styling/assertions in this file. Replace navigation-only ellipsis-circle disclosure icons in card headers and value rows with chevrons. Preserve handlers, amounts, availability, widths and accessibility. Preview device acceptance pending. Übergibt den Hinweis an den vorhandenen Kartenfuß unter der Trennlinie. Preview-Kandidat für Build 64. Auswertungskarten nutzen die zentrale Mindesthöhe und die gemeinsamen vertikalen Abstände ihrer Kartenköpfe. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Ermöglicht bei großer Schrift kompaktere Abstände und überspringt leere Fußzeilen ausgewählter Karten. iOS Preview. Richtet Kartenlayout und Betragszeilen nach der begrenzten Textgröße aus. Ermöglicht optionale Symbole an Detailüberschriften, Übersicht bleibt unverändert."
     },
     {
       "path": "src/features/analysis/analysis-month-data.tsx",
@@ -9113,8 +9113,8 @@
     {
       "path": "src/features/analysis/analysis-period-header.tsx",
       "kind": "modified",
-      "sha256": "d3b85692f028f746ce6d7eeae57f39c4351ff67b8fdde15404a8de381d266196",
-      "reason": "User-requested analysis header correction 2026-11-17: Keep the period label at its intrinsic width so both unchanged 44-point arrow targets sit equally close to it. Remove only the compact monthly header extra 16-point bottom padding; preserve large-text and annual header spacing. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No accepted TestFlight baseline change. User-clarified annual header correction, 2026-11-17: Show the selected year and active-month count as one period text between the arrows, e.g. 2026 7 Monate mit Eintraegen. Remove the separate subtitle and its compact padding; use the same body typography and single-line compact period layout as the month view. Preserve large-text navigation, the accepted fixed header, monthly date text, calculations, cache identity and native configuration. Preview OTA explicitly authorized by Danach OTA; iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Jahres- und Monatswechsel verwendet den gemeinsamen 48-pt-Glasbutton und behält seine Aktionsbeschriftung. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die Jahres- bzw. Monatsaktion steht links vom Regler in derselben Glasleiste wie im Kalender. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Teilt die Schriftgrößenschwelle für den Umbruch der Datumsnavigation mit dem Bericht. iOS Preview. Hält die Anordnung der Zeitraumsauswahl synchron mit ihrer Schrift. Monats- und Jahresauswertung zentrieren nur den Titel vertikal. Datum, Karten und Icons behalten ihre Position."
+      "sha256": "21b2559cce169e54382bf7f1750da385c84b0840680503c85c566fb86cff59b8",
+      "reason": "User-requested analysis header correction 2026-11-17: Keep the period label at its intrinsic width so both unchanged 44-point arrow targets sit equally close to it. Remove only the compact monthly header extra 16-point bottom padding; preserve large-text and annual header spacing. Local implementation and tests only; Preview publication approval and physical iPhone acceptance remain pending. No accepted TestFlight baseline change. User-clarified annual header correction, 2026-11-17: Show the selected year and active-month count as one period text between the arrows, e.g. 2026 7 Monate mit Eintraegen. Remove the separate subtitle and its compact padding; use the same body typography and single-line compact period layout as the month view. Preserve large-text navigation, the accepted fixed header, monthly date text, calculations, cache identity and native configuration. Preview OTA explicitly authorized by Danach OTA; iPhone acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Preview-Kandidat für Build 64. Jahres- und Monatswechsel verwendet den gemeinsamen 48-pt-Glasbutton und behält seine Aktionsbeschriftung. iPhone-Abnahme ausstehend. Preview-Korrektur für Build 64. Die Jahres- bzw. Monatsaktion steht links vom Regler in derselben Glasleiste wie im Kalender. iPhone-Nachprüfung ausstehend. iOS Preview, dynamische Schrift. Teilt die Schriftgrößenschwelle für den Umbruch der Datumsnavigation mit dem Bericht. iOS Preview. Hält die Anordnung der Zeitraumsauswahl synchron mit ihrer Schrift. Monats- und Jahresauswertung zentrieren nur den Titel vertikal. Datum, Karten und Icons behalten ihre Position. iOS Preview Jahresauswertung. Zeigt in der Jahresansicht den Kalenderzeitraum an. Die Bedienelemente der Monatsansicht bleiben erhalten."
     },
     {
       "path": "src/features/analysis/analysis-persistent-results.tsx",
@@ -9191,8 +9191,8 @@
     {
       "path": "src/features/analysis/annual-details-screen.tsx",
       "kind": "modified",
-      "sha256": "5931a0b0cb933509a7a2967c874873f227a0f68866fcbdd7d8ca7f8cc14ca0ac",
-      "reason": "Paket 4C: validate NET section, title it Netto and open the selected month through its existing /net-pay route without changing parent analysis year. Package A: pause annual detail work on blur without discarding results for still valid inputs, across all six detail sections. Preserve routes and existing layout. Device acceptance pending. Dienstplan-Check local implementation: Use the common Dienstplan-Check title for the existing annual check route. Local validation only; new iPhone acceptance and OTA approval remain separate. Display the failed annual calculation locally and retain access to the duty check. Preview Build 64: Die Jahresdetails für Stunden, Zeitzuschläge und Netto ergänzen den vorhandenen Pfeil durch einen Zurück-Button unten."
+      "sha256": "51ee9329f6d17de3e61b5b8839af66c1cbe4a5ee9df90770f80668f4288bba1e",
+      "reason": "Paket 4C: validate NET section, title it Netto and open the selected month through its existing /net-pay route without changing parent analysis year. Package A: pause annual detail work on blur without discarding results for still valid inputs, across all six detail sections. Preserve routes and existing layout. Device acceptance pending. Dienstplan-Check local implementation: Use the common Dienstplan-Check title for the existing annual check route. Local validation only; new iPhone acceptance and OTA approval remain separate. Display the failed annual calculation locally and retain access to the duty check. Preview Build 64: Die Jahresdetails für Stunden, Zeitzuschläge und Netto ergänzen den vorhandenen Pfeil durch einen Zurück-Button unten. iOS Preview Jahresauswertung. Führt die gewählte Kategorie zur Monatsprüfung weiter und berücksichtigt die Höhe der schwebenden Zurück-Taste. Verbindet Jahresansicht und Monatsprüfung für die gewählte Kategorie."
     },
     {
       "path": "src/features/analysis/annual-month-parts.ts",
@@ -9215,8 +9215,8 @@
     {
       "path": "src/features/analysis/annual-net-pay-view.tsx",
       "kind": "added",
-      "sha256": "5471819d0e514e6aff58ed73ba9bd311d72b9a6b2c477af9f31db86cb37468a4",
-      "reason": "Annual net UI correction after iPhone feedback: remove redundant introduction card, keep year in result card, display unavailable monthly results as Nicht verfÃ¼gbar and keep full details in existing month destination. Preserve sums, coverage, available-month notes, calculations and Luftig. Device acceptance pending. Correction C: reserve space for two standard annual-net explanatory lines while loading and after completion, scaling with text size. Longer or additional notes remain fully visible and may grow. Preserve Luftig and existing card content/navigation. Actual first-open and app-return layout require iPhone acceptance. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iOS Preview. Begrenzt die Schriftgröße für das Layout der Jahresnettoansicht."
+      "sha256": "3399183a7a1d9c4f77922066f5127a7caf925f2701eba63fb634eff8a36f4111",
+      "reason": "Annual net UI correction after iPhone feedback: remove redundant introduction card, keep year in result card, display unavailable monthly results as Nicht verfÃ¼gbar and keep full details in existing month destination. Preserve sums, coverage, available-month notes, calculations and Luftig. Device acceptance pending. Correction C: reserve space for two standard annual-net explanatory lines while loading and after completion, scaling with text size. Longer or additional notes remain fully visible and may grow. Preserve Luftig and existing card content/navigation. Actual first-open and app-return layout require iPhone acceptance. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iOS Preview. Begrenzt die Schriftgröße für das Layout der Jahresnettoansicht. iOS Preview Jahresauswertung. Grünes Monatsdiagramm für die Netto-Prognose. Verwendet die bestehende Rundung und markiert unvollständige Monatsreihen. Entfernt die wiederholten Hinweise zu Zusatzversorgung und Sonderzahlung aus der Jahresansicht."
     },
     {
       "path": "src/features/analysis/annual-net-pay.ts",
@@ -9227,14 +9227,14 @@
     {
       "path": "src/features/analysis/annual-overview.tsx",
       "kind": "modified",
-      "sha256": "8643757f92ac80479f049f355f88d4d46b596d87a8a30fe448d6d8b41985b47a",
-      "reason": "Paket 4C: add NET sibling to PAY in annual overview, honoring existing independent visibility/order preferences and selected year. Gross card unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Verwendet die bestehende Jahresnetto-Ansicht und die LUNA-Gehaltskarten auch für eigene Vergütung."
+      "sha256": "fc423ea119ed82d67adaa5519c257e7762ea75cf751bab2f4937755d0ef4563b",
+      "reason": "Paket 4C: add NET sibling to PAY in annual overview, honoring existing independent visibility/order preferences and selected year. Gross card unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Verwendet die bestehende Jahresnetto-Ansicht und die LUNA-Gehaltskarten auch für eigene Vergütung. iOS Preview Jahresauswertung. Verwendet die Monatskarten für die Jahresübersicht und öffnet die Jahresprüfung nach Bereich. Trennt die Zuschlagsansicht von der Gehaltssumme."
     },
     {
       "path": "src/features/analysis/annual-premium-report.tsx",
       "kind": "modified",
-      "sha256": "a73ffb41f1d687fd7d03ad17dd06817d71b63c2db6a97c5e0f175ae82eda9021",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die vorhandene Jahresübersicht auch für eigene Zeitzuschläge."
+      "sha256": "365b4887c63e9d8aa3212e558ac7d4522554cef9b3bd3959b3e69d308df0c0f6",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die vorhandene Jahresübersicht auch für eigene Zeitzuschläge. iOS Preview Jahresauswertung. Stellt die vorhandenen Zeitzuschläge mit Monatsdiagramm dar. Fehlende Monatswerte bleiben nicht anwählbar."
     },
     {
       "path": "src/features/analysis/annual-report-failure.tsx",
@@ -9251,8 +9251,8 @@
     {
       "path": "src/features/analysis/annual-report-view.tsx",
       "kind": "modified",
-      "sha256": "60d0f3384233ca0a3194a9799b5009e793660fb25e78e7894ed6761a61090438",
-      "reason": "Paket 5: restructure annual gross detail into a compact year summary, existing additional gross components and twelve monthly destinations. Preserve all values, missing/month coverage, manual salary behavior and navigation; use existing Luftig-aware primitives. No calculation, net, export, native or global theme changes. Preview device acceptance pending. Package B: request salary preparation only for PAY details and net preparation only for NET details. WORK, CHECK, PREMIUM and SHIFTS do not request financial settings/calculations. Preserve accepted annual layout and Luftig. Device acceptance pending. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Dienstplan-Check local implementation: Consolidate prerequisite and scope disclosure into one expandable annual status, with bounded empty copy; retain original counts and month navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Allow the analysis overview to omit its inner annual header while retaining the existing standalone default and all report/payment calculations and content. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die persönlichen Hinweise beim bewussten Öffnen der Jahresprüfung. Place workplace findings after the annual check sections. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Jahresansicht in iOS Preview 56: Zeigt Soll, Ist und Saldo je Monat mit einer festen Sollmarke. Zeigt betriebliche Hinweise gebündelt in den Monatszeilen der Jahresprüfung. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Öffnet die gemeinsame Jahresnetto- und Gehaltsansicht für eigene Vergütung. iOS Preview 65. Jahresansicht vereinheitlicht Kartenabstände, runde Dienstmarker und die Darstellung der monatlichen Prüfhinweise."
+      "sha256": "84ac34229c74dee843f4f4ee6e81d6de0ab05f0d3efe24a5ac60df858a269bf4",
+      "reason": "Paket 5: restructure annual gross detail into a compact year summary, existing additional gross components and twelve monthly destinations. Preserve all values, missing/month coverage, manual salary behavior and navigation; use existing Luftig-aware primitives. No calculation, net, export, native or global theme changes. Preview device acceptance pending. Package B: request salary preparation only for PAY details and net preparation only for NET details. WORK, CHECK, PREMIUM and SHIFTS do not request financial settings/calculations. Preserve accepted annual layout and Luftig. Device acceptance pending. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Dienstplan-Check local implementation: Consolidate prerequisite and scope disclosure into one expandable annual status, with bounded empty copy; retain original counts and month navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Allow the analysis overview to omit its inner annual header while retaining the existing standalone default and all report/payment calculations and content. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die persönlichen Hinweise beim bewussten Öffnen der Jahresprüfung. Place workplace findings after the annual check sections. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Jahresansicht in iOS Preview 56: Zeigt Soll, Ist und Saldo je Monat mit einer festen Sollmarke. Zeigt betriebliche Hinweise gebündelt in den Monatszeilen der Jahresprüfung. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Öffnet die gemeinsame Jahresnetto- und Gehaltsansicht für eigene Vergütung. iOS Preview 65. Jahresansicht vereinheitlicht Kartenabstände, runde Dienstmarker und die Darstellung der monatlichen Prüfhinweise. iOS Preview Jahresauswertung. Jahresdetails mit Monatsauswahl, Monatsfilter für Hinweise und direktem Einstieg in die vorhandenen Monatsziele. Behält Prüfgrenzen und Testmonate bei. Zeigt Stundenverlauf und Kategorien der Monatsprüfungen im Jahresdetail."
     },
     {
       "path": "src/features/analysis/annual-report.ts",
@@ -9395,8 +9395,8 @@
     {
       "path": "src/features/analysis/compliance-details-screen.tsx",
       "kind": "modified",
-      "sha256": "e2f1080396c4ba9ef510c6c116d45bda556ad65eaeef729181bebda7255dce2b",
-      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Bietet die erstmalige Erfassung im Monatscheck an und zeigt die Hinweise für den gewählten Monat. Keep workplace settings available when compliance preparation fails. Place workplace findings after the monthly check sections. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Verwendet die bestehenden Details für den gewählten Prüfbereich und den unveränderten Monatszeitraum. Ein veralteter Einstieg führt zur verfügbaren Übersicht. Build-10-Korrektur: Hält den Fragebogen nach dem Speichern einer Sonderregel während der Neuberechnung des Monatschecks geöffnet. Der Regressionstest prüft, dass die Ansicht dabei bestehen bleibt. iOS Preview 64, Update d240156d: Bereitschaftshinweise und Prüfeinschränkungen direkt am betroffenen Eintrag oder im Prüfstatus anzeigen."
+      "sha256": "099590e7ef29209e23cbed15f9f048b71f4eee15ebeed159c836af54025e2e01",
+      "reason": "Abgenommene Dienstplan-Check-Oberfläche mit chronologischer Übersicht, Hinweisdetails und sichtbaren Quellenlinks. Bietet die erstmalige Erfassung im Monatscheck an und zeigt die Hinweise für den gewählten Monat. Keep workplace settings available when compliance preparation fails. Place workplace findings after the monthly check sections. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Verwendet die bestehenden Details für den gewählten Prüfbereich und den unveränderten Monatszeitraum. Ein veralteter Einstieg führt zur verfügbaren Übersicht. Build-10-Korrektur: Hält den Fragebogen nach dem Speichern einer Sonderregel während der Neuberechnung des Monatschecks geöffnet. Der Regressionstest prüft, dass die Ansicht dabei bestehen bleibt. iOS Preview 64, Update d240156d: Bereitschaftshinweise und Prüfeinschränkungen direkt am betroffenen Eintrag oder im Prüfstatus anzeigen. Öffnet gefilterte Monatsdetails und kennzeichnet Hinweise zur Jugendprüfung."
     },
     {
       "path": "src/features/analysis/compliance-details.tsx",
@@ -9743,14 +9743,14 @@
     {
       "path": "src/features/analysis/worktime-card.tsx",
       "kind": "modified",
-      "sha256": "a19045c2cac62b5675a312cd19910b1b01ec7d241cb616f3efb6c84f8399f745",
-      "reason": "iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. iOS Preview, dynamische Schrift. Strafft die gestapelte Arbeitszeitansicht und spart die leere Fußzeile aus, ohne Zeitwerte zu ändern. iOS Preview. Begrenzt die Layoutskalierung für Soll, Ist und Saldo."
+      "sha256": "226372e464e3c9953f47be1f204bcd5f664a34a02be2868ccc99da763a278dcc",
+      "reason": "iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. iOS Preview, dynamische Schrift. Strafft die gestapelte Arbeitszeitansicht und spart die leere Fußzeile aus, ohne Zeitwerte zu ändern. iOS Preview. Begrenzt die Layoutskalierung für Soll, Ist und Saldo. Zeigt das Uhrsymbol ausschließlich in Arbeitszeitdetails."
     },
     {
       "path": "src/features/analysis/worktime-details-screen.tsx",
       "kind": "modified",
-      "sha256": "cdf6286e5923b67ee75a962912ff284ce8f5568c667dc3d52cb34db3a3aafa33",
-      "reason": "Monatliche Stundenansicht in iOS Preview 56: Hebt einen positiven Stundensaldo mit derselben grünen Farbe wie den Mehrstundenabschnitt der Jahresansicht hervor. Schwebender Rückweg in Stunden und Schichten."
+      "sha256": "e936dd0ee661225ae1ca81fb5087dd1253b69ea6b76a886b98fac2342b3493f0",
+      "reason": "Monatliche Stundenansicht in iOS Preview 56: Hebt einen positiven Stundensaldo mit derselben grünen Farbe wie den Mehrstundenabschnitt der Jahresansicht hervor. Schwebender Rückweg in Stunden und Schichten. Ersetzt die Titelkarte durch den Monatsnamen und kennzeichnet die Detailkarten."
     },
     {
       "path": "src/features/calendar/calendar-header-notices.tsx",
@@ -10847,8 +10847,8 @@
     {
       "path": "src/navigation/routes.ts",
       "kind": "modified",
-      "sha256": "ae510f237b8ea7cb3adf6074663bb96f0cce688671b4a51896359c3e7cd77810",
-      "reason": "User-authorized cleanup on 2026-11-10: remove only the seven unused overtime-allocation, TVL shift-work, SuE, Annex-A month/premium facts, paid-absence and annual-payment route builders whose destination files no longer exist. Preserve every active editor, calendar, analysis, salary, tariff and sharing route. Existing active month validation and focused navigation tests remain enforced; Preview acceptance remains pending. User-authorized cleanup 2026-11-11: remove only the listed proven-unused exports after current master and the preserved iOS Preview both show no identifier, import, literal, native or route consumer. Keep active neighboring behavior, stored data, packages, native configuration, accepted TestFlight baseline and visible UI unchanged. No TestFlight publication is authorized. Removed: salaryPaymentSettingsRoute. Optionaler Prüfbereich für den bestehenden Monatsdetail-Link. Alte Aufrufe und die Gesamtansicht behalten ihre Parameter. Ergänzt typisierte Routenparameter für das Arbeitsmodell und die gezielte Fokussierung der Angabe."
+      "sha256": "5ca08f4ffc6f51cd09bf840aa21fb3c4c3c689e1a00311b5fbd1414f75796cb6",
+      "reason": "User-authorized cleanup on 2026-11-10: remove only the seven unused overtime-allocation, TVL shift-work, SuE, Annex-A month/premium facts, paid-absence and annual-payment route builders whose destination files no longer exist. Preserve every active editor, calendar, analysis, salary, tariff and sharing route. Existing active month validation and focused navigation tests remain enforced; Preview acceptance remains pending. User-authorized cleanup 2026-11-11: remove only the listed proven-unused exports after current master and the preserved iOS Preview both show no identifier, import, literal, native or route consumer. Keep active neighboring behavior, stored data, packages, native configuration, accepted TestFlight baseline and visible UI unchanged. No TestFlight publication is authorized. Removed: salaryPaymentSettingsRoute. Optionaler Prüfbereich für den bestehenden Monatsdetail-Link. Alte Aufrufe und die Gesamtansicht behalten ihre Parameter. Ergänzt typisierte Routenparameter für das Arbeitsmodell und die gezielte Fokussierung der Angabe. iOS Preview Jahresauswertung. Ergänzt die optionale Kategorie für den Einstieg in den jährlichen Dienstplan-Check. Erweitert die Monatsnavigation um die Jahresfilter."
     },
     {
       "path": "src/navigation/use-data-month.ts",
@@ -11609,8 +11609,8 @@
     {
       "path": "src/features/analysis/shift-analysis-details.tsx",
       "kind": "modified",
-      "sha256": "0f73e4acb1c40f40a2c5b3c7d5dc820057233c34f83e8f74905bd906ac4dac31",
-      "reason": "iOS Preview, dynamische Schrift. Reduziert den Leerraum in der gestapelten Schichtübersicht bei großer Schrift. iOS Preview. Nutzt die gemeinsame Textgröße für die Schichttabelle."
+      "sha256": "09b0a9b62b083e0ca515d959db9677e844325eec7d13a5b493791a83d76ae791",
+      "reason": "iOS Preview, dynamische Schrift. Reduziert den Leerraum in der gestapelten Schichtübersicht bei großer Schrift. iOS Preview. Nutzt die gemeinsame Textgröße für die Schichttabelle. Ergänzt das Kalendersymbol in der Schichtkarte der Stundendetails."
     },
     {
       "path": "src/features/calendar/quick-entry-action-tile.tsx",
@@ -12235,6 +12235,42 @@
       "sha256": "26712535cb58829172289b390c171b443a3be73978820752b88409e76edff13f",
       "kind": "added",
       "reason": "Bisherige Scrollrollen für andere Plattformen unverändert beibehalten."
+    },
+    {
+      "path": "src/features/analysis/annual-chart.tsx",
+      "kind": "added",
+      "sha256": "3c1e8a56722cf3f78b63faa0b4f0fe7daba96b04e7ffcf3980392b1226d8d8a1",
+      "reason": "Interaktive Jahresdiagramme mit Wischgeste. Stunden zeigen Monat und Ist-Zeit in einer Zeile, Soll und Saldo bleiben für VoiceOver verfügbar."
+    },
+    {
+      "path": "src/features/analysis/annual-check-filter.tsx",
+      "sha256": "5b6664e1c1cfda72ad1c49a1350a678d879d81010ec6d1e0794bbd503f0bc11a",
+      "kind": "added",
+      "reason": "Gleitende monochrome Auswahl mit LUNA-Glas und Haptik."
+    },
+    {
+      "path": "src/features/analysis/annual-check-source.tsx",
+      "sha256": "abebea7e824e2a57f4cf095b0d5662317a18ec66152dbac7d4f68b9ba414e9cb",
+      "kind": "added",
+      "reason": "Lädt monatliche Prüfergebnisse nur für betroffene Monate der Jahresprüfung."
+    },
+    {
+      "path": "src/features/analysis/annual-check-split.tsx",
+      "sha256": "154397ceedab583e17954bd8ce224df35762897ffc2e9684445e94b1084e8e15",
+      "kind": "added",
+      "reason": "Trennt Gesetz und Tarif und zählt Jugendhinweise als Teilmenge."
+    },
+    {
+      "path": "src/features/analysis/annual-hours-plot.tsx",
+      "sha256": "4915877dcf8f04d601d54121e402b2eaee452565830c05ac0bb1cede416d1b34",
+      "kind": "added",
+      "reason": "Zeigt Plusstunden oberhalb der Sollkurve grün und lässt Fehlstunden in der Grafik neutral."
+    },
+    {
+      "path": "src/features/analysis/use-annual-scrub.ts",
+      "sha256": "a2667cc3b126005c6810c14dbd4896243a649446d52c3e696c6ee4d7da8d3e39",
+      "kind": "added",
+      "reason": "Erlaubt horizontales Wischen in Jahresdiagrammen und Filtern."
     }
   ]
 }

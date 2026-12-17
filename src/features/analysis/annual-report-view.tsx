@@ -1,3 +1,7 @@
+import { AnnualChart, AnnualHeading, annualMonthName } from "./annual-chart";
+import { useState } from "react";
+import { AnnualCheckFilter } from "./annual-check-filter";
+import type { YearFilter, YearArea, YearSplits } from "./annual-check-split";
 import { WorkplaceCheckSummary, type useWorkplaceGroups } from "@/features/workplace/check-summary";
 import { Text } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
@@ -116,6 +120,8 @@ export function AnnualReportScreen({
 }
 
 export function AnnualReportDetails({
+  initialArea,
+  splits = {},
   bottomPadding,
   report: sourceReport,
   pending = false,
@@ -123,12 +129,14 @@ export function AnnualReportDetails({
   testMonths,
   onSelectMonth,
 }: {
+  readonly splits?: YearSplits;
+  readonly initialArea?: "legal" | "workplace";
   readonly bottomPadding?: number;
   readonly report: AnnualReport;
   readonly pending?: boolean;
   readonly section: AnnualDetailSection;
   readonly testMonths: readonly string[];
-  readonly onSelectMonth: (month: string) => void;
+  readonly onSelectMonth: (month: string, area?: YearArea | "legal") => void;
 }) {
   const palette = usePalette();
   const preferences = useCheckPreferences();
@@ -141,6 +149,7 @@ export function AnnualReportDetails({
   if (section === "NET")
     return (
       <AnnualNetPayDetails
+        bottomPadding={bottomPadding}
         year={report.year}
         data={salaryData.net}
         onSelectMonth={onSelectMonth}
@@ -156,10 +165,17 @@ export function AnnualReportDetails({
       />
     );
   if (section === "PREMIUM")
-    return <AnnualPremiumReport report={report} pending={pending} onSelectMonth={onSelectMonth} />;
+    return (
+      <AnnualPremiumReport
+        bottomPadding={bottomPadding}
+        report={report}
+        pending={pending}
+        onSelectMonth={onSelectMonth}
+      />
+    );
   if (section === "SHIFTS")
     return (
-      <ReportScrollView>
+      <ReportScrollView bottomPadding={bottomPadding}>
         <AnalysisDetailSummaryCard
           title="Deine Schichten"
           period={String(report.year)}
@@ -167,6 +183,7 @@ export function AnnualReportDetails({
         />
         {report.shiftTypeAnalysis ? (
           <ShiftAnalysisDetails
+            detail
             analysis={report.shiftTypeAnalysis}
             creditsAvailable={!pending && report.worktimeCoverageComplete}
           />
@@ -210,12 +227,6 @@ export function AnnualReportDetails({
               />
             ) : null}
           </>
-        ) : section !== "PAY" ? (
-          <AnalysisDetailSummaryCard
-            title={section === "WORK" ? "Deine Stunden" : "Gehaltsprognose"}
-            period={String(report.year)}
-            caption={section === "WORK" ? undefined : "Brutto nach Monaten"}
-          />
         ) : null}
         {testMonthCount > 0 ? <AnnualTestBadge count={testMonthCount} /> : null}
         {section === "CHECK" ? (
@@ -231,6 +242,9 @@ export function AnnualReportDetails({
               >
                 {(_, groups) => (
                   <AnnualCheckDetails
+                    key={report.year + ":" + (initialArea ?? "all")}
+                    initialArea={initialArea}
+                    splits={splits}
                     report={report}
                     workplaceGroups={groups}
                     onSelectMonth={onSelectMonth}
@@ -247,7 +261,9 @@ export function AnnualReportDetails({
           )
         ) : (
           <>
+            <CheckPeriod period={String(report.year)} />
             <WorktimeCard
+              detail
               actualLabel={report.timeAccountMinutes !== undefined ? "Zeitkonto" : undefined}
               actual={timeAccountActual(report)}
               caption={timeAccountCaption(report)}
@@ -272,8 +288,24 @@ export function AnnualReportDetails({
                     ? "Nicht verfügbar"
                     : formatMinutes(report.targetMinutes)
               }
-            />
-
+            >
+              {!pending ? (
+                <AnnualChart
+                  hoursLabel={report.timeAccountMinutes !== undefined ? "Zeitkonto" : "Ist"}
+                  months={report.months.map((m) => ({
+                    target: m.targetMinutes,
+                    balance: m.balanceMinutes,
+                    month: m.month,
+                    value:
+                      m.timeAccountMinutes === null
+                        ? null
+                        : (m.timeAccountMinutes ?? m.actualMinutes),
+                    display: timeAccountActual(m) + (m.timeAccountMinutes === null ? "" : " h"),
+                  }))}
+                  onSelectMonth={onSelectMonth}
+                />
+              ) : null}
+            </WorktimeCard>
             {!pending && !report.worktimeCoverageComplete ? (
               <AnalysisCoverageNote message="Feiertagsdaten fehlen: Soll, Saldo und Zeitgutschriften sind nicht berechenbar." />
             ) : null}
@@ -287,6 +319,7 @@ export function AnnualReportDetails({
 
             {report.shiftTypeAnalysis ? (
               <ShiftAnalysisDetails
+                detail
                 analysis={report.shiftTypeAnalysis}
                 creditsAvailable={!pending && report.worktimeCoverageComplete}
               />
@@ -325,15 +358,20 @@ function AnnualTestBadge({ count }: { readonly count: number }) {
 }
 
 function AnnualCheckDetails({
+  initialArea,
+  splits = {},
   report,
   workplaceGroups,
   onSelectMonth,
 }: {
   readonly report: AnnualReport;
+  readonly splits?: YearSplits;
+  readonly initialArea?: "legal" | "workplace";
   readonly workplaceGroups?: ReturnType<typeof useWorkplaceGroups>;
-  readonly onSelectMonth: (month: string) => void;
+  readonly onSelectMonth: (month: string, area?: YearArea | "legal") => void;
 }) {
   const palette = usePalette();
+  const [area, setArea] = useState<YearFilter>(initialArea === "workplace" ? "workplace" : "all");
   const workplaceByMonth = new Map<string, number>();
   for (const [, group] of workplaceGroups ?? []) {
     const month = group[0].date.slice(0, 7);
@@ -348,6 +386,29 @@ function AnnualCheckDetails({
         (item.scopeCount ?? 0) >
         0 || workplaceByMonth.has(item.month),
   );
+  const total = issueMonths.reduce(
+    (n, m) => n + m.criticalCount + m.warningCount + (m.infoCount ?? 0),
+    0,
+  );
+  const workplaceTotal = Array.from(workplaceByMonth.values()).reduce((a, b) => a + b, 0);
+  const splitFor = (m: AnnualReport["months"][number]) => {
+    const s = splits[m.month];
+    return s && s.statutory + s.tariff === m.criticalCount + m.warningCount + (m.infoCount ?? 0)
+      ? s
+      : null;
+  };
+  const classified = issueMonths.every(
+    (m) => !(m.criticalCount + m.warningCount + (m.infoCount ?? 0)) || splitFor(m),
+  );
+  const tariffTotal = issueMonths.reduce((n, m) => n + (splitFor(m)?.tariff ?? 0), 0);
+  const visible = issueMonths
+    .filter((m) => {
+      if (area === "all") return true;
+      if (area === "workplace") return workplaceByMonth.has(m.month);
+      const split = splitFor(m);
+      return split ? split[area] > 0 : m.criticalCount + m.warningCount + (m.infoCount ?? 0) > 0;
+    })
+    .reverse();
   if (issueMonths.length === 0)
     return (
       <View style={{ gap: SPACING.md }}>
@@ -372,65 +433,121 @@ function AnnualCheckDetails({
           aggregateScopeCount={report.scopeCount}
         />
       ) : null}
-      <Text
-        accessibilityRole="header"
-        maxFontSizeMultiplier={TEXT_MAX_SCALE}
-        style={{ color: palette.text, ...TYPOGRAPHY.sectionTitle }}
-      >
-        Monatsprüfungen
-      </Text>
-      <SurfaceCard style={{ paddingHorizontal: SPACING.lg }}>
-        {issueMonths.map((item, index) => {
-          const count = item.criticalCount + item.warningCount + (item.infoCount ?? 0);
-          const workplaceCount = workplaceByMonth.get(item.month) ?? 0;
-          const countLabel =
-            [
-              count ? `${count} ${count === 1 ? "Meldung" : "Meldungen"}` : null,
-              workplaceCount
-                ? `${workplaceCount} ${workplaceCount === 1 ? "Betriebshinweis" : "Betriebshinweise"}`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" · ") || "Prüfung eingeschränkt";
-          const monthLabel = formatMonthTitle(item.month);
-          const severityKind: AnalysisSeverity =
-            item.criticalCount > 0
-              ? "critical"
-              : item.warningCount > 0
-                ? "warning"
-                : count > 0 || workplaceCount > 0
-                  ? "info"
-                  : "neutral";
-          const symbolSeverity: AnalysisSeverity =
-            severityKind === "neutral" ? "info" : severityKind;
-          const severity =
-            analysisSeverityLabel(severityKind) ??
-            (isCheckLimited(item) ? "Prüfgrundlage unvollständig" : "Hinweis enthalten");
-          return (
-            <View key={item.month}>
-              {index > 0 ? <CardSeparator inset={0} /> : null}
-              <Pressable
-                accessibilityLabel={`${monthLabel}, ${countLabel}, ${severity}`}
-                accessibilityHint="Öffnet die Prüfung für diesen Monat"
-                accessibilityRole="button"
-                onPress={() => onSelectMonth(item.month)}
-                style={({ pressed }) => ({
-                  minHeight: 64,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: SPACING.md,
-                  opacity: pressed ? 0.72 : 1,
-                  paddingVertical: SPACING.md,
-                })}
-              >
-                <View style={{ minWidth: 0, flex: 1, gap: SPACING.xxs }}>
-                  <Text
-                    maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                    style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}
+      <SurfaceCard style={{ padding: SPACING.lg, gap: SPACING.lg }}>
+        <AnnualHeading
+          icon="shield-checkmark-outline"
+          title={
+            issueMonths.length + (issueMonths.length === 1 ? " Monatsprüfung" : " Monatsprüfungen")
+          }
+        />
+        <View style={{ flexDirection: "row", gap: SPACING.md }}>
+          {[
+            ...(classified
+              ? [
+                  [total - tariffTotal, "Gesetz"],
+                  [tariffTotal, "Tarif"],
+                ]
+              : [[total, "Gesetz & Tarif"]]),
+            [workplaceTotal, "Betrieb"],
+          ].map(([value, label]) => (
+            <View
+              key={label}
+              style={{
+                flex: 1,
+                gap: SPACING.xs,
+                borderLeftWidth: label === "Betrieb" || label === "Tarif" ? 1 : 0,
+                borderLeftColor: palette.cardSeparator,
+                paddingLeft: label === "Betrieb" || label === "Tarif" ? SPACING.md : 0,
+              }}
+            >
+              <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>{label}</Text>
+              <Text style={{ color: palette.text, ...TYPOGRAPHY.screenTitle }}>{value}</Text>
+            </View>
+          ))}
+        </View>
+      </SurfaceCard>
+      <AnnualCheckFilter area={area} onChange={setArea} />
+      {visible.length === 0 ? (
+        <AnalysisCoverageNote message="Keine Einträge für diese Auswahl." />
+      ) : null}
+      {visible.length > 0 ? (
+        <>
+          <Text
+            accessibilityRole="header"
+            maxFontSizeMultiplier={TEXT_MAX_SCALE}
+            style={{ color: palette.text, ...TYPOGRAPHY.sectionTitle }}
+          >
+            Monatsprüfungen
+          </Text>
+          <SurfaceCard style={{ paddingHorizontal: SPACING.lg }}>
+            {visible.map((item, index) => {
+              const count = item.criticalCount + item.warningCount + (item.infoCount ?? 0);
+              const workplaceCount = workplaceByMonth.get(item.month) ?? 0;
+              const split = splitFor(item);
+              const filtered =
+                area === "statutory"
+                  ? split?.statutorySeverity
+                  : area === "tariff"
+                    ? split?.tariffSeverity
+                    : null;
+              const severityCounts =
+                area === "workplace" ? { criticalCount: 0, warningCount: 0 } : (filtered ?? item);
+              const countLabel =
+                [
+                  area !== "workplace" && count && !split
+                    ? count + (count === 1 ? " Meldung" : " Meldungen")
+                    : null,
+                  (area === "all" || area === "statutory") && split?.statutory
+                    ? split.statutory + " Gesetz"
+                    : null,
+                  (area === "all" || area === "tariff") && split?.tariff
+                    ? split.tariff + " Tarif"
+                    : null,
+                  (area === "all" || area === "workplace") && workplaceCount
+                    ? workplaceCount +
+                      (workplaceCount === 1 ? " Betriebshinweis" : " Betriebshinweise")
+                    : null,
+                  area === "statutory" && split?.youth
+                    ? "davon " + split.youth + " zur Jugendprüfung"
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Prüfung eingeschränkt";
+              const monthLabel = formatMonthTitle(item.month);
+              const severityKind: AnalysisSeverity =
+                severityCounts.criticalCount > 0
+                  ? "critical"
+                  : severityCounts.warningCount > 0
+                    ? "warning"
+                    : count > 0 || workplaceCount > 0
+                      ? "info"
+                      : "neutral";
+              const symbolSeverity: AnalysisSeverity =
+                severityKind === "neutral" ? "info" : severityKind;
+              const severity =
+                analysisSeverityLabel(severityKind) ??
+                (isCheckLimited(item) ? "Prüfgrundlage unvollständig" : "Hinweis enthalten");
+              return (
+                <View key={item.month}>
+                  {index > 0 ? <CardSeparator inset={0} /> : null}
+                  <Pressable
+                    accessibilityLabel={`${monthLabel}, ${countLabel}, ${severity}`}
+                    accessibilityHint="Öffnet die Prüfung für diesen Monat"
+                    accessibilityRole="button"
+                    onPress={() =>
+                      area === "all"
+                        ? onSelectMonth(item.month)
+                        : onSelectMonth(item.month, !split && area !== "workplace" ? "legal" : area)
+                    }
+                    style={({ pressed }) => ({
+                      minHeight: 64,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: SPACING.md,
+                      opacity: pressed ? 0.72 : 1,
+                      paddingVertical: SPACING.md,
+                    })}
                   >
-                    {monthLabel.replace(` ${report.year}`, "")}
-                  </Text>
-                  <View style={{ flexDirection: "row", alignItems: "flex-start", gap: SPACING.xs }}>
                     <AnalysisSeveritySymbol
                       name={analysisSeverityIconName(symbolSeverity)}
                       severity={symbolSeverity}
@@ -438,29 +555,34 @@ function AnnualCheckDetails({
                       iconSize={15}
                       testID={`analysis-month-severity-${item.month}`}
                     />
-                    <Text
-                      maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                      style={{ flexShrink: 1, color: palette.textMuted, ...TYPOGRAPHY.caption }}
-                    >
-                      {countLabel}
-                    </Text>
-                  </View>
+                    <View style={{ minWidth: 0, flex: 1, gap: SPACING.xxs }}>
+                      <Text
+                        maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                        style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}
+                      >
+                        {monthLabel.replace(` ${report.year}`, "")}
+                      </Text>
+                      <Text
+                        maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                        style={{ flexShrink: 1, color: palette.textMuted, ...TYPOGRAPHY.caption }}
+                      >
+                        {countLabel.replace(/Betriebshinweise?/u, "Betrieb")}
+                      </Text>
+                    </View>
+                    <Ionicons
+                      color={palette.textMuted}
+                      name="chevron-forward"
+                      size={18}
+                      accessibilityElementsHidden
+                      importantForAccessibility="no"
+                    />
+                  </Pressable>
                 </View>
-                <Ionicons
-                  color={palette.textMuted}
-                  name="chevron-forward"
-                  size={18}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no"
-                />
-              </Pressable>
-            </View>
-          );
-        })}
-        <View style={{ paddingBottom: SPACING.lg }}>
-          <CardSeparator inset={0} />
-        </View>
-      </SurfaceCard>
+              );
+            })}
+          </SurfaceCard>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -485,7 +607,9 @@ function AnnualSalaryDetails({
   return (
     <>
       <SurfaceCard>
-        <ReportCardTitle title={`Gehaltsprognose ${report.year}`} />
+        <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg }}>
+          <AnnualHeading icon="wallet-outline" title={`Gehaltsprognose ${report.year}`} />
+        </View>
         <View style={{ padding: SPACING.lg, gap: SPACING.sm }}>
           <Text
             maxFontSizeMultiplier={TEXT_MAX_SCALE}
@@ -507,11 +631,19 @@ function AnnualSalaryDetails({
           </Text>
         </View>
         <View style={{ paddingHorizontal: SPACING.lg }}>
-          <AnalysisValueRow
-            first
-            label="Berücksichtigte Monate"
-            value={`${report.availablePayMonthCount} von 12`}
-          />
+          {available ? (
+            <AnnualChart
+              onSelectMonth={onSelectMonth}
+              months={report.months.map((m) => ({
+                month: m.month,
+                value: m.estimatedGrossAmount,
+                display:
+                  m.estimatedGrossAmount === null
+                    ? "Nicht verfügbar"
+                    : formatEuro(m.estimatedGrossAmount),
+              }))}
+            />
+          ) : null}
         </View>
         <CardFooterLine
           caption={
@@ -549,48 +681,54 @@ function AnnualSalaryDetails({
         title="Nach Monaten"
         caption="Öffne einen Monat für seine Gehaltszusammensetzung."
       >
-        {report.months.map((item, index) => (
-          <View key={item.month}>
-            {index > 0 ? <CardSeparator inset={0} /> : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${formatMonthTitle(item.month)}, ${item.estimatedGrossAmount === null ? "Nicht verfügbar" : formatEuro(item.estimatedGrossAmount)}`}
-              accessibilityHint="Öffnet Gehalt und Zeitzuschläge für diesen Monat"
-              onPress={() => onSelectMonth(item.month)}
-              style={({ pressed }) => ({
-                minHeight: CARD_METRICS.rowMinHeight,
-                paddingVertical: CARD_METRICS.rowPaddingVertical,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: SPACING.md,
-                opacity: pressed ? 0.72 : 1,
-              })}
-            >
-              <View style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}>
+        {report.months
+          .slice()
+          .reverse()
+          .map((item, index) => (
+            <View key={item.month}>
+              {index > 0 ? <CardSeparator inset={0} /> : null}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${formatMonthTitle(item.month)}, ${item.estimatedGrossAmount === null ? "Nicht verfügbar" : formatEuro(item.estimatedGrossAmount)}`}
+                accessibilityHint="Öffnet Gehalt und Zeitzuschläge für diesen Monat"
+                onPress={() => onSelectMonth(item.month)}
+                style={({ pressed }) => ({
+                  minHeight: CARD_METRICS.rowMinHeight,
+                  paddingVertical: CARD_METRICS.rowPaddingVertical,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: SPACING.md,
+                  opacity: pressed ? 0.72 : 1,
+                })}
+              >
+                <View style={{ flex: 1, minWidth: 0, gap: SPACING.xxs }}>
+                  <Text style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}>
+                    {annualMonthName(item.month)}
+                  </Text>
+                  {item.estimatedGrossAmount !== null &&
+                  provisionalTariffCaption(item.provisionalTariffMonths) ? (
+                    <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}>
+                      {provisionalTariffCaption(item.provisionalTariffMonths)}
+                    </Text>
+                  ) : null}
+                </View>
                 <Text
-                  maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                  style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}
-                >
-                  {formatMonthTitle(item.month)}
-                </Text>
-                <Text
-                  maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                  style={{ color: palette.textMuted, ...TYPOGRAPHY.body }}
+                  style={{
+                    flexShrink: 1,
+                    textAlign: "right",
+                    fontVariant: ["tabular-nums"],
+                    color: item.estimatedGrossAmount === null ? palette.textMuted : palette.text,
+                    ...TYPOGRAPHY.body,
+                  }}
                 >
                   {item.estimatedGrossAmount === null
                     ? "Nicht verfügbar"
-                    : [
-                        formatEuro(item.estimatedGrossAmount),
-                        provisionalTariffCaption(item.provisionalTariffMonths),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                    : formatEuro(item.estimatedGrossAmount)}
                 </Text>
-              </View>
-              <Ionicons name="chevron-forward" color={palette.textMuted} size={20} />
-            </Pressable>
-          </View>
-        ))}
+                <Ionicons name="chevron-forward" color={palette.textMuted} size={20} />
+              </Pressable>
+            </View>
+          ))}
       </AnalysisListCard>
     </>
   );
@@ -612,96 +750,130 @@ function MonthlyBars({
 }) {
   const palette = usePalette();
   return (
-    <SurfaceCard>
-      <ReportCardTitle title="Jahresverlauf" />
-      <View style={{ gap: SPACING.sm, padding: SPACING.lg }}>
+    <View style={{ gap: SPACING.sm }}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingHorizontal: SPACING.xs,
+        }}
+      >
+        <Text
+          accessibilityRole="header"
+          style={{ ...TYPOGRAPHY.sectionTitle, color: palette.text }}
+        >
+          Jahresverlauf
+        </Text>
         <Text
           maxFontSizeMultiplier={TEXT_MAX_SCALE}
           style={{
-            width: `${MONTHLY_TARGET_WIDTH}%`,
-            textAlign: "right",
             color: palette.textMuted,
             ...TYPOGRAPHY.caption,
           }}
         >
           100 % Soll
         </Text>
-        {report.months.map((item, index) => {
-          const month = formatMonthTitle(item.month);
-          const isTestMonth = testMonths.includes(item.month);
-          const target = pending
-            ? "Wird berechnet"
-            : item.targetMinutes === null
-              ? "Nicht verfügbar"
-              : `${formatMinutes(item.targetMinutes)} h`;
-          const actual = pending
-            ? `${formatMinutes(item.actualMinutes)} h erfasst`
-            : item.timeAccountMinutes === null
-              ? timeAccountActual(item)
-              : `${timeAccountActual(item)} h`;
-          const balance = pending
-            ? "Wird berechnet"
-            : item.timeAccountMinutes === null
-              ? "Noch offen"
-              : item.balanceMinutes === null
+      </View>
+      <SurfaceCard style={{ paddingHorizontal: SPACING.lg }}>
+        {report.months
+          .slice()
+          .reverse()
+          .map((item, index) => {
+            const month = formatMonthTitle(item.month);
+            const isTestMonth = testMonths.includes(item.month);
+            const target = pending
+              ? "Wird berechnet"
+              : item.targetMinutes === null
                 ? "Nicht verfügbar"
-                : `${timeAccountBalance({ ...item, balanceMinutes: item.balanceMinutes })} h`;
-          const progress =
-            !pending &&
-            item.targetMinutes !== null &&
-            item.targetMinutes > 0 &&
-            item.timeAccountMinutes !== null
-              ? (item.timeAccountMinutes ?? item.actualMinutes) / item.targetMinutes
-              : null;
-          const values = `Soll ${target} · Ist ${actual} · Saldo ${balance}`;
+                : `${formatMinutes(item.targetMinutes)} h`;
+            const actual = pending
+              ? `${formatMinutes(item.actualMinutes)} h erfasst`
+              : item.timeAccountMinutes === null
+                ? timeAccountActual(item)
+                : `${timeAccountActual(item)} h`;
+            const balance = pending
+              ? "Wird berechnet"
+              : item.timeAccountMinutes === null
+                ? "Noch offen"
+                : item.balanceMinutes === null
+                  ? "Nicht verfügbar"
+                  : `${timeAccountBalance({ ...item, balanceMinutes: item.balanceMinutes })} h`;
+            const progress =
+              !pending &&
+              item.targetMinutes !== null &&
+              item.targetMinutes > 0 &&
+              item.timeAccountMinutes !== null
+                ? (item.timeAccountMinutes ?? item.actualMinutes) / item.targetMinutes
+                : null;
+            const values = `Soll ${target} · Ist ${actual} · Saldo ${balance}`;
 
-          return (
-            <View key={item.month}>
-              {index > 0 ? <CardSeparator inset={0} /> : null}
-              <Pressable
-                accessibilityLabel={`${month}, ${values}${isTestMonth ? ", Testdaten" : ""}`}
-                accessibilityRole="button"
-                onPress={() => onSelectMonth(item.month)}
-                style={({ pressed }) => ({
-                  minHeight: CARD_METRICS.rowMinHeight,
-                  gap: SPACING.sm,
-                  paddingVertical: CARD_METRICS.rowPaddingVertical,
-                  opacity: pressed ? 0.72 : 1,
-                })}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
-                  <View style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}>
-                    <Text
-                      maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                      style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}
-                    >
-                      {month}
-                    </Text>
-                    <Text
-                      maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                      style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}
-                    >
-                      {values}
-                    </Text>
-                    {isTestMonth ? (
+            return (
+              <View key={item.month}>
+                {index > 0 ? <CardSeparator inset={0} /> : null}
+                <Pressable
+                  accessibilityLabel={`${month}, ${values}${isTestMonth ? ", Testdaten" : ""}`}
+                  accessibilityRole="button"
+                  onPress={() => onSelectMonth(item.month)}
+                  style={({ pressed }) => ({
+                    minHeight: CARD_METRICS.rowMinHeight,
+                    gap: SPACING.sm,
+                    paddingVertical: CARD_METRICS.rowPaddingVertical,
+                    opacity: pressed ? 0.72 : 1,
+                  })}
+                >
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+                    <View style={{ flex: 1, minWidth: 0, gap: SPACING.xs }}>
+                      <Text
+                        maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                        style={{ color: palette.text, ...TYPOGRAPHY.bodyStrong }}
+                      >
+                        {annualMonthName(item.month)}
+                      </Text>
                       <Text
                         maxFontSizeMultiplier={TEXT_MAX_SCALE}
                         style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}
                       >
-                        Testdaten
+                        {`Soll ${target} · Ist ${actual}`}
                       </Text>
-                    ) : null}
+                      {isTestMonth ? (
+                        <Text
+                          maxFontSizeMultiplier={TEXT_MAX_SCALE}
+                          style={{ color: palette.textMuted, ...TYPOGRAPHY.caption }}
+                        >
+                          Testdaten
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Text
+                      style={{
+                        ...TYPOGRAPHY.bodyStrong,
+                        fontVariant: ["tabular-nums"],
+                        flexShrink: 1,
+                        textAlign: "right",
+                        color:
+                          pending ||
+                          item.balanceMinutes === null ||
+                          item.timeAccountMinutes === null
+                            ? palette.textMuted
+                            : item.balanceMinutes < 0
+                              ? palette.danger
+                              : item.balanceMinutes > 0
+                                ? palette.positiveBalance
+                                : palette.text,
+                      }}
+                    >
+                      {balance}
+                    </Text>
+                    <Ionicons color={palette.textMuted} name="chevron-forward" size={20} />
                   </View>
-                  <Ionicons color={palette.textMuted} name="chevron-forward" size={20} />
-                </View>
-                {progress !== null ? <MonthlyHoursBar progress={progress} /> : null}
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
-      <CardFooterLine />
-    </SurfaceCard>
+                  {progress !== null ? <MonthlyHoursBar progress={progress} /> : null}
+                </Pressable>
+              </View>
+            );
+          })}
+      </SurfaceCard>
+    </View>
   );
 }
 
