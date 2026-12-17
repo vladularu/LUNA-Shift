@@ -182,12 +182,16 @@ export function MonthlyCheckCard({
       ) : null}
       {!limited ? statusRow : null}
       {total > 0 ? (
-        <RowButton
-          title={allLabel}
-          accessibilityLabel={`${CHECK_TITLE}, ${allLabel}`}
-          titleColor={p.primary}
-          onPress={() => onOpen()}
-        />
+        <View style={{ paddingHorizontal: SPACING.lg }}>
+          <AnalysisValueRow
+            total
+            emphasis
+            label="Gesamt"
+            value={legalAlert ? (total === 1 ? allLabel : `${total} Meldungen`) : hintCount(total)}
+            accessibleName={`${CHECK_TITLE}, ${allLabel}`}
+            onPress={() => onOpen()}
+          />
+        </View>
       ) : null}
       {caption ? <CardFooterLine caption={caption} /> : null}
     </SurfaceCard>
