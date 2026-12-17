@@ -44,9 +44,6 @@ jest.mock("@/features/sharing/sharing-ui-provider", () => ({
     deleteAccount: mockDelete,
   }),
 }));
-jest.mock("@/ui/back-footer-layout", () => ({
-  BackFooterLayout: ({ children }: { children: (bottom: number) => unknown }) => children(0),
-}));
 
 function Harness({
   name = false,
@@ -275,6 +272,7 @@ describe("shared LUNA account", () => {
 describe("account name editor", () => {
   it("prefills first/last name and saves the same account before closing", async () => {
     const screen = await render(<Harness name />);
+    expect(screen.getByTestId("back-footer-surface")).toBeTruthy();
     expect(screen.getByLabelText("Vorname").props.value).toBe("Alex");
     expect(screen.getByLabelText("Nachname").props.value).toBe("Sommer");
     await fireEvent.changeText(screen.getByLabelText("Vorname"), "Kim");

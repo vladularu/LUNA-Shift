@@ -93,7 +93,7 @@ export const ShiftSelectionPanel = memo(function ShiftSelectionPanel({
       ]}
       testID="shift-selection-panel"
     >
-      <BackFooterLayout disabled={busy} onPress={onClose} showFooter={inNativeSheet}>
+      <BackFooterLayout disabled={busy} onPress={onClose}>
         {(bottomPadding) => (
           <>
             <SoftScrollScope>

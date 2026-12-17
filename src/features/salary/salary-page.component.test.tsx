@@ -17,7 +17,7 @@ describe("salary page bottom safe area", () => {
       jest.spyOn(PaletteModule, "usePalette").mockReturnValue(palette);
       const page = (bottom: number) => (
         <SafeAreaInsetsContext.Provider value={{ top: 59, bottom, left: 0, right: 0 }}>
-          <SalaryPage title="Gehalt & Netto" showBackFooter={false}>
+          <SalaryPage title="Gehalt & Netto">
             <Text>Letzter Inhalt</Text>
           </SalaryPage>
         </SafeAreaInsetsContext.Provider>
@@ -32,17 +32,22 @@ describe("salary page bottom safe area", () => {
         right: "additive",
       });
       expect(headerEdges).toMatchObject({ top: "additive", bottom: "off" });
-      expect(screen.queryByTestId("salary-back-footer")).toBeNull();
+      expect(screen.getByTestId("salary-back-footer")).toHaveStyle({
+        position: "absolute",
+        bottom: 34,
+      });
       const scroll = screen.getByTestId("salary-scroll-content");
       expect(scroll.props.contentInsetAdjustmentBehavior).toBe("never");
-      expect(StyleSheet.flatten(scroll.props.contentContainerStyle).paddingBottom).toBe(34);
+      expect(StyleSheet.flatten(scroll.props.contentContainerStyle).paddingBottom).toBe(
+        34 + 48 + SPACING.lg,
+      );
       expect(scroll).toHaveStyle({ backgroundColor: palette.groupedBackground });
 
       await screen.rerender(page(0));
       expect(
         StyleSheet.flatten(screen.getByTestId("salary-scroll-content").props.contentContainerStyle)
           .paddingBottom,
-      ).toBe(SPACING.lg);
+      ).toBe(SPACING.md + 48 + SPACING.lg);
       expect(screen.getByText("Letzter Inhalt")).toBeTruthy();
     },
   );

@@ -1,3 +1,5 @@
+import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
+import { NumberInput } from "@/ui/number-input";
 import { MONDGLAS as M, useOnboardingPalette } from "@/theme/onboarding";
 import type { RefObject } from "react";
 import { Banknote, FileText } from "lucide-react-native";
@@ -49,6 +51,13 @@ export function OnboardingSalary({
   readonly federalState: FederalState | null;
 }) {
   const p = useOnboardingPalette();
+  const { width, fontScale } = useLunaWindowDimensions();
+  const fontSize = Math.min(
+    M.font.amount,
+    Math.max(16, Math.floor((width - 90) / (Math.max(8, gross.length) * 0.62 * fontScale))),
+  );
+  const amountStyle = { fontSize, letterSpacing: -fontSize * 0.04, fontWeight: "700" as const };
+
   return (
     <OnboardingReveal key={view} reduced={reduced} variant="page">
       {view === "choice" ? (
@@ -127,25 +136,39 @@ export function OnboardingSalary({
           </Text>
           <View style={form.panel}>
             <View {...field.group}>
-              <View style={form.numberRow}>
-                <TextInput
-                  ref={grossRef}
-                  testID="onboarding-manual-gross"
-                  accessibilityLabel="Monatsbrutto in Euro"
-                  accessibilityHint={errors.gross}
-                  aria-invalid={Boolean(errors.gross)}
-                  {...field.input}
-                  value={gross}
-                  onChangeText={onGrossChange}
-                  placeholder="3.450,50"
-                  placeholderTextColor={p.muted}
-                  style={[
-                    form.number,
-                    s.amount,
-                    gross.length > 7 && s.wideAmount,
-                    { color: errors.gross ? p.error : p.text },
-                  ]}
-                />
+              <View style={[form.numberRow, { alignItems: "center" }]}>
+                <View style={s.amount}>
+                  {!gross ? (
+                    <Text
+                      testID="gross-example"
+                      accessible={false}
+                      pointerEvents="none"
+                      style={[amountStyle, { color: p.muted }]}
+                    >
+                      3.450,50
+                    </Text>
+                  ) : null}
+                  <NumberInput
+                    numberEditor={{ title: "Monatsbrutto", unit: "€", period: "pro Monat" }}
+                    ref={grossRef}
+                    testID="onboarding-manual-gross"
+                    accessibilityLabel="Monatsbrutto in Euro"
+                    aria-invalid={Boolean(errors.gross)}
+                    {...field.input}
+                    value={gross}
+                    onChangeText={onGrossChange}
+                    accessibilityHint={errors.gross ?? "Beispiel 3.450,50 Euro"}
+                    style={[
+                      amountStyle,
+                      !gross && StyleSheet.absoluteFill,
+                      {
+                        padding: 0,
+                        minHeight: Math.max(74, Math.ceil(fontSize * fontScale * 1.5)),
+                        color: errors.gross ? p.error : p.text,
+                      },
+                    ]}
+                  />
+                </View>
                 <Text style={[form.unit, { color: p.muted }]}>€</Text>
               </View>
               <Text style={[form.caption, { color: p.muted }]}>Brutto pro Monat</Text>
@@ -172,7 +195,6 @@ const s = StyleSheet.create({
   methods: { gap: 11 },
   later: { marginTop: 22 },
   details: { gap: 12 },
-  amount: { width: 208 },
-  wideAmount: { flexGrow: 1, fontSize: M.font.amount, letterSpacing: -2 },
+  amount: { justifyContent: "center", minHeight: 74, minWidth: 54, flexShrink: 1 },
   manualHint: { marginTop: 32 },
 });

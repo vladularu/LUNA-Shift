@@ -1,3 +1,4 @@
+import { NumberInput } from "@/ui/number-input";
 import { OnboardingOption } from "./onboarding-motion";
 import { MONDGLAS as M, ONBOARDING_TYPOGRAPHY, useOnboardingPalette } from "@/theme/onboarding";
 import { ChevronRight, type LucideIcon } from "lucide-react-native";
@@ -282,7 +283,7 @@ export function NumberField({
             : undefined
         }
       >
-        <TextInput
+        <NumberInput
           ref={inputRef}
           accessibilityLabel={label}
           accessibilityHint={error}

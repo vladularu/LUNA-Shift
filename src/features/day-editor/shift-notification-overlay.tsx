@@ -3,25 +3,12 @@ import { SelectionRow } from "@/ui/selection-option";
 import { Text } from "@/ui/text";
 import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
 import Ionicons from "@/ui/icon";
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Linking,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-} from "react-native";
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from "react-native-reanimated";
 
-import type {
-  EntryNotification,
-  NotificationDirection,
-  NotificationReference,
-  NotificationUnit,
-} from "@/domain/types";
+import type { EntryNotification, NotificationUnit } from "@/domain/types";
 import { notificationLabel } from "@/features/day-editor/entry-options";
 import {
   getNotificationPermissionState,
@@ -33,7 +20,8 @@ import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scr
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY as FONT } from "@/theme/typography";
 import { SurfaceCard } from "@/ui/design-system";
-import { PrimaryButton } from "@/ui/form-controls";
+import { ScheduleDone, ScheduleCard, ScheduleSegments, ScheduleSummary } from "./schedule-controls";
+import { WheelCard, WheelColumn } from "./schedule-wheel";
 import { SelectionSheet } from "@/ui/selection-sheet";
 
 const DEFAULT_NOTIFICATION: EntryNotification = {
@@ -73,23 +61,14 @@ const UNITS: readonly { readonly label: string; readonly value: NotificationUnit
   { label: "Tage", value: "DAY" },
   { label: "Wochen", value: "WEEK" },
 ];
-const DIRECTIONS: readonly {
-  readonly label: string;
-  readonly value: NotificationDirection;
-}[] = [
+const DIRECTIONS = [
   { label: "vor", value: "BEFORE" },
   { label: "nach", value: "AFTER" },
-];
-const REFERENCES: readonly {
-  readonly label: string;
-  readonly value: NotificationReference;
-}[] = [
+] as const;
+const REFERENCES = [
   { label: "Beginn", value: "START" },
   { label: "Ende", value: "END" },
-];
-
-const WHEEL_ITEM_HEIGHT = 44;
-const WHEEL_PADDING = WHEEL_ITEM_HEIGHT * 2;
+] as const;
 
 function notificationsEqual(
   first: EntryNotification | null,
@@ -108,140 +87,44 @@ function isPreset(value: EntryNotification | null): boolean {
   return PRESETS.some((preset) => notificationsEqual(preset.value, value));
 }
 
-function WheelColumn<T extends string | number>({
-  accessibilityLabel,
-  onChange,
-  options,
-  value,
-}: {
-  readonly accessibilityLabel: string;
-  readonly onChange: (value: T) => void;
-  readonly options: readonly { readonly label: string; readonly value: T }[];
-  readonly value: T;
-}) {
-  const palette = usePalette();
-  const scrollRef = useRef<ScrollView>(null);
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((option) => option.value === value),
-  );
-
-  const selectIndex = useCallback(
-    (index: number) => {
-      const nextIndex = Math.max(0, Math.min(options.length - 1, index));
-      const option = options[nextIndex];
-      if (option) onChange(option.value);
-    },
-    [onChange, options],
-  );
-
-  const handleMomentumEnd = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      selectIndex(Math.round(event.nativeEvent.contentOffset.y / WHEEL_ITEM_HEIGHT));
-    },
-    [selectIndex],
-  );
-
-  return (
-    <View accessibilityLabel={accessibilityLabel} style={styles.wheelColumn}>
-      <View
-        pointerEvents="none"
-        style={[styles.wheelSelection, { backgroundColor: palette.surfaceMuted }]}
-      />
-      <ScrollView
-        contentContainerStyle={styles.wheelContent}
-        contentOffset={{ x: 0, y: selectedIndex * WHEEL_ITEM_HEIGHT }}
-        decelerationRate="fast"
-        nestedScrollEnabled
-        onMomentumScrollEnd={handleMomentumEnd}
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        snapToAlignment="start"
-        snapToInterval={WHEEL_ITEM_HEIGHT}
-      >
-        {options.map((option, index) => {
-          const selected = option.value === value;
-          return (
-            <Pressable
-              key={`${option.value}`}
-              accessibilityLabel={`${accessibilityLabel}: ${option.label}`}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              onPress={() => {
-                selectIndex(index);
-                scrollRef.current?.scrollTo?.({
-                  animated: true,
-                  y: index * WHEEL_ITEM_HEIGHT,
-                });
-              }}
-              style={styles.wheelItem}
-            >
-              <Text
-                maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                style={[
-                  styles.wheelItemText,
-                  {
-                    color: selected ? palette.text : palette.textMuted,
-                    fontWeight: selected ? "600" : "400",
-                    opacity: selected ? 1 : 0.5,
-                  },
-                ]}
-              >
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
-
 function CustomNotificationFields({
   draft,
   onChange,
 }: {
   readonly draft: EntryNotification;
-  readonly onChange: (value: EntryNotification) => void;
+  readonly onChange: Dispatch<SetStateAction<EntryNotification>>;
 }) {
-  const palette = usePalette();
   return (
     <>
-      <View style={[styles.wheelCard, { backgroundColor: palette.surface }]}>
+      <WheelCard>
         <WheelColumn
           accessibilityLabel="Abstand"
-          onChange={(amount) => onChange({ ...draft, amount })}
+          onChange={(amount) => onChange((current) => ({ ...current, amount }))}
           options={AMOUNTS}
           value={draft.amount}
         />
         <WheelColumn
           accessibilityLabel="Einheit"
-          onChange={(unit) => onChange({ ...draft, unit })}
+          onChange={(unit) => onChange((current) => ({ ...current, unit }))}
           options={UNITS}
           value={draft.unit}
         />
-      </View>
-      <View style={[styles.wheelCard, { backgroundColor: palette.surface }]}>
-        <WheelColumn
+      </WheelCard>
+      <ScheduleCard>
+        <ScheduleSegments
           accessibilityLabel="Richtung"
-          onChange={(direction) => onChange({ ...draft, direction })}
+          onChange={(direction) => onChange((current) => ({ ...current, direction }))}
           options={DIRECTIONS}
           value={draft.direction}
         />
-        <WheelColumn
+        <ScheduleSegments
           accessibilityLabel="Bezug"
-          onChange={(reference) => onChange({ ...draft, reference })}
+          onChange={(reference) => onChange((current) => ({ ...current, reference }))}
           options={REFERENCES}
           value={draft.reference}
         />
-      </View>
-      <Text
-        accessibilityLiveRegion="polite"
-        maxFontSizeMultiplier={TEXT_MAX_SCALE}
-        style={[styles.summary, { color: palette.textSecondary }]}
-      >
-        {notificationLabel(draft)}
-      </Text>
+      </ScheduleCard>
+      <ScheduleSummary>{notificationLabel(draft)}</ScheduleSummary>
     </>
   );
 }
@@ -254,7 +137,7 @@ function CustomNotificationView({
 }: {
   readonly draft: EntryNotification;
   readonly onCancel: () => void;
-  readonly onChange: (value: EntryNotification) => void;
+  readonly onChange: Dispatch<SetStateAction<EntryNotification>>;
   readonly onDone: () => void;
 }) {
   const palette = usePalette();
@@ -455,6 +338,8 @@ export function ShiftNotificationOverlay({
     return (
       <SelectionSheet
         luna
+        schedule={custom}
+        wheelPicker={custom}
         visible
         title={custom ? "Eigene Erinnerung" : "Erinnerung"}
         cancelLabel="Schließen"
@@ -462,11 +347,15 @@ export function ShiftNotificationOverlay({
         onBack={custom ? returnToPresets : undefined}
         backLabel="Zurück zu Erinnerungen"
         contentKey={view}
-        footer={custom ? <PrimaryButton onPress={saveCustom}>Fertig</PrimaryButton> : undefined}
+        footer={custom ? <ScheduleDone onPress={saveCustom} /> : undefined}
       >
         {(dismiss) => (
           <View
-            style={{ padding: SPACING.lg, gap: SPACING.md }}
+            style={{
+              paddingHorizontal: SPACING.lg,
+              paddingVertical: custom ? SPACING.md : SPACING.lg,
+              gap: SPACING.md,
+            }}
             testID={custom ? "shift-notification-custom" : "shift-notification-presets"}
           >
             {custom ? (
@@ -619,33 +508,6 @@ const styles = StyleSheet.create({
   },
   customTitle: { ...FONT.editorHeading, flex: 1, textAlign: "center" },
   headerBalance: { width: 48 },
-  wheelCard: {
-    height: 220,
-    flexDirection: "row",
-    gap: 16,
-    borderRadius: RADII.control,
-    borderCurve: CORNER_CURVE,
-    paddingHorizontal: SPACING.md,
-  },
-  wheelColumn: { flex: 1, overflow: "hidden" },
-  wheelSelection: {
-    position: "absolute",
-    top: WHEEL_PADDING,
-    right: 0,
-    left: 0,
-    height: WHEEL_ITEM_HEIGHT,
-    borderRadius: RADII.control,
-    borderCurve: CORNER_CURVE,
-  },
-  wheelContent: { paddingVertical: WHEEL_PADDING },
-  wheelItem: {
-    height: WHEEL_ITEM_HEIGHT,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: SPACING.xs,
-  },
-  wheelItemText: { ...FONT.wheelValue, fontVariant: ["tabular-nums"], textAlign: "center" },
-  summary: { ...FONT.bodyTight, textAlign: "center" },
   customFooter: { marginTop: "auto", flexDirection: "row", gap: 18 },
   footerButton: {
     minHeight: 54,

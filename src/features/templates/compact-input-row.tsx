@@ -1,3 +1,4 @@
+import { NumberInput } from "@/ui/number-input";
 import type { Ref } from "react";
 import { View, type TextInputProps } from "react-native";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
@@ -62,7 +63,8 @@ export function CompactInputRow({
             gap: SPACING.xs,
           }}
         >
-          <TextInput
+          <NumberInput
+            textEditorTitle={label}
             ref={inputRef}
             accessibilityLabel={error ? `${label}, ungültig` : label}
             accessibilityHint={error ? `Fehler: ${error}` : undefined}
@@ -73,7 +75,6 @@ export function CompactInputRow({
             onChangeText={onChangeText}
             placeholderTextColor={palette.textMuted}
             returnKeyType={keyboardType === "number-pad" ? undefined : "done"}
-            selectTextOnFocus={keyboardType === "number-pad"}
             style={{
               minWidth: keyboardType === "number-pad" ? 44 : 96,
               minHeight: CONTROL_HEIGHT.compact,

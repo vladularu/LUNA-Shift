@@ -144,6 +144,11 @@ jest.mock("@/features/salary/salary-payment-preferences", () => ({
   },
 }));
 
+async function selectFilter(screen: Awaited<ReturnType<typeof render>>, name: string) {
+  await fireEvent.press(screen.getByRole("button", { name: /^Zuschlagsart:/ }));
+  await fireEvent.press(await screen.findByRole("radio", { name }));
+  await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
+}
 describe("earned premium service workflow", () => {
   beforeEach(() => {
     mockParams = { month: "2026-10" };
@@ -177,7 +182,7 @@ describe("earned premium service workflow", () => {
     expect(screen.getByText(/Aufschlag für Urlaub oder Krankheit/)).toBeTruthy();
     const pay = calculateMonthlyPayEstimate("2026-10", [night], forecastProfile, null);
     expect(pay.timePremiumAmount).toBeGreaterThan(0);
-    expect(screen.getByText(/Steuerfrei .*Steuerpflichtig/)).toBeTruthy();
+    expect(screen.getByLabelText(/Steuerfrei .*Steuerpflichtig/)).toBeTruthy();
     expect(
       screen.getByLabelText(
         "Zeitzuschläge: " + netPayEuro(Math.round(pay.timePremiumAmount * 100)),
@@ -204,15 +209,15 @@ describe("earned premium service workflow", () => {
       ),
     ];
     const screen = await render(<PremiumDetailsScreen />);
-    const uk = await screen.findByRole("radio", { name: "U/K-Aufschlag" });
+    await screen.findByTestId("net-pay-service-details");
     expect(screen.getByLabelText(/Zuschläge erarbeitet:/)).toBeTruthy();
     expect(screen.getAllByText(/U\/K-Aufschlag · Urlaub/)).toHaveLength(5);
-    await fireEvent.press(uk);
+    await selectFilter(screen, "U/K-Aufschlag");
     expect(screen.getByLabelText(/U\/K-Aufschlag:/)).toBeTruthy();
-    expect(screen.getByText(/Steuerfrei 0,00.*Steuerpflichtig/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole("radio", { name: "Nacht" }));
+    expect(screen.getByLabelText(/Steuerfrei 0,00.*Steuerpflichtig/)).toBeTruthy();
+    await selectFilter(screen, "Nacht");
     expect(screen.queryByText(/U\/K-Aufschlag · Urlaub/)).toBeNull();
-    await fireEvent.press(uk);
+    await selectFilter(screen, "U/K-Aufschlag");
     await fireEvent.press(screen.getByRole("button", { name: /12\.10\.:/ }));
     expect(await screen.findByText(/Auszahlung im November 2026/)).toBeTruthy();
   });
@@ -293,28 +298,28 @@ describe("earned premium service workflow", () => {
       .reduce((sum, line) => sum + line.paidPremiumCents, 0);
     expect(screen.getByLabelText(`Zuschläge erarbeitet: ${total}`)).toBeTruthy();
     expect(
-      screen.getByText(
+      screen.getByLabelText(
         `Steuerfrei ${netPayEuro(result.classification.taxFreeCents)} · Steuerpflichtig ${netPayEuro(totalCents - result.classification.taxFreeCents)}`,
       ),
     ).toBeTruthy();
     const list = within(screen.getByTestId("net-pay-service-details"));
     expect(list.getAllByRole("button")).toHaveLength(2);
-    await fireEvent.press(list.getByRole("radio", { name: "Nacht" }));
+    await selectFilter(screen, "Nacht");
     expect(screen.getByLabelText(`Zeitzuschläge: ${netPayEuro(night)}`)).toBeTruthy();
     expect(list.getAllByRole("button")).toHaveLength(2);
-    await fireEvent.press(list.getByRole("radio", { name: "Bereitschaften" }));
+    await selectFilter(screen, "Bereitschaften");
     expect(screen.getByLabelText(`Bereitschaftsvergütung: ${special}`)).toBeTruthy();
     const specialFree = result.classification.shifts
       .filter((row) => (row.sourceShiftId ?? row.shiftId) === "earned-standby")
       .reduce((sum, row) => sum + row.taxFreeCents, 0);
     expect(specialFree).toBeGreaterThan(0);
     expect(
-      screen.getByText(
+      screen.getByLabelText(
         `Steuerfrei ${netPayEuro(specialFree)} · Steuerpflichtig ${netPayEuro(Math.round(pay.specialDutyAmount! * 100) - specialFree)}`,
       ),
     ).toBeTruthy();
     expect(list.getAllByRole("button")).toHaveLength(1);
-    await fireEvent.press(list.getByRole("radio", { name: "Alle" }));
+    await selectFilter(screen, "Alle");
     expect(screen.getByLabelText(`Zuschläge erarbeitet: ${total}`)).toBeTruthy();
     expect(list.getAllByRole("button")).toHaveLength(2);
   });
@@ -331,7 +336,7 @@ describe("earned premium service workflow", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText("Steuerliche Aufteilung noch nicht verfügbar.")).toBeTruthy();
-    expect(screen.queryByText(/Steuerfrei 0,00/)).toBeNull();
+    expect(screen.queryByLabelText(/Steuerfrei 0,00/)).toBeNull();
   });
 
   it("filters readiness night cash without needing personal net settings", async () => {
@@ -347,7 +352,7 @@ describe("earned premium service workflow", () => {
       pay.specialDutyBreakdowns![0].standbyPay!.nightPremiumCents!;
     const screen = await render(<PremiumDetailsScreen />);
     const list = within(screen.getByTestId("net-pay-service-details"));
-    await fireEvent.press(list.getByRole("radio", { name: "Nacht" }));
+    await selectFilter(screen, "Nacht");
     expect(screen.getByLabelText(`Zeitzuschläge: ${netPayEuro(nightCents)}`)).toBeTruthy();
     expect(screen.getByText("Steuerliche Aufteilung noch nicht verfügbar.")).toBeTruthy();
     expect(list.getAllByRole("button")).toHaveLength(2);
@@ -380,7 +385,7 @@ describe("earned premium service workflow", () => {
       if (forecast.result.status !== "available") throw new Error("Source forecast unavailable");
       expect(forecast.result.classification.taxFreeCents).toBeGreaterThan(0);
       expect(
-        screen.getByText(
+        screen.getByLabelText(
           `Steuerfrei ${netPayEuro(forecast.result.classification.taxFreeCents)} · Steuerpflichtig ${netPayEuro(39_987 - forecast.result.classification.taxFreeCents)}`,
         ),
       ).toBeTruthy();
@@ -392,7 +397,11 @@ describe("earned premium service workflow", () => {
       expect(screen.queryByLabelText(/^Netto/)).toBeNull();
       expect(mockSetMonth).toHaveBeenCalledWith("2026-10");
       const { router } = jest.requireMock<typeof import("expo-router")>("expo-router");
-      await fireEvent.press(screen.getByRole("button", { name: "Zurück zur Auswertung" }));
+      await fireEvent.press(
+        within(screen.getByTestId("salary-back-footer")).getByRole("button", {
+          name: "Zurück zur Auswertung",
+        }),
+      );
       expect(router.back).toHaveBeenCalledTimes(1);
       expect(router.push).not.toHaveBeenCalled();
     },
@@ -433,27 +442,31 @@ describe("earned premium service workflow", () => {
     const nightFree = nightLines.reduce((sum, line) => sum + line.taxFreeCents, 0);
     expect(nightPaid).toBeLessThan(forecast.result.classification.paidPremiumCents);
     const list = within(screen.getByTestId("net-pay-service-details"));
-    for (const name of ["Alle", "Nacht", "Feiertag", "Sonntag"])
-      expect(list.getByRole("radio", { name })).toBeTruthy();
     expect(list.getAllByRole("button")).toHaveLength(3);
-    await fireEvent.press(list.getByRole("radio", { name: "Nacht" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Zuschlagsart: Alle" }));
+    for (const name of ["Alle", "Nacht", "Feiertag", "Sonntag"])
+      expect(screen.getByRole("radio", { name })).toBeTruthy();
+    await fireEvent.press(screen.getByRole("radio", { name: "Nacht" }));
+    await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
     expect(list.getAllByRole("button")).toHaveLength(1);
     expect(screen.getByLabelText(`Zeitzuschläge: ${netPayEuro(nightPaid)}`)).toBeTruthy();
     expect(
-      screen.getByText(
+      screen.getByLabelText(
         `Steuerfrei ${netPayEuro(nightFree)} · Steuerpflichtig ${netPayEuro(nightPaid - nightFree)}`,
       ),
     ).toBeTruthy();
     await fireEvent.press(list.getByRole("button", { name: /^Do\. 01\.10\.:/ }));
     const sheet = within(screen.getByTestId("dropdown-modal-content"));
-    expect(sheet.getByTestId("back-footer-surface")).toBeTruthy();
-    expect(screen.getByRole("header", { name: "Berechnung dieses Dienstes" })).toBeTruthy();
-    expect(screen.getByText(/endet am 02\.10\./)).toBeTruthy();
-    expect(screen.getByText(/Sozialversicherungsfrei.*Beitragspflichtig/)).toBeTruthy();
+    expect(sheet.queryByTestId("back-footer-surface")).toBeNull();
+    expect(sheet.getByRole("header", { name: "Zuschläge im Detail" })).toBeTruthy();
+    expect(sheet.getByText(/Fr\. 02\.10\./)).toBeTruthy();
+    await fireEvent.press(sheet.getByRole("button", { name: "Steuern & Beiträge" }));
+    expect(sheet.getByText("Sozialversicherungsfrei")).toBeTruthy();
+    expect(sheet.getByText("Beitragspflichtig")).toBeTruthy();
     await fireEvent.press(sheet.getByRole("button", { name: "Schließen" }));
     await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
-    expect(list.getByRole("radio", { name: "Nacht" }).props.accessibilityState.checked).toBe(true);
-    await fireEvent.press(list.getByRole("radio", { name: "Alle" }));
+    expect(screen.getByRole("button", { name: "Zuschlagsart: Nacht" })).toBeTruthy();
+    await selectFilter(screen, "Alle");
     expect(list.getAllByRole("button")).toHaveLength(3);
     expect(
       screen.getByLabelText(

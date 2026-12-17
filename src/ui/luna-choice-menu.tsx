@@ -7,7 +7,13 @@ export interface LunaChoiceMenuProps<T extends string> {
   readonly onChange: (value: T) => void;
   readonly disabled?: boolean;
   readonly compact?: boolean;
+  readonly payroll?: boolean;
   readonly layout?: "row" | "field" | "inline";
+  readonly insuranceRow?: {
+    readonly size: number;
+    readonly inset: number;
+    readonly spacing: number;
+  };
   readonly displayLabel?: string;
   readonly displayValue?: string;
   readonly accessibilityLabel?: string;

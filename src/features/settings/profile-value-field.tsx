@@ -1,3 +1,4 @@
+import { NumberInput } from "@/ui/number-input";
 import { useRef, type RefObject } from "react";
 import { Pressable, StyleSheet, View, type TextInputProps } from "react-native";
 import { Pencil } from "lucide-react-native";
@@ -16,7 +17,6 @@ type ProfileValueFieldProps = Pick<
   | "maxLength"
   | "onChangeText"
   | "placeholder"
-  | "selectTextOnFocus"
   | "value"
 > & {
   readonly label: string;
@@ -59,7 +59,9 @@ export function ProfileValueField({
             {label}
           </Text>
           <View style={styles.value}>
-            <TextInput
+            <NumberInput
+              textEditorTitle={unit ? undefined : accessibilityLabel}
+              numberEditor={{ title: label, unit, period: "pro Woche", steps: [0.5, 1, 5] }}
               ref={fieldRef}
               {...inputProps}
               accessibilityLabel={accessibilityLabel}

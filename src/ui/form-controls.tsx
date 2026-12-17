@@ -1,8 +1,9 @@
+import { NumberInput, type NumberInputProps } from "@/ui/number-input";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { Text, TextInput } from "@/ui/text";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Children, useId, type PropsWithChildren, type Ref } from "react";
-import { Pressable, View, type StyleProp, type TextInputProps, type ViewStyle } from "react-native";
+import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { usePalette } from "@/theme/palette";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
@@ -138,7 +139,7 @@ export function TimePickerField({
         accessibilityLabel={accessibilityLabel ?? `${label} wählen`}
         style={
           iosDisplay === "spinner"
-            ? { alignSelf: "stretch" }
+            ? { alignSelf: "center", maxWidth: "100%" }
             : stacked
               ? { minHeight: 44, alignSelf: "flex-start" }
               : undefined
@@ -159,7 +160,7 @@ export function Field({
   inputRef,
   label,
   ...props
-}: TextInputProps & {
+}: NumberInputProps & {
   readonly error?: string | null;
   readonly inputRef?: Ref<TextInput>;
   readonly label: string;
@@ -177,7 +178,7 @@ export function Field({
       >
         {label}
       </Text>
-      <TextInput
+      <NumberInput
         ref={inputRef}
         hitSlop={2}
         accessibilityHint={error ? `Fehler: ${error}` : accessibilityHint}

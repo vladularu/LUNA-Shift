@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Keyboard } from "react-native";
 
-export type EntryTextKind = "title" | "note" | "substitution-bonus";
+export type EntryTextKind = "title" | "note";
 
 interface EntryTextRequest {
   readonly id: string;

@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitFor, within } from "@testing-library/react-
 import { router, useLocalSearchParams } from "expo-router";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { numberScrollOffset } from "./onboarding-form";
-import { AccessibilityInfo, Animated, DeviceEventEmitter, Keyboard } from "react-native";
+import { AccessibilityInfo, Animated, Keyboard } from "react-native";
 import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import OnboardingRoute from "../../../app/onboarding";
@@ -821,57 +821,59 @@ describe("Einrichtungsplan", () => {
   it.each([
     ["Arbeitszeit festlegen", "onboarding-weekly-hours", "30,5", "Weiter"],
     ["Gehalt schätzen", "onboarding-manual-gross", "3450,50", "Betrag übernehmen"],
-  ])("closes just the light decimal keyboard for %s", async (topic, field, value, action) => {
-    const dismiss = jest.spyOn(Keyboard, "dismiss");
-    const screen = await render(appScreen(<OnboardingScreen setupPlan />));
-    await press(screen, "Jetzt starten");
-    expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
-    await press(screen, topic);
-    if (topic === "Gehalt schätzen") await method(screen, "MANUAL");
-    const input = screen.getByTestId(field);
-    expect(input).toHaveProp("keyboardAppearance", "light");
-    expect(input).toHaveProp("keyboardType", "decimal-pad");
-    expect(input).toHaveProp("selectTextOnFocus", true);
-    expect(input).not.toHaveProp("returnKeyType", "done");
-    expect(input.props.inputAccessoryViewID).toBeUndefined();
-    expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
-    const scroll = screen.getByTestId("onboarding-scroll-content");
-    expect(scroll).toHaveProp("keyboardDismissMode", "interactive");
-    expect(scroll).toHaveProp("keyboardShouldPersistTaps", "handled");
-    const show = async () => {
-      await fireEvent(screen.getByTestId(field), "focus");
-      await act(async () => {
-        DeviceEventEmitter.emit("keyboardWillShow", {
-          duration: 0,
-          endCoordinates: { screenY: 500, height: 300, width: 390, screenX: 0 },
-        });
-      });
-      expect(screen.getByTestId("onboarding-dismiss-keyboard")).toBeVisible();
-    };
-    const close = async () => {
-      await press(screen, "Tastatur schließen");
-      await fireEvent(screen.getByTestId(field), "blur");
-      await act(async () => {
-        DeviceEventEmitter.emit("keyboardWillHide", {});
-      });
+  ])(
+    "opens, applies and cancels the LUNA number sheet for %s",
+    async (topic, field, value, action) => {
+      const dismiss = jest.spyOn(Keyboard, "dismiss");
+      const screen = await render(appScreen(<OnboardingScreen setupPlan />));
+      await press(screen, "Jetzt starten");
       expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
-    };
-    await show();
-    await fireEvent.changeText(input, value);
-    await close();
-    await show();
-    await close();
-    expect(dismiss).toHaveBeenCalledTimes(2);
-    expect(screen.getByTestId(field)).toHaveDisplayValue(value);
-    expect(screen.getByRole("button", { name: action })).toBeVisible();
-    expect(screen.queryByRole("alert")).toBeNull();
-    await press(screen, "Themen");
-    expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
-    await press(screen, topic);
-    if (topic === "Gehalt schätzen") await method(screen, "MANUAL");
-    await show();
-    await close();
-  });
+      await press(screen, topic);
+      if (topic === "Gehalt schätzen") await method(screen, "MANUAL");
+      const input = screen.getByTestId(field);
+      if (topic === "Gehalt schätzen") {
+        expect(screen.getByTestId("gross-example")).toHaveTextContent("3.450,50");
+        expect(input.props.placeholder).toBeUndefined();
+      }
+      expect(input).toHaveProp("keyboardAppearance", "light");
+      expect(input).toHaveProp("keyboardType", "decimal-pad");
+      expect(input).toHaveProp("selectTextOnFocus", false);
+      expect(input).not.toHaveProp("returnKeyType", "done");
+      expect(input.props.inputAccessoryViewID).toBeUndefined();
+      expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
+      const scroll = screen.getByTestId("onboarding-scroll-content");
+      expect(scroll).toHaveProp("keyboardDismissMode", "interactive");
+      expect(scroll).toHaveProp("keyboardShouldPersistTaps", "handled");
+      const show = async () => {
+        await fireEvent(screen.getByTestId(field), "focus");
+        expect(screen.getByTestId("luna-number-sheet")).toBeTruthy();
+        expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
+      };
+      const close = async () => {
+        await fireEvent.press(screen.getByTestId("selection-sheet-header-close"));
+        await waitFor(() => expect(screen.queryByTestId("luna-number-sheet")).toBeNull());
+      };
+      await show();
+      for (const k of value) await fireEvent.press(screen.getByTestId("luna-key-" + k));
+      await fireEvent.press(
+        within(screen.getByTestId("luna-number-sheet")).getByText("Übernehmen"),
+      );
+      await waitFor(() => expect(screen.queryByTestId("luna-number-sheet")).toBeNull());
+      await show();
+      await fireEvent.press(screen.getByTestId("luna-key-9"));
+      await close();
+      expect(dismiss).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId(field)).toHaveDisplayValue(value);
+      expect(screen.getByRole("button", { name: action })).toBeVisible();
+      expect(screen.queryByRole("alert")).toBeNull();
+      await press(screen, "Themen");
+      expect(screen.queryByTestId("onboarding-dismiss-keyboard")).toBeNull();
+      await press(screen, topic);
+      if (topic === "Gehalt schätzen") await method(screen, "MANUAL");
+      await show();
+      await close();
+    },
+  );
 
   it("softens option presses without delaying the choice or moving the page", async () => {
     jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);

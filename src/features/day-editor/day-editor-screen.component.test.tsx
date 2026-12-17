@@ -120,12 +120,7 @@ async function confirmEntryText(
   kind: EntryTextKind,
   value: string,
 ) {
-  const name =
-    kind === "title"
-      ? /^Titel:/
-      : kind === "note"
-        ? /^Notiz (hinzufügen|bearbeiten)/
-        : /^Einspringzulage brutto:/;
+  const name = kind === "title" ? /^Titel:/ : /^Notiz (hinzufügen|bearbeiten)/;
   await fireEvent.press(screen.getByRole("button", { name }));
   const href = jest.mocked(router.push).mock.lastCall?.[0];
   const request = typeof href === "object" ? href.params?.request : undefined;
@@ -381,7 +376,11 @@ describe("DayEditorScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
     expect(screen.queryByLabelText("Einspringzulage brutto (€)")).toBeNull();
     await fireEvent.press(screen.getByRole("switch", { name: "Eingesprungen" }));
-    await confirmEntryText(screen, "substitution-bonus", "75,50");
+    await fireEvent.press(screen.getByRole("button", { name: /Einspringzulage brutto:/ }));
+    expect(screen.queryByTestId("entry-text-sheet")).toBeNull();
+    for (const k of "75,50") await fireEvent.press(screen.getByTestId("luna-key-" + k));
+    await fireEvent.press(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() => expect(screen.queryByTestId("luna-number-sheet")).toBeNull());
     await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
     await waitFor(() =>
       expect(mockUpsertShift).toHaveBeenCalledWith(
@@ -983,7 +982,9 @@ describe("DayEditorScreen", () => {
     const screen = await render(deletionScreen());
     await fireEvent.press(screen.getByRole("button", { name: "Wecker: Aus" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Uhrzeit" }));
+    expect(screen.getByRole("radio", { name: "Uhrzeit", selected: true })).toBeTruthy();
     const picker = screen.getByLabelText("Weckzeit wählen");
+    expect(picker).toHaveStyle({ alignSelf: "center" });
     expect(picker).toHaveProp("displayIOS", "spinner");
     await fireEvent(picker, "change", {
       nativeEvent: { timestamp: new Date(2000, 0, 1, 10, 30).getTime() },

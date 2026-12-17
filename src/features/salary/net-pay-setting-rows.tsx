@@ -1,4 +1,11 @@
-import { useRef, useState, type ComponentProps, type PropsWithChildren } from "react";
+import { NumberInput } from "@/ui/number-input";
+import {
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type PropsWithChildren,
+} from "react";
 import { Keyboard, Pressable, View } from "react-native";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
@@ -9,7 +16,6 @@ import { SurfaceCard } from "@/ui/design-system";
 import { Field } from "@/ui/form-controls";
 import { Text, TextInput } from "@/ui/text";
 import { NetPayCheck } from "./net-pay-controls";
-import { NetPaySheet } from "./net-pay-sheet";
 import { NetPayWorkflowChoice, NetPayWorkflowText } from "./net-pay-workflow-controls";
 import { SalaryChoiceMenu } from "./salary-choice-menu";
 
@@ -86,10 +92,9 @@ export function NetPaySettingField({
           <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>{caption}</Text>
         ) : null}
       </View>
-      <TextInput
+      <NumberInput
         {...inputProps}
         ref={input}
-        selectTextOnFocus
         returnKeyType="done"
         inputAccessoryViewButtonLabel="Fertig"
         submitBehavior="blurAndSubmit"
@@ -137,25 +142,29 @@ export function NetPaySettingDetails({
   label,
   value,
   disabled,
-  compact,
-}: PropsWithChildren<{
+  action = "bearbeiten",
+}: {
+  readonly children: (close: () => void) => ReactNode;
   readonly label: string;
-  readonly value: string;
+  readonly value?: string;
   readonly disabled: boolean;
-  readonly compact: boolean;
-}>) {
+  readonly action?: "bearbeiten" | "auswählen";
+}) {
   const palette = usePalette();
   const [expanded, setExpanded] = useState(false);
-  if (!compact) return children;
+
   return (
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label} bearbeiten: ${value}`}
+        accessibilityLabel={`${label} ${action}${value ? ": " + value : ""}`}
         accessibilityHint="Öffnet die Angaben in einem Dialog."
         accessibilityState={{ disabled }}
         disabled={disabled}
-        onPress={() => setExpanded(!expanded)}
+        onPress={() => {
+          Keyboard.dismiss();
+          setExpanded(!expanded);
+        }}
         style={({ pressed }) => ({
           minHeight: CONTROL_HEIGHT.regular,
           padding: SPACING.lg,
@@ -167,7 +176,9 @@ export function NetPaySettingDetails({
       >
         <View style={{ flex: 1, gap: SPACING.xs }}>
           <Text style={{ color: palette.textMuted, ...TYPOGRAPHY.small }}>{label}</Text>
-          <Text style={{ color: palette.text, ...TYPOGRAPHY.body }}>{value}</Text>
+          <Text style={{ color: value ? palette.text : palette.textMuted, ...TYPOGRAPHY.body }}>
+            {value ?? "Bitte auswählen"}
+          </Text>
         </View>
         <Ionicons
           accessibilityElementsHidden
@@ -176,15 +187,7 @@ export function NetPaySettingDetails({
           color={palette.textMuted}
         />
       </Pressable>
-      <NetPaySheet
-        luna
-        title={label}
-        visible={expanded}
-        busy={disabled}
-        onClose={() => setExpanded(false)}
-      >
-        {children}
-      </NetPaySheet>
+      {expanded ? children(() => setExpanded(false)) : null}
     </View>
   );
 }
@@ -208,7 +211,6 @@ export function NetPaySettingAmount({
 }) {
   const palette = usePalette();
   const input = useRef<TextInput>(null);
-  const [focused, setFocused] = useState(false);
   const { fontScale, width } = useLunaWindowDimensions();
   const stacked =
     fontScale > SELECTION_METRICS.stackFontScale || width < SELECTION_METRICS.narrowWidth;
@@ -226,6 +228,7 @@ export function NetPaySettingAmount({
     return (
       <>
         <Field
+          numberEditor={{ title, unit: "€", period: "pro Monat" }}
           label={label}
           value={value}
           onChangeText={onChangeText}
@@ -256,9 +259,10 @@ export function NetPaySettingAmount({
       </View>
       <View style={{ alignItems: "flex-end" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
-          <TextInput
+          <NumberInput
             ref={input}
             accessibilityLabel={label}
+            numberEditor={{ title, unit: "€", period: "pro Monat" }}
             accessibilityHint={`${caption} Betrag in Euro pro Monat.`}
             editable={!disabled}
             keyboardType="decimal-pad"
@@ -267,10 +271,7 @@ export function NetPaySettingAmount({
             submitBehavior="blurAndSubmit"
             onSubmitEditing={Keyboard.dismiss}
             maxFontSizeMultiplier={TEXT_MAX_SCALE}
-            selectTextOnFocus
-            value={focused ? value : formatted}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
+            value={formatted}
             onChangeText={onChangeText}
             style={{
               color: palette.text,

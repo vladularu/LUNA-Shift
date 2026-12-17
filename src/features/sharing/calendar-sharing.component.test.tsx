@@ -468,7 +468,8 @@ describe("Kalenderfreigabe", () => {
     expect(screen.getByRole("button", { name: "Freigabe fortsetzen" })).toBeTruthy();
     expect(screen.getByText("24.10. · 21:00–07:30 · Folgetag")).toBeTruthy();
     expect(screen.getByText("Termin")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Zurück" }));
+    expect(screen.getByRole("button", { name: "Zurück" })).toBeEnabled();
+    await fireEvent.press(screen.getByRole("button", { name: "Zurück zur Übersicht" }));
     expect(c.publishCalendar).not.toHaveBeenCalled();
     expect(screen.getByText("Freigabe prüfen")).toBeTruthy();
   });

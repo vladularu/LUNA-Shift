@@ -307,7 +307,25 @@ export function RuleFlow({
   }
   const input = (key: string, label: string, numeric = false) => (
     <Field
+      textEditorTitle={numeric ? undefined : key === "compensation" ? "Ausgleich" : "Vereinbarung"}
+      placeholder={numeric ? undefined : label}
       label={label}
+      numberEditor={
+        numeric
+          ? {
+              unit:
+                key === "hours" || key === "makeupHours"
+                  ? "h"
+                  : key === "weeks"
+                    ? "Wochen"
+                    : key === "nights"
+                      ? "Nächte"
+                      : key === "makeupDays"
+                        ? "Tage"
+                        : undefined,
+            }
+          : undefined
+      }
       keyboardType={numeric ? "decimal-pad" : "default"}
       value={draft[key] ?? ""}
       onChangeText={(v) => field(key, v)}

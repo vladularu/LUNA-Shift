@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react-native";
+import { fireEvent, render } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { cloneElement } from "react";
 import { StyleSheet } from "react-native";
@@ -15,6 +15,14 @@ let mockReady = false;
 const mockCreateAndShare = jest.fn();
 const mockSelectBackup = jest.fn();
 const mockRestoreSelected = jest.fn();
+
+jest.mock("react-native-svg", () => ({
+  ...jest.requireActual<typeof import("react-native-svg")>("react-native-svg"),
+  Svg: (props: Record<string, unknown>) =>
+    jest
+      .requireActual<typeof import("react")>("react")
+      .createElement("Svg", { ...props, testID: "info-symbol" }),
+}));
 
 jest.mock("expo-router", () => ({
   router: { back: jest.fn() },
@@ -86,6 +94,32 @@ describe("More native header theme", () => {
     },
   );
 
+  it.each(["ABOUT", "CALCULATION", "STORAGE"])(
+    "keeps %s symbols black or white in both themes",
+    async (section) => {
+      mockSection = section;
+      const view = await render(<SettingsInfoDetailsScreen />);
+      for (const palette of [LIGHT_PALETTE, DARK_PALETTE]) {
+        mockPalette = palette;
+        await view.rerender(<SettingsInfoDetailsScreen />);
+        const checkSymbols = () => {
+          const icons = view.getAllByTestId("info-symbol");
+          expect(icons.length).toBeGreaterThanOrEqual(6);
+          for (const icon of icons) {
+            expect(icon.props.stroke).toBe(palette.dark ? "#FFFFFF" : "#000000");
+            if (icon.props.width === 11) expect(icon.props.fill).toBe(icon.props.stroke);
+          }
+        };
+        checkSymbols();
+        if (section !== "ABOUT") {
+          await fireEvent.press(
+            view.getByText(section === "STORAGE" ? "Auf deinem Gerät" : "Pausen"),
+          );
+          checkSymbols();
+        }
+      }
+    },
+  );
   it("keeps the worked result in the primary text color without a shadow in both themes", async () => {
     mockSection = "CALCULATION";
     const view = await render(<SettingsInfoDetailsScreen />);

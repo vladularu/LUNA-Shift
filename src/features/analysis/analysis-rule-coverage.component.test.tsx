@@ -943,7 +943,7 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     ];
     const salary = await render(<SalaryScreen />);
     await openSalaryComponents(salary, "2026-10");
-    expect(salary.getByText(/14,26/)).toBeTruthy();
+    expect(salary.getByLabelText(/^Zeitzuschläge: 14,26/)).toBeTruthy();
     await openSalaryServicesFromOverview(salary, "2026-10");
     const premiums = await render(<PremiumDetailsScreen />);
     expect(
@@ -1009,7 +1009,7 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     await openSalaryComponents(salary, "2026-10");
     expect(salary.getByText(/TVA-L Pflege · 1\. Ausbildungsjahr/)).toBeTruthy();
     expect(salary.getByText("Ausbildungsentgelt")).toBeTruthy();
-    expect(salary.getByText(/13,76/)).toBeTruthy();
+    expect(salary.getByLabelText(/^Zeitzuschläge: 13,76/)).toBeTruthy();
     expect(salary.queryByText(/Pflegezulage TVöD-P|TVöD-Zulage/)).toBeNull();
     await openSalaryServicesFromOverview(salary, "2026-10");
     const premiums = await render(<PremiumDetailsScreen />);
@@ -1152,7 +1152,7 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     const salary = await render(<SalaryScreen />);
     await openSalaryComponents(salary, "2026-10");
     expect(salary.getByText(/TV-L KR8 · Stufe 4/)).toBeTruthy();
-    expect(salary.getByText(/36,67/)).toBeTruthy();
+    expect(salary.getByLabelText(/^Zeitzuschläge: 36,67/)).toBeTruthy();
     expect(salary.getByText("Pflegezulage TV-L")).toBeTruthy();
     expect(salary.queryByText("Pflegezulage TVöD-P")).toBeNull();
     expect(salary.queryByRole("button", { name: /Pflegezulage TV-L/ })).toBeNull();
@@ -1201,7 +1201,7 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     const salary = await render(<SalaryScreen />);
     await openSalaryComponents(salary, "2026-10");
     expect(salary.getByText(/TVöD E9b · Stufe 4/)).toBeTruthy();
-    expect(salary.getByText(/40,18/)).toBeTruthy();
+    expect(salary.getByLabelText(/^Zeitzuschläge: 40,18/)).toBeTruthy();
     expect(salary.queryByText("Pflegezulage TVöD-P")).toBeNull();
     await openSalaryServicesFromOverview(salary, "2026-10");
     const premiums = await render(<PremiumDetailsScreen />);
@@ -1497,6 +1497,7 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     mockAnnualSection = "SHIFTS";
     const details = await render(<WorktimeDetailsScreen />);
     expect(details.getByText("Deine Schichten")).toBeTruthy();
+    expect(details.getByRole("button", { name: "Zurück zur Auswertung" })).toBeEnabled();
     expect(details.getByLabelText("Sonntagsdienst, Anzahl 1, Stunden 7:30 h")).toBeTruthy();
     expect(details.queryByText("Arbeitszeit")).toBeNull();
     expect(details.queryByRole("tab", { name: "Schichten: Anzahl" })).toBeNull();
@@ -1764,7 +1765,9 @@ it("opens earned premiums directly from their own card with the exact month", as
 async function openSalaryComponents(screen: Awaited<ReturnType<typeof render>>, month: string) {
   expect(screen.getByRole("header", { name: "Gehalt" })).toBeTruthy();
   expect(screen.getByRole("header", { name: "Zusammensetzung" })).toBeTruthy();
-  expect(screen.getByText(formatMonthTitle(month))).toBeTruthy();
+  expect(
+    within(screen.getByTestId("salary-page-header")).getByText(formatMonthTitle(month)),
+  ).toBeTruthy();
   expect(screen.queryByRole("button", { name: /^Gesamtbrutto:/ })).toBeNull();
 }
 

@@ -1,9 +1,10 @@
+import { NumberInput } from "@/ui/number-input";
 import { GlassPillPressable } from "@/ui/glass-surface";
 import { SoftScrollAnchor, SoftScrollScope, SoftScrollView } from "@/ui/soft-scroll-layout";
 import { SelectionControl } from "@/ui/selection-control";
 import { SelectionChip, SelectionRow } from "@/ui/selection-option";
 import { TYPOGRAPHY } from "@/theme/typography";
-import { Text, TextInput } from "@/ui/text";
+import { Text } from "@/ui/text";
 import { CORNER_CURVE, RADII, SPACING } from "@/theme/tokens";
 import { INTER_FONTS } from "@/theme/shadcn";
 import Ionicons from "@/ui/icon";
@@ -165,7 +166,10 @@ export function NotificationSheet({
           padding: 16,
         }}
       >
-        <TextInput
+        <NumberInput
+          numberEditor={{
+            unit: { MINUTE: "Min.", HOUR: "Std.", DAY: "Tage", WEEK: "Wochen" }[unit],
+          }}
           accessibilityLabel="Erinnerungsabstand"
           keyboardType="number-pad"
           onChangeText={(nextAmount) => {

@@ -1,10 +1,13 @@
 import { View } from "react-native";
-import { Host, HStack, Image, Menu, Picker, Spacer, Text, VStack } from "@expo/ui/swift-ui";
+import { Host, HStack, ZStack, Image, Menu, Picker, Spacer, Text, VStack } from "@expo/ui/swift-ui";
 import {
   accessibilityHint,
   accessibilityLabel,
   accessibilityValue,
+  background,
   buttonStyle,
+  contentShape,
+  shapes,
   disabled,
   font,
   foregroundStyle,
@@ -16,7 +19,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 import { useOnboardingPalette } from "@/theme/onboarding";
 import { usePalette } from "@/theme/palette";
-import { CONTROL_HEIGHT, MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
+import { CONTROL_HEIGHT, CORNER_CURVE, MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY } from "@/theme/typography";
 import { Text as LunaText } from "@/ui/text";
 import type { LunaChoiceMenuProps } from "./luna-choice-menu";
@@ -28,6 +31,8 @@ export function LunaChoiceMenu<T extends string>({
   onChange,
   disabled: locked = false,
   compact = false,
+  payroll = false,
+  insuranceRow,
   layout,
   displayLabel = label,
   displayValue,
@@ -51,7 +56,8 @@ export function LunaChoiceMenu<T extends string>({
   const selected = options.find((option) => option.value === value);
   const selectedLabel =
     displayValue ?? selected?.label ?? (compact || field ? "Bitte auswählen" : "Auswählen");
-  const embedded = compact || layout !== undefined;
+  const embedded = payroll || compact || layout !== undefined;
+
   const inline = layout === "inline";
   const stackedField = layout === "field";
   const inlineField = field?.inlineLabel;
@@ -90,73 +96,156 @@ export function LunaChoiceMenu<T extends string>({
             borderColor: field.error ? palette.danger : palette.border,
             borderWidth: inlineField ? 0 : 1,
           }),
+
           opacity: locked ? 0.55 : 1,
         }}
       >
         <Host
+          testID={insuranceRow ? "insurance-type-host" : undefined}
+          ignoreSafeArea={insuranceRow ? "container" : undefined}
           matchContents={inline ? true : { vertical: true }}
           colorScheme={palette.dark ? "dark" : "light"}
         >
           <Menu
             testID={`${testPrefix}-menu${testIDSuffix}`}
             label={
-              <HStack
-                spacing={stackedField ? SPACING.xs : undefined}
-                modifiers={[
-                  padding(
-                    inlineField
-                      ? { all: 0 }
-                      : layout === "row"
-                        ? { horizontal: SPACING.lg, vertical: SPACING.sm }
-                        : stackedField
-                          ? { horizontal: SPACING.md }
-                          : inline
-                            ? { vertical: SPACING.xxs }
-                            : compact
-                              ? { all: SPACING.lg }
-                              : { horizontal: SPACING.md, vertical: SPACING.xs },
-                  ),
-                  frame({
-                    minHeight: field && !inlineField ? CONTROL_HEIGHT.large : MINIMUM_TOUCH_TARGET,
-                  }),
-                ]}
-              >
-                {field?.leadingSymbol ? (
-                  <Image systemName={field.leadingSymbol} color={palette.textMuted} size={16} />
-                ) : null}
-                {isLabelInRow ? (
-                  <>
-                    <Text modifiers={labelModifiers}>{displayLabel}</Text>
-                    <Spacer />
-                    <Text modifiers={valueModifiers}>{selectedLabel}</Text>
-                  </>
-                ) : stackedField ? (
-                  <Text modifiers={[font({ textStyle: "callout" }), ...valueModifiers]}>
-                    {selectedLabel}
-                  </Text>
-                ) : compact ? (
-                  <VStack alignment="leading" spacing={SPACING.xs}>
-                    <Text
-                      modifiers={[
-                        font({ textStyle: "footnote" }),
-                        foregroundStyle(palette.textMuted),
-                      ]}
-                    >
-                      {displayLabel}
-                    </Text>
-                    <Text modifiers={valueModifiers}>{selectedLabel}</Text>
-                  </VStack>
-                ) : (
+              insuranceRow ? (
+                <HStack
+                  testID="insurance-type-row"
+                  alignment="center"
+                  spacing={insuranceRow.spacing}
+                  modifiers={[
+                    // Keep the fill and hit target in the label’s coordinate space as the sheet moves.
+                    padding({ horizontal: insuranceRow.inset, vertical: SPACING.dialog }),
+                    background(
+                      palette.dark ? palette.surfaceRaised : palette.surface,
+                      shapes.roundedRectangle({
+                        cornerRadius: RADII.card,
+                        roundedCornerStyle: CORNER_CURVE,
+                      }),
+                    ),
+                    contentShape(shapes.rectangle()),
+                  ]}
+                >
+                  <ZStack testID="insurance-type-icon">
+                    <Image systemName="shield" size={19} color={palette.text} />
+                    <Image systemName="plus" size={9} color={palette.text} />
+                  </ZStack>
                   <Text
-                    modifiers={inline || field ? valueModifiers : [foregroundStyle(palette.text)]}
+                    testID="insurance-type-label"
+                    modifiers={[
+                      font({ size: insuranceRow.size, weight: "semibold" }),
+                      foregroundStyle(palette.text),
+                    ]}
+                  >
+                    {displayLabel}
+                  </Text>
+                  <Spacer minLength={0} />
+                  <Text
+                    testID="insurance-type-value"
+                    modifiers={[
+                      font({ size: insuranceRow.size }),
+                      foregroundStyle(palette.textMuted),
+                    ]}
                   >
                     {selectedLabel}
                   </Text>
-                )}
-                {inline || isLabelInRow || stackedField ? null : <Spacer />}
-                <Image systemName="chevron.up.chevron.down" color={palette.textMuted} size={14} />
-                {stackedField ? <Spacer minLength={0} /> : null}
-              </HStack>
+                  <Image
+                    testID="insurance-type-arrows"
+                    systemName="chevron.up.chevron.down"
+                    size={14}
+                    color={palette.textMuted}
+                  />
+                </HStack>
+              ) : (
+                <HStack
+                  spacing={payroll ? SPACING.sm : stackedField ? SPACING.xs : undefined}
+                  modifiers={[
+                    padding(
+                      inlineField
+                        ? { all: 0 }
+                        : payroll
+                          ? { horizontal: SPACING.lg, vertical: SPACING.md }
+                          : layout === "row"
+                            ? { horizontal: SPACING.lg, vertical: SPACING.sm }
+                            : stackedField
+                              ? { horizontal: SPACING.md }
+                              : inline
+                                ? { vertical: SPACING.xxs }
+                                : compact
+                                  ? { all: SPACING.lg }
+                                  : { horizontal: SPACING.md, vertical: SPACING.xs },
+                    ),
+                    frame({
+                      minHeight:
+                        field && !inlineField ? CONTROL_HEIGHT.large : MINIMUM_TOUCH_TARGET,
+                    }),
+                  ]}
+                >
+                  {field?.leadingSymbol ? (
+                    <Image systemName={field.leadingSymbol} color={palette.textMuted} size={16} />
+                  ) : null}
+                  {payroll ? (
+                    <>
+                      <Image systemName="calendar" color={palette.text} size={19} />
+                      <VStack alignment="leading" spacing={SPACING.xxs}>
+                        <Text
+                          testID="salary-payment-summary-title"
+                          modifiers={[
+                            font({ textStyle: "body", weight: "semibold" }),
+                            foregroundStyle(palette.text),
+                          ]}
+                        >
+                          {displayLabel}
+                        </Text>
+                        <Text
+                          modifiers={[
+                            font({ textStyle: "subheadline" }),
+                            foregroundStyle(palette.textMuted),
+                          ]}
+                        >
+                          {selectedLabel}
+                        </Text>
+                      </VStack>
+                    </>
+                  ) : isLabelInRow ? (
+                    <>
+                      <Text modifiers={labelModifiers}>{displayLabel}</Text>
+                      <Spacer />
+                      <Text modifiers={valueModifiers}>{selectedLabel}</Text>
+                    </>
+                  ) : stackedField ? (
+                    <Text modifiers={[font({ textStyle: "callout" }), ...valueModifiers]}>
+                      {selectedLabel}
+                    </Text>
+                  ) : compact && !inline ? (
+                    <VStack alignment="leading" spacing={SPACING.xs}>
+                      <Text
+                        modifiers={[
+                          font({ textStyle: "footnote" }),
+                          foregroundStyle(palette.textMuted),
+                        ]}
+                      >
+                        {displayLabel}
+                      </Text>
+                      <Text modifiers={valueModifiers}>{selectedLabel}</Text>
+                    </VStack>
+                  ) : (
+                    <Text
+                      modifiers={inline || field ? valueModifiers : [foregroundStyle(palette.text)]}
+                    >
+                      {selectedLabel}
+                    </Text>
+                  )}
+                  {inline || isLabelInRow || stackedField ? null : <Spacer />}
+                  <Image
+                    systemName={payroll ? "chevron.down" : "chevron.up.chevron.down"}
+                    color={payroll ? palette.text : palette.textMuted}
+                    size={14}
+                  />
+                  {stackedField ? <Spacer minLength={0} /> : null}
+                </HStack>
+              )
             }
             modifiers={[
               buttonStyle("plain"),

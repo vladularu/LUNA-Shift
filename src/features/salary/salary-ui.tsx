@@ -1,7 +1,7 @@
-import { useContext, type ComponentProps, type PropsWithChildren, type ReactNode } from "react";
+import { type ComponentProps, type PropsWithChildren, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
-import { SafeAreaInsetsContext, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import Ionicons from "@/ui/icon";
 import { WarningSymbol } from "@/ui/warning-symbol";
@@ -63,7 +63,6 @@ export function SalaryPage({
   action,
   backLabel = "Zurück zum Gehalt",
   largeTitle = false,
-  showBackFooter = true,
   children,
 }: PropsWithChildren<{
   readonly title: string;
@@ -71,12 +70,10 @@ export function SalaryPage({
   readonly action?: ReactNode;
   readonly backLabel?: string;
   readonly largeTitle?: boolean;
-  readonly showBackFooter?: boolean;
 }>) {
   const palette = usePalette();
   const { fontScale } = useLunaWindowDimensions();
   const stacked = !largeTitle && fontScale >= SCREEN_LAYOUT.headerAccessoryStackFontScale;
-  const insets = useContext(SafeAreaInsetsContext);
   return (
     <SafeAreaView
       testID="salary-page-safe-area"
@@ -95,7 +92,6 @@ export function SalaryPage({
         </SoftScrollAnchor>
         <BackFooterLayout
           footerTestID="salary-back-footer"
-          showFooter={showBackFooter}
           label={backLabel}
           onPress={() => router.back()}
         >
@@ -106,9 +102,7 @@ export function SalaryPage({
               contentInsetAdjustmentBehavior="never"
               contentGap={REPORT_CARD_GAP}
               contentContainerStyle={{ paddingTop: 0 }}
-              bottomPadding={
-                showBackFooter ? bottomPadding : Math.max(insets?.bottom ?? 0, SPACING.lg)
-              }
+              bottomPadding={bottomPadding}
             >
               {children}
             </ScreenScrollView>
@@ -251,6 +245,7 @@ export function SalarySectionCard({
 }
 
 export function SalaryAmountRow({
+  icon,
   label,
   value,
   subtitle,
@@ -261,6 +256,7 @@ export function SalaryAmountRow({
   attention = false,
   chevronPlacement = "value",
 }: {
+  readonly icon?: IconName;
   readonly label: string;
   readonly value: string;
   readonly subtitle?: string;
@@ -279,7 +275,9 @@ export function SalaryAmountRow({
       selectable={!onPress}
       style={{
         ...TYPOGRAPHY.body,
-        ...cardTextStyle(palette, "label"),
+        ...(icon
+          ? { ...TYPOGRAPHY.bodyStrong, color: palette.text }
+          : cardTextStyle(palette, "label")),
       }}
     >
       {label}
@@ -303,6 +301,7 @@ export function SalaryAmountRow({
         minWidth: 0,
       }}
     >
+      {icon && !stacked ? <Ionicons name={icon} color={palette.text} size={21} /> : null}
       <View style={{ flex: stacked ? undefined : 1, minWidth: 0, gap: SPACING.xxs }}>
         {onPress && chevronPlacement === "label" ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>

@@ -1,4 +1,5 @@
-import { Text, TextInput } from "@/ui/text";
+import { NumberInput } from "./number-input";
+import { Text, type TextInput } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
 import { useMemo, useState, type Ref } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -124,7 +125,8 @@ export function ShiftSymbolPicker({
         })}
       </View>
       {customSelected ? (
-        <TextInput
+        <NumberInput
+          textEditorTitle="Symbol oder Kürzel"
           ref={inputRef}
           accessibilityLabel="Eigenes Symbol oder Kürzel"
           autoCapitalize="characters"

@@ -1,10 +1,11 @@
+import { NumberInput } from "@/ui/number-input";
 import { useState, type PropsWithChildren } from "react";
 import { ActionSheetIOS, Keyboard, Platform, Pressable, StyleSheet, View } from "react-native";
 import { useLunaWindowDimensions } from "@/ui/use-luna-window-dimensions";
 import { usePalette } from "@/theme/palette";
 import { CONTROL_CORNERS, MINIMUM_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
-import { Text, TextInput } from "@/ui/text";
+import { Text } from "@/ui/text";
 import Ionicons from "@/ui/icon";
 import { LunaChoiceMenu } from "@/ui/luna-choice-menu";
 import { WarningSymbol } from "@/ui/warning-symbol";
@@ -329,7 +330,8 @@ export function DutyMinutesField({
           paddingHorizontal: SPACING.sm,
         }}
       >
-        <TextInput
+        <NumberInput
+          numberEditor={{ unit: "Min.", steps: [5, 15, 30], emptyValue: "0" }}
           accessibilityLabel={accessibilityLabel}
           keyboardType="number-pad"
           selectTextOnFocus

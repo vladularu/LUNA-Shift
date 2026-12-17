@@ -30,7 +30,7 @@ import { Image, StyleSheet, View } from "react-native";
 import { PRODUCT_NAME } from "@/brand";
 import { APP_VERSION } from "@/infrastructure/app-version";
 import { usePalette } from "@/theme/palette";
-import { CONTROL_CORNERS, INFO_COLORS, INFO_ICON_SHADOW, SPACING } from "@/theme/tokens";
+import { CONTROL_CORNERS, INFO_COLORS, SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { SurfaceCard } from "@/ui/design-system";
 import { pageBackButtonOptions } from "@/ui/native-page-header";
@@ -70,8 +70,7 @@ function Topic({
   const row = (
     <View style={styles.row}>
       <Icon
-        style={palette.dark ? undefined : INFO_ICON_SHADOW}
-        color={INFO_COLORS.moon}
+        color={palette.selectionContrastSurface}
         size={iconSize}
         strokeWidth={1.8}
         accessible={false}
@@ -122,7 +121,7 @@ function Paragraph({ children }: { children: string }) {
 
 function About() {
   const palette = usePalette();
-  const star = INFO_COLORS.moon;
+  const star = palette.selectionContrastSurface;
   return (
     <>
       <View style={styles.brand}>
@@ -132,7 +131,7 @@ function About() {
             color={star}
             fill={star}
             accessible={false}
-            style={[{ marginBottom: SPACING.xxl }, !palette.dark && INFO_ICON_SHADOW]}
+            style={{ marginBottom: SPACING.xxl }}
           />
           <Image
             accessibilityLabel={PRODUCT_NAME}
@@ -150,7 +149,7 @@ function About() {
             color={star}
             fill={star}
             accessible={false}
-            style={[{ marginTop: SPACING.xxl }, !palette.dark && INFO_ICON_SHADOW]}
+            style={{ marginTop: SPACING.xxl }}
           />
         </View>
         <Text style={[styles.intro, { color: palette.textSecondary, textAlign: "center" }]}>
@@ -489,7 +488,7 @@ function Calculation() {
       </CalculationGroup>
 
       <View style={styles.note}>
-        <Info color={palette.textMuted} size={20} accessible={false} />
+        <Info color={palette.selectionContrastSurface} size={20} accessible={false} />
         <View style={styles.copy}>
           <Text
             accessibilityRole="header"

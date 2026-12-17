@@ -1,20 +1,20 @@
 import { useMemo, useState, type PropsWithChildren } from "react";
 import { Text } from "@/ui/text";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import type { MonthlyPayEstimate, ShiftEntry } from "@/domain/types";
 import { usePalette } from "@/theme/palette";
-import { CORNER_CURVE, SELECTION_METRICS, SPACING } from "@/theme/tokens";
+import { SPACING } from "@/theme/tokens";
 import { TYPOGRAPHY } from "@/theme/typography";
 import { CardSeparator, EmptyState, SurfaceCard } from "@/ui/design-system";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { absencePaymentMonth } from "@/domain/salary-payment";
 import { formatMonthTitle } from "@/engine/calendar";
 import { useSalaryPaymentPreferences } from "./salary-payment-preferences";
-import { formatMinutes } from "@/engine/working-time";
+import { ServiceTotals, ServiceFilter, ServiceDetail } from "./service-summary-ui";
 import { premiumCategory } from "@/engine/net-pay-premium-trace";
 import { buildPremiumBreakdown } from "@/features/analysis/premium-breakdown";
 import { netPayEuro } from "./net-pay-format";
-import { SalaryAmountRow, SalaryPremiumCard } from "./salary-ui";
+import { SalaryAmountRow } from "./salary-ui";
 import {
   salaryServiceRows,
   salaryServiceDate,
@@ -94,12 +94,14 @@ export function NetPayServiceDetails({
         : salaryServiceRows(pay, classification, shifts, activeFilter),
     [pay, classification, shifts, activeFilter, includeSpecialDutyPay],
   );
-  const totalCents =
-    hasAbsence || specialRows.length || activeFilter !== null
-      ? rows.some((row) => row.amountCents === null)
+  function sumRows(entries: typeof rows, key: string | null) {
+    return hasAbsence || specialRows.length || key !== null
+      ? entries.some((row) => row.amountCents === null)
         ? null
-        : rows.reduce((sum, row) => sum + (row.amountCents ?? 0), 0)
+        : entries.reduce((sum, row) => sum + (row.amountCents ?? 0), 0)
       : (classification?.paidPremiumCents ?? Math.round((pay?.timePremiumAmount ?? 0) * 100));
+  }
+  const totalCents = sumRows(rows, activeFilter);
   const taxCategory = activeFilter?.startsWith("sfn:")
     ? activeFilter.slice(4)
     : activeFilter === null
@@ -122,10 +124,20 @@ export function NetPayServiceDetails({
             : taxLines.reduce((sum, line) => sum + line.paidPremiumCents, 0) === totalCents
               ? taxLines.reduce((sum, line) => sum + line.taxFreeCents, 0)
               : null;
-  const interval = salaryShiftTime(selected?.shift);
+  const filterLabel = categories.find((c) => c.key === activeFilter)?.label;
+  const filterAmount = (key: string | null) => {
+    if (key === activeFilter) return totalCents;
+    const entries =
+      key === null
+        ? allRows
+        : includeSpecialDutyPay
+          ? earnedServiceRows(pay, classification, shifts, key)
+          : salaryServiceRows(pay, classification, shifts, key);
+    return sumRows(entries, key);
+  };
   return (
     <>
-      <SalaryPremiumCard
+      <ServiceTotals
         totalCents={totalCents}
         taxFreeCents={taxFreeCents}
         title={
@@ -139,51 +151,15 @@ export function NetPayServiceDetails({
         }
       />
       {children}
+      <ServiceFilter
+        count={rows.length}
+        options={categories.length > 1 || specialRows.length || hasAbsence ? categories : []}
+        active={activeFilter}
+        onChange={setFilter}
+        hasAbsence={rows.some((r) => !!r.absence)}
+        amount={filterAmount}
+      />
       <View testID="net-pay-service-details" style={{ gap: SPACING.md }}>
-        {categories.length > 1 || specialRows.length || hasAbsence ? (
-          <View
-            accessibilityRole="radiogroup"
-            accessibilityLabel="Zuschlagsart"
-            style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm }}
-          >
-            {[{ key: null, label: "Alle" }, ...categories].map((item) => (
-              <Pressable
-                key={item.key ?? "all"}
-                accessibilityRole="radio"
-                accessibilityLabel={item.label}
-                accessibilityState={{ checked: activeFilter === item.key }}
-                onPress={() => setFilter(item.key)}
-                style={({ pressed }) => ({
-                  minHeight: SELECTION_METRICS.optionHeight,
-                  justifyContent: "center",
-                  paddingHorizontal: SPACING.md,
-                  paddingVertical: SPACING.sm,
-                  borderRadius: SELECTION_METRICS.optionRadius,
-                  borderCurve: CORNER_CURVE,
-                  borderWidth: 1,
-                  borderColor:
-                    activeFilter === item.key ? palette.selectionActiveBorder : palette.border,
-                  backgroundColor:
-                    activeFilter === item.key ? palette.selectionTrack : palette.surface,
-                  opacity: pressed ? SELECTION_METRICS.pressedOpacity : 1,
-                })}
-              >
-                <Text
-                  style={{
-                    ...TYPOGRAPHY.compact,
-                    fontWeight:
-                      activeFilter === item.key
-                        ? TYPOGRAPHY.bodyStrong.fontWeight
-                        : TYPOGRAPHY.compact.fontWeight,
-                    color: activeFilter === item.key ? palette.text : palette.textMuted,
-                  }}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
         <SurfaceCard>
           {!rows.length ? (
             <EmptyState
@@ -195,9 +171,17 @@ export function NetPayServiceDetails({
               const time = salaryShiftTime(row.shift);
               return (
                 <View key={row.id}>
-                  {index ? <CardSeparator /> : null}
+                  {index ? <CardSeparator visible /> : null}
                   <SalaryAmountRow
                     quiet
+                    emphasizeValue
+                    icon={
+                      row.absence || row.specialDuty
+                        ? "calendar-outline"
+                        : time.nextDay || row.shift?.title.toLowerCase().includes("nacht")
+                          ? "moon-outline"
+                          : "sunny-outline"
+                    }
                     attention={row.specialDuty?.complete === false}
                     label={row.date ? salaryServiceDate(row.date, true) : "Dienst"}
                     value={row.amountCents === null ? "Noch offen" : netPayEuro(row.amountCents)}
@@ -219,10 +203,10 @@ export function NetPayServiceDetails({
           visible={selected !== null}
           title={
             selected
-              ? `${selected.shift?.title ?? "Dienst"} · ${selected.date ? salaryServiceDate(selected.date) : ""}`
+              ? `${selected.shift?.title ?? "Dienst"} · ${selected.date ? salaryServiceDate(selected.date, true) : ""}`
               : "Dienst"
           }
-          closeInHeader
+          closeInHeader="always"
           cancelLabel="Schließen"
           onClose={() => setSelectedId(null)}
           contentKey={selected?.id}
@@ -265,104 +249,11 @@ export function NetPayServiceDetails({
                 ) : null}
               </View>
             ) : selected ? (
-              <View style={{ padding: SPACING.lg, gap: SPACING.lg }}>
-                <Text style={{ ...TYPOGRAPHY.body, color: palette.textMuted }}>
-                  {interval.interval}
-                  {interval.nextDay && interval.endDate
-                    ? ` · endet am ${salaryServiceDate(interval.endDate)}${interval.endDate.slice(0, 4) !== selected.date.slice(0, 4) ? interval.endDate.slice(0, 4) : ""}`
-                    : ""}
-                </Text>
-                {selected.shift?.startTime ? (
-                  <View style={{ gap: SPACING.xxs }}>
-                    <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-                      Beginn: {salaryServiceDate(selected.date, true)} · {selected.shift.startTime}
-                    </Text>
-                    <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-                      Ende: {interval.endDate ? salaryServiceDate(interval.endDate, true) : "–"} ·{" "}
-                      {selected.shift.endTime}
-                    </Text>
-                  </View>
-                ) : null}
-                <CardSeparator inset={0} />
-                <View>
-                  {selected.tax
-                    ? selected.tax.premiumBreakdown
-                        .filter((line) => line.paidPremiumCents > 0)
-                        .map((line) => (
-                          <View key={line.category}>
-                            <SalaryAmountRow
-                              quiet
-                              label={
-                                SALARY_PREMIUM_CATEGORIES.find(
-                                  (category) => category.category === line.category,
-                                )?.label ?? line.category
-                              }
-                              value={netPayEuro(line.paidPremiumCents)}
-                              subtitle={`Steuerfrei ${netPayEuro(line.taxFreeCents)} · Steuerpflichtig ${netPayEuro(line.taxablePremiumCents)}`}
-                            />
-                          </View>
-                        ))
-                    : selected.premiumLines.map((line, index) => (
-                        <SalaryAmountRow
-                          quiet
-                          key={`${line.key}-${index}`}
-                          label={line.label}
-                          value={netPayEuro(Math.round(line.amount * 100))}
-                        />
-                      ))}
-                </View>
-                <CardSeparator inset={0} />
-                <SalaryAmountRow
-                  label="Gesamt"
-                  value={
-                    selected.amountCents === null ? "Noch offen" : netPayEuro(selected.amountCents)
-                  }
-                  quiet
-                  emphasizeValue
-                />
-                {selected.tax ? (
-                  <>
-                    <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-                      Steuerfrei {netPayEuro(selected.tax.taxFreeCents)} · Steuerpflichtig{" "}
-                      {netPayEuro(selected.tax.taxablePremiumCents)}
-                    </Text>
-                    <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-                      Sozialversicherungsfrei {netPayEuro(selected.tax.socialInsuranceFreeCents)} ·
-                      Beitragspflichtig {netPayEuro(selected.tax.socialInsuranceLiablePremiumCents)}
-                    </Text>
-                  </>
-                ) : (
-                  <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}>
-                    Die steuerliche Aufteilung ist noch nicht verfügbar. Richte dafür deine
-                    Netto-Angaben ein.
-                  </Text>
-                )}
-                {selected.premiumLines.length ? (
-                  <View style={{ gap: SPACING.sm }}>
-                    <Text
-                      accessibilityRole="header"
-                      style={{ ...TYPOGRAPHY.sectionTitle, color: palette.text }}
-                    >
-                      Berechnung dieses Dienstes
-                    </Text>
-                    {selected.premiumLines.map((line, index) => (
-                      <Text
-                        key={`${line.key}-${index}`}
-                        style={{ ...TYPOGRAPHY.small, color: palette.textMuted }}
-                      >
-                        {line.label}: {formatMinutes(line.minutes)} h ·{" "}
-                        {line.flatHourlyRate || line.ruleId === "tvl-saturday-fixed"
-                          ? `Fester Zuschlag ${netPayEuro(Math.round(line.hourlyRate * 100))}/h`
-                          : `${line.percentage} % · Stundenbasis ${netPayEuro(Math.round(line.hourlyRate * 100))}/h`}
-                      </Text>
-                    ))}
-                  </View>
-                ) : null}
-                <Text style={{ ...TYPOGRAPHY.footnote, color: palette.textMuted }}>
-                  Die Aufteilung nutzt geplante Zeiten. Für Steuern und Sozialversicherung gelten
-                  unterschiedliche Grenzen.
-                </Text>
-              </View>
+              <ServiceDetail
+                row={selected}
+                filterLabel={filterLabel}
+                filtered={rows.find((x) => x.id === selected.id)?.amountCents}
+              />
             ) : null
           }
         </SelectionSheet>

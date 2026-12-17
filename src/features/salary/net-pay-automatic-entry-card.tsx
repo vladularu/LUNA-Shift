@@ -297,7 +297,7 @@ export function NetPaySettingsEntry({
     ? `${p.taxClass}${p.factorPermille === null ? "" : " mit Faktor"} · ${p.churchTaxRatePercent ? "mit" : "ohne"} Kirchensteuer`
     : null;
   const action = settings ? "Bearbeiten" : "Netto einrichten";
-  const actionColor = embedded ? palette.netPaySettingsAction : palette.primary;
+  const actionColor = embedded ? palette.text : palette.primary;
   return (
     <Pressable
       testID="net-pay-settings-entry"
@@ -314,7 +314,7 @@ export function NetPaySettingsEntry({
         padding: SPACING.lg,
         gap: SPACING.sm,
         ...(embedded
-          ? { backgroundColor: palette.netPaySettingsSurface }
+          ? { backgroundColor: "transparent" }
           : {
               borderWidth: 1,
               borderColor: palette.primary,
@@ -335,11 +335,16 @@ export function NetPaySettingsEntry({
           rowGap: SPACING.xs,
         }}
       >
-        <Text style={{ flexShrink: 1, color: palette.text, ...TYPOGRAPHY.sectionTitle }}>
-          Netto-Einstellungen
-        </Text>
+        <View
+          style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm, flexShrink: 1 }}
+        >
+          {embedded ? <Ionicons name="options-outline" size={21} color={palette.text} /> : null}
+          <Text style={{ flexShrink: 1, color: palette.text, ...TYPOGRAPHY.sectionTitle }}>
+            Netto-Einstellungen
+          </Text>
+        </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.xs }}>
-          {embedded ? (
+          {embedded && !settings ? (
             <Text style={{ color: actionColor, ...TYPOGRAPHY.label }}>{action}</Text>
           ) : null}
           <Ionicons
@@ -352,10 +357,20 @@ export function NetPaySettingsEntry({
       </View>
       {taxDetails ? (
         <>
-          <Text style={{ color: palette.textSecondary, ...TYPOGRAPHY.caption }}>
+          <Text
+            style={{
+              color: palette.textSecondary,
+              ...(embedded ? TYPOGRAPHY.small : TYPOGRAPHY.caption),
+            }}
+          >
             {embedded ? "Steuerklasse" : "Klasse"} {taxDetails}
           </Text>
-          <Text style={{ color: palette.textSecondary, ...TYPOGRAPHY.caption }}>
+          <Text
+            style={{
+              color: palette.textSecondary,
+              ...(embedded ? TYPOGRAPHY.small : TYPOGRAPHY.caption),
+            }}
+          >
             {family} · {insurance}
           </Text>
         </>

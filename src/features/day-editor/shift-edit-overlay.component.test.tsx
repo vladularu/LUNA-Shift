@@ -177,8 +177,18 @@ describe("ShiftEditOverlay", () => {
     expect(screen.getByRole("radio", { name: "1 Tag vor Beginn" })).toBeTruthy();
     await fireEvent.press(screen.getByRole("radio", { name: "Benutzerdefiniert" }));
     expect(screen.getByTestId("shift-notification-custom")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("radio", { name: "Abstand: 2" }));
-    await fireEvent.press(screen.getByRole("radio", { name: "Einheit: Stunden" }));
+    expect(screen.queryByTestId("schedule-wheel-band")).toBeNull();
+    expect(screen.getByTestId("schedule-wheel:Abstand").props.modifiers).toEqual(
+      expect.arrayContaining([expect.objectContaining({ style: "wheel" })]),
+    );
+    expect(screen.getByText("Eigene Erinnerung")).toHaveStyle({ textAlign: "center" });
+    expect(screen.getByTestId("selection-sheet-footer")).toHaveStyle({ borderTopWidth: 0 });
+    await fireEvent(screen.getByTestId("schedule-wheel:Abstand"), "selectionChange", {
+      nativeEvent: { selection: 2 },
+    });
+    await fireEvent(screen.getByTestId("schedule-wheel:Einheit"), "selectionChange", {
+      nativeEvent: { selection: "HOUR" },
+    });
     await fireEvent.press(screen.getByRole("radio", { name: "Richtung: nach" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Bezug: Ende" }));
     await fireEvent.press(screen.getByRole("button", { name: "Fertig" }));
@@ -287,12 +297,18 @@ describe("ShiftEditOverlay", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Eigene Erinnerung schließen" }));
     expect(onChange).not.toHaveBeenCalled();
     await open();
-    await fireEvent.press(screen.getByRole("radio", { name: "Abstand: 30" }));
+    await fireEvent(screen.getByTestId("schedule-wheel:Abstand"), "selectionChange", {
+      nativeEvent: { selection: 30 },
+    });
     await fireEvent.press(screen.getByRole("button", { name: "Abbrechen" }));
     expect(onChange).not.toHaveBeenCalled();
     await open();
-    await fireEvent.press(screen.getByRole("radio", { name: "Abstand: 2" }));
-    await fireEvent.press(screen.getByRole("radio", { name: "Einheit: Stunden" }));
+    await fireEvent(screen.getByTestId("schedule-wheel:Abstand"), "selectionChange", {
+      nativeEvent: { selection: 2 },
+    });
+    await fireEvent(screen.getByTestId("schedule-wheel:Einheit"), "selectionChange", {
+      nativeEvent: { selection: "HOUR" },
+    });
     await fireEvent.press(screen.getByRole("radio", { name: "Richtung: nach" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Bezug: Ende" }));
     await fireEvent.press(screen.getByRole("button", { name: "Fertig" }));
@@ -472,7 +488,15 @@ describe("ShiftEditOverlay", () => {
 
     await fireEvent.press(screen.getByRole("button", { name: "Erinnerung: Keine" }));
     await fireEvent.press(screen.getByRole("radio", { name: "Benutzerdefiniert" }));
-    await fireEvent.press(screen.getByRole("radio", { name: "Abstand: 30" }));
+    await fireEvent(screen.getByTestId("schedule-wheel:Abstand"), "selectionChange", {
+      nativeEvent: { selection: 30 },
+    });
+    const amount = screen.getByTestId("schedule-wheel:Abstand");
+    expect(amount).toHaveProp("selection", 30);
+    await fireEvent(amount, "selectionChange", { nativeEvent: { selection: 365 } });
+    expect(amount).toHaveProp("selection", 365);
+    await fireEvent(amount, "selectionChange", { nativeEvent: { selection: 0 } });
+    expect(amount).toHaveProp("selection", 0);
     await fireEvent.press(screen.getByRole("button", { name: "Zurück zu Erinnerungen" }));
 
     expect(screen.getByTestId("shift-notification-presets")).toBeTruthy();

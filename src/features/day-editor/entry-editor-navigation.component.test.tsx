@@ -113,15 +113,17 @@ describe("entry editor with real Expo Router navigation", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Dienst öffnen" }));
     await fireEvent.press(await screen.findByRole("switch", { name: "Eingesprungen" }));
     await fireEvent.press(screen.getByRole("button", { name: /Einspringzulage brutto:/ }));
-    expect(screen.getByTestId("entry-text-sheet")).toBeTruthy();
-    const field = screen.getByLabelText("Einspringzulage brutto (€)");
-    expect(field.props.keyboardType).toBe("decimal-pad");
-    expect(field.props.returnKeyType).toBe("default");
-    expect(field.props.inputAccessoryViewButtonLabel).toBeUndefined();
-    await fireEvent.changeText(field, "75,50");
-    await fireEvent(field, "submitEditing");
-    expect(screen.getByTestId("entry-text-sheet")).toBeTruthy();
-    await fireEvent.press(screen.getByRole("button", { name: "Einspringzulage übernehmen" }));
+    expect(screen.queryByTestId("entry-text-sheet")).toBeNull();
+    expect(screen.getAllByTestId("luna-number-sheet")).toHaveLength(1);
+    await fireEvent.press(screen.getByTestId("luna-key-9"));
+    await fireEvent.press(screen.getByTestId("selection-sheet-header-close"));
+    await waitFor(() => expect(screen.queryByTestId("luna-number-sheet")).toBeNull());
+    await fireEvent.press(
+      screen.getByRole("button", { name: /Einspringzulage brutto: Betrag hinzufügen/ }),
+    );
+    for (const k of "75,50") await fireEvent.press(screen.getByTestId("luna-key-" + k));
+    await fireEvent.press(screen.getByRole("button", { name: "Übernehmen" }));
+    await waitFor(() => expect(screen.queryByTestId("luna-number-sheet")).toBeNull());
     expect(mockUpsertShift).not.toHaveBeenCalled();
     await fireEvent.press(await screen.findByRole("button", { name: "Schließen und speichern" }));
     await waitFor(() =>

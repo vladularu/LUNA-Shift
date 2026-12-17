@@ -1,4 +1,5 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { BackFooterLayout } from "@/ui/back-footer-layout";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import {
   SharingInviteScreen,
   parseSharingInviteToken,
@@ -23,15 +24,25 @@ export default function SharingInviteRoute() {
           contentStyle: { backgroundColor: palette.groupedBackground },
         }}
       />
-      {controller ? (
-        <SharingInviteScreen
-          key={parseSharingInviteToken(params.token) ?? "invalid"}
-          controller={controller}
-          token={params.token}
-        />
-      ) : (
-        <SharingUnavailableScreen />
-      )}
+      <BackFooterLayout
+        onPress={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace("/");
+        }}
+      >
+        {(bottomPadding) =>
+          controller ? (
+            <SharingInviteScreen
+              key={parseSharingInviteToken(params.token) ?? "invalid"}
+              bottomPadding={bottomPadding}
+              controller={controller}
+              token={params.token}
+            />
+          ) : (
+            <SharingUnavailableScreen bottomPadding={bottomPadding} />
+          )
+        }
+      </BackFooterLayout>
     </>
   );
 }

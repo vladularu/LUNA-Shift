@@ -129,6 +129,7 @@ export function StandbyAgreementFields({
                 <DutyIssueField {...mark("SEQUENCE")} showIcon>
                   <Field
                     label="Nummer der Bereitschaft im Monat"
+                    numberEditor={{ maximum: 100, minimum: 1, maxWholeDigits: 3 }}
                     keyboardType="number-pad"
                     value={agreement.sequence === null ? "" : String(agreement.sequence)}
                     onChangeText={(text) => {
@@ -184,6 +185,11 @@ export function StandbyAgreementFields({
                   <DutyIssueField {...mark("RATE")} showIcon>
                     <Field
                       label="Stundenentgelt vor Bewertung (€)"
+                      numberEditor={{
+                        title: "Stundenentgelt vor Bewertung",
+                        unit: "€",
+                        maxWholeDigits: 4,
+                      }}
                       keyboardType="decimal-pad"
                       value={rateText}
                       onChangeText={(text) => {

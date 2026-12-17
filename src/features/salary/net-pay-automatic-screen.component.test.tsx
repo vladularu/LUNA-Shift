@@ -417,9 +417,12 @@ describe("integrated salary-to-net workflow", () => {
     expect(salary.queryByText("Netto-Berechnung")).toBeNull();
     expect(salary.getByRole("header", { name: "Zusammensetzung" })).toBeTruthy();
     const output = JSON.stringify(salary.toJSON());
-    expect(
-      within(salary.getByTestId("salary-payment-timing-card")).getByText(/^Zulagenmonat:/),
-    ).toBeTruthy();
+    const timing = within(salary.getByTestId("salary-payment-timing-card"));
+    expect(timing.getByTestId("salary-payment-summary-title").props.text).toBe(
+      "Auszahlung der Zulagen",
+    );
+    expect(timing.queryByText(/^Zulagenmonat:/)).toBeNull();
+    expect(timing.getByTestId("salary-payment-native-options")).toBeTruthy();
     expect(output.indexOf("salary-payroll-totals")).toBeLessThan(
       output.indexOf("salary-payment-native-menu"),
     );
@@ -604,7 +607,7 @@ describe("integrated salary-to-net workflow", () => {
       expect(deduction.getByLabelText("Weitere Netto-Abzüge: 15,00\u00a0€")).toBeTruthy();
       expect(
         deduction.getByLabelText(
-          `Abzüge insgesamt: ${netPayEuro(pay.amounts.grossCents - pay.netCents)}, Juli 2026`,
+          `Abzüge insgesamt: ${netPayEuro(pay.netCents - pay.amounts.grossCents)}, Juli 2026`,
         ),
       ).toBeTruthy();
       expect(router.back).toHaveBeenCalledTimes(1);
@@ -678,7 +681,7 @@ describe("integrated salary-to-net workflow", () => {
       ).toBeTruthy();
       expect(
         deduction.getByLabelText(
-          `Abzüge insgesamt: ${netPayEuro(pay.amounts.grossCents - pay.netCents)}, Oktober 2026`,
+          `Abzüge insgesamt: ${netPayEuro(pay.netCents - pay.amounts.grossCents)}, Oktober 2026`,
         ),
       ).toBeTruthy();
       expect(deduction.getByLabelText("Weitere Netto-Abzüge: 15,00\u00a0€")).toBeTruthy();
@@ -1178,7 +1181,9 @@ describe("integrated salary-to-net workflow", () => {
     ])
       expect(screen.getByLabelText(new RegExp("^" + label + ":"))).toBeTruthy();
     expect(screen.queryByLabelText(/^Solidaritätszuschlag:/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Berechnungsgrundlagen" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Berechnungsgrundlagen", expanded: true }),
+    ).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "So rechnen wir" }));
     const { router } = jest.requireMock<typeof import("expo-router")>("expo-router");
     expect(router.push).toHaveBeenLastCalledWith({
@@ -1204,7 +1209,7 @@ describe("integrated salary-to-net workflow", () => {
     });
     await screen.unmount();
     const deduction = await details("deductions");
-    expect(deduction.getByRole("header", { name: "Berechnungsgrundlagen" })).toBeTruthy();
+    expect(deduction.getByRole("button", { name: "Berechnungsgrundlagen" })).toBeTruthy();
     expect(deduction.getByLabelText(/^Steuerbrutto:/)).toBeTruthy();
     await deduction.unmount();
     const detail = await details("components");
@@ -1281,7 +1286,7 @@ describe("integrated salary-to-net workflow", () => {
     const label = row.props.accessibilityLabel;
     await fireEvent.press(row);
     expect(detail.getByTestId("dropdown-modal-content")).toBeTruthy();
-    expect(detail.getByText(/endet am 04\.07/)).toBeTruthy();
+    expect(detail.getByText(/Sa\. 04\.07/)).toBeTruthy();
     expect(detail.getByLabelText(/^Gesamt:/)).toBeTruthy();
     await fireEvent.press(detail.getByRole("button", { name: "Schließen" }));
     await waitFor(() => expect(detail.queryByTestId("dropdown-modal-content")).toBeNull());
@@ -1313,9 +1318,11 @@ describe("integrated salary-to-net workflow", () => {
       expect(screen.queryByText("Diagnosecode: APP_RENDER_FAILED")).toBeNull();
       expect(screen.getByTestId("net-pay-service-details")).toBeTruthy();
       await fireEvent.press(screen.getByRole("button", { name: /^Fr\. 03\.07\.:/ }));
-      expect(screen.getByText(/endet am 04\.07\./)).toBeTruthy();
-      expect(screen.getByText("Beginn: Fr. 03.07. · 21:00")).toBeTruthy();
-      expect(screen.getByText("Ende: Sa. 04.07. · 07:30")).toBeTruthy();
+      const sheet = within(screen.getByTestId("dropdown-modal-content"));
+      expect(sheet.getByText("Fr. 03.07.")).toBeTruthy();
+      expect(sheet.getByText("Sa. 04.07.")).toBeTruthy();
+      expect(sheet.getByText("21:00 Uhr")).toBeTruthy();
+      expect(sheet.getByText("07:30 Uhr")).toBeTruthy();
       expect(screen.getByLabelText(/^Gesamt:/)).toBeTruthy();
       await fireEvent.press(screen.getByRole("button", { name: "Schließen" }));
       await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
@@ -1339,25 +1346,34 @@ describe("integrated salary-to-net workflow", () => {
     const screen = await details("services");
     const summary = screen.getByLabelText(/^Zeitzuschläge:/).props.accessibilityLabel;
     const list = within(screen.getByTestId("net-pay-service-details"));
-    expect(list.getByRole("radio", { name: "Alle" }).props.accessibilityState.checked).toBe(true);
     expect(list.getByRole("button", { name: /^So\. 05\.07\.:/ })).toBeTruthy();
-    await fireEvent.press(list.getByRole("radio", { name: "Nacht" }));
-    expect(list.getByRole("radio", { name: "Alle" }).props.accessibilityState.checked).toBe(false);
-    expect(list.getByRole("radio", { name: "Nacht" }).props.accessibilityState.checked).toBe(true);
+    await fireEvent.press(screen.getByRole("button", { name: "Zuschlagsart: Alle" }));
+    expect(screen.getByRole("radio", { name: "Alle" }).props.accessibilityState.checked).toBe(true);
+    await fireEvent.press(screen.getByRole("radio", { name: "Nacht" }));
+    await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
+    expect(screen.getByRole("button", { name: "Zuschlagsart: Nacht" })).toBeTruthy();
     expect(list.queryByRole("button", { name: /^So\. 05\.07\.:/ })).toBeNull();
     const night = list.getByRole("button", { name: /^Fr\. 03\.07\.:/ });
     const filteredAmount = night.props.accessibilityLabel;
     const filteredSummary = screen.getByLabelText(/^Zeitzuschläge:/).props.accessibilityLabel;
     expect(filteredSummary).not.toBe(summary);
     await fireEvent.press(night);
-    expect(screen.getByText(/endet am 04\.07\./)).toBeTruthy();
+    expect(screen.getByText(/Sa\. 04\.07\./)).toBeTruthy();
     await fireEvent.press(screen.getByRole("button", { name: "Schließen" }));
     await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
-    expect(list.getByRole("radio", { name: "Nacht" }).props.accessibilityState.checked).toBe(true);
+
     expect(list.getByRole("button", { name: filteredAmount })).toBeTruthy();
     expect(screen.getByText("Juli 2026")).toBeTruthy();
     expect(screen.getByLabelText(/^Zeitzuschläge:/).props.accessibilityLabel).toBe(filteredSummary);
-    await fireEvent.press(list.getByRole("radio", { name: "Alle" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Zuschlagsart: Nacht" }));
+    expect(screen.getByRole("radio", { name: "Alle" }).props.accessibilityState.checked).toBe(
+      false,
+    );
+    expect(screen.getByRole("radio", { name: "Nacht" }).props.accessibilityState.checked).toBe(
+      true,
+    );
+    await fireEvent.press(screen.getByRole("radio", { name: "Alle" }));
+    await waitFor(() => expect(screen.queryByTestId("dropdown-modal-content")).toBeNull());
     expect(list.getByRole("button", { name: /^So\. 05\.07\.:/ })).toBeTruthy();
     expect(screen.getByLabelText(/^Zeitzuschläge:/).props.accessibilityLabel).toBe(summary);
     expect(mockSave).not.toHaveBeenCalled();
@@ -1589,7 +1605,7 @@ describe("integrated salary-to-net workflow", () => {
     expect(screen.getByText(/Deine bisherigen Angaben gelten nur/)).toBeTruthy();
     expect(mockSave).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole("button", { name: "Zusatzversorgung auswählen" }));
-    await selectSettingOption(screen, "Zusatzversorgung", "Keine");
+    await selectSettingOption(screen, "Zusatzversorgung", "Keine Zusatzversorgung");
     await fireEvent.press(screen.getByRole("button", { name: "Speichern und schließen" }));
     expect(mockSave).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -1848,17 +1864,14 @@ describe("integrated salary-to-net workflow", () => {
       expect(screen.queryByTestId("report-period-scroll")).toBeNull();
       expect(screen.queryByRole("button", { name: /^(Vorheriger|Nächster) Monat/ })).toBeNull();
       expect(mockCoordinator.getMonth()).toBe("2026-07");
-      expect(screen.getByText("Juli 2026")).toBeTruthy();
+      expect(within(screen.getByTestId("salary-page-header")).getByText("Juli 2026")).toBeTruthy();
       if (section === "salary")
         expect(
           within(screen.getByTestId("salary-page-header")).getByRole("button", { name: "Zurück" }),
         ).toBeEnabled();
-      const back =
-        section === "salary"
-          ? within(screen.getByTestId("salary-back-footer")).getByRole("button", {
-              name: "Zurück zur Auswertung",
-            })
-          : screen.getByRole("button", { name: "Zurück" });
+      const back = within(screen.getByTestId("salary-back-footer")).getByRole("button", {
+        name: section === "salary" ? "Zurück zur Auswertung" : "Zurück zum Gehalt",
+      });
       await fireEvent.press(back);
       expect(router.back).toHaveBeenCalledTimes(1);
       expect(router.setParams).not.toHaveBeenCalled();
@@ -1944,7 +1957,7 @@ describe("integrated salary-to-net workflow", () => {
     mockEntries = [];
     const screen = await render(<SalaryScreen />);
     expect(statement(screen).getByLabelText(/^Grundentgelt: 4.075,58/)).toBeTruthy();
-    expect(statement(screen).getByLabelText(/^Gesamtbrutto:/)).toBeTruthy();
+    expect(totals(screen).getByLabelText(/^Gesamtbrutto:/)).toBeTruthy();
     expect(statement(screen).queryByLabelText(/^Zeitzuschläge:/)).toBeNull();
     const detail = await details("services");
     expect(detail.getByLabelText(/^Keine Zeitzuschläge\./)).toBeTruthy();
@@ -1975,7 +1988,7 @@ describe("integrated salary-to-net workflow", () => {
     });
     mockEntries = [onCall, standby];
     const screen = await render(<SalaryScreen />);
-    expect(statement(screen).getByLabelText(/^Bekanntes Brutto: 4\.248,41/)).toBeTruthy();
+    expect(totals(screen).getByLabelText(/^Bekanntes Brutto: 4\.248,41/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Bereitschaft · 2 Dienste prüfen" })).toBeTruthy();
     expect(screen.queryByText("Bereitschaften")).toBeNull();
     expect(screen.queryByText(/Rufbereitschaftspauschale:/)).toBeNull();
@@ -2038,9 +2051,7 @@ describe("integrated salary-to-net workflow", () => {
     expect(overview.queryByText("Gehaltsprognose noch offen")).toBeNull();
     expect(overview.queryByText("Bereitschaften")).toBeNull();
     expect(overview.queryByText(/Auszahlung Bereitschaftsdienst:/)).toBeNull();
-    expect(statement(overview).getByLabelText(/^Gesamtbrutto:/).props.accessibilityLabel).toBe(
-      gross,
-    );
+    expect(totals(overview).getByLabelText(/^Gesamtbrutto:/).props.accessibilityLabel).toBe(gross);
     await overview.rerender(<NetPayScreen />);
     expect(statement(overview).getByLabelText(/^Netto geschätzt: [\d.,]+\s€/)).toBeTruthy();
     expect(mockSave).not.toHaveBeenCalled();
@@ -2055,7 +2066,7 @@ describe("integrated salary-to-net workflow", () => {
     mockSettings = null;
     mockProfile = { ...forecastProfile, tariff: null, manualMonthlyGrossCents: 450000 };
     const screen = await render(<SalaryScreen />);
-    expect(statement(screen).getByLabelText(/^Gesamtbrutto: 4.500,00/)).toBeTruthy();
+    expect(totals(screen).getByLabelText(/^Gesamtbrutto: 4.500,00/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Zulage prüfen" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Zuschläge je Dienst" })).toBeNull();
     const detail = await details("components");
@@ -2069,7 +2080,7 @@ describe("integrated salary-to-net workflow", () => {
       { revision: 1, payoutMonth: "2026-07", grossCents: 10000, netBasis: null },
     ];
     const screen = await render(<SalaryScreen />);
-    expect(statement(screen).getByLabelText(/^Gesamtbrutto: 4.600,00/)).toBeTruthy();
+    expect(totals(screen).getByLabelText(/^Gesamtbrutto: 4.600,00/)).toBeTruthy();
     await screen.unmount();
     const detail = await details("components");
     expect(detail.getByLabelText(/^Gesamtbrutto: 4.600,00/)).toBeTruthy();
