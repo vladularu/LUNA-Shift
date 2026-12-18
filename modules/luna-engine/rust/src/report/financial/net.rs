@@ -277,7 +277,7 @@ pub fn annual_net_pay_month(
     let mut notes = vec![];
     if preliminary {
         notes.push(format!(
-            "{} vorläufig · Abzüge nach Stand {}",
+            "{} vorläufig · Lohnsteuer nach Stand {}",
             pay["calculationBasis"]["payrollYear"], pay["calculationBasis"]["rulesYear"]
         ));
     }

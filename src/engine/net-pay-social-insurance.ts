@@ -16,6 +16,20 @@ export const NET_PAY_RULES_2026 = Object.freeze({
   careChildDiscountBps: 25,
 });
 
+// PNOG, Bundesrat 18 Dec 2026, TOP 50. Forecast only until promulgation.
+const NET_PAY_RULES_2027 = Object.freeze({
+  ...NET_PAY_RULES_2026,
+  healthMonthlyLimitCents: 637_500,
+  careChildlessSurchargeBps: 90,
+  pensionMonthlyLimitCents: 885_000,
+});
+
+export function socialInsuranceRules(payrollYear: number) {
+  if (payrollYear === 2026) return NET_PAY_RULES_2026;
+  if (payrollYear === 2027) return NET_PAY_RULES_2027;
+  throw new RangeError("Unbekanntes Beitragsjahr");
+}
+
 function contribution(cents: number, rateBps: number, shared: boolean): number {
   return Big(String(cents))
     .multiply(Big(String(rateBps)))
@@ -28,13 +42,16 @@ export function careDiscountCount(profile: NetPayProfile): number {
 }
 
 /** Called only with validated, supported inputs from calculateMonthlyNetPay. */
-export function calculateNetPaySocialInsurance2026(
+export function calculateNetPaySocialInsurance(
+  rules: ReturnType<typeof socialInsuranceRules>,
   socialInsuranceGrossCents: number,
   profile: NetPayProfile,
   childlessSurcharge: boolean,
-  limits?: { readonly healthCents: number; readonly pensionCents: number },
+  limits?: {
+    readonly healthCents: number;
+    readonly pensionCents: number;
+  },
 ): NetPaySocialInsurance {
-  const rules = NET_PAY_RULES_2026;
   const healthBasisCents = Math.min(
     socialInsuranceGrossCents,
     limits?.healthCents ?? rules.healthMonthlyLimitCents,

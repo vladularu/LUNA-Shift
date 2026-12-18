@@ -10,12 +10,12 @@ import type {
 } from "@/domain/net-pay";
 import { isNetPayProfileValid } from "@/domain/net-pay-profile";
 import {
-  calculateNetPaySocialInsurance2026,
+  calculateNetPaySocialInsurance,
   careDiscountCount,
-  NET_PAY_RULES_2026,
+  socialInsuranceRules,
 } from "@/engine/net-pay-social-insurance";
 import { Lohnsteuer2026 } from "@/vendor/bmf/lohnsteuer2026";
-import { calculateNetPayPension2026 } from "./net-pay-pension";
+import { calculateNetPayPension } from "./net-pay-pension";
 import { resolveNetPayCalculationBasis } from "./net-pay-calculation-basis";
 
 function integerInRange(value: number, minimum: number, maximum: number): boolean {
@@ -166,17 +166,20 @@ export function calculateMonthlyNetPay(
   if (!integerInRange(additionalNetDeductionCents, 0, 10_000_000))
     return { status: "invalid-input", reason: "Die weiteren Netto-Abzüge sind ungültig." };
   let pension;
+  const rules = socialInsuranceRules(calculationBasis.payrollYear);
   let regularPension;
   try {
     pension = input.pension
-      ? calculateNetPayPension2026(
+      ? calculateNetPayPension(
+          calculationBasis.payrollYear,
           input.pension.scheme,
           input.pension.contributionBasisCents,
           input.pension.employeeRateBps,
         )
       : undefined;
     regularPension = input.pension
-      ? calculateNetPayPension2026(
+      ? calculateNetPayPension(
+          calculationBasis.payrollYear,
           input.pension.scheme,
           input.pension.regularContributionBasisCents,
           input.pension.employeeRateBps,
@@ -211,7 +214,7 @@ export function calculateMonthlyNetPay(
     };
   if (
     adjustedAmounts.regularMonthlySocialInsuranceGrossCents <=
-    (apprentice ? 32_500 : NET_PAY_RULES_2026.transitionZoneUpperCents)
+    (apprentice ? 32_500 : rules.transitionZoneUpperCents)
   )
     return {
       status: "unsupported",
@@ -219,7 +222,8 @@ export function calculateMonthlyNetPay(
         ? "Ausbildungsentgelte bis 325 Euro benötigen eine gesonderte Beitragsberechnung."
         : "Mini- und Midijobs benötigen eine eigene Berechnung.",
     };
-  const socialInsurance = calculateNetPaySocialInsurance2026(
+  const socialInsurance = calculateNetPaySocialInsurance(
+    rules,
     adjustedAmounts.socialInsuranceGrossCents,
     profile,
     childlessSurcharge,
@@ -237,7 +241,10 @@ export function calculateMonthlyNetPay(
   return Object.freeze({
     status: "available",
     month: input.month,
-    ruleVersion: "DE-2026-PAP1-SV2026-PROTOTYPE",
+    ruleVersion:
+      calculationBasis.payrollYear === 2027
+        ? "DE-NET-2027-PAP2026-SV2027-v2"
+        : "DE-2026-PAP1-SV2026-PROTOTYPE",
     calculationBasis,
     amounts: Object.freeze(adjustedAmounts),
     tax,

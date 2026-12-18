@@ -963,7 +963,7 @@ describe("PDF und App mit gleicher Bedeutung", () => {
       const report = netPresentationReport(period);
       for (const layout of ["standard", "compact"] as const) {
         const output = reportToHtml(report, { layout, includeSalary: true });
-        expect(output).toContain("2027 vorläufig · Abzüge nach Stand 2026");
+        expect(output).toContain("2027 vorläufig · Lohnsteuer nach Stand 2026");
         expect(output).toContain("3.140 €");
         expect(output).not.toContain("3.141,52");
         expect(reportToHtml(report, { layout, includeSalary: false })).not.toContain(

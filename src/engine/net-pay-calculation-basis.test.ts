@@ -72,7 +72,7 @@ describe("separate forecast month and verified deduction year", () => {
     },
   );
 
-  it("carries the tested deduction model and pension assumptions with explicit metadata", () => {
+  it("keeps PAP 2026 and applies the 2027 childless surcharge to the adjusted SV basis", () => {
     const pension = {
       scheme: "VBL_WEST" as const,
       contributionBasisCents: 500_000,
@@ -91,9 +91,15 @@ describe("separate forecast month and verified deduction year", () => {
       status: "PREVIOUS_YEAR_ESTIMATE",
     });
     expect(after.tax).toEqual(before.tax);
-    expect(after.socialInsurance).toEqual(before.socialInsurance);
+    const basis = after.socialInsurance.healthBasisCents;
+    const delta = Math.round((basis * 270) / 10000) - Math.round((basis * 240) / 10000);
+    expect(after.socialInsurance).toEqual({
+      ...before.socialInsurance,
+      careCents: before.socialInsurance.careCents + delta,
+      totalCents: before.socialInsurance.totalCents + delta,
+    });
     expect(after.pension).toEqual(before.pension);
-    expect(after.netCents).toBe(before.netCents);
+    expect(after.netCents).toBe(before.netCents - delta);
   });
 
   it("uses the real 2027 birthday month rather than moving the profile back to 2026", () => {
@@ -117,7 +123,7 @@ describe("separate forecast month and verified deduction year", () => {
     if (birthday.status !== "available" || following.status !== "available")
       throw new Error("Missing net");
     expect(birthday.socialInsurance.careCents).toBe(9_000);
-    expect(following.socialInsurance.careCents).toBe(12_000);
+    expect(following.socialInsurance.careCents).toBe(13_500);
     expect(
       calculateMonthlyNetPay(
         { ...input("2027-01"), profile: { ...input("2027-01").profile!, birthDate: "1963-01-01" } },

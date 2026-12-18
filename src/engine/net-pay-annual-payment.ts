@@ -3,7 +3,7 @@ import type { AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import { validateAnnualSalaryPayments } from "@/domain/annual-salary-payment";
 import type { NetPayProfile, NetPayResult, NetPaySocialInsurance } from "@/domain/net-pay";
 import { calculateTax2026 } from "./net-pay";
-import { calculateNetPaySocialInsurance2026, NET_PAY_RULES_2026 } from "./net-pay-social-insurance";
+import { calculateNetPaySocialInsurance, socialInsuranceRules } from "./net-pay-social-insurance";
 
 type AvailablePay = Extract<NetPayResult, { status: "available" }>;
 export interface AnnualPaymentForecast {
@@ -36,7 +36,7 @@ export function addAnnualSalaryPayment(
   });
   if (!payment.netBasis) return excluded("Netto ohne Sonderzahlung · Jahresgrundlagen ergänzen.");
   const month = Number(pay.month.slice(5));
-  const rules = NET_PAY_RULES_2026;
+  const rules = socialInsuranceRules(Number(pay.month.slice(0, 4)));
   let days: number;
   let annualTaxableGrossCents: number;
   let healthAssessed: number;
@@ -115,7 +115,8 @@ export function addAnnualSalaryPayment(
       birth.add({ years: 23 }),
       Temporal.PlainDate.from(`${pay.month}-01`),
     ) < 0;
-  const extraInsurance = calculateNetPaySocialInsurance2026(
+  const extraInsurance = calculateNetPaySocialInsurance(
+    rules,
     payment.grossCents,
     profile,
     childless,

@@ -1,8 +1,5 @@
 //! Confirmed cash-month one-offs and prior-year arrears over Rust payroll results.
-use super::social_insurance::{
-    HEALTH_MONTHLY_LIMIT_CENTS, PENSION_MONTHLY_LIMIT_CENTS, SocialInsurance,
-    SocialInsuranceLimits, calculate_social_insurance_2026,
-};
+use super::social_insurance::{SocialInsurance, SocialInsuranceLimits, calculate_social_insurance};
 use super::{
     AvailableNetPay, NetPayProfile, OneOffTaxInput, Tax, calculate_tax_2026, integer_in_range,
 };
@@ -278,6 +275,7 @@ pub fn add_annual_salary_payment(
         .get(5..)
         .and_then(|month| month.parse::<i64>().ok())
         .ok_or(AnnualPaymentError::Invalid("Ungültiger Auszahlungsmonat."))?;
+    let monthly = SocialInsuranceLimits::monthly(pay.calculation_basis.payroll_year)?;
     let (days, mut annual_taxable, mut health_assessed, mut pension_assessed) = match basis {
         AnnualPaymentBasis::Payroll {
             annual_taxable_gross_cents,
@@ -293,8 +291,8 @@ pub fn add_annual_salary_payment(
         AnnualPaymentBasis::ConstantPay => (
             month * 30,
             taxable * 12,
-            social.min(HEALTH_MONTHLY_LIMIT_CENTS) * month,
-            social.min(PENSION_MONTHLY_LIMIT_CENTS) * month,
+            social.min(monthly.health_cents) * month,
+            social.min(monthly.pension_cents) * month,
         ),
     };
     if matches!(basis, AnnualPaymentBasis::ConstantPay) {
@@ -309,22 +307,21 @@ pub fn add_annual_salary_payment(
             let prior_month = prior.payout_month[5..]
                 .parse::<i64>()
                 .map_err(|_| AnnualPaymentError::Invalid("Ungültiger Auszahlungsmonat."))?;
-            let regular_health = social.min(HEALTH_MONTHLY_LIMIT_CENTS);
-            let regular_pension = social.min(PENSION_MONTHLY_LIMIT_CENTS);
+            let regular_health = social.min(monthly.health_cents);
+            let regular_pension = social.min(monthly.pension_cents);
             let used_health = health_assessed - regular_health * month;
             let used_pension = pension_assessed - regular_pension * month;
-            health_assessed += prior.gross_cents.min(
-                ((HEALTH_MONTHLY_LIMIT_CENTS - regular_health) * prior_month - used_health).max(0),
-            );
+            health_assessed += prior
+                .gross_cents
+                .min(((monthly.health_cents - regular_health) * prior_month - used_health).max(0));
             pension_assessed += prior.gross_cents.min(
-                ((PENSION_MONTHLY_LIMIT_CENTS - regular_pension) * prior_month - used_pension)
-                    .max(0),
+                ((monthly.pension_cents - regular_pension) * prior_month - used_pension).max(0),
             );
             annual_taxable += prior.gross_cents;
         }
     }
-    let health_limit = HEALTH_MONTHLY_LIMIT_CENTS * days / 30;
-    let pension_limit = PENSION_MONTHLY_LIMIT_CENTS * days / 30;
+    let health_limit = monthly.health_cents * days / 30;
+    let pension_limit = monthly.pension_cents * days / 30;
     if annual_taxable < taxable
         || health_assessed < pay.social_insurance.health_basis_cents
         || pension_assessed < pay.social_insurance.pension_basis_cents
@@ -341,6 +338,7 @@ pub fn add_annual_salary_payment(
     let limits = SocialInsuranceLimits {
         health_cents: health_limit - health_assessed,
         pension_cents: pension_limit - pension_assessed,
+        ..monthly
     };
     if month <= 3
         && (payment.gross_cents > limits.health_cents || payment.gross_cents > limits.pension_cents)
@@ -350,8 +348,7 @@ pub fn add_annual_salary_payment(
         ));
     }
     let childless = childless(profile, &pay.month)?;
-    let extra =
-        calculate_social_insurance_2026(payment.gross_cents, profile, childless, Some(limits))?;
+    let extra = calculate_social_insurance(payment.gross_cents, profile, childless, limits)?;
     let prior = &pay.social_insurance;
     let social_insurance = SocialInsurance {
         health_basis_cents: prior.health_basis_cents + extra.health_basis_cents,

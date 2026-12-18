@@ -119,7 +119,7 @@ fn forecast_label(pay: &Value) -> Result<Option<String>, ReportIssue> {
     }
     let b = &pay["calculationBasis"];
     Ok(Some(format!(
-        "{} vorläufig · Abzüge nach Stand {}",
+        "{} vorläufig · Lohnsteuer nach Stand {}",
         js(&b["payrollYear"])?,
         js(&b["rulesYear"])?
     )))

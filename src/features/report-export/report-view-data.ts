@@ -58,8 +58,8 @@ export function reportView(report: ReportDocument) {
       netDisplay: reportNetMoney(net, provisional),
       netBasisNote: provisional
         ? payrollYear !== null && rulesYear !== null
-          ? `${payrollYear} vorläufig · Abzüge nach Stand ${rulesYear}`
-          : "Netto vorläufig · Abzüge nach Vorjahresstand"
+          ? `${payrollYear} vorläufig · Lohnsteuer nach Stand ${rulesYear}`
+          : "Netto vorläufig · Lohnsteuer nach Vorjahresstand"
         : null,
     };
   });

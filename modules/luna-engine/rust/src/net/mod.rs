@@ -16,12 +16,11 @@ pub mod social_insurance;
 use crate::calendar::parse_date;
 use crate::tax::{Decimal, Pap2026Input, PapError, calculate_pap_2026};
 use jiff::{ToSpan, civil::Date};
-use pension::{Pension, calculate_pension_2026};
+use pension::{Pension, calculate_pension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use social_insurance::{
-    SocialInsurance, TRANSITION_ZONE_UPPER_CENTS, calculate_social_insurance_2026,
-    care_discount_count,
+    SocialInsurance, TRANSITION_ZONE_UPPER_CENTS, calculate_social_insurance, care_discount_count,
 };
 use std::collections::BTreeMap;
 
@@ -70,7 +69,7 @@ pub fn resolve_calculation_basis(month: &str, mode: CalculationMode) -> Option<C
             payroll_year: 2027,
             rules_year: 2026,
             status: "PREVIOUS_YEAR_ESTIMATE",
-            revision: "DE-NET-2027-ESTIMATE-2026-v1",
+            revision: "DE-NET-2027-PAP2026-SV2027-v2",
         }),
         _ => None,
     }
@@ -405,16 +404,26 @@ pub fn calculate_monthly_net_pay(
             reason: "Die weiteren Netto-Abzüge sind ungültig.",
         });
     };
+    let limits = social_insurance::SocialInsuranceLimits::monthly(calculation_basis.payroll_year)?;
     let (pension, regular_pension) = if js_truthy(&input["pension"]) {
-        let pension = match calculate_pension_2026(&input["pension"], "contributionBasisCents") {
+        let pension = match calculate_pension(
+            calculation_basis.payroll_year,
+            limits.pension_cents,
+            &input["pension"],
+            "contributionBasisCents",
+        ) {
             Ok(value) => value,
             Err(reason) => return Ok(Unsupported { reason }),
         };
-        let regular_pension =
-            match calculate_pension_2026(&input["pension"], "regularContributionBasisCents") {
-                Ok(value) => value,
-                Err(reason) => return Ok(Unsupported { reason }),
-            };
+        let regular_pension = match calculate_pension(
+            calculation_basis.payroll_year,
+            limits.pension_cents,
+            &input["pension"],
+            "regularContributionBasisCents",
+        ) {
+            Ok(value) => value,
+            Err(reason) => return Ok(Unsupported { reason }),
+        };
         (Some(pension), Some(regular_pension))
     } else {
         (None, None)
@@ -458,7 +467,7 @@ pub fn calculate_monthly_net_pay(
         });
     }
     let social_insurance =
-        calculate_social_insurance_2026(social, &profile, childless_surcharge, None)?;
+        calculate_social_insurance(social, &profile, childless_surcharge, limits)?;
     let tax = calculate_tax_2026(taxable, &profile, childless_surcharge, None)?;
     let net_cents = gross
         - tax.total_cents
@@ -472,7 +481,11 @@ pub fn calculate_monthly_net_pay(
     }
     Ok(NetPayResult::Available(Box::new(AvailableNetPay {
         month: month.into(),
-        rule_version: "DE-2026-PAP1-SV2026-PROTOTYPE",
+        rule_version: if calculation_basis.payroll_year == 2027 {
+            calculation_basis.revision
+        } else {
+            "DE-2026-PAP1-SV2026-PROTOTYPE"
+        },
         calculation_basis,
         amounts: adjusted_amounts,
         tax,

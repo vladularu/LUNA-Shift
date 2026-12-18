@@ -41,7 +41,7 @@ pub fn present(month: &str, forecast: Option<&Value>) -> Result<Value, ReportIss
         let basis = &pay["calculationBasis"];
         if basis["status"] == "PREVIOUS_YEAR_ESTIMATE" {
             Some(format!(
-                "{} vorläufig · Abzüge nach Stand {}",
+                "{} vorläufig · Lohnsteuer nach Stand {}",
                 year_text(&basis["payrollYear"])?,
                 year_text(&basis["rulesYear"])?
             ))

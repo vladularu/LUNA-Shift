@@ -1735,7 +1735,7 @@ describe("integrated salary-to-net workflow", () => {
     };
     const screen = await netOverview("2027-01");
     expect(screen.queryByRole("button", { name: "Berechnungsgrundlagen" })).toBeNull();
-    expect(screen.getByText("2027 vorläufig · Abzüge nach Stand 2026")).toBeTruthy();
+    expect(screen.getByText("2027 vorläufig · Lohnsteuer nach Stand 2026")).toBeTruthy();
     expect(screen.getByText("Zusatzversorgung nicht berücksichtigt.")).toBeTruthy();
     expect(totals(screen).getByLabelText(/^Netto vor Zusatzversorgung: [\d.]+\s€$/)).toBeTruthy();
     await screen.unmount();
@@ -1744,7 +1744,7 @@ describe("integrated salary-to-net workflow", () => {
     expect(deduction.getByText(/Beiträge zur Zusatzversorgung und ihre Auswirkungen/)).toBeTruthy();
     for (const section of ["premiums", "services"] as const) {
       const detail = await details(section, "2027-01");
-      expect(detail.getByText("2027 vorläufig · Abzüge nach Stand 2026")).toBeTruthy();
+      expect(detail.getByText("2027 vorläufig · Lohnsteuer nach Stand 2026")).toBeTruthy();
     }
     expect(mockSave).not.toHaveBeenCalled();
   });
@@ -1773,7 +1773,7 @@ describe("integrated salary-to-net workflow", () => {
     const screen = await netOverview("2027-01");
     expect(totals(screen).getByLabelText(/^Netto geschätzt: [\d.]+\s€$/)).toBeTruthy();
     expect(screen.getByText(notice)).toBeTruthy();
-    expect(screen.getByText("2027 vorläufig · Abzüge nach Stand 2026")).toBeTruthy();
+    expect(screen.getByText("2027 vorläufig · Lohnsteuer nach Stand 2026")).toBeTruthy();
     expect(screen.queryByText("Noch offen")).toBeNull();
     await screen.unmount();
     for (const section of ["deductions", "basis"] as const) {

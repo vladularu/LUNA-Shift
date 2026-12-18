@@ -280,7 +280,7 @@ pub(super) fn present(
         .filter(|p| p["calculationBasis"]["status"] == "PREVIOUS_YEAR_ESTIMATE")
         .map(|p| {
             format!(
-                "{} vorläufig · Abzüge nach Stand {}",
+                "{} vorläufig · Lohnsteuer nach Stand {}",
                 value_label(&p["calculationBasis"]["payrollYear"]),
                 value_label(&p["calculationBasis"]["rulesYear"])
             )

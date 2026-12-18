@@ -3,14 +3,32 @@ use crate::money::round_ratio;
 use crate::tax::PapError;
 use serde::Serialize;
 
-pub const HEALTH_MONTHLY_LIMIT_CENTS: i64 = 581_250;
-pub const PENSION_MONTHLY_LIMIT_CENTS: i64 = 845_000;
 pub const TRANSITION_ZONE_UPPER_CENTS: i64 = 200_000;
 
 #[derive(Debug, Clone, Copy)]
 pub struct SocialInsuranceLimits {
     pub health_cents: i64,
+    pub childless_surcharge_bps: i64,
     pub pension_cents: i64,
+}
+
+impl SocialInsuranceLimits {
+    pub fn monthly(payroll_year: i16) -> Result<Self, PapError> {
+        match payroll_year {
+            2026 => Ok(Self {
+                health_cents: 581_250,
+                childless_surcharge_bps: 60,
+                pension_cents: 845_000,
+            }),
+            // PNOG, Bundesrat 18 Dec 2026, TOP 50. Forecast only until promulgation.
+            2027 => Ok(Self {
+                health_cents: 637_500,
+                childless_surcharge_bps: 90,
+                pension_cents: 885_000,
+            }),
+            _ => Err(PapError::InvalidDecimal),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -40,11 +58,11 @@ fn contribution(cents: i64, rate_bps: i64, shared: bool) -> Result<i64, PapError
 }
 
 /// Ordinary full-month GKV/RV/AV payroll; caps can be supplied for one-off payments.
-pub fn calculate_social_insurance_2026(
+pub fn calculate_social_insurance(
     gross_cents: i64,
     profile: &NetPayProfile,
     childless_surcharge: bool,
-    limits: Option<SocialInsuranceLimits>,
+    limits: SocialInsuranceLimits,
 ) -> Result<SocialInsurance, PapError> {
     if !(0..=10_000_000).contains(&gross_cents)
         || !(0..=10_000).contains(&profile.health_additional_rate_bps)
@@ -52,11 +70,7 @@ pub fn calculate_social_insurance_2026(
     {
         return Err(PapError::InvalidDecimal);
     }
-    let limits = limits.unwrap_or(SocialInsuranceLimits {
-        health_cents: HEALTH_MONTHLY_LIMIT_CENTS,
-        pension_cents: PENSION_MONTHLY_LIMIT_CENTS,
-    });
-    if limits.health_cents < 0 || limits.pension_cents < 0 {
+    if limits.childless_surcharge_bps < 0 || limits.health_cents < 0 || limits.pension_cents < 0 {
         return Err(PapError::InvalidDecimal);
     }
     let health_basis_cents = gross_cents.min(limits.health_cents);
@@ -66,7 +80,11 @@ pub fn calculate_social_insurance_2026(
     let health_additional_cents =
         contribution(health_basis_cents, profile.health_additional_rate_bps, true)?;
     let care_rate_bps = if profile.works_in_saxony { 230 } else { 180 }
-        + if childless_surcharge { 60 } else { 0 }
+        + if childless_surcharge {
+            limits.childless_surcharge_bps
+        } else {
+            0
+        }
         - care_discount_count(profile) * 25;
     let care_cents = contribution(health_basis_cents, care_rate_bps, false)?;
     let pension_cents = contribution(pension_basis_cents, 1_860, true)?;

@@ -37,7 +37,7 @@ describe("annual net loading layout", () => {
   });
   it("allows long and additional notes to grow without hiding financial qualifications", async () => {
     const notes = [
-      "2027 vorläufig · Abzüge nach Stand 2026",
+      "2027 vorläufig · Lohnsteuer nach Stand 2026",
       "Jahreswechsel geschätzt · Auszahlung zum Monatsende, Jahresbrutto hochgerechnet.",
       "Zusatzversorgung nicht berücksichtigt",
     ];

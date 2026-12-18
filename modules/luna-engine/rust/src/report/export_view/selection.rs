@@ -145,12 +145,12 @@ pub(super) fn calculate<'a>(
             Some(
                 if let (Some(payroll), Some(rules)) = (payroll_year, rules_year) {
                     format!(
-                        "{} vorläufig · Abzüge nach Stand {}",
+                        "{} vorläufig · Lohnsteuer nach Stand {}",
                         number_text(payroll),
                         number_text(rules)
                     )
                 } else {
-                    "Netto vorläufig · Abzüge nach Vorjahresstand".into()
+                    "Netto vorläufig · Lohnsteuer nach Vorjahresstand".into()
                 },
             )
         } else {
