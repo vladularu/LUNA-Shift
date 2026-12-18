@@ -9,7 +9,7 @@ import { router } from "expo-router";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
-  Animated,
+  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   StatusBar,
@@ -40,7 +40,9 @@ import { OnboardingSalary, type OnboardingSalaryView } from "./onboarding-salary
 import { OnboardingBrand } from "./onboarding-brand";
 import { OnboardingStart } from "./onboarding-start";
 import { OnboardingHeader } from "./onboarding-header";
-import { MOTION } from "@/theme/motion";
+import Animated from "react-native-reanimated";
+import { GlassTransition, useGlassMotion } from "./onboarding-glass-transition";
+import { GlassFloor } from "./onboarding-glass-art";
 
 import { OnboardingReveal, useOnboardingReducedMotion } from "./onboarding-motion";
 import {
@@ -114,28 +116,9 @@ export function OnboardingScreen({
   const firstStep = setupPlan ? "welcome" : STEP_ORDER[0];
   const [step, setStep] = useState<Step>(firstStep);
   const [leavingSummary, setLeavingSummary] = useState(false);
-  const [summaryOpacity] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    if (!leavingSummary) return;
-    function showStart() {
-      setLeavingSummary(false);
-      setStep("start");
-    }
-    if (reduced) {
-      showStart();
-      return;
-    }
-    const fade = Animated.timing(summaryOpacity, {
-      toValue: 0,
-      duration: MOTION.duration.instant,
-      easing: MOTION.easing.navigation,
-      useNativeDriver: true,
-    });
-    fade.start(({ finished }) => {
-      if (finished) showStart();
-    });
-    return () => fade.stop();
-  }, [leavingSummary, reduced, summaryOpacity]);
+  const [landing, setLanding] = useState(false);
+  const glass = useGlassMotion(landing);
+  const showGlass = setupPlan && step === 5 && Platform.OS === "ios";
   const [workReady, setWorkReady] = useState(false);
   const [salaryMode, setSalaryMode] = useState<SalaryMode | null>(null);
   const [salaryView, setSalaryView] = useState<OnboardingSalaryView>("choice");
@@ -187,7 +170,8 @@ export function OnboardingScreen({
 
   function moveTo(next: Step) {
     if (savingRef.current) return;
-    if (next === 5) summaryOpacity.setValue(1);
+    if (next !== "start") glass.progress.set(0);
+    setLanding(false);
     setLeavingSummary(false);
     setErrors({});
     setSaveError(undefined);
@@ -451,21 +435,30 @@ export function OnboardingScreen({
       setSaving(false);
     }
   }
-  if (step === "start") {
-    return (
-      <OnboardingStart
-        testMode={testMode}
-        preview={preview}
-        reducedMotion={reduced}
-        onBack={back}
-        loginOnly={loginOnly}
-        onClose={testMode ? () => void finish() : undefined}
-        onFinish={loginOnly ? finishLogin : finish}
-        saveError={saveError}
-      />
-    );
-  }
+  const glassStart = setupPlan && !loginOnly && Platform.OS === "ios" && !reduced;
+  const startPage =
+    step === "start" || landing ? (
+      <Animated.View
+        pointerEvents={landing ? "none" : "auto"}
+        accessibilityElementsHidden={landing}
+        importantForAccessibility={landing ? "no-hide-descendants" : "auto"}
+        style={[StyleSheet.absoluteFill, landing ? glass.start : { opacity: 1 }]}
+      >
+        <OnboardingStart
+          testMode={testMode}
+          preview={preview}
+          reducedMotion={reduced || glassStart}
+          glass={glassStart ? glass : undefined}
+          onBack={back}
+          loginOnly={loginOnly}
+          onClose={testMode ? () => void finish() : undefined}
+          onFinish={loginOnly ? finishLogin : finish}
+          saveError={saveError}
+        />
+      </Animated.View>
+    ) : null;
   const titles = {
+    start: "Startauswahl",
     3: "Gehalt",
     4: "Arbeitszeit",
     5: "Übersicht",
@@ -511,10 +504,8 @@ export function OnboardingScreen({
   function primaryAction() {
     if (step === "welcome") moveTo("plan");
     else if (step === "plan") continuePlan();
-    else if (step === 5 && setupPlan) {
-      if (reduced) moveTo("start");
-      else setLeavingSummary(true);
-    } else if (step === 5) void finish();
+    else if (step === 5 && setupPlan) moveTo("start");
+    else if (step === 5) void finish();
     else if (step === 3 && salaryView === "choice") skipSalary();
     else advance();
   }
@@ -556,322 +547,354 @@ export function OnboardingScreen({
       value: salaryMode ? salaryLabel : "Optional · Tarif oder Monatsbrutto",
     },
   ] as const;
-  return (
-    <View
-      style={[
-        s.safe,
-        {
-          backgroundColor: p.canvas,
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
-          paddingBottom: insets.bottom,
-        },
-      ]}
-    >
-      <StatusBar barStyle="dark-content" />
-      <MondglasBackground tone={tone} />
-      <KeyboardAvoidingView style={s.safe} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <SoftScrollScope>
-          <SoftScrollAnchor>
-            <OnboardingHeader
-              title={setupPlan ? titles[step] : "LUNA Shift"}
-              onBack={back}
-              busy={busy}
-              atStart={atStart}
-              onClose={testMode ? () => void finish() : undefined}
-              onTopics={jump ? () => cancelEdit("plan") : undefined}
+  const page =
+    step === "start" ? null : (
+      <View
+        style={[
+          s.safe,
+          {
+            backgroundColor: p.canvas,
+            paddingLeft: insets.left,
+            paddingRight: insets.right,
+            paddingBottom: insets.bottom,
+          },
+        ]}
+      >
+        <StatusBar barStyle="dark-content" />
+        <MondglasBackground tone={tone} />
+        {showGlass && <GlassFloor progress={glass.progress} />}
+        <KeyboardAvoidingView
+          style={s.safe}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <SoftScrollScope>
+            <SoftScrollAnchor>
+              <OnboardingHeader
+                title={setupPlan ? titles[step] : "LUNA Shift"}
+                onBack={back}
+                busy={busy}
+                atStart={atStart}
+                onClose={testMode ? () => void finish() : undefined}
+                onTopics={jump ? () => cancelEdit("plan") : undefined}
+              >
+                {step === "welcome" ? <OnboardingBrand reduced={reduced} welcome /> : null}
+                {!setupPlan ? (
+                  <View
+                    accessible
+                    accessibilityLabel={`Schritt ${displayStep} von ${STEP_ORDER.length}`}
+                    accessibilityRole="progressbar"
+                    accessibilityValue={{ min: 1, max: STEP_ORDER.length, now: displayStep }}
+                  >
+                    <Text style={[s.caption, { color: p.text }]}>
+                      {displayStep} / {STEP_ORDER.length}
+                    </Text>
+                  </View>
+                ) : null}
+              </OnboardingHeader>
+            </SoftScrollAnchor>
+            <Animated.View
+              style={[s.safe, showGlass && glass.summary]}
+              pointerEvents={leavingSummary ? "none" : "auto"}
+              accessibilityElementsHidden={leavingSummary}
+              importantForAccessibility={leavingSummary ? "no-hide-descendants" : "auto"}
             >
-              {step === "welcome" ? <OnboardingBrand reduced={reduced} welcome /> : null}
-              {!setupPlan ? (
-                <View
-                  accessible
-                  accessibilityLabel={`Schritt ${displayStep} von ${STEP_ORDER.length}`}
-                  accessibilityRole="progressbar"
-                  accessibilityValue={{ min: 1, max: STEP_ORDER.length, now: displayStep }}
-                >
-                  <Text style={[s.caption, { color: p.text }]}>
-                    {displayStep} / {STEP_ORDER.length}
-                  </Text>
-                </View>
-              ) : null}
-            </OnboardingHeader>
-          </SoftScrollAnchor>
-          <Animated.View
-            style={[s.safe, { opacity: step === 5 && setupPlan ? summaryOpacity : 1 }]}
-            pointerEvents={leavingSummary ? "none" : "auto"}
-            accessibilityElementsHidden={leavingSummary}
-            importantForAccessibility={leavingSummary ? "no-hide-descendants" : "auto"}
-          >
-            <SoftScrollView
-              testID="onboarding-scroll-content"
-              style={s.scrollViewport}
+              <SoftScrollView
+                testID="onboarding-scroll-content"
+                style={s.scrollViewport}
 
-              ref={scrollRef}
-              onLayout={keyboard.onViewportLayout}
-              keyboardShouldPersistTaps="handled"
-              contentInsetAdjustmentBehavior="never"
-              automaticallyAdjustContentInsets={false}
-              keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
-              contentContainerStyle={{
-                flexGrow: 1,
-                paddingHorizontal: step === "welcome" ? M.inset.poster : ONBOARDING_INSET,
-                paddingTop: step === "welcome" ? 23 : 13,
-                paddingBottom: 14,
-              }}
-            >
-              <View {...keyboard.content} pointerEvents={saving ? "none" : "auto"}>
-                <OnboardingReveal
-                  reduced={reduced}
-                  key={step === "model" ? step + questionIndex : step}
-                  variant="page"
-                >
-                  {step === "welcome" ? <MondglasWelcome /> : null}
-                  {!setupPlan && step === firstStep ? <OnboardingBrand reduced={reduced} /> : null}
-                  {step === "plan" || step === 5 ? (
-                    <View>
-                      <LunaHint
-                        size={step === 5 ? "medium" : "regular"}
-                        text={
-                          step === 5
-                            ? "Tippe auf eine Angabe, um sie zu ändern."
-                            : signedIn
-                              ? "Du bist angemeldet. Wir richten jetzt dein Profil ein."
-                              : nextSection.target === 5
-                                ? "Du kannst deine Angaben noch ändern."
-                                : "Ich begleite dich Schritt für Schritt."
-                        }
-                      />
-                      <Text
-                        accessibilityRole="header"
-                        style={[d.title, step === 5 && { marginBottom: 8 }]}
-                      >
-                        {step === 5 ? "Passt alles?" : "Womit möchtest du anfangen?"}
-                      </Text>
-                      {step === 5 && (
-                        <Text style={d.sub}>Deine Einstellungen kannst du später anpassen.</Text>
-                      )}
-                      <View style={d.list}>
-                        {rows.map((row, index) =>
-                          step === "plan" && index === 1 ? null : (
-                            <PillRow
-                              key={row.title}
-                              title={row.title}
-                              icon={row.icon}
-                              value={row.value}
-                              accessibilityLabel={
-                                step === 5 ? row.title + " bearbeiten" : row.title
-                              }
-                              onPress={() => edit(row.target, step)}
-                            />
-                          ),
+                ref={scrollRef}
+                onLayout={keyboard.onViewportLayout}
+                keyboardShouldPersistTaps="handled"
+                contentInsetAdjustmentBehavior="never"
+                automaticallyAdjustContentInsets={false}
+                keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+                contentContainerStyle={{
+                  flexGrow: 1,
+                  paddingHorizontal: step === "welcome" ? M.inset.poster : ONBOARDING_INSET,
+                  paddingTop: step === "welcome" ? 23 : 13,
+                  paddingBottom: 14,
+                }}
+              >
+                <View {...keyboard.content} pointerEvents={saving ? "none" : "auto"}>
+                  <OnboardingReveal
+                    reduced={reduced}
+                    key={step === "model" ? step + questionIndex : step}
+                    variant="page"
+                  >
+                    {step === "welcome" ? <MondglasWelcome /> : null}
+                    {!setupPlan && step === firstStep ? (
+                      <OnboardingBrand reduced={reduced} />
+                    ) : null}
+                    {step === "plan" || step === 5 ? (
+                      <View>
+                        <LunaHint
+                          size={step === 5 ? "medium" : "regular"}
+                          glass={showGlass && !reduced ? glass : undefined}
+                          text={
+                            step === 5
+                              ? "Tippe auf eine Angabe, um sie zu ändern."
+                              : signedIn
+                                ? "Du bist angemeldet. Wir richten jetzt dein Profil ein."
+                                : nextSection.target === 5
+                                  ? "Du kannst deine Angaben noch ändern."
+                                  : "Ich begleite dich Schritt für Schritt."
+                          }
+                        />
+                        <Text
+                          accessibilityRole="header"
+                          style={[d.title, step === 5 && { marginBottom: 8 }]}
+                        >
+                          {step === 5 ? "Passt alles?" : "Womit möchtest du anfangen?"}
+                        </Text>
+                        {step === 5 && (
+                          <Text style={d.sub}>Deine Einstellungen kannst du später anpassen.</Text>
                         )}
-                        {step === 5 && modelUnknownCount > 0 ? (
-                          <Text style={d.sub}>
-                            {setupPlan
-                              ? "Offen: " +
-                                modelQuestions
-                                  .flatMap((q, i) =>
-                                    q.value === "UNKNOWN"
-                                      ? [
-                                          [
-                                            "Sonn- und Feiertage",
-                                            "Nachtarbeit",
-                                            "24/7-Betrieb",
-                                            "Zuordnung",
-                                          ][i],
-                                        ]
-                                      : [],
-                                  )
-                                  .join(", ") +
-                                ". Der Check bleibt hier eingeschränkt."
-                              : "Einzelne Prüfungen oder Auswertungen können offenbleiben. Du kannst die Angaben unter Mehr › Arbeit & Gehalt › Arbeitsmodell ergänzen."}
-                          </Text>
-                        ) : null}
-                        {step === 5 && !setupPlan ? (
-                          <Text style={[s.caption, s.centered, { color: p.muted }]}>
-                            Ohne Konto. Auf deinem Gerät.
-                          </Text>
-                        ) : null}
+                        <View style={d.list}>
+                          {rows.map((row, index) =>
+                            step === "plan" && index === 1 ? null : (
+                              <PillRow
+                                key={row.title}
+                                title={row.title}
+                                icon={row.icon}
+                                value={row.value}
+                                accessibilityLabel={
+                                  step === 5 ? row.title + " bearbeiten" : row.title
+                                }
+                                onPress={() => edit(row.target, step)}
+                              />
+                            ),
+                          )}
+                          {step === 5 && modelUnknownCount > 0 ? (
+                            <Text style={d.sub}>
+                              {setupPlan
+                                ? "Offen: " +
+                                  modelQuestions
+                                    .flatMap((q, i) =>
+                                      q.value === "UNKNOWN"
+                                        ? [
+                                            [
+                                              "Sonn- und Feiertage",
+                                              "Nachtarbeit",
+                                              "24/7-Betrieb",
+                                              "Zuordnung",
+                                            ][i],
+                                          ]
+                                        : [],
+                                    )
+                                    .join(", ") +
+                                  ". Der Check bleibt hier eingeschränkt."
+                                : "Einzelne Prüfungen oder Auswertungen können offenbleiben. Du kannst die Angaben unter Mehr › Arbeit & Gehalt › Arbeitsmodell ergänzen."}
+                            </Text>
+                          ) : null}
+                          {step === 5 && !setupPlan ? (
+                            <Text style={[s.caption, s.centered, { color: p.muted }]}>
+                              Ohne Konto. Auf deinem Gerät.
+                            </Text>
+                          ) : null}
+                        </View>
                       </View>
-                    </View>
-                  ) : null}
-                  {step === "model" && setupPlan ? (
-                    <WorkQuestion
-                      index={questionIndex}
-                      question={modelQuestions[questionIndex]}
-                      error={errors.model}
-                    />
-                  ) : null}
-                  {step === "model" && !setupPlan && (
-                    <View style={s.modelFields}>
-                      <Text accessibilityRole="header" style={d.title}>
-                        Arbeitsmodell
-                      </Text>
-                      <Text style={d.sub}>Für Sollzeit, Zulagen und Dienstplan-Check.</Text>
-                      {modelQuestions.map((question) => (
-                        <SelectField
-                          key={question.label}
-                          label={question.onboardingLabel ?? question.label}
-                          value={question.value}
-                          options={question.options}
-                          onChange={question.onChange}
-                        />
-                      ))}
-                    </View>
-                  )}
-                  {step === 3 ? (
-                    <>
-                      {!setupPlan && salaryView !== "choice" ? (
-                        <DialogButton
-                          secondary
-                          label="Gehaltsgrundlage"
-                          onPress={() => moveSalary("choice")}
-                        />
-                      ) : null}
-                      <OnboardingSalary
-                        view={salaryView}
-                        reduced={reduced}
-                        selection={tariffSelection}
-                        errors={errors}
-                        federalState={federalState}
-                        gross={gross}
-                        grossRef={grossRef}
-                        field={keyboard.field}
-                        onGrossChange={(value) => {
-                          setGross(value);
-                          clearError("gross");
-                        }}
-                        onSelectionChange={(value) => {
-                          setTariffSelection(value);
-                          setErrors({});
-                        }}
-                        onModeChange={(mode) => {
-                          setSalaryMode(mode);
-                          moveSalary(
-                            mode === "MANUAL"
-                              ? "manual"
-                              : tariffSelection.mode
-                                ? "details"
-                                : "tariffs",
-                          );
-                        }}
-                        onTariffChange={(mode) => {
-                          if (tariffSelection.mode !== mode)
-                            setTariffSelection({ ...EMPTY_TARIFF_SELECTION, mode });
-                          moveSalary("details");
-                        }}
-                        onTariffPicker={() => moveSalary("tariffs")}
+                    ) : null}
+                    {step === "model" && setupPlan ? (
+                      <WorkQuestion
+                        index={questionIndex}
+                        question={modelQuestions[questionIndex]}
+                        error={errors.model}
                       />
-                    </>
-                  ) : null}
-                  {step === 4 ? (
-                    <OnboardingWorkTime
-                      hours={weeklyHours}
-                      basis={percentageBasis}
-                      onBasisChange={setPercentageBasis}
-                      onHoursChange={(value) => {
-                        setWeeklyHours(value);
-                        clearError("hours");
-                      }}
+                    ) : null}
+                    {step === "model" && !setupPlan && (
+                      <View style={s.modelFields}>
+                        <Text accessibilityRole="header" style={d.title}>
+                          Arbeitsmodell
+                        </Text>
+                        <Text style={d.sub}>Für Sollzeit, Zulagen und Dienstplan-Check.</Text>
+                        {modelQuestions.map((question) => (
+                          <SelectField
+                            key={question.label}
+                            label={question.onboardingLabel ?? question.label}
+                            value={question.value}
+                            options={question.options}
+                            onChange={question.onChange}
+                          />
+                        ))}
+                      </View>
+                    )}
+                    {step === 3 ? (
+                      <>
+                        {!setupPlan && salaryView !== "choice" ? (
+                          <DialogButton
+                            secondary
+                            label="Gehaltsgrundlage"
+                            onPress={() => moveSalary("choice")}
+                          />
+                        ) : null}
+                        <OnboardingSalary
+                          view={salaryView}
+                          reduced={reduced}
+                          selection={tariffSelection}
+                          errors={errors}
+                          federalState={federalState}
+                          gross={gross}
+                          grossRef={grossRef}
+                          field={keyboard.field}
+                          onGrossChange={(value) => {
+                            setGross(value);
+                            clearError("gross");
+                          }}
+                          onSelectionChange={(value) => {
+                            setTariffSelection(value);
+                            setErrors({});
+                          }}
+                          onModeChange={(mode) => {
+                            setSalaryMode(mode);
+                            moveSalary(
+                              mode === "MANUAL"
+                                ? "manual"
+                                : tariffSelection.mode
+                                  ? "details"
+                                  : "tariffs",
+                            );
+                          }}
+                          onTariffChange={(mode) => {
+                            if (tariffSelection.mode !== mode)
+                              setTariffSelection({ ...EMPTY_TARIFF_SELECTION, mode });
+                            moveSalary("details");
+                          }}
+                          onTariffPicker={() => moveSalary("tariffs")}
+                        />
+                      </>
+                    ) : null}
+                    {step === 4 ? (
+                      <OnboardingWorkTime
+                        hours={weeklyHours}
+                        basis={percentageBasis}
+                        onBasisChange={setPercentageBasis}
+                        onHoursChange={(value) => {
+                          setWeeklyHours(value);
+                          clearError("hours");
+                        }}
 
-                      inputRef={hoursRef}
-                      field={keyboard.field}
-                      error={errors.hours}
-                    >
-                      <SelectField
-                        label={
-                          setupPlan ? "Bundesland am Arbeitsort" : "Bundesland deines Arbeitsorts"
-                        }
-                        value={federalState}
-                        options={FEDERAL_STATES.map((value) => ({
-                          value,
-                          label: FEDERAL_STATE_LABELS[value],
-                        }))}
-                        error={errors.state}
-                        onChange={(value) => {
-                          setFederalState(value);
-                          setHolidayRegion(defaultHolidayRegion(value));
-                          setErrors((previous) => ({
-                            ...previous,
-                            state: undefined,
-                            region: undefined,
-                          }));
-                        }}
-                      />
-                      {federalState && holidayRegionsForState(federalState).length > 1 ? (
+                        inputRef={hoursRef}
+                        field={keyboard.field}
+                        error={errors.hours}
+                      >
                         <SelectField
-                          label="Regionale Feiertage am Arbeitsort"
-                          value={holidayRegion === "UNKNOWN" ? null : holidayRegion}
-                          options={holidayRegionsForState(federalState)
-                            .filter((value) => value !== "UNKNOWN")
-                            .map((value) => ({ value, label: HOLIDAY_REGION_LABELS[value] }))}
-                          error={errors.region}
+                          label={
+                            setupPlan ? "Bundesland am Arbeitsort" : "Bundesland deines Arbeitsorts"
+                          }
+                          value={federalState}
+                          options={FEDERAL_STATES.map((value) => ({
+                            value,
+                            label: FEDERAL_STATE_LABELS[value],
+                          }))}
+                          error={errors.state}
                           onChange={(value) => {
-                            setHolidayRegion(value);
-                            clearError("region");
+                            setFederalState(value);
+                            setHolidayRegion(defaultHolidayRegion(value));
+                            setErrors((previous) => ({
+                              ...previous,
+                              state: undefined,
+                              region: undefined,
+                            }));
                           }}
                         />
-                      ) : null}
-                    </OnboardingWorkTime>
-                  ) : null}
-                </OnboardingReveal>
+                        {federalState && holidayRegionsForState(federalState).length > 1 ? (
+                          <SelectField
+                            label="Regionale Feiertage am Arbeitsort"
+                            value={holidayRegion === "UNKNOWN" ? null : holidayRegion}
+                            options={holidayRegionsForState(federalState)
+                              .filter((value) => value !== "UNKNOWN")
+                              .map((value) => ({ value, label: HOLIDAY_REGION_LABELS[value] }))}
+                            error={errors.region}
+                            onChange={(value) => {
+                              setHolidayRegion(value);
+                              clearError("region");
+                            }}
+                          />
+                        ) : null}
+                      </OnboardingWorkTime>
+                    ) : null}
+                  </OnboardingReveal>
+                </View>
+              </SoftScrollView>
+              <View
+                style={{
+                  paddingHorizontal: ONBOARDING_INSET,
+                  paddingTop: 8,
+                  paddingBottom: 10,
+                  gap: 6,
+                }}
+                testID="onboarding-fixed-footer"
+              >
+                <FieldError message={saveError ?? (!setupPlan ? errors.model : undefined)} />
+                {showGlass ? (
+                  <View style={{ height: Math.max(112, 148 - insets.bottom) }} />
+                ) : step === 3 && salaryView === "tariffs" ? (
+                  <DialogButton
+                    secondary
+                    label="Tarif fehlt? Monatsbrutto eingeben"
+                    onPress={() => {
+                      setSalaryMode("MANUAL");
+                      moveSalary("manual");
+                    }}
+                  />
+                ) : (
+                  <DialogButton
+                    primary
+                    disabled={busy}
+                    label={saving ? "LUNA Shift wird eingerichtet" : actionLabel()}
+                    onPress={primaryAction}
+                    secondary={step === "plan" && nextSection.target !== 5}
+                    arrow={setupPlan && step !== 3 && (step !== "plan" || nextSection.target === 5)}
+                  />
+                )}
+                {step === 3 && salaryView !== "choice" ? (
+                  <DialogButton
+                    disabled={busy}
+                    secondary
+                    label={setupPlan ? "Gehalt später einrichten" : "Später einrichten"}
+                    onPress={skipSalary}
+                  />
+                ) : null}
+                {step === firstStep && Platform.OS === "ios" && (setupPlan || !preview) ? (
+                  <DialogButton
+                    secondary
+                    label="Schon ein Konto? Anmelden"
+                    onPress={() => {
+                      if (!setupPlan) return router.push("/account");
+                      setLoginOnly(true);
+                      moveTo("start");
+                    }}
+                  />
+                ) : null}
               </View>
-            </SoftScrollView>
-            <View
-              style={{
-                paddingHorizontal: ONBOARDING_INSET,
-                paddingTop: 8,
-                paddingBottom: 10,
-                gap: 6,
-              }}
-              testID="onboarding-fixed-footer"
-            >
-              <FieldError message={saveError ?? (!setupPlan ? errors.model : undefined)} />
-              {step === 3 && salaryView === "tariffs" ? (
-                <DialogButton
-                  secondary
-                  label="Tarif fehlt? Monatsbrutto eingeben"
-                  onPress={() => {
-                    setSalaryMode("MANUAL");
-                    moveSalary("manual");
-                  }}
-                />
-              ) : (
-                <DialogButton
-                  primary
-                  disabled={busy}
-                  label={saving ? "LUNA Shift wird eingerichtet" : actionLabel()}
-                  onPress={primaryAction}
-                  secondary={step === "plan" && nextSection.target !== 5}
-                  arrow={setupPlan && step !== 3 && (step !== "plan" || nextSection.target === 5)}
-                />
-              )}
-              {step === 3 && salaryView !== "choice" ? (
-                <DialogButton
-                  disabled={busy}
-                  secondary
-                  label={setupPlan ? "Gehalt später einrichten" : "Später einrichten"}
-                  onPress={skipSalary}
-                />
-              ) : null}
-              {step === firstStep && Platform.OS === "ios" && (setupPlan || !preview) ? (
-                <DialogButton
-                  secondary
-                  label="Schon ein Konto? Anmelden"
-                  onPress={() => {
-                    if (!setupPlan) return router.push("/account");
-                    setLoginOnly(true);
-                    moveTo("start");
-                  }}
-                />
-              ) : null}
-            </View>
-          </Animated.View>
-          {Platform.OS === "ios" && (step === 4 || (step === 3 && salaryView === "manual")) ? (
-            <NumberAccessory key={step} />
-          ) : null}
-        </SoftScrollScope>
-      </KeyboardAvoidingView>
+            </Animated.View>
+            {Platform.OS === "ios" && (step === 4 || (step === 3 && salaryView === "manual")) ? (
+              <NumberAccessory key={step} />
+            ) : null}
+          </SoftScrollScope>
+        </KeyboardAvoidingView>
+      </View>
+    );
+  return (
+    <View style={s.safe}>
+      {page}
+      {startPage}
+      {showGlass && (
+        <GlassTransition
+          motion={glass}
+          reduced={reduced}
+          bottom={insets.bottom}
+          onLock={setLeavingSummary}
+          onCommit={() => {
+            setLeavingSummary(true);
+            setLanding(true);
+          }}
+          onFinish={() => {
+            glass.progress.set(1);
+            moveTo("start");
+          }}
+        />
+      )}
     </View>
   );
 }

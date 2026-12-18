@@ -8,6 +8,8 @@ import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from "rea
 import { INTER_FONTS } from "../../theme/shadcn";
 import { useOnboardingReducedMotion } from "./onboarding-motion";
 
+import { MoonAnchor, type GlassMotion } from "./onboarding-glass-transition";
+
 const moon = require("../../../assets/brand/lunashift/mondglas.png");
 
 export function MondglasBackground({ tone }: { readonly tone: Tone }) {
@@ -70,8 +72,8 @@ export function MondglasBackground({ tone }: { readonly tone: Tone }) {
 type HintSize = "medium" | "compact" | "regular" | "end";
 type Size = HintSize | "welcome";
 
-function useArrival(welcome: boolean) {
-  const reduced = useOnboardingReducedMotion();
+function useArrival(welcome: boolean, settled = false) {
+  const reduced = useOnboardingReducedMotion() || settled;
   const [arrival] = useState(() => new Animated.Value(1));
   const [speech] = useState(() => new Animated.Value(1));
   useEffect(() => {
@@ -206,16 +208,19 @@ function Speech({
 export function LunaHint({
   text,
   size = "regular",
+  glass,
   error,
 }: {
   readonly text: string;
   readonly size?: HintSize;
+  readonly glass?: GlassMotion;
   readonly error?: boolean;
 }) {
   const { width, fontScale } = useLunaWindowDimensions();
-  const { arrival, speech } = useArrival(false);
+  const { arrival, speech } = useArrival(false, !!glass && size === "end");
   const scale = Math.min(1, width / 390, 1.4 / fontScale);
   const diameter = size === "end" ? 186 : size === "compact" ? 68 : size === "medium" ? 93 : 126;
+  const luna = <Luna size={size} width={diameter * scale} progress={arrival} />;
   return (
     <View
       style={[
@@ -226,7 +231,13 @@ export function LunaHint({
       ]}
     >
       <Speech text={text} error={error} size={size} progress={speech} />
-      <Luna size={size} width={diameter * scale} progress={arrival} />
+      {glass ? (
+        <MoonAnchor motion={glass} end={size === "end"}>
+          {luna}
+        </MoonAnchor>
+      ) : (
+        luna
+      )}
     </View>
   );
 }

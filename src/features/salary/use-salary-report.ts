@@ -8,7 +8,7 @@ import {
 } from "@/application/pflegeshift-provider";
 import { useRuleCatalogRuntime } from "@/application/rule-catalog-runtime-provider";
 import { captureRuleComputation } from "@/features/analysis/rule-computation";
-import { salaryPaymentInput } from "./salary-payment-input";
+import { salaryReportProjection } from "./prepared-salary-report";
 import { useSalaryPaymentPreferences } from "./salary-payment-preferences";
 import { salaryPaymentHint } from "./salary-composition";
 import { useRustSalaryPreparation } from "./use-rust-salary-preparation";
@@ -28,13 +28,18 @@ function useOriginalSalaryReport(month: string, enabled = true) {
     void ruleRetryRevision;
     if (!enabled || !ready || !paymentReady || error !== null || profile === null) return null;
     return captureRuleComputation(() => {
-      const projection = salaryPaymentInput(
+      const projection = salaryReportProjection({
         month,
         profile,
-        { entries, tariffDecisions, workPatternSettings, resolver: ruleResolver, testMonths },
-        payment.preferences,
-        "PAYOUT",
-      );
+        context: {
+          entries,
+          tariffDecisions,
+          workPatternSettings,
+          resolver: ruleResolver,
+          testMonths,
+        },
+        preferences: payment.preferences,
+      });
       const premiumMonths = new Set(
         projection.contributions
           .filter((part) => part.group === "PREMIUMS")

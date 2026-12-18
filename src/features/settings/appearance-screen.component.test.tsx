@@ -1,4 +1,6 @@
-import { fireEvent, render, within } from "@testing-library/react-native";
+import { State, type PanGesture } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import * as ReactNative from "react-native";
 import { AppearanceContext, type AppearanceValue } from "@/theme/appearance-context";
@@ -262,6 +264,59 @@ describe("appearance controls", () => {
     expect(preferences.setMode).not.toHaveBeenCalled();
     expect(preferences.setTheme).not.toHaveBeenCalled();
   });
+  it.each([
+    { mode: "light", start: 54, end: 160, expected: "dark" },
+    { mode: "light", start: 54, end: 390, expected: "system" },
+    { mode: "system", start: 254, end: -50, expected: "light" },
+    { mode: "light", start: 96, end: 130, expected: null },
+    { mode: "light", start: 54, end: -50, expected: null },
+  ] as const)(
+    "snaps a drag from $start to $end once, keeping the grab point",
+    async ({ mode, start, end, expected }) => {
+      const screen = await render(screenWith({ mode }));
+      await fireEvent(screen.getByTestId("appearance-mode-track"), "layout", {
+        nativeEvent: { layout: { width: 308, height: 52, x: 0, y: 0 } },
+      });
+      const pan = getByGestureTestId("appearance-mode-pan");
+      expect(pan.config).toMatchObject({
+        activeOffsetXStart: -6,
+        activeOffsetXEnd: 6,
+        failOffsetYStart: -8,
+        failOffsetYEnd: 8,
+      });
+      await act(async () => {
+        fireGestureHandler<PanGesture>(pan, [
+          { state: State.BEGAN, x: start, translationX: 0 },
+          { state: State.ACTIVE, x: start + 10, translationX: 10 },
+          { state: State.ACTIVE, x: 220, translationX: 220 - start },
+          { state: State.END, x: end, translationX: end - start },
+        ]);
+      });
+      expect(preferences.setMode).toHaveBeenCalledTimes(expected ? 1 : 0);
+      if (expected) expect(preferences.setMode).toHaveBeenCalledWith(expected);
+    },
+  );
+
+  it("discards a cancelled drag and disables dragging while preferences load", async () => {
+    const screen = await render(screenWith({ mode: "system" }));
+    expect(getByGestureTestId("appearance-mode-pan").config.enabled).toBe(false);
+    await fireEvent(screen.getByTestId("appearance-mode-track"), "layout", {
+      nativeEvent: { layout: { width: 308, height: 52, x: 0, y: 0 } },
+    });
+    const pan = getByGestureTestId("appearance-mode-pan");
+    expect(pan.config.enabled).toBe(true);
+    await act(async () => {
+      fireGestureHandler<PanGesture>(pan, [
+        { state: State.BEGAN, x: 254, translationX: 0 },
+        { state: State.ACTIVE, x: 54, translationX: -200 },
+        { state: State.CANCELLED, x: 54, translationX: -200 },
+      ]);
+    });
+    expect(preferences.setMode).not.toHaveBeenCalled();
+    await screen.rerender(screenWith({ ready: false }));
+    expect(getByGestureTestId("appearance-mode-pan").config.enabled).toBe(false);
+  });
+
   it("keeps the mode choices in one row with usable touch targets at large text sizes", async () => {
     jest.spyOn(nativeModule, "useWindowDimensions").mockReturnValue({
       width: 320,
@@ -306,7 +361,10 @@ describe("appearance controls", () => {
         backgroundColor: palette.primary,
       });
       const group = within(screen.getByLabelText("Erscheinungsbild"));
-      expect(group.getByText(mode === "light" ? "Hell" : "Dunkel")).toHaveStyle({
+      const foreground = within(screen.getByTestId("appearance-mode-active-surface"));
+      expect(
+        foreground.getByText(mode === "light" ? "Hell" : "Dunkel", { includeHiddenElements: true }),
+      ).toHaveStyle({
         color: palette.onPrimary,
       });
       expect(group.getAllByRole("radio")).toHaveLength(3);

@@ -29,10 +29,14 @@ import { Text } from "@/ui/text";
 import { FieldError } from "./onboarding-controls";
 import { LunaHint, MondglasBackground } from "./onboarding-mondglas";
 import { s } from "./onboarding-screen.styles";
+import Reanimated, { useAnimatedStyle } from "react-native-reanimated";
+import type { GlassMotion } from "./onboarding-glass-transition";
+import { smooth } from "./onboarding-glass-motion";
 import { OnboardingHeader } from "./onboarding-header";
 
 export function OnboardingStart({
   testMode,
+  glass,
   preview = false,
   loginOnly = false,
   onClose,
@@ -42,6 +46,7 @@ export function OnboardingStart({
   saveError,
 }: {
   readonly testMode: boolean;
+  readonly glass?: GlassMotion;
   readonly preview?: boolean;
   readonly loginOnly?: boolean;
   readonly onClose?: () => void;
@@ -50,6 +55,11 @@ export function OnboardingStart({
   readonly onFinish: () => Promise<void>;
   readonly saveError?: string;
 }) {
+  const progress = glass?.progress;
+  const enterSheet = useAnimatedStyle(() => {
+    const value = progress ? smooth(0.75, 0.982, progress.get()) : 1;
+    return { opacity: value, transform: [{ translateY: 31 * (1 - value) }] };
+  });
   const p = useOnboardingPalette();
   const insets = useSafeAreaInsets();
   const { fontScale } = useLunaWindowDimensions();
@@ -182,7 +192,7 @@ export function OnboardingStart({
             },
           ]}
         >
-          <LunaHint size="end" text={hint} />
+          <LunaHint size="end" text={hint} glass={glass} />
           <Text accessibilityRole="header" style={[s.title, styles.title, { color: p.text }]}>
             {title}
           </Text>
@@ -197,119 +207,121 @@ export function OnboardingStart({
             {description}
           </Text>
         </Animated.View>
-        <Animated.View
-          testID="onboarding-start-sheet"
-          pointerEvents={entered || reducedMotion ? "auto" : "none"}
-          accessibilityElementsHidden={!entered && !reducedMotion}
-          importantForAccessibility={entered || reducedMotion ? "auto" : "no-hide-descendants"}
-          style={[
-            styles.sheet,
-            {
-              opacity: reducedMotion ? 1 : sheet,
-              transform: [
-                {
-                  translateY: reducedMotion
-                    ? 0
-                    : sheet.interpolate({ inputRange: [0, 1], outputRange: [SPACING.xl, 0] }),
-                },
-              ],
-            },
-          ]}
-        >
-          {(existing || (!loginOnly && !preview)) && (
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={() => void start()}
-              style={({ pressed }) => [
-                styles.primary,
-                { backgroundColor: p.accent, opacity: pressed || busy ? 0.6 : 1 },
-              ]}
-            >
-              {!existing && <Smartphone accessible={false} size={20} color={p.onAccent} />}
-              <Text style={[s.buttonText, styles.buttonText, { color: p.onAccent }]}>
-                {existing ? "Mit diesem Konto fortfahren" : "Als Gast starten"}
-              </Text>
-            </Pressable>
-          )}
-          {!existing && (
-            <>
-              <Text style={[s.caption, styles.caption, { color: p.muted }]}>
-                {preview
-                  ? "Anmeldung im Test"
-                  : loginOnly
-                    ? "Mit Konto anmelden"
-                    : "oder mit Konto"}
-              </Text>
-              {appleAvailable === null && Platform.OS === "ios" && (
-                <View
-                  testID="onboarding-apple-placeholder"
-                  style={{ height: buttonHeight }}
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                />
-              )}
-              {appleAvailable && (
-                <View
-                  pointerEvents={authDisabled ? "none" : "auto"}
-                  style={{ opacity: authDisabled ? 0.5 : 1 }}
-                >
-                  <AppleAuthenticationButton
-                    buttonType={AppleAuthenticationButtonType.CONTINUE}
-                    buttonStyle={
-                      p.dark
-                        ? AppleAuthenticationButtonStyle.WHITE
-                        : AppleAuthenticationButtonStyle.BLACK
-                    }
-                    cornerRadius={buttonHeight / 2}
-                    style={{ width: "100%", height: buttonHeight }}
-                    accessibilityState={{ disabled: authDisabled }}
-                    onPress={() => {
-                      if (!authDisabled) void start("apple");
-                    }}
-                  />
-                </View>
-              )}
+        <Reanimated.View style={glass?.landing ? enterSheet : { opacity: 1 }}>
+          <Animated.View
+            testID="onboarding-start-sheet"
+            pointerEvents={entered || reducedMotion ? "auto" : "none"}
+            accessibilityElementsHidden={!entered && !reducedMotion}
+            importantForAccessibility={entered || reducedMotion ? "auto" : "no-hide-descendants"}
+            style={[
+              styles.sheet,
+              {
+                opacity: reducedMotion ? 1 : sheet,
+                transform: [
+                  {
+                    translateY: reducedMotion
+                      ? 0
+                      : sheet.interpolate({ inputRange: [0, 1], outputRange: [SPACING.xl, 0] }),
+                  },
+                ],
+              },
+            ]}
+          >
+            {(existing || (!loginOnly && !preview)) && (
               <Pressable
                 accessibilityRole="button"
-                disabled={authDisabled}
-                onPress={() => void start("google")}
+                disabled={busy}
+                onPress={() => void start()}
                 style={({ pressed }) => [
-                  styles.google,
-                  {
-                    minHeight: buttonHeight,
-                    borderColor: p.text + "38",
-                    backgroundColor: p.canvas,
-                    opacity: pressed || authDisabled ? 0.5 : 1,
-                  },
+                  styles.primary,
+                  { backgroundColor: p.accent, opacity: pressed || busy ? 0.6 : 1 },
                 ]}
               >
-                <Text style={[s.buttonText, styles.buttonText, { color: p.text }]}>
-                  Mit Google fortfahren
+                {!existing && <Smartphone accessible={false} size={20} color={p.onAccent} />}
+                <Text style={[s.buttonText, styles.buttonText, { color: p.onAccent }]}>
+                  {existing ? "Mit diesem Konto fortfahren" : "Als Gast starten"}
                 </Text>
               </Pressable>
-            </>
-          )}
-          {(loginOnly || preview) && (
-            <Pressable
-              accessibilityRole="button"
-              disabled={busy}
-              onPress={loginOnly ? onBack : () => void start()}
-              style={({ pressed }) => [styles.secondary, { opacity: pressed || busy ? 0.5 : 1 }]}
-            >
-              <Text style={[styles.secondaryText, { color: p.text }]}>
-                {loginOnly ? "Zurück zur Einrichtung" : "Als Gast testen und beenden"}
-              </Text>
-            </Pressable>
-          )}
-          {(busy || (!existing && !cloud.ready && !unavailable)) && (
-            <ActivityIndicator
-              accessibilityLabel={busy ? "Einrichtung läuft" : "Konto wird geladen"}
-              color={p.muted}
-            />
-          )}
-          <FieldError message={authError || saveError || unavailable || undefined} />
-        </Animated.View>
+            )}
+            {!existing && (
+              <>
+                <Text style={[s.caption, styles.caption, { color: p.muted }]}>
+                  {preview
+                    ? "Anmeldung im Test"
+                    : loginOnly
+                      ? "Mit Konto anmelden"
+                      : "oder mit Konto"}
+                </Text>
+                {appleAvailable === null && Platform.OS === "ios" && (
+                  <View
+                    testID="onboarding-apple-placeholder"
+                    style={{ height: buttonHeight }}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                  />
+                )}
+                {appleAvailable && (
+                  <View
+                    pointerEvents={authDisabled ? "none" : "auto"}
+                    style={{ opacity: authDisabled ? 0.5 : 1 }}
+                  >
+                    <AppleAuthenticationButton
+                      buttonType={AppleAuthenticationButtonType.CONTINUE}
+                      buttonStyle={
+                        p.dark
+                          ? AppleAuthenticationButtonStyle.WHITE
+                          : AppleAuthenticationButtonStyle.BLACK
+                      }
+                      cornerRadius={buttonHeight / 2}
+                      style={{ width: "100%", height: buttonHeight }}
+                      accessibilityState={{ disabled: authDisabled }}
+                      onPress={() => {
+                        if (!authDisabled) void start("apple");
+                      }}
+                    />
+                  </View>
+                )}
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={authDisabled}
+                  onPress={() => void start("google")}
+                  style={({ pressed }) => [
+                    styles.google,
+                    {
+                      minHeight: buttonHeight,
+                      borderColor: p.text + "38",
+                      backgroundColor: p.canvas,
+                      opacity: pressed || authDisabled ? 0.5 : 1,
+                    },
+                  ]}
+                >
+                  <Text style={[s.buttonText, styles.buttonText, { color: p.text }]}>
+                    Mit Google fortfahren
+                  </Text>
+                </Pressable>
+              </>
+            )}
+            {(loginOnly || preview) && (
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={loginOnly ? onBack : () => void start()}
+                style={({ pressed }) => [styles.secondary, { opacity: pressed || busy ? 0.5 : 1 }]}
+              >
+                <Text style={[styles.secondaryText, { color: p.text }]}>
+                  {loginOnly ? "Zurück zur Einrichtung" : "Als Gast testen und beenden"}
+                </Text>
+              </Pressable>
+            )}
+            {(busy || (!existing && !cloud.ready && !unavailable)) && (
+              <ActivityIndicator
+                accessibilityLabel={busy ? "Einrichtung läuft" : "Konto wird geladen"}
+                color={p.muted}
+              />
+            )}
+            <FieldError message={authError || saveError || unavailable || undefined} />
+          </Animated.View>
+        </Reanimated.View>
       </ScrollView>
     </View>
   );

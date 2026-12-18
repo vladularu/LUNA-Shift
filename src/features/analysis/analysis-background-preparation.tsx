@@ -12,6 +12,8 @@ import {
 } from "@/application/pflegeshift-provider";
 import { useRuleCatalogRuntime } from "@/application/rule-catalog-runtime-provider";
 import { useActiveMonth, useActiveMonthCoordinator } from "@/navigation/active-month";
+import { scheduleIdleWork } from "@/ui/schedule-idle-work";
+import { recordDiagnostic } from "@/infrastructure/diagnostics";
 import { startupPresentation } from "@/infrastructure/startup-presentation";
 import { useCheckPreferences } from "@/features/settings/check-preferences";
 import { useSalaryPaymentPreferences } from "@/features/salary/salary-payment-preferences";
@@ -92,6 +94,34 @@ export default function AnalysisBackgroundPreparation() {
   // Visible month work takes precedence; opening annual pages joins and promotes this task.
   usePreparedAnnualNetPay(netRequest, active, 30);
   useEffect(() => () => runtime.stop(), [runtime]);
+  // Evaluate the two route modules in separate idle turns after the first calendar frame.
+  // Importing the modules does not focus a route or mount another copy of a report.
+  const canPreload = active && started && status.ready && !status.error && profile !== null;
+  useEffect(() => {
+    if (!canPreload) return;
+    let cancelled = false;
+    const failed = (cause: unknown) =>
+      recordDiagnostic("reporting", "ANALYSIS_WARMUP_FAILED", cause);
+    let cancel = scheduleIdleWork(
+      () => {
+        void import("./analysis-screen").catch(failed).then(() => {
+          if (!cancelled) {
+            cancel = scheduleIdleWork(
+              () => {
+                void import("@/features/salary/salary-screen").catch(failed);
+              },
+              { fallbackDelayMs: 16 },
+            );
+          }
+        });
+      },
+      { fallbackDelayMs: 16 },
+    );
+    return () => {
+      cancelled = true;
+      cancel();
+    };
+  }, [canPreload]);
   const monthsKey = [
     ...new Set([
       analysisMonth ?? referenceDate.slice(0, 7),

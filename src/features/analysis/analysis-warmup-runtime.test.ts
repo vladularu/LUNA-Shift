@@ -3,6 +3,7 @@ import { forecastProfile } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS } from "@/engine/simple-pay";
 import { createRuleResolver } from "@/rules/rule-resolver";
 import { createAnalysisWarmupRuntime, type AnalysisWarmupInput } from "./analysis-warmup-runtime";
+import type { MonthlyRustNetCalculator } from "./monthly-rust-net";
 import type { MonthlyRustCalculator } from "./monthly-rust-bridge";
 import type { MonthlyAnalysisCalculation } from "./monthly-analysis";
 import fixture from "./monthly-rust-native.fixture.json";
@@ -94,6 +95,47 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("reconciled background stages", () => {
+  it("starts the first salary task without an edit debounce after the startup read", () => {
+    mock.blockMonth = false;
+    mock.blockSalary = false;
+    const input = fresh(),
+      background = runtime();
+    background.prepare({ ...input, timeline: null, annualPayments: null });
+    vi.advanceTimersByTime(60);
+    expect(mock.salary).toBe(0);
+    background.prepare(input);
+    vi.advanceTimersByTime(60);
+    expect(mock.salary).toBe(1);
+  });
+
+  it("warms a distinct Rust detail profile only for the initial month and joins equal requests", () => {
+    mock.blockMonth = false;
+    mock.blockSalary = false;
+    const input = fresh(),
+      background = runtime();
+    const netCalculator = Object.assign(vi.fn<MonthlyRustNetCalculator>(), {
+      cacheIdentity: "native-preview",
+      prepare: vi.fn<NonNullable<MonthlyRustNetCalculator["prepare"]>>(),
+    });
+    const data = {
+      ...input,
+      months: ["2026-10", "2026-11"],
+      netCalculator,
+      profile: { ...input.profile },
+    };
+    background.prepare(data);
+    vi.advanceTimersByTime(500);
+    expect(mock.salary).toBe(2);
+    const changed = { ...data, profile: { ...input.profile, weeklyMinutes: 1800 } };
+    background.prepare(changed);
+    vi.advanceTimersByTime(500);
+    expect(mock.salary).toBe(3);
+    background.prepare({ ...changed, profile: { ...changed.profile } });
+    vi.advanceTimersByTime(500);
+    expect(mock.salary).toBe(3);
+    background.stop();
+  });
+
   it("prepares native checks once and isolates a changed engine without TS checks", async () => {
     mock.blockMonth = false;
     const calculate = Object.assign(

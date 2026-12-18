@@ -243,6 +243,8 @@ function AnalysisPage({
       salaryRequest !== null &&
       salary.result !== null &&
       !salary.pending);
+  const monthAvailable =
+    ready && profile !== null && monthlyData !== null && calculationMonth === month;
   const compliance = monthlyCompliance.result;
   useAnalysisCommit(
     month,
@@ -366,18 +368,10 @@ function AnalysisPage({
     <View style={{ flex: 1, backgroundColor: palette.groupedBackground }}>
       <AnalysisMonthTransition
         month={month}
-        available={
-          ready &&
-          profile !== null &&
-          monthlyData !== null &&
-          calculationMonth === month &&
-          salarySettled
-        }
+        partial={monthAvailable && !salarySettled}
+        available={monthAvailable && salarySettled}
         ready={
-          ready &&
-          profile !== null &&
-          monthlyData !== null &&
-          calculationMonth === month &&
+          monthAvailable &&
           salarySettled &&
           (!monthlyData.complianceShifts.ok ||
             compliance !== null ||
@@ -386,11 +380,7 @@ function AnalysisPage({
         }
         onVisibleMonthChange={updateVisibleMonth}
       >
-        {!ready ||
-        profile === null ||
-        monthlyData === null ||
-        calculationMonth !== month ||
-        !salarySettled ? (
+        {!monthAvailable ? (
           <AnalysisReportPlaceholder>
             <LoadingView />
           </AnalysisReportPlaceholder>
@@ -412,9 +402,7 @@ function AnalysisPage({
                 data={monthlyData}
                 profile={profile}
                 projection={testMonths.includes(month) ? undefined : salary.result?.projection}
-                projectionPending={
-                  !testMonths.includes(month) && (!payment.ready || salary.pending)
-                }
+                projectionPending={!salarySettled}
                 annualPayments={
                   salary.annual?.payments ?? salaryPayments.annualPayments ?? EMPTY_PAYMENTS
                 }
@@ -447,7 +435,7 @@ function AnalysisPage({
                   dutyPaymentIssue: salary.result?.projection?.issues.find(
                     (issue) => issue.kind === "UNAVAILABLE" && issue.group === "SPECIAL_DUTY",
                   )?.message,
-                  pending: !payment.ready || salary.pending,
+                  pending: !salarySettled,
                 }}
                 compliance={compliance}
                 checkError={monthlyCompliance.error}
@@ -455,7 +443,7 @@ function AnalysisPage({
               />
 
               <AnalysisViewControls />
-              <ReportExportButton period={month} />
+              {salarySettled ? <ReportExportButton period={month} /> : null}
             </ReportPeriodContent>
           </ReportScrollView>
         )}

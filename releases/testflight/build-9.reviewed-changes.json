@@ -9041,8 +9041,8 @@
     {
       "path": "src/features/analysis/analysis-background-preparation.tsx",
       "kind": "modified",
-      "sha256": "0f04d712a8b534bd9672fc53ebac4e74d553bcda72dbc8899811a72811aec162",
-      "reason": "Preview monthly checks package 4, 2026-11-16: Supply the existing background runtime with the bundle-gated native checks calculator. Render output remains null, with no JSX or UI change. Implementation only; iPhone acceptance pending. TestFlight unchanged."
+      "sha256": "9f48c2636dc5ee8c813237e2d2b9b39d087bdd34e6bf259ebb5d3c3a6937b820",
+      "reason": "Preview monthly checks package 4, 2026-11-16: Supply the existing background runtime with the bundle-gated native checks calculator. Render output remains null, with no JSX or UI change. Implementation only; iPhone acceptance pending. TestFlight unchanged. Lädt die Module für Auswertung und Gehalt nach dem ersten Kalenderbild in getrennten Leerlaufphasen vor, ohne die Navigation zu ändern."
     },
     {
       "path": "src/features/analysis/analysis-cache-codec.ts",
@@ -9059,8 +9059,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "db26295fd494d01147bb276ad95e0596e1f2248e7c7441305f4b682acedccabf",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln."
+      "sha256": "8be66c1c4d8ec539e5d3114adf6b542c9c3170655f9768d2c41ce3cabdb6ddce",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9089,14 +9089,14 @@
     {
       "path": "src/features/analysis/analysis-month-data.tsx",
       "kind": "modified",
-      "sha256": "5ad00d876b885644d3146b61188663513ff97bdd7f24a5b02cfda26c76c7a1bd",
-      "reason": "Preview Rust net package 2, 2026-11-15: Wire the optional net calculator into the existing monthly salary hook; rendered JSX remains identical to the accepted interface. iPhone package-2 acceptance remains pending. TestFlight unchanged."
+      "sha256": "e0d48c5c2bdfc7a2d8b2347d2d3ed51d49ac5bafbc37520568770438bdb8ac5c",
+      "reason": "Preview Rust net package 2, 2026-11-15: Wire the optional net calculator into the existing monthly salary hook; rendered JSX remains identical to the accepted interface. iPhone package-2 acceptance remains pending. TestFlight unchanged. Bereitet die Gehaltsdetails nur für den aktiven Monat in Leerlaufzeit vor. Bricht bei Fokusverlust oder geänderten Eingaben ab."
     },
     {
       "path": "src/features/analysis/analysis-month-transition.tsx",
       "kind": "modified",
-      "sha256": "68ce5a468c1082f2c4b247c6c1d63ee991fc831e709ca7fb7002c10a2a52d54a",
-      "reason": "User-requested fixed Supershift-style analysis header, 2026-11-17: Allow omitting an inner header and report the retained visible month to the fixed header. Preserve the existing readiness and retained-values lifecycle and default standalone header behavior. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged."
+      "sha256": "68c5c0b8bd5d1561672101fb96f7eb091baf2cef701247c1e6c869b3b7604b6a",
+      "reason": "User-requested fixed Supershift-style analysis header, 2026-11-17: Allow omitting an inner header and report the retained visible month to the fixed header. Preserve the existing readiness and retained-values lifecycle and default standalone header behavior. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. Übernimmt fertige Monatsdaten vor dem Rendern der Karten. Die zuletzt verfügbare Monatsseite bleibt bis zur Bereitschaft der neuen sichtbar. Zeigt die ersten Arbeitszeitwerte schon vor der Auszahlung an und erhält bei Wechsel oder Rückkehr die vollständige Monatsseite."
     },
     {
       "path": "src/features/analysis/analysis-net-pay-row.tsx",
@@ -9143,8 +9143,8 @@
     {
       "path": "src/features/analysis/analysis-screen.tsx",
       "kind": "modified",
-      "sha256": "5e1f1c022bdb883bef24ad01d1d46588332e57284db67d0b5df63adba8482eb7",
-      "reason": "Package A: pass navigation focus as annual work activity rather than request validity. Preserve existing monthly presentation, analysis scene, compact net UI and Luftig. Device acceptance pending. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Dienstplan-Check local implementation: Use the common check title and forward the existing optional profile timezone into the secondary result renderer. Local validation only; new iPhone acceptance and OTA approval remain separate. Isolated master integration on 2026-11-09: retain existing master salary/export preparation, unrelated layout and custom sorting-card geometry. Local integration and tests authorized; no release or TestFlight-baseline acceptance is implied. Integrate the user-approved annual-payment status and incomplete special-duty recovery on current master. Preserve known gross, strict full net and annual-reference requirements, direct existing-screen correction, selected atomic transfers and unrelated master UI behavior. User-authorized analysis optimization 2026-11-11: start foreground annual work only for the selected pager page while its route is focused. Preserve valid cached reports on hidden pages, background warmup, every calculation, monthly behavior, layout and stored data. Four mounted-pager regressions reproduce three active years before the change. No native, package, schema or TestFlight software change; new Preview device acceptance pending. Annual/swipe package 2026-11-11: Provide period-correct existing headers and a lightweight preparation state on distant native pages so rapid swipes never traverse completely empty pages; preserve normal report layout and calculation gating. Preview-only delivery authorized; physical iPhone acceptance pending; TestFlight/Production unchanged. User-authorized local page-transition optimization 2026-11-17: preserve the selected report preparation and native ScrollView across first measurement, month/year changes and window recentering. Retain bounded neighbour preparation and reject obsolete layout events. No calculation, stored-data, native-runtime or visual-design change. Physical iPhone performance acceptance and any new publication remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Render one stationary analysis header above the pager. Preserve the actually displayed monthly period and existing annual active-month count using display metadata from the active page only; hide inner page headers in ready, loading and rule-error states. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Contain monthly and annual calculation failures within the selected overview period. Reicht die vorhandene Netto-Prognose an die Kartenübersicht für die Zuordnung des Fehlergrunds weiter. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. iOS Preview 65. Die Monatsprüfung unterscheidet kritische Meldungen, Warnungen und Hinweise für die Darstellung und VoiceOver. iOS Preview, dynamische Schrift. Verankert den Zeitraum bei großer iOS-Schrift in der jeweiligen Monats- oder Jahresseite, auch beim Laden. iOS Preview. Verwendet für die Scrollkante der Auswertung die effektive Textgröße. Monat und Jahr in der Monatsübersicht."
+      "sha256": "c22c5013b36d44024a060c30017b6e6406cccafc7b6fa8ebfff49af3b6226165",
+      "reason": "Package A: pass navigation focus as annual work activity rather than request validity. Preserve existing monthly presentation, analysis scene, compact net UI and Luftig. Device acceptance pending. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Dienstplan-Check local implementation: Use the common check title and forward the existing optional profile timezone into the secondary result renderer. Local validation only; new iPhone acceptance and OTA approval remain separate. Isolated master integration on 2026-11-09: retain existing master salary/export preparation, unrelated layout and custom sorting-card geometry. Local integration and tests authorized; no release or TestFlight-baseline acceptance is implied. Integrate the user-approved annual-payment status and incomplete special-duty recovery on current master. Preserve known gross, strict full net and annual-reference requirements, direct existing-screen correction, selected atomic transfers and unrelated master UI behavior. User-authorized analysis optimization 2026-11-11: start foreground annual work only for the selected pager page while its route is focused. Preserve valid cached reports on hidden pages, background warmup, every calculation, monthly behavior, layout and stored data. Four mounted-pager regressions reproduce three active years before the change. No native, package, schema or TestFlight software change; new Preview device acceptance pending. Annual/swipe package 2026-11-11: Provide period-correct existing headers and a lightweight preparation state on distant native pages so rapid swipes never traverse completely empty pages; preserve normal report layout and calculation gating. Preview-only delivery authorized; physical iPhone acceptance pending; TestFlight/Production unchanged. User-authorized local page-transition optimization 2026-11-17: preserve the selected report preparation and native ScrollView across first measurement, month/year changes and window recentering. Retain bounded neighbour preparation and reject obsolete layout events. No calculation, stored-data, native-runtime or visual-design change. Physical iPhone performance acceptance and any new publication remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Render one stationary analysis header above the pager. Preserve the actually displayed monthly period and existing annual active-month count using display metadata from the active page only; hide inner page headers in ready, loading and rule-error states. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Contain monthly and annual calculation failures within the selected overview period. Reicht die vorhandene Netto-Prognose an die Kartenübersicht für die Zuordnung des Fehlergrunds weiter. iOS Preview 64, Update d240156d: Auswertungskarten für Zeitkonto, Vergütung und Prüfstatus an die sichtbaren Preview-Ergebnisse angleichen. iOS Preview 65. Die Monatsprüfung unterscheidet kritische Meldungen, Warnungen und Hinweise für die Darstellung und VoiceOver. iOS Preview, dynamische Schrift. Verankert den Zeitraum bei großer iOS-Schrift in der jeweiligen Monats- oder Jahresseite, auch beim Laden. iOS Preview. Verwendet für die Scrollkante der Auswertung die effektive Textgröße. Monat und Jahr in der Monatsübersicht. Gibt verfügbare Monatsdaten sofort frei und hält Geldbeträge und Export bis zum Abschluss der Gehaltsvorbereitung zurück."
     },
     {
       "path": "src/features/analysis/analysis-view-controls.tsx",
@@ -9155,8 +9155,8 @@
     {
       "path": "src/features/analysis/analysis-warmup-runtime.ts",
       "kind": "modified",
-      "sha256": "750d526918dad1268626318ff91f187dcdb4789e96d659d5599712967a6571f6",
-      "reason": "Preview monthly checks package 4, 2026-11-16: Prepare monthly checks using the same native calculator and versioned key as visible consumers; retain the original background scheduling, cancellation and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Bereitet VKA-Monate mit derselben Berechnung wie die sichtbare Ansicht vor. U/K-Preview: Bereitet dieselbe kalenderbasierte Monatsberechnung wie die Auswertung vor."
+      "sha256": "ba4088b69687cdf3e07593d1a4507056595eea250a81c01c6cd9f12739c6fa4e",
+      "reason": "Preview monthly checks package 4, 2026-11-16: Prepare monthly checks using the same native calculator and versioned key as visible consumers; retain the original background scheduling, cancellation and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Bereitet VKA-Monate mit derselben Berechnung wie die sichtbare Ansicht vor. U/K-Preview: Bereitet dieselbe kalenderbasierte Monatsberechnung wie die Auswertung vor. Plant die erste Gehaltsvorbereitung ohne Änderungswartezeit und bereitet ein abweichendes Arbeitszeitprofil nur für den ersten Monat separat vor."
     },
     {
       "path": "src/features/analysis/analysis-work-queue.ts",
@@ -10169,8 +10169,8 @@
     {
       "path": "src/features/onboarding/onboarding-screen.tsx",
       "kind": "modified",
-      "sha256": "2ea04df136f99c567661b9981022849a07c4a4b64d4c075f160d796616540ff4",
-      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding mit den vorhandenen Farben und Sperrzuständen. Führt vier kurze Fragen zum Arbeitsmodell im am iPhone abgenommenen Onboarding ein. Zeigt offene Antworten in der Zusammenfassung und speichert sie unverfälscht. Mondglas-Onboarding. Verknüpft die Themen mit den vier einzelnen Fragen, dem Entwurf, der Bearbeitung, Übersicht und Kontoauswahl. Übernimmt weiterhin erst am Ende das Profil. Koppelt die Tastaturleiste an die aktive Zahleneingabe und berücksichtigt Kopfzeile und feste Aktionen beim Scrollen. Hält das Glas-Häkchen direkt über der Tastatur im festen Onboarding-Rahmen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+      "sha256": "249a14a7cc7880d05544bfa31b3081b312ee706e99890ceef445d9e3181545f2",
+      "reason": "Open the account-first final page after the Preview summary and complete the existing profile flow directly. Fade out the Preview summary before opening the sign-in page and respect the active Reduce Motion setting. Keep the frame and scroll edge mounted between ordinary pages and the summary, and lay out each new page with the established modal insets. Pass the explicit preview flag to the account page so an existing profile alone cannot enable test copy. Verwendet den Glasbutton für die primäre Aktion im Onboarding mit den vorhandenen Farben und Sperrzuständen. Führt vier kurze Fragen zum Arbeitsmodell im am iPhone abgenommenen Onboarding ein. Zeigt offene Antworten in der Zusammenfassung und speichert sie unverfälscht. Mondglas-Onboarding. Verknüpft die Themen mit den vier einzelnen Fragen, dem Entwurf, der Bearbeitung, Übersicht und Kontoauswahl. Übernimmt weiterhin erst am Ende das Profil. Koppelt die Tastaturleiste an die aktive Zahleneingabe und berücksichtigt Kopfzeile und feste Aktionen beim Scrollen. Hält das Glas-Häkchen direkt über der Tastatur im festen Onboarding-Rahmen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung. iOS Preview. Ersetzt den Weiter-Button auf der letzten iOS-Übersicht durch die Wischgeste und sperrt die Startauswahl bis zum Ende der Animation."
     },
     {
       "path": "src/features/onboarding/onboarding-start-art.tsx",
@@ -10181,8 +10181,8 @@
     {
       "path": "src/features/onboarding/onboarding-start.tsx",
       "kind": "added",
-      "sha256": "6605e261370d23cbf5d61b45ff8297314487adc8bfefd2718a2b6a63d45076e7",
-      "reason": "Show direct Apple and Google sign-in and the guest action on the iOS Preview final page. Preserve the draft on cancellation and avoid repeat sign-in for an existing session. Reveal the sync illustration first, then lift the sign-in sheet, reserving the iOS Apple button height to avoid a layout jump. Use the shared navigation header and the same already measured modal insets on the sign-in page. Show the test disclosure only in the explicit onboarding preview and preserve the standard sign-in copy and account actions. Rundet den nativen Apple-Knopf und verwendet die passende Glasfläche mit den bestehenden Onboarding-Farben für Google. iOS Preview. Nutzt die effektive Textgröße im Einstieg. Mondglas-Onboarding. Integriert die Begrüßung bei bestehendem Konto und die Startauswahl mit nativer Anmeldung, Gastzugang und Testhinweis."
+      "sha256": "75de13c6a315522e369ef92c77567fd471410d3bb068585e3cac3ce0de4ecbb6",
+      "reason": "Show direct Apple and Google sign-in and the guest action on the iOS Preview final page. Preserve the draft on cancellation and avoid repeat sign-in for an existing session. Reveal the sync illustration first, then lift the sign-in sheet, reserving the iOS Apple button height to avoid a layout jump. Use the shared navigation header and the same already measured modal insets on the sign-in page. Show the test disclosure only in the explicit onboarding preview and preserve the standard sign-in copy and account actions. Rundet den nativen Apple-Knopf und verwendet die passende Glasfläche mit den bestehenden Onboarding-Farben für Google. iOS Preview. Nutzt die effektive Textgröße im Einstieg. Mondglas-Onboarding. Integriert die Begrüßung bei bestehendem Konto und die Startauswahl mit nativer Anmeldung, Gastzugang und Testhinweis. iOS Preview. Bindet die vorhandene Startauswahl an die Mondglasbewegung ohne Änderung der Anmeldung und Profilspeicherung."
     },
     {
       "path": "src/features/onboarding/percentage-slider.tsx",
@@ -10445,14 +10445,14 @@
     {
       "path": "src/features/salary/use-rust-salary-preparation.ts",
       "kind": "added",
-      "sha256": "09e6966327f4bf5b5d43ea45eb7511f710450124df1ba11f01d822ed01083096",
-      "reason": "Preview salary preparation package5, 2026-11-16: Reuse the existing committed salary-input store, persistent full salary cache and provider facts for report, annual editor, net and background. Preserve unknown-input loading/error handling and never calculate salary in the hook. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Gibt das hinterlegte Arbeitsmodell an die vorbereitete Gehaltsprognose weiter."
+      "sha256": "85e23f85d8c8debeb0c74b80711a742bd7d5ba75e3c8e24a8d81d41599608ef4",
+      "reason": "Preview salary preparation package5, 2026-11-16: Reuse the existing committed salary-input store, persistent full salary cache and provider facts for report, annual editor, net and background. Preserve unknown-input loading/error handling and never calculate salary in the hook. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Gibt das hinterlegte Arbeitsmodell an die vorbereitete Gehaltsprognose weiter. Verwendet bestehende Jahressummen bei identischem Datenstand und vermeidet die doppelte Schlüsselbildung für Netto."
     },
     {
       "path": "src/features/salary/use-salary-report.ts",
       "kind": "modified",
-      "sha256": "b53c051d841e6a7432491c10ac7504c32cdc431c291c1061b6d412855b5b758c",
-      "reason": "Preview salary preparation package5, 2026-11-16: Bundle-gated native payout preparation mapped to the existing salary-report data shape and display metadata. Default hook and all JSX consumers unchanged. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Stellt in beiden Rechenwegen das originale Beschäftigungsprofil, den Regelkatalog und den bestätigten SV-Auszahlungsmodus für die vorläufige Nettoanzeige bereit. Preview Build 57, U/K-Automatik: Verwendet für die Auszahlung die gleiche Arbeitszeitgrundlage wie die Tagesansicht."
+      "sha256": "1fd9c357d46e8a035f7a1b37b648456a259aa1d3fc5963c9c80ea61ca5184b5c",
+      "reason": "Preview salary preparation package5, 2026-11-16: Bundle-gated native payout preparation mapped to the existing salary-report data shape and display metadata. Default hook and all JSX consumers unchanged. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Stellt in beiden Rechenwegen das originale Beschäftigungsprofil, den Regelkatalog und den bestätigten SV-Auszahlungsmodus für die vorläufige Nettoanzeige bereit. Preview Build 57, U/K-Automatik: Verwendet für die Auszahlung die gleiche Arbeitszeitgrundlage wie die Tagesansicht. Nutzt die passende vorbereitete Auszahlung. Für alle anderen Eingaben bleibt die direkte Berechnung erhalten."
     },
     {
       "path": "src/features/settings/appearance-calendar-preview.tsx",
@@ -10463,8 +10463,8 @@
     {
       "path": "src/features/settings/appearance-mode-control.tsx",
       "kind": "modified",
-      "sha256": "0732850c7e12398f0138f675e3d395bb998933ff9961ec9b9aa51ded369e27d7",
-      "reason": "Paket 3 R3: local horizontal icon-and-label appearance selector with one continuous moving active surface, using the existing monochrome primary/onPrimary colors and 240ms calm animation with system Reduce Motion. Restore sun/moon/phone icons, preserve selected/disabled/haptic/no-repeat behavior and full accessibility labels. No global selection component or persistence changes. Requested calendar-design refinement: use the existing card surface color for the appearance selector track in light and dark mode. Preserve the active segment, icons, animation and selection handlers. Preview-Kandidat für Build 64. Die Moduswahl nutzt eine gemeinsame Glasfläche hinter ihren Segmenten. Schriftvergrößerung und Auswahlindikator bleiben bedienbar. iPhone-Abnahme ausstehend."
+      "sha256": "5e9b55dfc85a148c95caa9552975723a753bae4cbe59fa0f29c4fd27c4537702",
+      "reason": "Kalender gestalten, Aussehen: Glasleiste mit einer federnd gleitenden Auswahl für Hell, Dunkel und System. Beim Ziehen folgen Pille und Kontrast dem Finger. Nur die endgültige Änderung löst Haptik und Speicherung aus. Reduzierte Bewegung und die drei zugänglichen Optionen bleiben erhalten. iPhone-Abnahme ausstehend."
     },
     {
       "path": "src/features/settings/calendar-background-control.tsx",
@@ -10895,8 +10895,8 @@
     {
       "path": "src/theme/onboarding.ts",
       "kind": "modified",
-      "sha256": "7cd535e25dbeb9c808c3e482c841bfcbf428b7b99b7b01644ce386aa161c40ba",
-      "reason": "Die Fortschrittskarte im Einrichtungsplan verwendet die helle und dunkle Farbfläche des getesteten Entwurfs. Define the sync illustration and Google brand colors for the account-first Preview page. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Mondglas-Onboarding. Definiert die helle Palette und Ränder für die Einrichtung unabhängig vom Systemdesign."
+      "sha256": "d5d69f95236dacf791b328abd539dda3ca000d7ffce931a9c74a4ddca07a4649",
+      "reason": "Die Fortschrittskarte im Einrichtungsplan verwendet die helle und dunkle Farbfläche des getesteten Entwurfs. Define the sync illustration and Google brand colors for the account-first Preview page. Variante 1 für den Graphit-Hintergrund der Pop-ups im Dunkelmodus. Auf dem iPhone in Preview Build 64 bestätigt (OTA 01a248fa-cc7a-7b6e-a69b-ebea504191c2). Mondglas-Onboarding. Definiert die helle Palette und Ränder für die Einrichtung unabhängig vom Systemdesign. iOS Preview. Definiert die Farben und Schriftmaße der ruhigen Mondglaskuppel im Onboarding."
     },
     {
       "path": "src/theme/palette-values.ts",
@@ -11819,8 +11819,8 @@
     {
       "path": "src/features/onboarding/onboarding-mondglas.tsx",
       "kind": "added",
-      "sha256": "e14bf11592cae69a94fec4df7fc4362e4c5dca6c076c81f491cd9e2f12518bdb",
-      "reason": "Mondglas-Onboarding. Zeichnet die Verläufe und animiert die Sprechblasen sowie die Begrüßung mit Rücksicht auf reduzierte Bewegung. Betont Schlüsselbegriffe in Lunas Sprechblasen mit Inter Bold und erhält den vollständigen Vorlesetext."
+      "sha256": "448ddba6dab2e9ea2596a35452ccf28f5cd9a08c46b655f5ee557f2abe852549",
+      "reason": "Mondglas-Onboarding. Zeichnet die Verläufe und animiert die Sprechblasen sowie die Begrüßung mit Rücksicht auf reduzierte Bewegung. Betont Schlüsselbegriffe in Lunas Sprechblasen mit Inter Bold und erhält den vollständigen Vorlesetext. iOS Preview. Verankert den Mond für den Übergang an der gemessenen Start- und Zielposition."
     },
     {
       "path": "src/features/onboarding/onboarding-tariff-fields.tsx",
@@ -12289,6 +12289,36 @@
       "sha256": "0104251dea8c5b153b94ffdd4c3b18dc42481c13daa6ee00ffeab459ccc5cf0a",
       "kind": "added",
       "reason": "Direkte Tagesauswahl mit UI-Thread-Markierung, Richtungswechsel, Einrasten und LUNA-Haptik."
+    },
+    {
+      "path": "src/features/onboarding/onboarding-glass-art.tsx",
+      "kind": "added",
+      "sha256": "a3841def17c27e71ab8be3475e4baa01a8b4acfa256bdef2b216d854c52b9068",
+      "reason": "iOS Preview. Zeichnet die dezente warme Glaskuppel und Perlen mit den vorhandenen SVG- und Reanimated-Modulen."
+    },
+    {
+      "path": "src/features/onboarding/onboarding-glass-motion.ts",
+      "kind": "added",
+      "sha256": "0d8f57a43f7fba7190fa98e291b78fa89ecc1d6a6dfde5fe445511f77be018e3",
+      "reason": "iOS Preview. Berechnet Weg, Wischschwellen und die Kurve beim Loslassen für den Übergang zur Startauswahl."
+    },
+    {
+      "path": "src/features/onboarding/onboarding-glass-transition.tsx",
+      "kind": "added",
+      "sha256": "f44124808d9d1d4377882de6ad3c23be6ebf9e12819869286b77b2053dde19ec",
+      "reason": "iOS Preview. Führt Tipp- und Wischgeste, animierten Pfeil, bewegtes Mondglas und die Alternative bei reduzierter Bewegung zusammen."
+    },
+    {
+      "path": "src/features/analysis/analysis-scene.tsx",
+      "kind": "modified",
+      "sha256": "a4461b20148beec9a430fe69a9ad1f36e86329638aed9acf2dd76d9f066882e6",
+      "reason": "Hält die Auswertung hinter der Detailseite unverändert und zeigt aktuelle Inhalte bei Rückkehr ohne nachträgliche Aktualisierung."
+    },
+    {
+      "path": "src/features/salary/prepared-salary-report.ts",
+      "kind": "added",
+      "sha256": "f40b1a7465ae47c6272c793b3eb6f555dcdc9cdf14092f149bd4d9d051ff59e8",
+      "reason": "Bereitet die bestehende Auszahlungsrechnung schrittweise vor. Verwendet nur vollständige verfügbare Ergebnisse für denselben Monat und identische Eingaben."
     }
   ]
 }

@@ -57,7 +57,8 @@ export function useRustSalaryPreparation(
   const timeline = overrides?.sourceSettings ?? snapshot.timeline;
   const testMonths = overrides?.testMonths ?? testMonthsOverride ?? storedTests;
   const projectionIdentity = useMemo(() => {
-    if (!profile || !payment.ready) return null;
+    // Only salary and annual value retention need this second, settings-independent key.
+    if (!enabled || overrides || !profile || !payment.ready) return null;
     return analysisSalaryKey({
       month,
       profile,
@@ -68,6 +69,8 @@ export function useRustSalaryPreparation(
       context: { entries, tariffDecisions, workPatternSettings, resolver, testMonths },
     });
   }, [
+    enabled,
+    overrides,
     month,
     profile,
     payment.ready,
@@ -99,7 +102,10 @@ export function useRustSalaryPreparation(
           month,
           profile,
           settings,
-          annualPayments: collectAnnualSalaryPayments(timeline),
+          annualPayments:
+            timeline === snapshot.timeline
+              ? snapshot.annualPayments
+              : collectAnnualSalaryPayments(timeline),
           payment: {
             preferences: payment.preferences,
             perspective: "PAYOUT",
@@ -122,6 +128,8 @@ export function useRustSalaryPreparation(
     calculator,
     overrides,
     snapshot.status,
+    snapshot.timeline,
+    snapshot.annualPayments,
     month,
     timeline,
     entries,

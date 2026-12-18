@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
+import { State } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { router, useLocalSearchParams } from "expo-router";
 import type { SQLiteDatabase } from "expo-sqlite";
 import { numberScrollOffset } from "./onboarding-form";
@@ -16,6 +18,12 @@ import { WorkplaceDatabase } from "@/features/workplace/store";
 import { OnboardingScreen, normalizeOnboardingGross, parseWeeklyHours } from "./onboarding-screen";
 import { OnboardingStart } from "./onboarding-start";
 import { MOTION } from "@/theme/motion";
+
+jest.mock("react-native-reanimated", () => ({
+  ...jest.requireActual<typeof import("react-native-reanimated")>("react-native-reanimated"),
+  __esModule: true,
+  measure: () => ({ x: 0, y: 0, pageX: 0, pageY: 0, width: 186, height: 186 }),
+}));
 
 jest.mock("@/ui/luna-choice-menu", () => jest.requireActual("@/ui/luna-choice-menu.tsx"));
 
@@ -875,6 +883,27 @@ describe("Einrichtungsplan", () => {
     },
   );
 
+  it("keeps the start actions locked until Mondglas lands and supports returning", async () => {
+    jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
+    const screen = await render(appScreen(<OnboardingScreen setupPlan />));
+    await press(screen, "Jetzt starten");
+    await press(screen, "Mit der Arbeitszeit starten");
+    await select(screen, "Bundesland am Arbeitsort", "Nordrhein-Westfalen");
+    await press(screen, "Weiter");
+    await answerDialog(screen);
+    await press(screen, "Ohne Gehalt weiter");
+    expect(screen.getByText("NACH OBEN WISCHEN")).toBeVisible();
+    await press(screen, "Weiter zum Start");
+    expect(screen.queryByRole("button", { name: "Als Gast starten" })).toBeNull();
+    await waitFor(
+      () => expect(screen.getByRole("button", { name: "Als Gast starten" })).toBeVisible(),
+      { timeout: 4000 },
+    );
+    expect(mockUpdateProfile).not.toHaveBeenCalled();
+    await press(screen, "Zurück");
+    expect(screen.getByText("NACH OBEN WISCHEN")).toBeVisible();
+  }, 15000);
+
   it("softens option presses without delaying the choice or moving the page", async () => {
     jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
     const screen = await render(appScreen(<OnboardingScreen setupPlan />));
@@ -967,7 +996,24 @@ describe("Einrichtungsplan", () => {
       await press(screen, "Ohne Gehalt weiter");
       expect(screen.getByText("4 Angaben offen")).toBeVisible();
       expect(storage.write).not.toHaveBeenCalled();
-      await press(screen, "Weiter zum Start");
+      if (testMode) {
+        const swipe = async (distance: number, state: State) => {
+          await act(async () => {
+            fireGestureHandler(getByGestureTestId("onboarding-glass-pan"), [
+              { state: State.BEGAN, translationY: 0, velocityY: 0, translationX: 0 },
+              { state: State.ACTIVE, translationY: -distance, velocityY: -180, translationX: 0 },
+              { state, translationY: -distance, velocityY: -180, translationX: 0 },
+            ]);
+          });
+        };
+        await swipe(32, State.END);
+        await swipe(112, State.CANCELLED);
+        expect(screen.getByText("NACH OBEN WISCHEN")).toBeVisible();
+        expect(screen.queryByText("Du bist im Test")).toBeNull();
+        await swipe(112, State.END);
+        expect(mockUpdateProfile).not.toHaveBeenCalled();
+        expect(storage.write).not.toHaveBeenCalled();
+      } else await press(screen, "Weiter zum Start");
       await press(screen, testMode ? "Als Gast testen und beenden" : "Als Gast starten");
       expect(mockApple).not.toHaveBeenCalled();
       expect(mockGoogle).not.toHaveBeenCalled();
@@ -1049,6 +1095,8 @@ describe("Einrichtungsplan", () => {
     await press(screen, "Zurück");
     expect(screen.getByTestId("onboarding-header")).toBe(header);
     await press(screen, "Ohne Gehalt weiter");
+    expect(screen.getByText("NACH OBEN WISCHEN")).toBeVisible();
+    expect(screen.queryByText("Weiter zum Start")).toBeNull();
     const backStyle = screen.getByRole("button", { name: "Zurück" }).props.style;
     expect(screen.getByRole("button", { name: "Zurück" })).toHaveStyle({ width: 48, height: 48 });
     await press(screen, "Weiter zum Start");
