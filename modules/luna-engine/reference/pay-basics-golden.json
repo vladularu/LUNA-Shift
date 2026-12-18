@@ -433,7 +433,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-22",
       "input": {
         "confirmed": true,
@@ -577,7 +577,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-34",
       "input": {
         "confirmed": true,
@@ -721,7 +721,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-46",
       "input": {
         "confirmed": true,
@@ -865,7 +865,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-58",
       "input": {
         "confirmed": true,
@@ -1009,7 +1009,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-70",
       "input": {
         "confirmed": true,
@@ -1153,7 +1153,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-82",
       "input": {
         "confirmed": true,
@@ -1297,7 +1297,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-94",
       "input": {
         "confirmed": true,
@@ -1441,7 +1441,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-106",
       "input": {
         "confirmed": true,
@@ -1585,7 +1585,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-118",
       "input": {
         "confirmed": true,
@@ -1729,7 +1729,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-130",
       "input": {
         "confirmed": true,
@@ -1873,7 +1873,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-142",
       "input": {
         "confirmed": true,
@@ -2017,7 +2017,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-154",
       "input": {
         "confirmed": true,
@@ -2161,7 +2161,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-166",
       "input": {
         "confirmed": true,
@@ -2305,7 +2305,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-178",
       "input": {
         "confirmed": true,
@@ -2449,7 +2449,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-190",
       "input": {
         "confirmed": true,
@@ -2593,7 +2593,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-202",
       "input": {
         "confirmed": true,
@@ -2737,7 +2737,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-214",
       "input": {
         "confirmed": true,
@@ -2881,7 +2881,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-226",
       "input": {
         "confirmed": true,
@@ -3025,7 +3025,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-238",
       "input": {
         "confirmed": true,
@@ -3169,7 +3169,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-250",
       "input": {
         "confirmed": true,
@@ -3313,7 +3313,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-262",
       "input": {
         "confirmed": true,
@@ -3457,7 +3457,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-274",
       "input": {
         "confirmed": true,
@@ -3601,7 +3601,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-286",
       "input": {
         "confirmed": true,
@@ -3745,7 +3745,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-298",
       "input": {
         "confirmed": true,
@@ -3889,7 +3889,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-310",
       "input": {
         "confirmed": true,
@@ -4033,7 +4033,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-322",
       "input": {
         "confirmed": true,
@@ -4177,7 +4177,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-334",
       "input": {
         "confirmed": true,
@@ -4321,7 +4321,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-346",
       "input": {
         "confirmed": true,
@@ -4465,7 +4465,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-358",
       "input": {
         "confirmed": true,
@@ -4609,7 +4609,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-370",
       "input": {
         "confirmed": true,
@@ -15516,7 +15516,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.4,
       "id": "duty.factor-1284",
       "input": {
         "confirmed": true,
@@ -15660,7 +15660,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.4,
       "id": "duty.factor-1296",
       "input": {
         "confirmed": true,
@@ -15804,7 +15804,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-1308",
       "input": {
         "confirmed": true,
@@ -15948,7 +15948,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-1320",
       "input": {
         "confirmed": true,
@@ -16092,7 +16092,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-1332",
       "input": {
         "confirmed": true,
@@ -16236,7 +16236,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-1344",
       "input": {
         "confirmed": true,
@@ -16956,7 +16956,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-1404",
       "input": {
         "confirmed": true,
@@ -17100,7 +17100,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-1416",
       "input": {
         "confirmed": true,
@@ -17244,7 +17244,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-1428",
       "input": {
         "confirmed": true,
@@ -17388,7 +17388,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-1440",
       "input": {
         "confirmed": true,
@@ -17532,7 +17532,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-1452",
       "input": {
         "confirmed": true,
@@ -17676,7 +17676,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-1464",
       "input": {
         "confirmed": true,
@@ -18396,7 +18396,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.65,
       "id": "duty.factor-1524",
       "input": {
         "confirmed": true,
@@ -18540,7 +18540,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.65,
       "id": "duty.factor-1536",
       "input": {
         "confirmed": true,
@@ -18684,7 +18684,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-1548",
       "input": {
         "confirmed": true,
@@ -18828,7 +18828,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-1560",
       "input": {
         "confirmed": true,
@@ -18972,7 +18972,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.85,
       "id": "duty.factor-1572",
       "input": {
         "confirmed": true,
@@ -19116,7 +19116,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.85,
       "id": "duty.factor-1584",
       "input": {
         "confirmed": true,
@@ -19836,7 +19836,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.8,
       "id": "duty.factor-1644",
       "input": {
         "confirmed": true,
@@ -19980,7 +19980,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.8,
       "id": "duty.factor-1656",
       "input": {
         "confirmed": true,
@@ -20124,7 +20124,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-1668",
       "input": {
         "confirmed": true,
@@ -20268,7 +20268,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-1680",
       "input": {
         "confirmed": true,
@@ -20412,7 +20412,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 1,
       "id": "duty.factor-1692",
       "input": {
         "confirmed": true,
@@ -20556,7 +20556,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 1,
       "id": "duty.factor-1704",
       "input": {
         "confirmed": true,
@@ -25991,7 +25991,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.4,
       "id": "duty.factor-2162",
       "input": {
         "confirmed": true,
@@ -26135,7 +26135,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.4,
       "id": "duty.factor-2174",
       "input": {
         "confirmed": true,
@@ -26279,7 +26279,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-2186",
       "input": {
         "confirmed": true,
@@ -26423,7 +26423,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-2198",
       "input": {
         "confirmed": true,
@@ -26567,7 +26567,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-2210",
       "input": {
         "confirmed": true,
@@ -26711,7 +26711,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-2222",
       "input": {
         "confirmed": true,
@@ -27431,7 +27431,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-2282",
       "input": {
         "confirmed": true,
@@ -27575,7 +27575,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-2294",
       "input": {
         "confirmed": true,
@@ -27719,7 +27719,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-2306",
       "input": {
         "confirmed": true,
@@ -27863,7 +27863,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-2318",
       "input": {
         "confirmed": true,
@@ -28007,7 +28007,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-2330",
       "input": {
         "confirmed": true,
@@ -28151,7 +28151,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-2342",
       "input": {
         "confirmed": true,
@@ -28871,7 +28871,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.65,
       "id": "duty.factor-2402",
       "input": {
         "confirmed": true,
@@ -29015,7 +29015,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.65,
       "id": "duty.factor-2414",
       "input": {
         "confirmed": true,
@@ -29159,7 +29159,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-2426",
       "input": {
         "confirmed": true,
@@ -29303,7 +29303,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-2438",
       "input": {
         "confirmed": true,
@@ -29447,7 +29447,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.85,
       "id": "duty.factor-2450",
       "input": {
         "confirmed": true,
@@ -29591,7 +29591,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.85,
       "id": "duty.factor-2462",
       "input": {
         "confirmed": true,
@@ -30311,7 +30311,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.8,
       "id": "duty.factor-2522",
       "input": {
         "confirmed": true,
@@ -30455,7 +30455,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.8,
       "id": "duty.factor-2534",
       "input": {
         "confirmed": true,
@@ -30599,7 +30599,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-2546",
       "input": {
         "confirmed": true,
@@ -30743,7 +30743,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-2558",
       "input": {
         "confirmed": true,
@@ -30887,7 +30887,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 1,
       "id": "duty.factor-2570",
       "input": {
         "confirmed": true,
@@ -31031,7 +31031,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 1,
       "id": "duty.factor-2582",
       "input": {
         "confirmed": true,
@@ -36466,7 +36466,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.4,
       "id": "duty.factor-3040",
       "input": {
         "confirmed": true,
@@ -36610,7 +36610,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.4,
       "id": "duty.factor-3052",
       "input": {
         "confirmed": true,
@@ -36754,7 +36754,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-3064",
       "input": {
         "confirmed": true,
@@ -36898,7 +36898,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-3076",
       "input": {
         "confirmed": true,
@@ -37042,7 +37042,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-3088",
       "input": {
         "confirmed": true,
@@ -37186,7 +37186,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-3100",
       "input": {
         "confirmed": true,
@@ -37906,7 +37906,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-3160",
       "input": {
         "confirmed": true,
@@ -38050,7 +38050,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.5,
       "id": "duty.factor-3172",
       "input": {
         "confirmed": true,
@@ -38194,7 +38194,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-3184",
       "input": {
         "confirmed": true,
@@ -38338,7 +38338,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.6,
       "id": "duty.factor-3196",
       "input": {
         "confirmed": true,
@@ -38482,7 +38482,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3208",
       "input": {
         "confirmed": true,
@@ -38626,7 +38626,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3220",
       "input": {
         "confirmed": true,
@@ -39346,7 +39346,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.65,
       "id": "duty.factor-3280",
       "input": {
         "confirmed": true,
@@ -39490,7 +39490,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.65,
       "id": "duty.factor-3292",
       "input": {
         "confirmed": true,
@@ -39634,7 +39634,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-3304",
       "input": {
         "confirmed": true,
@@ -39778,7 +39778,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.75,
       "id": "duty.factor-3316",
       "input": {
         "confirmed": true,
@@ -39922,7 +39922,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.85,
       "id": "duty.factor-3328",
       "input": {
         "confirmed": true,
@@ -40066,7 +40066,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.85,
       "id": "duty.factor-3340",
       "input": {
         "confirmed": true,
@@ -40786,7 +40786,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.8,
       "id": "duty.factor-3400",
       "input": {
         "confirmed": true,
@@ -40930,7 +40930,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.8,
       "id": "duty.factor-3412",
       "input": {
         "confirmed": true,
@@ -41074,7 +41074,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3424",
       "input": {
         "confirmed": true,
@@ -41218,7 +41218,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3436",
       "input": {
         "confirmed": true,
@@ -41362,7 +41362,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 1,
       "id": "duty.factor-3448",
       "input": {
         "confirmed": true,
@@ -41506,7 +41506,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 1,
       "id": "duty.factor-3460",
       "input": {
         "confirmed": true,
@@ -42333,7 +42333,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3534",
       "input": {
         "confirmed": true,
@@ -42477,7 +42477,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3546",
       "input": {
         "confirmed": true,
@@ -42621,7 +42621,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3558",
       "input": {
         "confirmed": true,
@@ -42765,7 +42765,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3570",
       "input": {
         "confirmed": true,
@@ -42909,7 +42909,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3582",
       "input": {
         "confirmed": true,
@@ -43053,7 +43053,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3594",
       "input": {
         "confirmed": true,
@@ -43197,7 +43197,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3606",
       "input": {
         "confirmed": true,
@@ -43341,7 +43341,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3618",
       "input": {
         "confirmed": true,
@@ -43485,7 +43485,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3630",
       "input": {
         "confirmed": true,
@@ -43629,7 +43629,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.7,
       "id": "duty.factor-3642",
       "input": {
         "confirmed": true,
@@ -43773,7 +43773,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3654",
       "input": {
         "confirmed": true,
@@ -43917,7 +43917,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3666",
       "input": {
         "confirmed": true,
@@ -44061,7 +44061,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3678",
       "input": {
         "confirmed": true,
@@ -44205,7 +44205,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3690",
       "input": {
         "confirmed": true,
@@ -44349,7 +44349,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3702",
       "input": {
         "confirmed": true,
@@ -44493,7 +44493,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3714",
       "input": {
         "confirmed": true,
@@ -44637,7 +44637,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3726",
       "input": {
         "confirmed": true,
@@ -44781,7 +44781,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3738",
       "input": {
         "confirmed": true,
@@ -44925,7 +44925,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3750",
       "input": {
         "confirmed": true,
@@ -45069,7 +45069,7 @@
       "operation": "duty.factor"
     },
     {
-      "expected": null,
+      "expected": 0.9,
       "id": "duty.factor-3762",
       "input": {
         "confirmed": true,
@@ -69129,7 +69129,7 @@
       "operation": "pay.allowances"
     }
   ],
-  "casesSha256": "36933eeba4044ef706d58d0cf0bfd4b148f986a09c9617db36485da009c6ec9c",
+  "casesSha256": "d1f920b2e696fce9afdb838a82505456ee1dc1572815c277961ef072cc43a9ac",
   "resolvers": [
     {
       "catalog": {

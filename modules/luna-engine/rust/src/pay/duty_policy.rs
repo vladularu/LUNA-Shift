@@ -98,6 +98,10 @@ pub fn standby_levels(family: Option<DutyTariffFamily>) -> &'static [&'static st
         None => &["I", "II", "III", "A", "B", "C", "D"],
     }
 }
+pub fn supports_duty_rules(family: DutyTariffFamily, from: &str, to: &str) -> bool {
+    from >= rule_source(family).version && from <= to && to <= "2027-12-31"
+}
+
 pub fn standby_normal_factor(
     family: DutyTariffFamily,
     level: &str,
@@ -105,7 +109,7 @@ pub fn standby_normal_factor(
     confirmed: bool,
     date: &str,
 ) -> Option<f64> {
-    if !confirmed || date < rule_source(family).version || date > "2026-12-31" {
+    if !confirmed || !supports_duty_rules(family, date, date) {
         return None;
     }
     if family == DutyTariffFamily::Tvuk {

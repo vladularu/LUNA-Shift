@@ -120,3 +120,120 @@ fn source_ieee_numbers_survive_the_json_boundary_bit_exactly() {
         );
     }
 }
+
+fn scenario(id: &str) -> Value {
+    use std::sync::OnceLock;
+    static FIXTURES: OnceLock<Value> = OnceLock::new();
+    let data = FIXTURES.get_or_init(|| {
+        serde_json::from_str(include_str!("../../reference/special-duty-pay-golden.json")).unwrap()
+    });
+    data["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == id)
+        .unwrap()
+        .clone()
+}
+
+#[test]
+fn tariff_cutovers_keep_agreements_separate_from_table_amounts() {
+    let resolver = RuleResolver::bundled().unwrap();
+    for (family, date, cents) in [
+        ("p", "2027-01-01", 2329),
+        ("p_b", "2027-03-31", 2682),
+        ("l", "2027-02-28", 2806),
+        ("l", "2027-03-01", 2862),
+        ("l_east", "2027-02-28", 2702),
+        ("l_east", "2027-03-01", 2756),
+        ("h", "2027-09-30", 2862),
+        ("h", "2027-10-01", 2942),
+        ("uk", "2027-11-30", 2600),
+        ("uk", "2027-12-01", 2634),
+        ("training", "2027-01-01", 1250),
+        ("tval", "2027-12-31", 1250),
+    ] {
+        let mut c = scenario(&format!("standby-rate-{family}2026-07-01"));
+        c["input"]["date"] = json!(date);
+        assert_eq!(
+            run(&c, &resolver).unwrap()["cents"],
+            cents,
+            "{family} {date}"
+        );
+    }
+    for (family, date) in [
+        ("p", "2027-04-01"),
+        ("p_b", "2027-04-01"),
+        ("l", "2028-01-01"),
+        ("h", "2028-01-01"),
+        ("uk", "2028-01-01"),
+    ] {
+        let mut c = scenario(&format!("standby-rate-{family}2026-07-01"));
+        c["input"]["date"] = json!(date);
+        assert!(run(&c, &resolver).unwrap().is_null(), "{family} {date}");
+    }
+}
+
+#[test]
+fn midnight_standby_keeps_actual_time_premiums_and_credits_in_their_month() {
+    let resolver = RuleResolver::bundled().unwrap();
+    for (month, minutes, night, holiday, cash) in [
+        ("2026-12", 180, 1048, 0, 6288),
+        ("2027-01", 420, 2096, 3057, 17380),
+    ] {
+        let mut c = scenario("pay-variant-future-rule-boundary");
+        c["input"]["month"] = json!(month);
+        let line = &run(&c, &resolver).unwrap()[0];
+        assert_eq!(line["complete"], true);
+        let s = &line["standbyPay"];
+        assert_eq!(s["actualMinutes"].as_f64(), Some(minutes as f64));
+        assert_eq!(s["nightPremiumCents"], night);
+        assert_eq!(s["holidayPremiumCents"], holiday);
+        assert_eq!(s["cashAmountCents"], cash);
+        let entry = &mut c["input"]["entries"][0];
+        entry["breakMinutes"] = json!(30);
+        assert_eq!(run(&c, &resolver).unwrap()[0]["complete"], false);
+        c["input"]["entries"][0]["specialDuty"]["breakStart"] = json!(1425);
+        c["input"]["entries"][0]["specialDuty"]["settlement"] = json!("TIME_OFF");
+        c["operation"] = json!("special.specialDutyTimeAccount");
+        let account = run(&c, &resolver).unwrap();
+        assert_eq!(
+            account["lines"][0]["recordedMinutes"].as_f64(),
+            Some((minutes - 15) as f64)
+        );
+        assert_eq!(
+            account["creditedMinutes"].as_f64(),
+            Some(if month == "2026-12" {
+                165.0 * 0.75 + 165.0 * 0.15
+            } else {
+                405.0 * 0.75 * 1.25 + 345.0 * 0.15
+            })
+        );
+    }
+}
+
+#[test]
+fn on_call_flat_rate_uses_the_start_day_once_and_preserves_january_calls() {
+    let resolver = RuleResolver::bundled().unwrap();
+    for (family, dec, jan) in [
+        ("p", 4806, 0),
+        ("l", 4842, 0),
+        ("h", 4908, 0),
+        ("uk", 2438, 2438),
+    ] {
+        let mut c = scenario(&format!("pay-flat-{family}"));
+        let entry = &mut c["input"]["entries"][0];
+        entry["date"] = json!("2026-12-31");
+        entry["startTime"] = json!("18:00");
+        entry["endTime"] = json!("06:00");
+        entry["specialDuty"]["endDay"] = json!(1);
+        entry["specialDuty"]["callouts"] = json!([{"kind":"ON_SITE","departure":1500,"start":1515,"end":1545,"returned":1560,"breakMinutes":0}]);
+        for (month, cents) in [("2026-12", dec), ("2027-01", jan)] {
+            c["input"]["month"] = json!(month);
+            let line = &run(&c, &resolver).unwrap()[0];
+            assert_eq!(line["baseAmountCents"], cents, "{line}");
+            assert_eq!(line["complete"], true, "{line}");
+            assert_eq!(line["calloutPay"].is_object(), month == "2027-01");
+        }
+    }
+}

@@ -2,6 +2,7 @@ import type { ShiftEntry, UserProfile } from "@/domain/types";
 import type { SpecialDutyTimeCredit } from "@/domain/special-duty-pay";
 import type { RuleResolver } from "@/rules/rule-resolver";
 import { DUTY_LABELS, dutyInstant } from "@/domain/special-duty";
+import { dutyMonth } from "./special-duty-month";
 import { calculateSpecialDutyPay } from "./special-duty-pay";
 import { dutyCalendarDates, dutyWorkParts, specialDutyWorkMinutes } from "./special-duty";
 import { calculateTimedShiftBounds } from "./working-time";
@@ -51,7 +52,8 @@ export function specialDutyTimeAccount(
             ? [[bounds.startEpochMinutes * 60000, bounds.endEpochMinutes * 60000] as const]
             : [];
         })();
-  const lines: SpecialDutyTimeCredit[] = duties.map((entry) => {
+  const lines: SpecialDutyTimeCredit[] = duties.map((original) => {
+    const { entry } = dutyMonth(month, original, profile as UserProfile);
     const duty = entry.specialDuty!,
       money = pay.get(entry.id);
     const notes: string[] = [];

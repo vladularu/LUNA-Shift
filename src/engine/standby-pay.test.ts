@@ -5,6 +5,7 @@ import type { ShiftEntry, UserProfile } from "@/domain/types";
 import { forecastProfile, forecastShift } from "./net-pay-tvoed-forecast-test-fixtures";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import { bundledRuleResolver as resolver } from "@/rules/rule-resolver";
+import { specialDutyTimeAccount } from "./special-duty-time-account";
 import { calculateSpecialDutyPay } from "./special-duty-pay";
 import { calculateStandbyPay } from "./standby-pay";
 import { calculateMonthlyPayEstimate } from "./simple-pay";
@@ -558,5 +559,170 @@ describe("dated standby remuneration", () => {
     expect(
       calculateStandbyPay(shift("TVOED_K"), profiles.training, resolver).cashAmountCents,
     ).toBeNull();
+  });
+});
+
+describe("Sonderdienste zum Jahreswechsel 2026/27", () => {
+  function standby() {
+    const entry = shift("TVOED_K", { timeOffMode: "WEIGHTED" });
+    return {
+      ...entry,
+      date: "2026-12-31",
+      startTime: "21:00",
+      endTime: "07:00",
+      specialDuty: { ...entry.specialDuty!, endDay: 1 },
+    };
+  }
+
+  it.each([
+    ["2026-12", 180, 1048, 0, 6288],
+    ["2027-01", 420, 2096, 3057, 17380],
+  ] as const)(
+    "rechnet nur die Stunden und Zuschläge aus %s ab",
+    (month, minutes, night, holiday, cash) => {
+      const entry = standby();
+      const [line] = calculateSpecialDutyPay(month, [entry, entry], profiles.p, resolver);
+      expect(line).toMatchObject({
+        complete: true,
+        durationMinutes: minutes,
+        baseAmountCents: cash,
+        standbyPay: {
+          actualMinutes: minutes,
+          weightedMinutes: minutes * 0.75,
+          nightPremiumCents: night,
+          holidayPremiumCents: holiday,
+        },
+      });
+      const pay = calculateMonthlyPayEstimate(month, [entry], profiles.p, null);
+      expect(pay.specialDutyAmount).toBe(cash / 100);
+      const net = calculateAutomaticNetPayForecast(
+        { month, profile: profiles.p, settings: automatedSettings(), shifts: [entry], pay },
+        resolver,
+      ).result;
+      if (net.status !== "available") throw Error(net.reason);
+      const amounts = net.classification.amounts;
+      expect(amounts.grossCents - amounts.taxableGrossCents).toBe(night + holiday);
+      expect(entry.date).toBe("2026-12-31");
+      expect(entry.specialDuty.endDay).toBe(1);
+    },
+  );
+
+  it("verteilt eine Pause über Mitternacht einmal und lässt eine unbekannte Pausenlage offen", () => {
+    const entry = standby();
+    for (const [month, minutes, credit] of [
+      ["2026-12", 165, 148.5],
+      ["2027-01", 405, 431.4375],
+    ] as const) {
+      expect(
+        calculateSpecialDutyPay(month, [{ ...entry, breakMinutes: 30 }], profiles.p, resolver)[0]
+          .complete,
+      ).toBe(false);
+      const paused = {
+        ...entry,
+        breakMinutes: 30,
+        specialDuty: {
+          ...entry.specialDuty,
+          version: 3 as const,
+          breakStart: 1425,
+          settlement: "TIME_OFF" as const,
+        },
+      };
+      const time = specialDutyTimeAccount(month, [paused], profiles.p, resolver);
+      expect(time.lines[0]).toMatchObject({ recordedMinutes: minutes, creditedMinutes: credit });
+    }
+  });
+
+  it("endet um Mitternacht ohne Buchung im Januar und sperrt nicht geprüfte Folgejahre", () => {
+    const entry = { ...standby(), endTime: "00:00" };
+    expect(calculateSpecialDutyPay("2027-01", [entry], profiles.p, resolver)).toHaveLength(0);
+    expect(
+      calculateSpecialDutyPay("2026-12", [entry], profiles.p, resolver)[0].baseAmountCents,
+    ).toBe(6288);
+    const next = { ...standby(), date: "2027-12-31" };
+    for (const month of ["2027-12", "2028-01"])
+      expect(calculateSpecialDutyPay(month, [next], profiles.p, resolver)[0].complete).toBe(false);
+  });
+
+  it.each([
+    ["TVL_43", profiles.l, "2027-02-28", 2806],
+    ["TVL_43", profiles.l, "2027-03-01", 2862],
+    [
+      "TVL_43",
+      { ...profiles.l, tvlKrTariff: { ...profiles.l.tvlKrTariff, universityRegion: "EAST" } },
+      "2027-03-01",
+      2756,
+    ],
+    ["TVH_43", profiles.h, "2027-09-30", 2862],
+    ["TVH_43", profiles.h, "2027-10-01", 2942],
+    ["TVUK", profiles.uk, "2027-11-30", 2600],
+    ["TVUK", profiles.uk, "2027-12-01", 2634],
+    ["TVL_43", profiles.tval, "2027-12-31", 1250],
+    ["TVOED_K", profiles.training, "2027-01-01", 1250],
+  ] as const)("verwendet %s im richtigen Tabellenzeitraum", (family, profile, date, expected) => {
+    const extra =
+      profile === profiles.training || profile === profiles.tval ? { hourlyCents: 1250 } : {};
+    const s = shift(family, extra, { date });
+    expect(calculateStandbyPay(s, profile, resolver).hourlyCents).toBe(expected);
+  });
+
+  it("ordnet die 12-Stunden-Pauschale dem Starttag und den Einsatz dem Neujahr zu", () => {
+    const entry = forecastShift({
+      date: "2026-12-31",
+      type: "CUSTOM",
+      startTime: "18:00",
+      endTime: "06:00",
+      breakMinutes: 0,
+      specialDuty: {
+        ...newSpecialDuty("ON_CALL", "18:00", "06:00", "Europe/Berlin"),
+        endDay: 1,
+        settlement: "PAY",
+        calloutsComplete: true,
+        callouts: [
+          {
+            kind: "ON_SITE",
+            departure: 1500,
+            start: 1515,
+            end: 1545,
+            returned: 1560,
+            breakMinutes: 0,
+          },
+        ],
+      },
+    });
+    const result = (month: string, profile: UserProfile) =>
+      calculateSpecialDutyPay(month, [entry], profile, resolver)[0];
+    for (const [profile, dec, jan] of [
+      [profiles.p, 4806, 0],
+      [profiles.l, 4842, 0],
+      [profiles.h, 4908, 0],
+      [profiles.uk, 2438, 2438],
+    ] as const) {
+      const first = result("2026-12", profile);
+      expect(first).toMatchObject({ complete: true, baseAmountCents: dec });
+      expect(first.calloutPay).toBeUndefined();
+      expect(result("2027-01", profile)).toMatchObject({
+        complete: true,
+        baseAmountCents: jan,
+        calloutPay: { paidMinutes: profile === profiles.uk ? 180 : 60 },
+      });
+    }
+    const cross = {
+      ...entry,
+      specialDuty: {
+        ...entry.specialDuty!,
+        callouts: [
+          {
+            kind: "ON_SITE" as const,
+            departure: 1425,
+            start: 1430,
+            end: 1450,
+            returned: 1460,
+            breakMinutes: 0,
+          },
+        ],
+      },
+    };
+    for (const month of ["2026-12", "2027-01"])
+      expect(calculateSpecialDutyPay(month, [cross], profiles.p, resolver)[0].complete).toBe(false);
   });
 });

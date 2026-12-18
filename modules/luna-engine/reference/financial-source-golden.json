@@ -519620,7 +519620,7 @@
           "pay": {
             "month": "2026-12",
             "tariffLabel": "TVöD-P VKA · 01.05.2026–31.03.2027",
-            "available": false,
+            "available": true,
             "fullTimeTableAmount": 4075.58,
             "personalBaseAmount": 4075.58,
             "shiftBreakdowns": [],
@@ -519629,7 +519629,7 @@
             "allowanceAmount": 0,
             "tvoedAllowanceAmount": 25,
             "careAllowanceAmount": 141.82,
-            "estimatedGrossAmount": null,
+            "estimatedGrossAmount": 4305.28,
             "assessment": {
               "shiftWork": "NOT_DETECTED",
               "alternatingShiftWork": "NOT_DETECTED",
@@ -519675,18 +519675,53 @@
                 "shiftId": "standby-p",
                 "date": "2026-12-31",
                 "title": "Bereitschaftsdienst",
-                "source": null,
-                "durationMinutes": 600,
-                "paidHours": null,
-                "hourlyCents": null,
-                "baseAmountCents": null,
-                "complete": false,
-                "notes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+                "source": "§§ 45–46 TVöD BT-K / Anlage G",
+                "durationMinutes": 180,
+                "paidHours": 2.25,
+                "hourlyCents": 2329,
+                "baseAmountCents": 6288,
+                "standbyPay": {
+                  "actualMinutes": 180,
+                  "weightedMinutes": 135,
+                  "factorBasisPoints": 7500,
+                  "hourlyCents": 2329,
+                  "payGroup": "P8",
+                  "baseAmountCents": 5240,
+                  "overtimePremiumCents": 0,
+                  "nightPremiumCents": 1048,
+                  "holidayPremiumCents": 0,
+                  "sundayPremiumCents": 0,
+                  "cashAmountCents": 6288,
+                  "timeCreditMinutes": 0,
+                  "mandatoryRestMinutes": 0,
+                  "payrollTrace": {
+                    "id": "standby-p",
+                    "start": "2026-12-31T21:00+01:00",
+                    "end": "2027-01-01T00:00+01:00",
+                    "unpaidBreaks": [],
+                    "payments": [
+                      {
+                        "id": "standby-p:standby:night",
+                        "kind": "NIGHT",
+                        "category": "NIGHT",
+                        "amountCents": 1048,
+                        "additionalToBasicPay": true,
+                        "periods": [
+                          {
+                            "start": "2026-12-31T21:00+01:00",
+                            "end": "2027-01-01T00:00+01:00"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "notes": []
+                },
+                "complete": true,
+                "notes": []
               }
             ],
-            "specialDutyAmount": 0,
-            "knownGrossAmount": 4242.4,
-            "specialDutyNotes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+            "specialDutyAmount": 62.88
           }
         },
         "projection": {
@@ -519695,7 +519730,7 @@
           "pay": {
             "month": "2026-12",
             "tariffLabel": "TVöD-P VKA · 01.05.2026–31.03.2027",
-            "available": false,
+            "available": true,
             "fullTimeTableAmount": 4075.58,
             "personalBaseAmount": 4075.58,
             "shiftBreakdowns": [],
@@ -519704,7 +519739,7 @@
             "allowanceAmount": 0,
             "tvoedAllowanceAmount": 25,
             "careAllowanceAmount": 141.82,
-            "estimatedGrossAmount": null,
+            "estimatedGrossAmount": 4305.28,
             "assessment": {
               "shiftWork": "NOT_DETECTED",
               "alternatingShiftWork": "NOT_DETECTED",
@@ -519750,18 +519785,53 @@
                 "shiftId": "standby-p",
                 "date": "2026-12-31",
                 "title": "Bereitschaftsdienst",
-                "source": null,
-                "durationMinutes": 600,
-                "paidHours": null,
-                "hourlyCents": null,
-                "baseAmountCents": null,
-                "complete": false,
-                "notes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+                "source": "§§ 45–46 TVöD BT-K / Anlage G",
+                "durationMinutes": 180,
+                "paidHours": 2.25,
+                "hourlyCents": 2329,
+                "baseAmountCents": 6288,
+                "standbyPay": {
+                  "actualMinutes": 180,
+                  "weightedMinutes": 135,
+                  "factorBasisPoints": 7500,
+                  "hourlyCents": 2329,
+                  "payGroup": "P8",
+                  "baseAmountCents": 5240,
+                  "overtimePremiumCents": 0,
+                  "nightPremiumCents": 1048,
+                  "holidayPremiumCents": 0,
+                  "sundayPremiumCents": 0,
+                  "cashAmountCents": 6288,
+                  "timeCreditMinutes": 0,
+                  "mandatoryRestMinutes": 0,
+                  "payrollTrace": {
+                    "id": "standby-p",
+                    "start": "2026-12-31T21:00+01:00",
+                    "end": "2027-01-01T00:00+01:00",
+                    "unpaidBreaks": [],
+                    "payments": [
+                      {
+                        "id": "standby-p:standby:night",
+                        "kind": "NIGHT",
+                        "category": "NIGHT",
+                        "amountCents": 1048,
+                        "additionalToBasicPay": true,
+                        "periods": [
+                          {
+                            "start": "2026-12-31T21:00+01:00",
+                            "end": "2027-01-01T00:00+01:00"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "notes": []
+                },
+                "complete": true,
+                "notes": []
               }
             ],
-            "specialDutyAmount": 0,
-            "knownGrossAmount": 4242.4,
-            "specialDutyNotes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+            "specialDutyAmount": 62.88
           },
           "sources": [
             {
@@ -519830,7 +519900,7 @@
               "pay": {
                 "month": "2026-12",
                 "tariffLabel": "TVöD-P VKA · 01.05.2026–31.03.2027",
-                "available": false,
+                "available": true,
                 "fullTimeTableAmount": 4075.58,
                 "personalBaseAmount": 4075.58,
                 "shiftBreakdowns": [],
@@ -519839,7 +519909,7 @@
                 "allowanceAmount": 0,
                 "tvoedAllowanceAmount": 25,
                 "careAllowanceAmount": 141.82,
-                "estimatedGrossAmount": null,
+                "estimatedGrossAmount": 4305.28,
                 "assessment": {
                   "shiftWork": "NOT_DETECTED",
                   "alternatingShiftWork": "NOT_DETECTED",
@@ -519885,18 +519955,53 @@
                     "shiftId": "standby-p",
                     "date": "2026-12-31",
                     "title": "Bereitschaftsdienst",
-                    "source": null,
-                    "durationMinutes": 600,
-                    "paidHours": null,
-                    "hourlyCents": null,
-                    "baseAmountCents": null,
-                    "complete": false,
-                    "notes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+                    "source": "§§ 45–46 TVöD BT-K / Anlage G",
+                    "durationMinutes": 180,
+                    "paidHours": 2.25,
+                    "hourlyCents": 2329,
+                    "baseAmountCents": 6288,
+                    "standbyPay": {
+                      "actualMinutes": 180,
+                      "weightedMinutes": 135,
+                      "factorBasisPoints": 7500,
+                      "hourlyCents": 2329,
+                      "payGroup": "P8",
+                      "baseAmountCents": 5240,
+                      "overtimePremiumCents": 0,
+                      "nightPremiumCents": 1048,
+                      "holidayPremiumCents": 0,
+                      "sundayPremiumCents": 0,
+                      "cashAmountCents": 6288,
+                      "timeCreditMinutes": 0,
+                      "mandatoryRestMinutes": 0,
+                      "payrollTrace": {
+                        "id": "standby-p",
+                        "start": "2026-12-31T21:00+01:00",
+                        "end": "2027-01-01T00:00+01:00",
+                        "unpaidBreaks": [],
+                        "payments": [
+                          {
+                            "id": "standby-p:standby:night",
+                            "kind": "NIGHT",
+                            "category": "NIGHT",
+                            "amountCents": 1048,
+                            "additionalToBasicPay": true,
+                            "periods": [
+                              {
+                                "start": "2026-12-31T21:00+01:00",
+                                "end": "2027-01-01T00:00+01:00"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "notes": []
+                    },
+                    "complete": true,
+                    "notes": []
                   }
                 ],
-                "specialDutyAmount": 0,
-                "knownGrossAmount": 4242.4,
-                "specialDutyNotes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+                "specialDutyAmount": 62.88
               }
             }
           ],
@@ -519947,23 +520052,16 @@
               "group": "SPECIAL_DUTY",
               "claimMonth": "2026-12",
               "paymentMonth": "2026-12",
-              "amountCents": 0
+              "amountCents": 6288
             }
           ],
           "outgoingContributions": [],
-          "issues": [
-            {
-              "kind": "UNAVAILABLE",
-              "month": "2026-12",
-              "group": "SPECIAL_DUTY",
-              "message": "Für Bereitschaften aus 2026-12 fehlen noch Abrechnungsangaben."
-            }
-          ],
+          "issues": [],
           "warnings": [
             "Gehaltsbeträge sind Prognosen. Prüfe die Ansprüche und Auszahlungsmonate anhand deiner Abrechnung.",
             "Vorläufig: Keine eindeutige Nachtdienstfolge für diesen Monat. Die Muster-Schätzung ist kein bestätigter Anspruch."
           ],
-          "available": false
+          "available": true
         }
       }
     },

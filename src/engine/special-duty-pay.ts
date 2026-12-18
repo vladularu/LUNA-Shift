@@ -4,6 +4,7 @@ import { employmentProfileAt } from "@/domain/employment-history";
 import type { SpecialDutyPayLine } from "@/domain/special-duty-pay";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
 import type { RuleResolver } from "@/rules/rule-resolver";
+import { dutyMonth } from "./special-duty-month";
 import { dutyCalendarDates } from "./special-duty";
 import {
   DUTY_RULE_SOURCES,
@@ -20,6 +21,7 @@ function calculateDutyBase(
   shift: ShiftEntry,
   profile: UserProfile,
   resolver: RuleResolver,
+  dailyFlat?: "START" | "FOLLOWING",
 ): SpecialDutyPayLine {
   const duty = shift.specialDuty!;
   const notes: string[] = [];
@@ -88,11 +90,14 @@ function calculateDutyBase(
         const weekendOrHoliday =
           day.dayOfWeek >= 6 ||
           (family !== "TVUK" &&
-            durationMinutes >= 720 &&
+            (dailyFlat === "START" || (durationMinutes >= 720 && !dailyFlat)) &&
             getPublicHolidays(day.year, work.federalState, resolver, work.holidayRegion).some(
               (holiday) => holiday.date === shift.date,
             ));
-        paidHours = onCallBaseHours(family, durationMinutes, weekendOrHoliday);
+        paidHours =
+          dailyFlat === "FOLLOWING"
+            ? 0
+            : onCallBaseHours(family, dailyFlat ? 720 : durationMinutes, weekendOrHoliday);
         if (paidHours !== null) {
           // TV-UK §12(2) uses overtime remuneration, i.e. the table rate plus 25%.
           baseAmountCents = Math.round(paidHours * hourlyCents * (family === "TVUK" ? 1.25 : 1));
@@ -152,5 +157,8 @@ export function calculateSpecialDutyPay(
       ids.add(shift.id);
       return true;
     })
-    .map((shift) => calculateDutyBase(shift, profile, resolver));
+    .map((shift) => {
+      const part = dutyMonth(month, shift, profile);
+      return calculateDutyBase(part.entry, profile, resolver, part.dailyFlat);
+    });
 }

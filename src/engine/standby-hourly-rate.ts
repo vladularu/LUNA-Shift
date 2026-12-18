@@ -57,24 +57,37 @@ export function standbyHourlyRate(
   if (profile.nursingTrainingTariff || profile.tvalPflegeTariff) return null;
   if (agreement.tariff === "TVL_43" || agreement.tariff === "TVH_43") {
     const key = agreement.payGroup;
-    if (!key || !Object.hasOwn(tables.tvl, key)) return null;
+    if (!key) return null;
     if (agreement.tariff === "TVH_43") {
+      if (!Object.hasOwn(tables.tvh, key)) return null;
       const row = tables.tvh[key as keyof typeof tables.tvh];
       return {
-        cents: row[date < "2026-07-01" ? 0 : 1],
+        cents: row[date >= "2027-10-01" ? 2 : date < "2026-07-01" ? 0 : 1],
         group: `Kr. ${key.slice(3)}`,
-        source: "Anlage D TV-H, 01.08.2025 / 01.07.2026",
+        source:
+          date >= "2027-10-01"
+            ? "Anlage D TV-H, 01.10.2027"
+            : "Anlage D TV-H, 01.08.2025 / 01.07.2026",
       };
     }
-    // A new TV-L pay period starts in March. The January source does not supply its standby rates.
-    if (date > "2027-02-28") return null;
+    if (!Object.hasOwn(tables.tvl, key)) return null;
     const region = profile.tvlKrTariff!.universityRegion;
     if (region !== "WEST" && region !== "EAST") return null;
     const row = tables.tvl[key as keyof typeof tables.tvl];
     return {
-      cents: row[(date < "2026-04-01" ? 0 : 1) + (region === "EAST" ? 2 : 0)],
+      cents:
+        row[
+          date >= "2027-03-01"
+            ? region === "EAST"
+              ? 5
+              : 4
+            : (date < "2026-04-01" ? 0 : 1) + (region === "EAST" ? 2 : 0)
+        ],
       group: `Kr. ${key.slice(3)} · ${region === "WEST" ? "West" : "Ost"}`,
-      source: "Anlage E TV-L, 01.11.2025 / 01.04.2026",
+      source:
+        date >= "2027-03-01"
+          ? "Anlage E TV-L, 01.03.2027"
+          : "Anlage E TV-L, 01.11.2025 / 01.04.2026",
     };
   }
   // The local Anlage G amounts end with the 2026/27 round. Agreed and TV-UK rates above

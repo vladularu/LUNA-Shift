@@ -196800,7 +196800,7 @@
         "pay": {
           "month": "2026-12",
           "tariffLabel": "TVöD-P VKA · 01.05.2026–31.03.2027",
-          "available": false,
+          "available": true,
           "fullTimeTableAmount": 4075.58,
           "personalBaseAmount": 4075.58,
           "shiftBreakdowns": [],
@@ -196809,7 +196809,7 @@
           "allowanceAmount": 0,
           "tvoedAllowanceAmount": 25,
           "careAllowanceAmount": 141.82,
-          "estimatedGrossAmount": null,
+          "estimatedGrossAmount": 4305.28,
           "assessment": {
             "shiftWork": "NOT_DETECTED",
             "alternatingShiftWork": "NOT_DETECTED",
@@ -196855,25 +196855,145 @@
               "shiftId": "standby-p",
               "date": "2026-12-31",
               "title": "Bereitschaftsdienst",
-              "source": null,
-              "durationMinutes": 600,
-              "paidHours": null,
-              "hourlyCents": null,
-              "baseAmountCents": null,
-              "complete": false,
-              "notes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+              "source": "§§ 45–46 TVöD BT-K / Anlage G",
+              "durationMinutes": 180,
+              "paidHours": 2.25,
+              "hourlyCents": 2329,
+              "baseAmountCents": 6288,
+              "standbyPay": {
+                "actualMinutes": 180,
+                "weightedMinutes": 135,
+                "factorBasisPoints": 7500,
+                "hourlyCents": 2329,
+                "payGroup": "P8",
+                "baseAmountCents": 5240,
+                "overtimePremiumCents": 0,
+                "nightPremiumCents": 1048,
+                "holidayPremiumCents": 0,
+                "sundayPremiumCents": 0,
+                "cashAmountCents": 6288,
+                "timeCreditMinutes": 0,
+                "mandatoryRestMinutes": 0,
+                "payrollTrace": {
+                  "id": "standby-p",
+                  "start": "2026-12-31T21:00+01:00",
+                  "end": "2027-01-01T00:00+01:00",
+                  "unpaidBreaks": [],
+                  "payments": [
+                    {
+                      "id": "standby-p:standby:night",
+                      "kind": "NIGHT",
+                      "category": "NIGHT",
+                      "amountCents": 1048,
+                      "additionalToBasicPay": true,
+                      "periods": [
+                        {
+                          "start": "2026-12-31T21:00+01:00",
+                          "end": "2027-01-01T00:00+01:00"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "notes": []
+              },
+              "complete": true,
+              "notes": []
             }
           ],
-          "specialDutyAmount": 0,
-          "knownGrossAmount": 4242.4,
-          "specialDutyNotes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."]
+          "specialDutyAmount": 62.88
         },
         "forecast": {
           "sourceMonth": "2026-12",
+          "basicHourlyPayCents": 2533,
+          "regularGrossCents": 424240,
+          "pensionOmitted": false,
           "result": {
-            "status": "unavailable",
-            "stage": "sfn",
-            "reason": "Die vollständige Brutto-Gehaltsprognose fehlt."
+            "status": "available",
+            "classification": {
+              "status": "available",
+              "ruleVersion": "DE-SFN-2026-PROTOTYPE",
+              "calculationBasis": {
+                "payrollYear": 2026,
+                "rulesYear": 2026,
+                "status": "VERIFIED",
+                "revision": "DE-NET-2026-VERIFIED-v1"
+              },
+              "workEvidence": "PLANNED",
+              "amounts": {
+                "grossCents": 430528,
+                "taxableGrossCents": 429480,
+                "socialInsuranceGrossCents": 429480,
+                "regularMonthlySocialInsuranceGrossCents": 424240
+              },
+              "shifts": [
+                {
+                  "shiftId": "standby-p",
+                  "workedMinutes": 180,
+                  "nightMinutes": 180,
+                  "dayMinutes": 180,
+                  "paidPremiumCents": 1048,
+                  "taxFreeCents": 1048,
+                  "socialInsuranceFreeCents": 1048,
+                  "taxablePremiumCents": 0,
+                  "socialInsuranceLiablePremiumCents": 0,
+                  "premiumBreakdown": [
+                    {
+                      "category": "NIGHT",
+                      "paidPremiumCents": 1048,
+                      "taxFreeCents": 1048,
+                      "taxablePremiumCents": 0
+                    }
+                  ]
+                }
+              ],
+              "paidPremiumCents": 1048,
+              "taxFreeCents": 1048,
+              "socialInsuranceFreeCents": 1048
+            },
+            "pay": {
+              "status": "available",
+              "month": "2026-12",
+              "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+              "calculationBasis": {
+                "payrollYear": 2026,
+                "rulesYear": 2026,
+                "status": "VERIFIED",
+                "revision": "DE-NET-2026-VERIFIED-v1"
+              },
+              "amounts": {
+                "grossCents": 430528,
+                "taxableGrossCents": 429480,
+                "socialInsuranceGrossCents": 429480,
+                "regularMonthlySocialInsuranceGrossCents": 424240
+              },
+              "tax": {
+                "wageTaxCents": 59775,
+                "solidarityCents": 0,
+                "churchTaxBasisCents": 0,
+                "churchTaxCents": 0,
+                "totalCents": 59775
+              },
+              "socialInsurance": {
+                "healthBasisCents": 429480,
+                "pensionBasisCents": 429480,
+                "healthStandardCents": 31352,
+                "healthAdditionalCents": 6227,
+                "healthCents": 37579,
+                "careCents": 10308,
+                "pensionCents": 39942,
+                "unemploymentCents": 5583,
+                "totalCents": 93412
+              },
+              "pension": {
+                "scheme": "NONE",
+                "contributionBasisCents": 429480,
+                "employeeCents": 0,
+                "taxableAdjustmentCents": 0,
+                "socialInsuranceAdjustmentCents": 0
+              },
+              "netCents": 277341
+            }
           }
         },
         "timeAccount": {
@@ -196882,22 +197002,20 @@
               "shiftId": "standby-p",
               "date": "2026-12-31",
               "title": "Bereitschaftsdienst",
-              "recordedMinutes": 600,
-              "creditedMinutes": null,
+              "recordedMinutes": 180,
+              "creditedMinutes": 0,
               "settlement": "PAY",
-              "notes": [
-                "Bereitschaftsdienst: Die Grundlage für die Zeitgutschrift fehlt oder ist noch offen."
-              ]
+              "notes": []
             }
           ],
-          "notes": [
-            "Bereitschaftsdienst: Die Grundlage für die Zeitgutschrift fehlt oder ist noch offen."
-          ],
+          "notes": [],
           "ids": {
             "$type": "Set",
-            "values": ["standby-p"]
+            "values": [
+              "standby-p"
+            ]
           },
-          "creditedMinutes": null
+          "creditedMinutes": 0
         }
       }
     },
