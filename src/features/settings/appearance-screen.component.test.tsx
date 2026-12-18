@@ -1,3 +1,4 @@
+import { getAnimatedStyle } from "react-native-reanimated";
 import { State, type PanGesture } from "react-native-gesture-handler";
 import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { act, fireEvent, render, within } from "@testing-library/react-native";
@@ -5,6 +6,7 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import * as ReactNative from "react-native";
 import { AppearanceContext, type AppearanceValue } from "@/theme/appearance-context";
 import { resolvePalette } from "@/theme/theme-catalog";
+import { CalendarDesignAppearance } from "./calendar-design-appearance";
 import { AppearanceScreen } from "./appearance-screen";
 import { CalendarBackgroundContext } from "./calendar-background-context";
 import type { ShiftEntry } from "@/domain/types";
@@ -342,6 +344,147 @@ describe("appearance controls", () => {
     });
     const screen = await render(screenWith());
     expect(screen.getByLabelText("Erscheinungsbild")).toHaveStyle({ flexDirection: "row" });
+  });
+
+  it("starts the pill before a controlled mode change has rendered", async () => {
+    jest.useFakeTimers();
+    try {
+      const screen = await render(screenWith({ mode: "light" }));
+      await fireEvent(screen.getByTestId("appearance-mode-track"), "layout", {
+        nativeEvent: { layout: { width: 308, height: 52, x: 0, y: 0 } },
+      });
+      await fireEvent.press(screen.getByRole("radio", { name: "Dunkel" }));
+      await act(async () => {
+        jest.advanceTimersByTime(96);
+      });
+      expect(
+        getAnimatedStyle(screen.getByTestId("appearance-mode-active-surface")).width,
+      ).toBeGreaterThan(115);
+      expect(screen.getByRole("radio", { name: "Hell", checked: true })).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+  it("changes the local palette immediately and commits only the final choice after the fade", async () => {
+    jest.useFakeTimers();
+    const setMode = jest.fn();
+    try {
+      const screen = await render(
+        <CalendarBackgroundContext value={background}>
+          <AppearanceContext value={{ ...preferences, mode: "system", setMode }}>
+            <CalendarDesignAppearance>
+              <AppearanceScreen />
+            </CalendarDesignAppearance>
+          </AppearanceContext>
+        </CalendarBackgroundContext>,
+      );
+      await fireEvent.press(screen.getByRole("radio", { name: "Dunkel" }));
+      expect(screen.getByTestId("calendar-design-surface")).toHaveStyle({
+        backgroundColor: resolvePalette("mint", true).groupedBackground,
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(180);
+      });
+      await fireEvent.press(screen.getByRole("radio", { name: "Hell" }));
+      expect(screen.getByTestId("calendar-design-surface")).toHaveStyle({
+        backgroundColor: resolvePalette("mint", false).groupedBackground,
+      });
+      await act(async () => {
+        jest.advanceTimersByTime(319);
+      });
+      expect(setMode).not.toHaveBeenCalled();
+      await act(async () => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(setMode).toHaveBeenCalledTimes(1);
+      expect(setMode).toHaveBeenCalledWith("light");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+  it("cancels a reversal, honours System immediately and flushes on exit", async () => {
+    jest.useFakeTimers();
+    const setMode = jest.fn();
+    try {
+      const screen = await render(
+        <CalendarBackgroundContext value={background}>
+          <AppearanceContext value={{ ...preferences, mode: "dark", setMode }}>
+            <CalendarDesignAppearance>
+              <AppearanceScreen />
+            </CalendarDesignAppearance>
+          </AppearanceContext>
+        </CalendarBackgroundContext>,
+      );
+      const press = (name: string) => fireEvent.press(screen.getByRole("radio", { name }));
+      await press("Hell");
+      await press("Dunkel");
+      await act(async () => {
+        jest.advanceTimersByTime(400);
+      });
+      expect(setMode).not.toHaveBeenCalled();
+      await press("System");
+      expect(setMode).toHaveBeenCalledWith("system");
+      await press("Hell");
+      await screen.unmount();
+      await act(async () => {
+        jest.advanceTimersByTime(400);
+      });
+      expect(setMode).toHaveBeenCalledTimes(2);
+      expect(setMode).toHaveBeenLastCalledWith("light");
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("stretches in flight, then settles at the new mode without remounting the controls", async () => {
+    jest.useFakeTimers();
+    try {
+      const screen = await render(screenWith({ mode: "light" }));
+      const track = screen.getByTestId("appearance-mode-track");
+      await fireEvent(track, "layout", {
+        nativeEvent: { layout: { width: 308, height: 52, x: 0, y: 0 } },
+      });
+      const pill = screen.getByTestId("appearance-mode-active-surface");
+      await screen.rerender(screenWith({ mode: "dark" }));
+      await act(async () => {
+        jest.advanceTimersByTime(96);
+      });
+      const during = getAnimatedStyle(pill);
+      expect(during.width).toBeGreaterThan(115);
+      expect(during.top).toBeGreaterThan(4);
+      expect(during.width).toBeLessThanOrEqual(152);
+      await act(async () => {
+        jest.advanceTimersByTime(1152);
+      });
+      expect(getAnimatedStyle(pill)).toMatchObject({
+        width: 100,
+        transform: [{ translateX: 100 }],
+      });
+      for (const id of [
+        "calendar-design-surface",
+        "calendar-photo-actions",
+        "appearance-calendar-preview",
+        "appearance-mode-active-surface",
+      ]) {
+        expect(getAnimatedStyle(screen.getByTestId(id))).toMatchObject({
+          transitionProperty: "backgroundColor",
+          transitionDuration: 320,
+        });
+      }
+      expect(getAnimatedStyle(screen.getByText("Aussehen"))).toMatchObject({
+        transitionProperty: "color",
+        transitionDuration: 320,
+      });
+      expect(screen.getByTestId("appearance-mode-track")).toBe(track);
+      expect(screen.getByTestId("calendar-design-controls")).toHaveStyle({
+        backgroundColor: "transparent",
+      });
+      expect(screen.getByTestId("calendar-design-surface")).toHaveStyle({
+        backgroundColor: resolvePalette("mint", true).groupedBackground,
+      });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("keeps one sliding surface with contrasting mode icons in light and dark appearance", async () => {

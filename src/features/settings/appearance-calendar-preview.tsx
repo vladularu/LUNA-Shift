@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
+import Animated from "react-native-reanimated";
+import { AppearanceTransition, surfaceTransition } from "@/theme/appearance-transition";
 import { StyleSheet, View } from "react-native";
 import type { ShiftEntry } from "@/domain/types";
 import {
@@ -32,6 +34,7 @@ const BAND_SIDE_INSET = WIDGET_PREVIEW.horizontalInset - DAY_COLUMN_GAP / 2;
 
 export function AppearanceCalendarPreview() {
   const palette = usePalette();
+  const fade = useContext(AppearanceTransition);
   const { uri } = useCalendarBackground();
   const month = useActiveMonth();
   const { entries } = usePflegeShiftEntries();
@@ -68,13 +71,14 @@ export function AppearanceCalendarPreview() {
     width: "100%" as const,
   };
   return (
-    <View
+    <Animated.View
       testID="appearance-calendar-preview"
       accessibilityLabel={`Vorschau für 2 Wochen, ${month}`}
       style={{
         borderCurve: CORNER_CURVE,
         borderRadius: RADII.card,
         overflow: "hidden",
+        ...(fade && surfaceTransition),
         backgroundColor: uri ? palette.calendarBackground : palette.surface,
       }}
     >
@@ -87,11 +91,12 @@ export function AppearanceCalendarPreview() {
           style={[StyleSheet.absoluteFill, { flexDirection: "row" }]}
         >
           <View style={{ flexGrow: 5, flexBasis: BAND_SIDE_INSET }} />
-          <View
+          <Animated.View
             testID="appearance-preview-weekend-background"
             style={{
               flexGrow: 2,
               flexBasis: BAND_SIDE_INSET,
+              ...(fade && surfaceTransition),
               backgroundColor: palette.dark ? palette.weekend : palette.surfaceRaised,
             }}
           />
@@ -237,6 +242,6 @@ export function AppearanceCalendarPreview() {
           </View>
         ))}
       </View>
-    </View>
+    </Animated.View>
   );
 }
