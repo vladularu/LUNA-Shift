@@ -396,6 +396,29 @@ export function* calculateMonthlyWorkingTimeTargetSteps(
     }
     const supportedTariff = isReviewedTargetTariff(tariff);
     const reviewedRules = supportedTariff ? reviewedTargetTariffRules(tariff, date) : null;
+    // TV-L § 6 and TVA-L Pflege § 7. Check only reviewed periods after the youth guard.
+    if (
+      first.year === 2027 &&
+      period?.tvlEastUniversity &&
+      reviewedRules &&
+      supportedTariff &&
+      (tariff.kind === "TVL_KR" ||
+        tariff.kind === "TVAL_KR" ||
+        tariff.kind === "TVAL_GENERAL" ||
+        tariff.kind === "TVAL_COMMON") &&
+      tariff.scopeConfirmed !== false &&
+      period.weeklyMinutes > 39 * 60 + 30
+    ) {
+      notice({
+        date: period.validFrom < "2027-01-01" ? "2027-01-01" : period.validFrom,
+        code: "TVL_EAST_UNIVERSITY_WEEK_EXCEEDED",
+        message:
+          "TV-L an Unikliniken Ost: Ab 01.01.2027 gelten 39,5 Stunden für Vollzeit. Bitte die vereinbarten Wochenstunden mit Gültigkeitsdatum prüfen.",
+        affectsTarget: true,
+      });
+      raw.push({ date, base, adjustments: [], unavailable: true });
+      continue;
+    }
     if (training && forecast && reviewedRules && supportedTariff && tariff.scopeConfirmed !== false)
       notice({
         date: null,

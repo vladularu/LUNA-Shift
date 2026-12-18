@@ -209,6 +209,8 @@ pub struct TargetPeriod {
     pub weekly_minutes: i64,
     pub federal_state: String,
     pub holiday_region: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tvl_east_university: Option<bool>,
     pub model: WorkModel,
     pub tariff: TargetTariff,
 }

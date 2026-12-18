@@ -393,6 +393,22 @@ export function createWorkingTimeCalculationProfile(
             message:
               "Die Wochenstunden haben sich geÃ¤ndert. Die feste Verteilung auf Wochentage ist noch offen.",
           });
+        // The eastern state or a general EAST selection alone is not university evidence.
+        const care = tariff.kind === "TVL_KR";
+        const trainee =
+          tariff.kind === "TVAL_COMMON" ||
+          tariff.kind === "TVAL_GENERAL" ||
+          tariff.kind === "TVAL_KR";
+        const source = employment ?? profile;
+        const tvlEastUniversity =
+          (care || trainee) &&
+          !profile.salaryBasisConflict &&
+          (employment || !dated
+            ? currentTariff(source).kind === tariff.kind &&
+              (care ? source.tvlKrTariff : source.tvalPflegeTariff)?.universityRegion === "EAST"
+            : selected?.kind === "tariff" &&
+              selected.region === "EAST_UNIVERSITY_HOSPITAL" &&
+              selectedTariff(selected).kind === tariff.kind);
         periods.push({
           ...period,
           validFrom,
@@ -400,6 +416,7 @@ export function createWorkingTimeCalculationProfile(
           weeklyMinutes,
           model,
           tariff,
+          ...(tvlEastUniversity ? { tvlEastUniversity: true as const } : {}),
           ...(employment
             ? { federalState: employment.federalState, holidayRegion: employment.holidayRegion }
             : {}),

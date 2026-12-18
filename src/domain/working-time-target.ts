@@ -63,6 +63,8 @@ export interface TargetProfilePeriod {
   readonly weeklyMinutes: number;
   readonly federalState: FederalState;
   readonly holidayRegion: HolidayRegion;
+  /** Projection only. A TV-L hospital or eastern federal state alone is insufficient. */
+  readonly tvlEastUniversity?: true;
   readonly model: TargetWorkModel;
   readonly tariff: TargetTariff;
 }
