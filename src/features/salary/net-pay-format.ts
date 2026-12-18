@@ -21,7 +21,7 @@ export function netPayForecastEuro(result: AvailableNetPay) {
 export function netPayForecastLabel(result: AvailableNetPay) {
   const basis = result.calculationBasis;
   return basis?.status === "PREVIOUS_YEAR_ESTIMATE"
-    ? `${basis.payrollYear} vorläufig · Abzüge nach Stand ${basis.rulesYear}`
+    ? `${basis.payrollYear} vorläufig · Lohnsteuer nach Stand ${basis.rulesYear}`
     : null;
 }
 

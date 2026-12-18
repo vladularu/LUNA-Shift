@@ -22,7 +22,7 @@ struct Rules {
     shared_capital: Option<i64>,
 }
 
-fn rules(scheme: &str) -> Option<Rules> {
+fn rules(year: i16, scheme: &str) -> Option<Rules> {
     let (
         employee,
         employee_capital,
@@ -32,6 +32,9 @@ fn rules(scheme: &str) -> Option<Rules> {
         shared_capital,
     ) = match scheme {
         "VBL_WEST" => (181, 0, 0, 549, 9203, None),
+        "VBL_EAST" if year == 2027 => (425, 425, 200, 259, 8948, None),
+        "KZVK" if year == 2027 => (75, 75, 595, 0, 0, None),
+        "KVBW_I" if year == 2027 => (15, 0, 420, 345, 8948, None),
         "VBL_EAST" => (425, 425, 200, 106, 8948, None),
         "KZVK" => (40, 40, 560, 0, 0, None),
         "KZVK_DORTMUND" => (75, 75, 525, 0, 0, None),
@@ -69,7 +72,12 @@ fn rate(cents: i64, bps: i64) -> Result<i64, &'static str> {
 }
 
 /// The raw boundary preserves missing versus explicitly null employee rates.
-pub fn calculate_pension_2026(input: &Value, basis_field: &str) -> Result<Pension, &'static str> {
+pub fn calculate_pension(
+    year: i16,
+    pension_limit: i64,
+    input: &Value,
+    basis_field: &str,
+) -> Result<Pension, &'static str> {
     let basis = integer_in_range(&input[basis_field], 0, 10_000_000)
         .ok_or("Die Zusatzversorgungsgrundlage ist ungültig.")?;
     let scheme = input["scheme"].as_str().unwrap_or("");
@@ -85,7 +93,9 @@ pub fn calculate_pension_2026(input: &Value, basis_field: &str) -> Result<Pensio
             social_insurance_adjustment_cents: 0,
         });
     }
-    let rules = rules(scheme).ok_or("Die Zusatzversorgung ist ungültig.")?;
+    let sv_limit = pension_limit * 4 / 100;
+    let tax_limit = sv_limit * 2;
+    let rules = rules(year, scheme).ok_or("Die Zusatzversorgung ist ungültig.")?;
     let own_rate = match rules.shared_capital {
         Some(shared) => integer_in_range(&input["employeeRateBps"], 0, shared / 2),
         None if input.get("employeeRateBps").is_none() => Some(rules.employee),
@@ -111,13 +121,13 @@ pub fn calculate_pension_2026(input: &Value, basis_field: &str) -> Result<Pensio
             rules.employee_capital
         },
     )?;
-    let employee_tax_free = employee_capital.min((67_600 - employer_capital).max(0));
-    let employer_taxable = (employer_capital - 67_600).max(0);
-    let employee_sv_free = employee_capital.min((33_800 - employer_capital).max(0));
-    let employer_sv_liable = (employer_capital - 33_800).max(0);
+    let employee_tax_free = employee_capital.min((tax_limit - employer_capital).max(0));
+    let employer_taxable = (employer_capital - tax_limit).max(0);
+    let employee_sv_free = employee_capital.min((sv_limit - employer_capital).max(0));
+    let employer_sv_liable = (employer_capital - sv_limit).max(0);
     let umlage_bps = rules.employer_umlage;
     let umlage = rate(basis, umlage_bps)?;
-    let umlage_tax_free = umlage.min((33_800 - employer_capital - employee_tax_free).max(0));
+    let umlage_tax_free = umlage.min((sv_limit - employer_capital - employee_tax_free).max(0));
     let umlage_taxable = (umlage - umlage_tax_free - rules.flat_tax_allowance).max(0);
     let exempt_umlage = umlage - umlage_taxable;
     let capped_umlage = exempt_umlage.min(10_000);

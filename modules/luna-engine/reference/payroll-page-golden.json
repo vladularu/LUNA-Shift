@@ -3,9 +3,9 @@
   "encoding": "LUNA_JSON_VALUE_POOL_V1",
   "sourceDigest": "92f8505f38e00e19c45c4e7957ac1d559e2712fa9a59e769bab83467e6cbb0d9",
   "caseCount": 305,
-  "expandedBytes": 7674371,
-  "canonicalExpandedSha256": "d7e6817abbd9f498c42fad2b15c369623099f8805385ee5f88e75622f5979bf9",
-  "root": 4670,
+  "expandedBytes": 7674379,
+  "canonicalExpandedSha256": "d1d0d44c14c242ce8b5c0c7a7f72c76aaf20f6f3c802adb9605f22763254731c",
+  "root": 4682,
   "values": [
     "sschemaVersion",
     "n1",
@@ -3802,7 +3802,7 @@
     "o15.gd,79.gl,cd.2xb",
     "a2x4,2x6,2x8,2xa,2xc",
     "oh3.2x2,7h.2xd",
-    "s2027 vorläufig · Abzüge nach Stand 2026",
+    "s2027 vorläufig · Lohnsteuer nach Stand 2026",
     "n2680",
     "ohi.2xg,hk.2f,hl.4x",
     "o71.58,72.4x,73.2wr,74.2f,75.76,77.2ws,78.od,7e.2wy,7q.2x1,7x.22,7y.2xe,7z.1b,80.4x,81.4x,82.ll,83.2xf,84.2xh,85.1b",
@@ -4677,6 +4677,18 @@
     "sservices-ready-2027-01-PAYOUT-true-settings-TEST",
     "o15.3ln,17.2yx,3p.2wq,6x.58,6y.1b,6z.3l3,9d.3le",
     "adn,dq,fi,fl,fv,fy,g3,g6,jl,jo,kb,ke,ki,kl,kp,ks,o2,o5,pi,pl,pp,ps,pw,pz,rr,ru,st,sw,t0,t3,t7,ta,v1,v4,w5,w8,wc,wf,wj,wm,ys,yv,100,103,108,10b,10f,10i,134,137,14h,14k,14q,14t,14x,150,17k,17n,18u,18x,191,194,198,19b,1b6,1b9,1c7,1ca,1ce,1ch,1cl,1co,1fx,1g0,1g4,1g7,1ht,1hw,1i0,1i3,1it,1iw,1j0,1j3,1jo,1jr,1jv,1jy,1k7,1ka,1ke,1kh,1km,1kp,1kt,1kw,1l3,1l6,1la,1ld,1li,1ll,1lp,1ls,1lz,1m2,1m6,1m9,1me,1mh,1ml,1mo,1mw,1mz,1n3,1n6,1nb,1ne,1ni,1nl,1oz,1p5,1p9,1pc,1pv,1py,1q2,1q6,1qx,1r1,1r5,1r8,1rm,1rp,1rt,1rx,1sp,1st,1sx,1t0,1tk,1tn,1tr,1tv,1uc,1ug,1uk,1un,1ux,1v0,1v4,1v8,1x1,1x4,1x8,1xb,1yt,1yw,1z0,1z3,24n,24r,24v,24y,25c,25f,25j,25n,26y,271,275,278,289,28c,28g,28j,291,294,298,29b,29n,29q,29u,29x,2a1,2a4,2a8,2ab,2af,2ai,2am,2ap,2at,2aw,2b0,2b3,2b7,2ba,2be,2bh,2bl,2bo,2bs,2bv,2bz,2c2,2c6,2c9,2cd,2cg,2ck,2cn,2cr,2cu,2cy,2d1,2dc,2dg,2dk,2dn,2e0,2e3,2e7,2eb,2eo,2es,2ew,2ez,2fb,2fe,2fi,2fm,2g8,2gc,2gg,2gj,2h1,2h4,2h8,2hc,2hk,2ho,2hs,2hv,2i3,2i6,2ia,2ie,2ja,2jd,2jh,2jk,2km,2kp,2kt,2kw,2l6,2la,2le,2lh,2lt,2lw,2m0,2m4,2we,2wh,2yv,2yy,2zd,30m,31x,336,34f,34s,355,36a,36u,380,394,3a8,3bc,3cg,3dm,3es,3f9,3gj,3hn,3in,3iz,3jb,3jk,3ju,3kb,3kd,3kf,3ki,3kk,3kp,3kt,3kz,3lf,3lh,3lj,3lm,3lo",
-    "o0.1,2.3,4.5,6.r,s.13,14.3lp"
+    "n266589",
+    "n142028",
+    "n10880",
+    "o15.gd,79.gl,cd.3ls",
+    "a2x4,2x6,2x8,2xa,3lt",
+    "oh3.3lr,7h.3lu",
+    "ohi.20v,hk.2f,hl.4x",
+    "o71.58,72.4x,73.2wr,74.2f,75.76,77.3lq,78.od,7e.2wy,7q.2x1,7x.22,7y.3lv,7z.1b,80.4x,81.4x,82.ll,83.2xf,84.3lw,85.1b",
+    "o4n.2wm,70.3lx,v.ln,8d.hp,8i.8t,8u.2xl,95.2xn",
+    "o15.2wi,17.2wn,3p.2wq,6x.4x,6y.1b,6z.3ly,9d.2yu",
+    "o15.2yw,17.2yx,3p.2wq,6x.4x,6y.1b,6z.3ly,9d.2yu",
+    "adn,dq,fi,fl,fv,fy,g3,g6,jl,jo,kb,ke,ki,kl,kp,ks,o2,o5,pi,pl,pp,ps,pw,pz,rr,ru,st,sw,t0,t3,t7,ta,v1,v4,w5,w8,wc,wf,wj,wm,ys,yv,100,103,108,10b,10f,10i,134,137,14h,14k,14q,14t,14x,150,17k,17n,18u,18x,191,194,198,19b,1b6,1b9,1c7,1ca,1ce,1ch,1cl,1co,1fx,1g0,1g4,1g7,1ht,1hw,1i0,1i3,1it,1iw,1j0,1j3,1jo,1jr,1jv,1jy,1k7,1ka,1ke,1kh,1km,1kp,1kt,1kw,1l3,1l6,1la,1ld,1li,1ll,1lp,1ls,1lz,1m2,1m6,1m9,1me,1mh,1ml,1mo,1mw,1mz,1n3,1n6,1nb,1ne,1ni,1nl,1oz,1p5,1p9,1pc,1pv,1py,1q2,1q6,1qx,1r1,1r5,1r8,1rm,1rp,1rt,1rx,1sp,1st,1sx,1t0,1tk,1tn,1tr,1tv,1uc,1ug,1uk,1un,1ux,1v0,1v4,1v8,1x1,1x4,1x8,1xb,1yt,1yw,1z0,1z3,24n,24r,24v,24y,25c,25f,25j,25n,26y,271,275,278,289,28c,28g,28j,291,294,298,29b,29n,29q,29u,29x,2a1,2a4,2a8,2ab,2af,2ai,2am,2ap,2at,2aw,2b0,2b3,2b7,2ba,2be,2bh,2bl,2bo,2bs,2bv,2bz,2c2,2c6,2c9,2cd,2cg,2ck,2cn,2cr,2cu,2cy,2d1,2dc,2dg,2dk,2dn,2e0,2e3,2e7,2eb,2eo,2es,2ew,2ez,2fb,2fe,2fi,2fm,2g8,2gc,2gg,2gj,2h1,2h4,2h8,2hc,2hk,2ho,2hs,2hv,2i3,2i6,2ia,2ie,2ja,2jd,2jh,2jk,2km,2kp,2kt,2kw,2l6,2la,2le,2lh,2lt,2lw,2m0,2m4,2we,2wh,3lz,3m0,2zd,30m,31x,336,34f,34s,355,36a,36u,380,394,3a8,3bc,3cg,3dm,3es,3f9,3gj,3hn,3in,3iz,3jb,3jk,3ju,3kb,3kd,3kf,3ki,3kk,3kp,3kt,3kz,3lf,3lh,3lj,3lm,3lo",
+    "o0.1,2.3,4.5,6.r,s.13,14.3m1"
   ]
 }

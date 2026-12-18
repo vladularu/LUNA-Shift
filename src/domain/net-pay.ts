@@ -4,7 +4,7 @@ export type NetPayCalculationMode = "VERIFIED" | "FORECAST";
 
 export interface NetPayCalculationBasis {
   readonly payrollYear: number;
-  /** Year of the tax, social-insurance, pension and SFN assumptions, not the shift dates. */
+  /** PAP and SFN year. Social insurance and occupational pensions follow payrollYear. */
   readonly rulesYear: number;
   readonly status: "VERIFIED" | "PREVIOUS_YEAR_ESTIMATE";
   readonly revision: string;
@@ -97,7 +97,7 @@ export type NetPayResult =
   | {
       readonly status: "available";
       readonly month: string;
-      readonly ruleVersion: "DE-2026-PAP1-SV2026-PROTOTYPE";
+      readonly ruleVersion: "DE-2026-PAP1-SV2026-PROTOTYPE" | "DE-NET-2027-PAP2026-SV2027-v2";
       readonly calculationBasis?: NetPayCalculationBasis;
       readonly amounts: NetPayAmounts;
       readonly tax: NetPayTax;

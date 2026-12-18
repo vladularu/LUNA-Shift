@@ -175,7 +175,7 @@ describe("separate employee deductions page", () => {
     const screen = await render(
       <NetPayDeductionDetails pay={pay} month="2027-01" pensionOmitted={false} />,
     );
-    expect(screen.getByText("2027 vorläufig · Abzüge nach Stand 2026")).toBeTruthy();
+    expect(screen.getByText("2027 vorläufig · Lohnsteuer nach Stand 2026")).toBeTruthy();
     expect(
       screen.getByLabelText(`Netto rechnerisch (vorläufig): ${netPayEuro(pay.netCents)}`),
     ).toBeTruthy();

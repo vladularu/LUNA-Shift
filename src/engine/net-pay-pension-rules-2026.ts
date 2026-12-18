@@ -152,3 +152,21 @@ export const NET_PAY_PENSION_RULES_2026: Readonly<Record<KnownNetPayPensionSchem
       flatTaxAllowanceCents: 8948,
     },
   };
+
+// Standard tariff participation only. See docs/netto-jahreswechsel-2027.md.
+export const NET_PAY_PENSION_RULES_2027: typeof NET_PAY_PENSION_RULES_2026 = {
+  ...NET_PAY_PENSION_RULES_2026,
+  VBL_EAST: { ...NET_PAY_PENSION_RULES_2026.VBL_EAST, employerUmlageBps: 259 },
+  KZVK: {
+    ...NET_PAY_PENSION_RULES_2026.KZVK,
+    employeeBps: 75,
+    employeeCapitalBps: 75,
+    employerCapitalBps: 595,
+  },
+  KVBW_I: {
+    ...NET_PAY_PENSION_RULES_2026.KVBW_I,
+    employeeBps: 15,
+    employerCapitalBps: 420,
+    employerUmlageBps: 345,
+  },
+};

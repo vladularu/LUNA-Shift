@@ -123,7 +123,7 @@ pub(crate) fn metadata(pay: &Value, net: Option<&Value>) -> Metadata {
         .filter(|v| v["status"] == "PREVIOUS_YEAR_ESTIMATE")
         .map(|v| {
             format!(
-                "{} vorläufig · Abzüge nach Stand {}",
+                "{} vorläufig · Lohnsteuer nach Stand {}",
                 v["payrollYear"], v["rulesYear"]
             )
         });

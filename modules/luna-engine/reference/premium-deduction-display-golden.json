@@ -11465,13 +11465,13 @@
           "kind": "AVAILABLE",
           "value": {
             "monthTitle": "Januar 2027",
-            "forecastLabel": "2027 vorläufig · Abzüge nach Stand 2026",
+            "forecastLabel": "2027 vorläufig · Lohnsteuer nach Stand 2026",
             "deductions": {
-              "totalCents": 140819,
+              "totalCents": 142028,
               "rows": [
                 { "id": "wage-tax", "label": "Lohnsteuer", "amountCents": 53175 },
                 { "id": "health-insurance", "label": "Krankenversicherung", "amountCents": 35259 },
-                { "id": "care-insurance", "label": "Pflegeversicherung", "amountCents": 9671 },
+                { "id": "care-insurance", "label": "Pflegeversicherung", "amountCents": 10880 },
                 { "id": "pension-insurance", "label": "Rentenversicherung", "amountCents": 37475 },
                 {
                   "id": "unemployment-insurance",
@@ -11482,7 +11482,7 @@
             },
             "taxableGrossCents": 402962,
             "socialInsuranceGrossCents": 402962,
-            "provisionalNetCents": 267798,
+            "provisionalNetCents": 266589,
             "basisNotes": [],
             "pensionNote": null
           }
@@ -11524,13 +11524,13 @@
           "kind": "AVAILABLE",
           "value": {
             "monthTitle": "Januar 2027",
-            "forecastLabel": "2027 vorläufig · Abzüge nach Stand 2026",
+            "forecastLabel": "2027 vorläufig · Lohnsteuer nach Stand 2026",
             "deductions": {
-              "totalCents": 140819,
+              "totalCents": 142028,
               "rows": [
                 { "id": "wage-tax", "label": "Lohnsteuer", "amountCents": 53175 },
                 { "id": "health-insurance", "label": "Krankenversicherung", "amountCents": 35259 },
-                { "id": "care-insurance", "label": "Pflegeversicherung", "amountCents": 9671 },
+                { "id": "care-insurance", "label": "Pflegeversicherung", "amountCents": 10880 },
                 { "id": "pension-insurance", "label": "Rentenversicherung", "amountCents": 37475 },
                 {
                   "id": "unemployment-insurance",
@@ -11541,7 +11541,7 @@
             },
             "taxableGrossCents": 402962,
             "socialInsuranceGrossCents": 402962,
-            "provisionalNetCents": 267798,
+            "provisionalNetCents": 266589,
             "basisNotes": [],
             "pensionNote": null
           }

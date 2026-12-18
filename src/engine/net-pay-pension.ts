@@ -1,12 +1,17 @@
 import type { NetPayPension } from "@/domain/net-pay";
 import type { NetPayPensionScheme } from "@/domain/net-pay-automation";
 import type { KnownNetPayPensionScheme } from "@/domain/net-pay-pension-schemes";
-import { NET_PAY_PENSION_RULES_2026 } from "./net-pay-pension-rules-2026";
+import { socialInsuranceRules } from "./net-pay-social-insurance";
+import {
+  NET_PAY_PENSION_RULES_2026,
+  NET_PAY_PENSION_RULES_2027,
+} from "./net-pay-pension-rules-2026";
 
 const rate = (cents: number, bps: number) => Math.round((cents * bps) / 10_000);
 
-/** 2026, monthly distribution of allowances, no other tax-exempt pension contributions. */
-export function calculateNetPayPension2026(
+/** Monthly distribution of allowances, no other tax-exempt pension contributions. */
+export function calculateNetPayPension(
+  payrollYear: number,
   scheme: NetPayPensionScheme,
   contributionBasisCents: number,
   employeeRateBps?: number,
@@ -29,7 +34,10 @@ export function calculateNetPayPension2026(
     };
   if (!Object.hasOwn(NET_PAY_PENSION_RULES_2026, scheme))
     throw new Error("Die Zusatzversorgung ist ungültig.");
-  const rules = NET_PAY_PENSION_RULES_2026[scheme as KnownNetPayPensionScheme];
+  const catalog = payrollYear === 2027 ? NET_PAY_PENSION_RULES_2027 : NET_PAY_PENSION_RULES_2026;
+  const rules = catalog[scheme as KnownNetPayPensionScheme];
+  const svLimit = (socialInsuranceRules(payrollYear).pensionMonthlyLimitCents * 4) / 100;
+  const taxLimit = svLimit * 2;
   if (
     rules.sharedCapitalBps !== undefined
       ? employeeRateBps === undefined ||
@@ -54,14 +62,14 @@ export function calculateNetPayPension2026(
     contributionBasisCents,
     rules.sharedCapitalBps === undefined ? rules.employeeCapitalBps : ownRate,
   );
-  const employeeTaxFree = Math.min(employeeCapital, Math.max(0, 67_600 - employerCapital));
-  const employerTaxable = Math.max(0, employerCapital - 67_600);
-  const employeeSvFree = Math.min(employeeCapital, Math.max(0, 33_800 - employerCapital));
-  const employerSvLiable = Math.max(0, employerCapital - 33_800);
+  const employeeTaxFree = Math.min(employeeCapital, Math.max(0, taxLimit - employerCapital));
+  const employerTaxable = Math.max(0, employerCapital - taxLimit);
+  const employeeSvFree = Math.min(employeeCapital, Math.max(0, svLimit - employerCapital));
+  const employerSvLiable = Math.max(0, employerCapital - svLimit);
   const umlageBps = rules.employerUmlageBps;
   const umlage = rate(contributionBasisCents, umlageBps);
   // §3 Nr56: §3 Nr63 capital contributions consume the shared allowance first.
-  const umlageTaxFree = Math.min(umlage, Math.max(0, 33_800 - employerCapital - employeeTaxFree));
+  const umlageTaxFree = Math.min(umlage, Math.max(0, svLimit - employerCapital - employeeTaxFree));
   const umlageTaxable = Math.max(0, umlage - umlageTaxFree - rules.flatTaxAllowanceCents);
   const exemptUmlage = umlage - umlageTaxable;
   const cappedUmlage = Math.min(exemptUmlage, 10_000);
@@ -77,4 +85,13 @@ export function calculateNetPayPension2026(
     taxableAdjustmentCents: employerTaxable - employeeTaxFree + umlageTaxable,
     socialInsuranceAdjustmentCents: employerSvLiable - employeeSvFree + umlageSv,
   });
+}
+
+/** Retain the explicit 2026 entry point for historical payroll callers. */
+export function calculateNetPayPension2026(
+  scheme: NetPayPensionScheme,
+  basis: number,
+  employeeRateBps?: number,
+) {
+  return calculateNetPayPension(2026, scheme, basis, employeeRateBps);
 }

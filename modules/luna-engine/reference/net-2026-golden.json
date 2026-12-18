@@ -22326,12 +22326,12 @@
       "expected": {
         "status": "available",
         "month": "2027-01",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -22352,12 +22352,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -22418,12 +22418,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -22444,12 +22444,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -22510,12 +22510,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -22536,12 +22536,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -22602,12 +22602,12 @@
       "expected": {
         "status": "available",
         "month": "2027-12",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -22628,12 +22628,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -23266,12 +23266,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -23328,12 +23328,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -23452,12 +23452,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -23514,12 +23514,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -23606,12 +23606,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -23668,12 +23668,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -23760,12 +23760,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -23822,12 +23822,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -24550,12 +24550,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -24576,12 +24576,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -24612,12 +24612,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -24638,12 +24638,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -24736,12 +24736,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -24762,12 +24762,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -24798,12 +24798,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -24824,12 +24824,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {
@@ -24922,12 +24922,12 @@
       "expected": {
         "status": "available",
         "month": "2027-02",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -24984,12 +24984,12 @@
       "expected": {
         "status": "available",
         "month": "2027-03",
-        "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+        "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
         "calculationBasis": {
           "payrollYear": 2027,
           "rulesYear": 2026,
           "status": "PREVIOUS_YEAR_ESTIMATE",
-          "revision": "DE-NET-2027-ESTIMATE-2026-v1"
+          "revision": "DE-NET-2027-PAP2026-SV2027-v2"
         },
         "amounts": {
           "grossCents": 500000,
@@ -25010,12 +25010,12 @@
           "healthStandardCents": 36500,
           "healthAdditionalCents": 7250,
           "healthCents": 43750,
-          "careCents": 12000,
+          "careCents": 13500,
           "pensionCents": 46500,
           "unemploymentCents": 6500,
-          "totalCents": 108750
+          "totalCents": 110250
         },
-        "netCents": 313009
+        "netCents": 311509
       }
     },
     {

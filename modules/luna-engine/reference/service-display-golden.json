@@ -13137,7 +13137,7 @@
       },
       "expected": {
         "serviceDisplay": {
-          "forecastLabel": "2027 vorläufig · Abzüge nach Stand 2026",
+          "forecastLabel": "2027 vorläufig · Lohnsteuer nach Stand 2026",
           "nightCompensatoryMinutes": 37.5,
           "rows": [],
           "premiumCard": {

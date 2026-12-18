@@ -12,7 +12,7 @@ const BASES: Readonly<Record<number, NetPayCalculationBasis>> = Object.freeze({
     payrollYear: 2027,
     rulesYear: 2026,
     status: "PREVIOUS_YEAR_ESTIMATE",
-    revision: "DE-NET-2027-ESTIMATE-2026-v1",
+    revision: "DE-NET-2027-PAP2026-SV2027-v2",
   }),
 });
 

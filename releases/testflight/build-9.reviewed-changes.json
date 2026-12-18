@@ -161,8 +161,8 @@
     {
       "path": "modules/luna-engine/reference/analysis-net-row-golden.json",
       "kind": "added",
-      "sha256": "dba120b613b8d150b7dc87c6fdebd78ffe8bcdef327e3ea8cf1d083894d2bfb7",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "2fff5971ad8f17788dd4ba77b4c7365ff58836ee19c261514fa068cb06369b8a",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft den PAP-Hinweis in der Nettozeile."
     },
     {
       "path": "modules/luna-engine/reference/annex-overtime-golden.json",
@@ -203,8 +203,8 @@
     {
       "path": "modules/luna-engine/reference/annual-payment-golden.json",
       "kind": "added",
-      "sha256": "b70706eaa3751582de72c7a8d54498dea0a95048b62932f9d915a01c20142454",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "c85cf8cf5afba7e12a6f5187237b20f3ad40f26e33180d7d13bb8a6ba020f821",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft Einmalzahlungen mit den Beitragsgrenzen für 2027."
     },
     {
       "path": "modules/luna-engine/reference/annual-rows-golden.json",
@@ -941,8 +941,8 @@
     {
       "path": "modules/luna-engine/reference/export-view-golden.json",
       "kind": "added",
-      "sha256": "e2c5aa045110e4e42523cf6167c65a0b142ef4e55fc2fbebabd2f6c160a4bb21",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "9a1eb083f179deaf99f59db9546f37e39f4232f9684d264b0e76f5f6b601da1f",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Erwartet im Export nur für die Lohnsteuer den Hinweis auf 2026."
     },
     {
       "path": "modules/luna-engine/reference/family-pay-golden.json",
@@ -995,14 +995,14 @@
     {
       "path": "modules/luna-engine/reference/financial-net-golden.json",
       "kind": "added",
-      "sha256": "e473bcfd5b7dabd0eeb5456cc0242d2989284845763dfcc0022b460eadc9efed",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "e71157ef302dd733cf9d9e028217d1001f7937909e3a4eef855d6fd515ca1aa8",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Gleicht die Jahresnettos mit den neuen Monatsbeiträgen ab."
     },
     {
       "path": "modules/luna-engine/reference/financial-resolver-adoption-golden.json",
       "kind": "added",
-      "sha256": "f9e07b385e429402bdadb3943b30d0473d3b5d5ceb3f07ae06c4a79310a5a0e3",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "0bd197a2a5155565a6c65ebbe85aeb0a6bafa87b531346baadcbb13478c5ef8d",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft identische 2027-Prognosen bei verschiedenen Tarifquellen."
     },
     {
       "path": "modules/luna-engine/reference/financial-resolvers.json",
@@ -1049,8 +1049,8 @@
     {
       "path": "modules/luna-engine/reference/gross-proof-golden.json",
       "kind": "added",
-      "sha256": "ab8f0c01cfc85f53bb6de4c90c50c9f2fbfd92783ddc5ec744156a4ee2cefeff",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "21f6dae1515aa8425d043d9398983928fb451e6007f588e2b653348719d128cc",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Aktualisiert den Nettonachweis für die vorhandenen Bruttoeingaben."
     },
     {
       "path": "modules/luna-engine/reference/incoming-calendar-golden.json",
@@ -1229,14 +1229,14 @@
     {
       "path": "modules/luna-engine/reference/native-gross-provider-golden.json",
       "kind": "added",
-      "sha256": "d824eb3e2a4b5680c4b8d325dc4d1b4542aeba03a5fef01bf6818dee73278dad",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "5031d6a114db55246a329cfb996ba3c7e37234161f5b67f5ddddbc1d44e40603",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Berücksichtigt den Anspruchsmonat für die SV verschobener Zulagen."
     },
     {
       "path": "modules/luna-engine/reference/net-2026-golden.json",
       "kind": "added",
-      "sha256": "81e5be9dc83fcecd3626216b479a6a2867b28421f1a42944c2dcadd8b174e942",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "cc4c722dd53813ddc8c726da0c6feda43feadb37425719988457c2962a8f9d9e",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Passt ausschließlich die Prognosefälle 2027 des gemischten Datensatzes an."
     },
     {
       "path": "modules/luna-engine/reference/net-editor-golden.json",
@@ -1325,8 +1325,8 @@
     {
       "path": "modules/luna-engine/reference/payout-forecast-golden.json",
       "kind": "added",
-      "sha256": "44607537a84672ac66839ede1a7be9de438d211453f53f8b755376f163d08d1e",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "eacd66178ce71d5211df8807b78a6cb7c715444c995aa6baeb83fc6cf8d4af4c",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft den Übergang von Dezemberzulagen zur Januarauszahlung."
     },
     {
       "path": "modules/luna-engine/reference/payroll-form-golden.json",
@@ -1337,8 +1337,8 @@
     {
       "path": "modules/luna-engine/reference/payroll-page-golden.json",
       "kind": "added",
-      "sha256": "93b6cfb023dea9860e464d71b9991b0182fa59e8e4e80b9b87837f0442e06098",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "55a6fffbc895c290e417b9fd4b1482b19dc7df7ce20375cab562f1c5d835f837",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft das vorläufige Januar-Netto und den neuen Pflegebeitrag in der Abrechnung."
     },
     {
       "path": "modules/luna-engine/reference/payroll-page-ui-golden.json",
@@ -1349,8 +1349,8 @@
     {
       "path": "modules/luna-engine/reference/payroll-panel-golden.json",
       "kind": "added",
-      "sha256": "bb812345caf8890f96fb4406267f602699e751b8395e7b89a831682739a231c7",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "2dc18da21d0351562e06e895aa7917a0ab586a09fd4c54084d5a5262ba9c7126",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft die aktualisierte Abzugssumme im Detailbereich."
     },
     {
       "path": "modules/luna-engine/reference/payroll-periods-golden.json",
@@ -1397,8 +1397,8 @@
     {
       "path": "modules/luna-engine/reference/premium-deduction-display-golden.json",
       "kind": "added",
-      "sha256": "b76e84637f0265c6d4dafda55d3e85a0d4568512997e359199f37be0d8f02471",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "9b82a102af6870c5b99d6fdf206a5cae29d5f1d7e809074d162258d24a9b4c0d",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft den Januar-Pflegebeitrag und die Summe der Abzüge."
     },
     {
       "path": "modules/luna-engine/reference/premium-minutes-golden.json",
@@ -1643,8 +1643,8 @@
     {
       "path": "modules/luna-engine/reference/service-display-golden.json",
       "kind": "added",
-      "sha256": "31ac870731e98f342f8fdd3fa6da5283c752fa80dfb6a2a13562dfe5239fd3b0",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "9e8cdd895212b2d1cec04728e0dd0f790f22761fe70efc97cfdf771eaa1f5329",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Passt die Kennzeichnung der vorläufigen Dienstabrechnung an."
     },
     {
       "path": "modules/luna-engine/reference/service-facts-golden.json",
@@ -1655,14 +1655,14 @@
     {
       "path": "modules/luna-engine/reference/service-ready-golden.json",
       "kind": "added",
-      "sha256": "98c5fda4ad1622b656ec6c631b228d9257bd5d36efd9be5c29b6d4beb54f2dcc",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "31c3e9e6acfa4f613f8d85f5bbc282807b491da6caf5e85ad5d5e7cfd090e868",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft den geänderten Kinderlosenzuschlag bei der Januarauszahlung."
     },
     {
       "path": "modules/luna-engine/reference/sfn-2026-golden.json",
       "kind": "added",
-      "sha256": "b7082ea3d28dafac3183fbd2479bf0955381248bc696eac5ed972e82140a0023",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "0203c64db0f94679afaec3ff869f398742d1b9091d40e0e2291f630540a6cd92",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Aktualisiert den Nettoanteil der Prognosefälle bei unveränderten SFN-Regeln."
     },
     {
       "path": "modules/luna-engine/reference/shared-entry-details-golden.json",
@@ -3395,8 +3395,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/annual_payment.rs",
       "kind": "added",
-      "sha256": "a6b264d8e1295f9953e2e06858ba451c6c101481bbe4a5a97ff0ea8df97562e6",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "b3e0513f26083da21991d9d3f7a7de5c4f44a5f026e11bab6ed76956fbad3233",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Nutzt den verbleibenden SV-Spielraum des Abrechnungsjahrs für Einmalzahlungen."
     },
     {
       "path": "modules/luna-engine/rust/src/net/automation.rs",
@@ -3413,8 +3413,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/mod.rs",
       "kind": "added",
-      "sha256": "cea3f65d241ad2a02c45959d8ee2b4c6a3bf56ed0d2b60747c92cc83a6bc00b3",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Bindet die native Berechnung des Aufschlags im Nettomodul ein."
+      "sha256": "da71b56effb69aa4548a934d8e8c11a85eca3eeea0ec2ead0405972f1fe27b3d",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Bindet die native Berechnung des Aufschlags im Nettomodul ein. Jahreswechsel 2026/27. Trennt die Jahresauswahl für Beiträge vom übergangsweise geltenden Steuerprogramm."
     },
     {
       "path": "modules/luna-engine/rust/src/net/payment_projection.rs",
@@ -3437,8 +3437,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/pension.rs",
       "kind": "added",
-      "sha256": "9676f06498ea2eeceed6ef6de0025a5693531b31a797019bd722baccb5d405ff",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "a144a0d78a3de4265c2056c5214e9d3c030fb95f26267f8fabb4675c9bdc4dfa",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Rechnet Zusatzversorgung mit den jahresbezogenen Freibeträgen und Kassensätzen."
     },
     {
       "path": "modules/luna-engine/rust/src/net/premium_trace.rs",
@@ -3479,8 +3479,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/social_insurance.rs",
       "kind": "added",
-      "sha256": "89f6727efa96a5e8bd6635b8a32cb9466e614e2c05b6ace3467bdfb9c29fa56b",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "a816a91b0832fd48a737bd4e1f40a6423702f74db2168344bcf9d50d6a1078b9",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Setzt die neuen Beitragsgrenzen und den Kinderlosenzuschlag für 2027 um."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/allowances.rs",
@@ -4565,8 +4565,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/export_view/selection.rs",
       "kind": "added",
-      "sha256": "cb35370753d6d69007cd5f251a21b48f6e20519d417460403119010c158c8f2c",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "2199a0e472af81a9da8a65943a6b398dd588b01674b4611019be76b1053202f5",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Präzisiert den Steuerstand im nativen Export."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/annual_salary.rs",
@@ -4685,8 +4685,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/financial/net.rs",
       "kind": "added",
-      "sha256": "9f53f64e711161d02c65cace3c1ef642b5e7f862440b97407f332b98985b87f5",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "ce4582ffe41baa37b3c25017b94bbfbe7f53d0e08c335fd772d4fc794515b9ef",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Präzisiert den Steuerstand im Jahresbericht."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/net_reuse.rs",
@@ -5393,8 +5393,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/analysis_net_row.rs",
       "kind": "added",
-      "sha256": "9680a0253e474aa614609f367fa29a7d8569fd2d44ba5e266bc39e4640c5583a",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "9e2f318ce424e78d0a5c7e97af86b4e0bf114bab8a458d04e9f450f8ee05c6f1",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Beschränkt den Vorjahreshinweis der Nettozeile auf die Lohnsteuer."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/annual_details.rs",
@@ -5495,8 +5495,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/payroll/panels/mod.rs",
       "kind": "added",
-      "sha256": "a319960050f8cb1a918c5b46ce7d41d1733a9241578458b0c8eaa92400e01c05",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "ac081613d0a2f28a425b91acabb3bedddb064c7e2367f89b9c994e2a34d628c9",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Nennt in den Abrechnungsdetails das PAP-Jahr."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/payroll/panels/special.rs",
@@ -5519,8 +5519,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/payroll/statement.rs",
       "kind": "added",
-      "sha256": "a172af51ac9f06a9bcf726be3d9f51485773472fde8028a6cdd44ee3fe8fe331",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Listet den Aufschlag und die berücksichtigten Tage in der nativen Gehaltsaufstellung."
+      "sha256": "80afa83c27d1ebd16a7476952b2f8e8d4dba5cfea797945323450b08af0057d0",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Listet den Aufschlag und die berücksichtigten Tage in der nativen Gehaltsaufstellung. Jahreswechsel 2026/27. Nennt auf dem Gehaltsnachweis den vorläufigen Lohnsteuerstand."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/presentation.rs",
@@ -5531,8 +5531,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/service_display.rs",
       "kind": "added",
-      "sha256": "f5af5e6c8fd4a2a2343f734b4e90d59ceeeb2c251c0ef2029c3c5ebd686b611d",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "42383d24722f164d940aeb354c01b55499bc4c25ee0e304d3109bda1b29ff4e7",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Kennzeichnet die Steuerbasis in der Dienstübersicht."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_source.rs",
@@ -7275,6 +7275,12 @@
       "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
     },
     {
+      "path": "modules/luna-engine/rust/tests/net_rollover.rs",
+      "kind": "added",
+      "sha256": "9e1f1524601eeee0efb95f0b00e86d9590f17d7da11766bf5edba0e54fbf454b",
+      "reason": "Jahreswechsel 2026/27. Prüft den Jahresübergang für SV, Zusatzversorgung, Steuern und Sonderzahlungen in Rust."
+    },
+    {
       "path": "modules/luna-engine/rust/tests/net_settings_reference.rs",
       "kind": "added",
       "sha256": "05fab4a1f0ce91ff192af60250c18f7636d15a5c783bcd0c857cf284d0f783a5",
@@ -8679,6 +8685,12 @@
       "reason": "Liest und speichert Stundenlohn im vorhandenen datierten Vergütungsprofil."
     },
     {
+      "path": "src/domain/net-pay.ts",
+      "kind": "modified",
+      "sha256": "f4f4a27e3bbc100cd4e28378720ecdad8c8e4208e26e24e84324a709a5b591b7",
+      "reason": "Jahreswechsel 2026/27. Unterscheidet die neue Prognoserevision vom Regelstand für 2026."
+    },
+    {
       "path": "src/domain/planning-guidance-policy.ts",
       "kind": "added",
       "sha256": "b14afb87708cad3dee98165f1e6cd7a3dc9fed73868e87a00ae30298f60fc132",
@@ -8827,6 +8839,42 @@
       "kind": "added",
       "sha256": "ace036add8579f90bb1ad1950140f19c8ccd85c0bf07851300ded85dd39f73b8",
       "reason": "Berechnet den eigenen Bruttoanspruch aus Monatsbrutto oder bezahlten Arbeitsminuten und liefert die Dienstnachweise für Gehalt und Netto. Entfernt den eingeblendeten Pausenhinweis und kennzeichnet offene Grundvergütung, Zeitzuschläge und feste Zulagen. Berechnet unveränderte Monatsbezüge über mehrere Gültigkeitsabschnitte als volle Monatsbeträge. Verwendet für eigene Monatsbeträge den am Monatsende gültigen vollen Betrag und erhält die datierten Zeitzuschläge. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
+    },
+    {
+      "path": "src/engine/net-pay-annual-payment.ts",
+      "kind": "modified",
+      "sha256": "d51d909da4c9ed852369080947987168fbc2cb139e983472def76b49929f85dd",
+      "reason": "Jahreswechsel 2026/27. Ermittelt beitragspflichtige Sonderzahlungen mit den Jahresgrenzen des Abrechnungsmonats."
+    },
+    {
+      "path": "src/engine/net-pay-calculation-basis.ts",
+      "kind": "modified",
+      "sha256": "d981f8dc10bc6e0c042303932895991063c648857d20947ad9c835790e162b70",
+      "reason": "Jahreswechsel 2026/27. Kennzeichnet den vorläufigen Mix aus PAP 2026 und Sozialversicherung 2027."
+    },
+    {
+      "path": "src/engine/net-pay-pension-rules-2026.ts",
+      "kind": "modified",
+      "sha256": "9931359b349fa9f730771caa3f4eda414ca8a7446cf97caa50b5c75b03c90511",
+      "reason": "Jahreswechsel 2026/27. Ergänzt die Sätze für VBL Ost, KZVK Köln und KVBW I im separaten 2027er Katalog."
+    },
+    {
+      "path": "src/engine/net-pay-pension.ts",
+      "kind": "modified",
+      "sha256": "0daeffe9df6c86a2ac5b5669a24183469ae68b0bd0d54d72df643f7a97277ac0",
+      "reason": "Jahreswechsel 2026/27. Leitet die 4- und 8-Prozent-Grenzen aus der RV-Grenze des Abrechnungsjahrs ab."
+    },
+    {
+      "path": "src/engine/net-pay-social-insurance.ts",
+      "kind": "modified",
+      "sha256": "a85ae2b080aef68c5bccad635928c59195289a9f5ec95332fd9c21de3be58603",
+      "reason": "Jahreswechsel 2026/27. Trennt die Beitragsgrenzen und PV-Zuschläge beider Jahre."
+    },
+    {
+      "path": "src/engine/net-pay.ts",
+      "kind": "modified",
+      "sha256": "6f785eb88057e4755a3a5098d5f1d7b06418f12e93e319b250dd9e8770f5e5a2",
+      "reason": "Jahreswechsel 2026/27. Wählt für SV und Zusatzversorgung das Abrechnungsjahr und erhält PAP 2026."
     },
     {
       "path": "src/engine/pay-allowances.ts",
@@ -9059,8 +9107,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "8be66c1c4d8ec539e5d3114adf6b542c9c3170655f9768d2c41ce3cabdb6ddce",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen."
+      "sha256": "2aa15c389ca813cf590b1ba4ec2799fc286986be9d75dd022482a6fe680267f0",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen. Jahreswechsel 2026/27. Verwirft zwischengespeicherte Prognosen mit alten Beitragssätzen."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -10235,8 +10283,8 @@
     {
       "path": "src/features/report-export/report-view-data.ts",
       "kind": "modified",
-      "sha256": "7df06423c8d6d70b7357292c3bad1011b65959d53c918bec15654c2a616bf462",
-      "reason": "Align the human-readable planning category comparison and annotation with the renamed export label. Preserve findings and calculations. iPhone visual acceptance pending.  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete."
+      "sha256": "9b819745f124b8b12acb507959af839b99eb7813eab7096cb94eddbded1c96e4",
+      "reason": "Align the human-readable planning category comparison and annotation with the renamed export label. Preserve findings and calculations. iPhone visual acceptance pending.  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Jahreswechsel 2026/27. Beschränkt den Vorjahreshinweis im Bericht auf die Lohnsteuer."
     },
     {
       "path": "src/features/salary/annual-salary-forecast.ts",
@@ -10277,8 +10325,8 @@
     {
       "path": "src/features/salary/net-pay-automatic-screen.component.test.tsx",
       "kind": "modified",
-      "sha256": "183d46c3095df630ab3c1ad06d766ad65502b4dedaa00aabc83cc258c9237284",
-      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Korrektur für Build 64. Sichert die neutrale 48-pt-Speicheraktion im rechten Netto-Toolbarplatz und den vollständigen Speichervorgang ab. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Prüft den vollständigen blauen Speichern-Button im rechten Toolbarplatz und die Ausführung des Speichervorgangs. iPhone-Nachprüfung ausstehend. Preview Build 64: Prüft die beiden Zurück-Aktionen in Gehalt und Netto-Prognose innerhalb der bestehenden Monatsnavigation. iOS Preview. Simuliert die Bildschirmmaße für die Nettoautomatik direkt am nativen Dimensionsmodul. Prüft Monatsnavigation über den Kopf, aufklappbare Abzüge und Filterwechsel mit Dienstende am Folgetag. Prüft die iOS-Auszahlungszeile, den signierten Abzugsbetrag und den schwebenden Zurück-Button. Prüft die Übernahme eines älteren Profils mit der eindeutigen Auswahl „Keine Zusatzversorgung“ und unverändertem Speicherwert NONE."
+      "sha256": "e2b7cf300ed1deb4b3a76b156f5d529b0cb40f9d3a8ca48ffe2a7865c3a64250",
+      "reason": "Verified Preview Build 56 salary and net-pay setup, native choice/date menus, and payout timing controls. Prüft den Oktoberfall mit offenem Urlaubstag, bekanntem Brutto und vorläufigem Netto bis in die Abzugsdetails. iOS Preview 64, Update d240156d: Bestätigte und offene Bestandteile der Sonderdienstvergütung getrennt darstellen und zur Korrektur verlinken. Preview-Korrektur für Build 64. Sichert die neutrale 48-pt-Speicheraktion im rechten Netto-Toolbarplatz und den vollständigen Speichervorgang ab. iPhone-Nachprüfung ausstehend. Preview-Korrektur für Build 64. Prüft den vollständigen blauen Speichern-Button im rechten Toolbarplatz und die Ausführung des Speichervorgangs. iPhone-Nachprüfung ausstehend. Preview Build 64: Prüft die beiden Zurück-Aktionen in Gehalt und Netto-Prognose innerhalb der bestehenden Monatsnavigation. iOS Preview. Simuliert die Bildschirmmaße für die Nettoautomatik direkt am nativen Dimensionsmodul. Prüft Monatsnavigation über den Kopf, aufklappbare Abzüge und Filterwechsel mit Dienstende am Folgetag. Prüft die iOS-Auszahlungszeile, den signierten Abzugsbetrag und den schwebenden Zurück-Button. Prüft die Übernahme eines älteren Profils mit der eindeutigen Auswahl „Keine Zusatzversorgung“ und unverändertem Speicherwert NONE. Jahreswechsel 2026/27. Prüft die sichtbare Kennzeichnung der Übergangsregelung im Gehalt."
     },
     {
       "path": "src/features/salary/net-pay-automatic-screen.tsx",
@@ -10291,6 +10339,12 @@
       "kind": "modified",
       "sha256": "b9ef8c67534a8bbc579e8830c08cabef33680e763180cb281847562bf62ea8fa",
       "reason": "Preview-only preservation of src/features/salary/net-pay-controls.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration."
+    },
+    {
+      "path": "src/features/salary/net-pay-format.ts",
+      "kind": "modified",
+      "sha256": "d7727eb173d943261c1d2b98619549958f959297f4956fb6e848a204b6f99e4d",
+      "reason": "Jahreswechsel 2026/27. Zeigt das Steuerjahr getrennt vom Prognosejahr an."
     },
     {
       "path": "src/features/salary/net-pay-salary-summary.tsx",

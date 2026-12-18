@@ -2404,7 +2404,7 @@
         },
         "specialAmounts": [],
         "deductions": {
-          "totalCents": 140819,
+          "totalCents": 142028,
           "rows": [
             {
               "id": "wage-tax",
@@ -2429,7 +2429,7 @@
             {
               "id": "care-insurance",
               "label": "Pflegeversicherung",
-              "amountCents": 9671
+              "amountCents": 10880
             }
           ]
         },
@@ -2443,7 +2443,7 @@
       "sourceNetReason": null,
       "expectedPresentation": {
         "serviceDisplay": {
-          "forecastLabel": "2027 vorläufig · Abzüge nach Stand 2026",
+          "forecastLabel": "2027 vorläufig · Lohnsteuer nach Stand 2026",
           "nightCompensatoryMinutes": 0,
           "rows": [
             {
@@ -3278,7 +3278,7 @@
         },
         "specialAmounts": [],
         "deductions": {
-          "totalCents": 140819,
+          "totalCents": 142028,
           "rows": [
             {
               "id": "wage-tax",
@@ -3303,7 +3303,7 @@
             {
               "id": "care-insurance",
               "label": "Pflegeversicherung",
-              "amountCents": 9671
+              "amountCents": 10880
             }
           ]
         },
@@ -3317,7 +3317,7 @@
       "sourceNetReason": null,
       "expectedPresentation": {
         "serviceDisplay": {
-          "forecastLabel": "2027 vorläufig · Abzüge nach Stand 2026",
+          "forecastLabel": "2027 vorläufig · Lohnsteuer nach Stand 2026",
           "nightCompensatoryMinutes": 0,
           "rows": [
             {
