@@ -46,7 +46,7 @@ describe("Krankheitsausfall", () => {
       workMinutes: 0,
     });
   });
-  it.each([saturday, monday, "2026-12-25"])(
+  it.each([saturday, monday, "2026-12-25", "2027-01-01"])(
     "credits the planned net night on %s without worked minutes",
     (date) => {
       const entries = [missed({ date })];
@@ -57,7 +57,7 @@ describe("Krankheitsausfall", () => {
         vacationMinutes: 0,
         minutesByType: { SICK: 570 },
       });
-      expect(calculateMonthlySummary("2026-12", entries, profile)).toMatchObject({
+      expect(calculateMonthlySummary(date.slice(0, 7), entries, profile)).toMatchObject({
         actualMinutes: 570,
         sick: { minutes: 570, entryCount: 1 },
         work: { minutes: 0, entryCount: 0 },

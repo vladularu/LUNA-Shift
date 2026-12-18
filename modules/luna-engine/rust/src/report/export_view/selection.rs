@@ -92,6 +92,37 @@ fn issue_title(field: &str) -> bool {
         .and_then(|v| v.strip_suffix(".title"))
         .is_some_and(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))
 }
+fn monthly_allowances(index: &Index<'_>, rows: &[ReportRow]) -> Option<f64> {
+    let mut seen = HashSet::new();
+    let bonuses = rows
+        .iter()
+        .filter(|row| {
+            row.section == "Gehaltsprognose"
+                && row.period == index.period
+                && row
+                    .field
+                    .strip_prefix("substitutionBonuses.")
+                    .and_then(|s| s.strip_suffix(".amountCents"))
+                    .is_some_and(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()))
+                && seen.insert(&row.field)
+        })
+        .map(|row| index.number("Gehaltsprognose", &row.field, None));
+    // The row serializer has already converted each bonus to euros.
+    sum([
+        "allowanceAmount",
+        "tvoedAllowanceAmount",
+        "careAllowanceAmount",
+    ]
+    .into_iter()
+    .map(|field| index.number("Gehaltsprognose", field, None))
+    .chain([Some(
+        index
+            .number("Gehaltsprognose", "absencePayAmount", None)
+            .unwrap_or(0.0),
+    )])
+    .chain(bonuses))
+}
+
 pub(super) fn calculate<'a>(
     document: &'a ReportDocumentRef<'a>,
 ) -> Result<ReportView<'a>, ExportViewError> {
@@ -273,14 +304,52 @@ pub(super) fn calculate<'a>(
     } else {
         "Prüfung eingeschränkt. Details siehe App.".into()
     };
+    // Preserve earned-year reports through 2026, matching report-view-data.ts.
+    let use_monthly_gross = annual
+        && document.period >= "2027"
+        && periods.iter().all(|period| {
+            ["available", "status"].iter().any(|field| {
+                index
+                    .values
+                    .contains_key(&format!("Gehaltsprognose/{period}/{field}"))
+            })
+        });
+    let (gross, pay_count) = if use_monthly_gross {
+        let paid: Vec<_> = monthly
+            .iter()
+            .zip(&periods)
+            .filter(|(_, period)| index.text("Gehaltsprognose", "available", Some(period)) == "Ja")
+            .filter_map(|(row, _)| row["gross"].as_f64())
+            .collect();
+        let gross = (!paid.is_empty()).then(|| {
+            paid.iter()
+                .map(|v| form_number::round(v * 100.0))
+                .sum::<f64>()
+                / 100.0
+        });
+        (gross, paid.len() as f64)
+    } else {
+        (
+            index
+                .number(salary_section, "estimatedGrossAmount", None)
+                .or_else(|| index.number(salary_section, "knownGrossAmount", None)),
+            if annual {
+                index
+                    .number("Jahresauswertung", "availablePayMonthCount", None)
+                    .unwrap_or(0.0)
+            } else {
+                0.0
+            },
+        )
+    };
     let facts = json!({
         "annual":annual,"monthly":monthly,"categories":categories,"title":title,"name":index.text("Profil","displayName",None),"employer":index.text("Profil","employerName",None),
         "referenceDate":if reference.is_empty(){document.created_at.chars().take(10).collect::<String>()}else{reference.to_owned()},
         "target":if complete_time{index.number(section,"targetMinutes",None)}else{None},"actual":if complete_time{index.number(section,"actualMinutes",None)}else{None},
         "hasTimeAccount":!index.text(section,"timeAccountMinutes",None).is_empty(),"timeAccount":if complete_time{index.number(section,"timeAccountMinutes",None)}else{None},"balance":if complete_time{index.number(section,"balanceMinutes",None)}else{None},
-        "gross":index.number(salary_section,"estimatedGrossAmount",None).or_else(||index.number(salary_section,"knownGrossAmount",None)),"grossPartial":index.number(salary_section,"knownGrossAmount",None).is_some(),"net":net,"netDisplay":money(net,any_provisional)?,"netBasisNote":unique(basis_notes," · "),
+        "gross":gross,"grossPartial":index.number(salary_section,"knownGrossAmount",None).is_some(),"net":net,"netDisplay":money(net,any_provisional)?,"netBasisNote":unique(basis_notes," · "),
         "base":if annual{None}else{index.number("Gehaltsprognose","personalBaseAmount",None)},
-        "allowances":if annual{None}else{sum(["allowanceAmount","tvoedAllowanceAmount","careAllowanceAmount"].into_iter().map(|field|index.number("Gehaltsprognose",field,None)))},
+        "allowances":if annual{None}else{monthly_allowances(&index,document.rows)},
         "premiums":index.number(salary_section,if annual{"premiumAmount"}else{"timePremiumAmount"},None),"overtime":index.number(salary_section,"overtimeAmount",None),"specialDuties":if annual{None}else{index.number("Gehaltsprognose","specialDutyAmount",None)},
         "specialDutyNote":document.rows.iter().filter(|row|row.section=="Gehaltsprognose"&&row.period==document.period&&row.field.starts_with("specialDutyNotes")).map(|row|row.value.as_str()).collect::<Vec<_>>().join(" "),
         "tax":if annual{None}else{sum(["wageTaxCents","solidarityCents","churchTaxCents"].into_iter().map(|field|index.number("Netto-Prognose",&format!("result.pay.tax.{field}"),None)))},
@@ -288,7 +357,7 @@ pub(super) fn calculate<'a>(
         "pensionOmitted":index.text("Netto-Prognose","result.pay.pensionOmitted",None)=="Ja"||index.text("Netto-Prognose","pensionOmitted",None)=="Ja",
         "annualPaymentAmount":index.number("Gehaltsprognose","annualPaymentAmount",None),"annualPaymentNote":note,
         "netLabel":if !annual&&index.text("Netto-Prognose","annualPayment.netIncluded",None)=="Nein"{"Netto ohne Sonderzahlung"}else if !annual&&index.text("Netto-Prognose","annualPayment.pensionOmitted",None)=="Ja"{"Netto vor Zusatzversorgung der Sonderzahlung"}else{"Netto geschätzt"},
-        "payCount":if annual{index.number("Jahresauswertung","availablePayMonthCount",None).unwrap_or(0.0)}else{0.0},"netCount":if annual{index.number("Jahresauswertung","availableNetMonthCount",None).unwrap_or(0.0)}else{0.0},
+        "payCount":pay_count,"netCount":if annual{index.number("Jahresauswertung","availableNetMonthCount",None).unwrap_or(0.0)}else{0.0},
         "testData":document.rows.iter().any(|row|row.section=="Bericht"&&row.field.starts_with("testMonths.")&&row.value.starts_with(document.period)),"checks":checks,
         "checkPrerequisites":if prerequisites>0.0{Some("Prüfgrundlagen unvollständig. Angaben in der App ergänzen.")}else if scope>0.0{Some("Prüfumfang bei Bereitschaften eingeschränkt. Details siehe App.")}else{None},"issues":issues
     });

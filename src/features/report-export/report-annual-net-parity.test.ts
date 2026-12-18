@@ -79,7 +79,9 @@ function check(request: AnnualNetPayRequest, calculationProfile?: ReportInput["p
   }
   const csv = reportToCsv(report);
   expect(csv).not.toContain("Netto");
-  expect(csv.trim().split("\r\n")).toHaveLength(request.context.entries.length + 1);
+  expect(csv.trim().split("\r\n")).toHaveLength(
+    request.context.entries.filter((entry) => entry.date.startsWith(`${request.year}-`)).length + 1,
+  );
   return { ui, report, pdf };
 }
 describe("annual PDF uses the UI net-pay rules", () => {
@@ -157,6 +159,21 @@ describe("annual PDF uses the UI net-pay rules", () => {
     } finally {
       preparation.mockRestore();
     }
+  });
+  it("sums the twelve actual 2027 payout rows including 2026 arrears and excluding 2028 claims", () => {
+    const request = fixture("2026-01", 2, 2027);
+    const entries = [
+      forecastShift({ id: "november", date: "2026-11-18", substitutionBonusCents: 7523 }),
+      forecastShift({ id: "december", date: "2026-12-31", substitutionBonusCents: 13456 }),
+      ...request.context.entries,
+    ];
+    const { pdf } = check({ ...request, context: { ...request.context, entries } });
+    expect(pdf.monthly.every((m) => m.gross !== null)).toBe(true);
+    expect(pdf.payCount).toBe(12);
+    expect(pdf.gross).toBe(51726.85);
+    expect(pdf.gross).toBe(
+      pdf.monthly.reduce((total, m) => total + Math.round(m.gross! * 100), 0) / 100,
+    );
   });
   it("retains previous-year basis notices in the following year's PDF", () => {
     const { ui, report } = check(fixture("2027-01", 0, 2027));
