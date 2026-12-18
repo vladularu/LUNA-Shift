@@ -11,6 +11,7 @@ import type { ValidatedRuleCatalog } from "./validation";
 import { canonicalizeRuleJson } from "./rule-catalog-verification";
 import {
   BUNDLED_HOLIDAY_RULES,
+  REVIEWED_HOLIDAY_2027,
   BUNDLED_LEGAL_RULES,
   BUNDLED_TARIFF_RULES,
   LEGACY_RULE_PACKAGE_IDS,
@@ -244,6 +245,13 @@ function resolveWithHistory<T extends RulePackage>(
   return resolvePackage(packages, kind, selected, effectiveDate);
 }
 
+// Only the app's built-in fallback gets the regional calendar. A supplied catalog
+// remains authoritative even when it contains a gap or an unsupported version.
+const fallbackCatalog = Object.freeze({
+  ...BUNDLED_RULE_CATALOG,
+  holiday: Object.freeze([...BUNDLED_HOLIDAY_RULES, REVIEWED_HOLIDAY_2027]),
+});
+
 export function createRuleResolver(
   catalog: RuleResolverCatalog = BUNDLED_RULE_CATALOG,
   packageIds: RuleResolverPackageIds = LEGACY_RULE_PACKAGE_IDS,
@@ -318,14 +326,16 @@ export function createRuleResolver(
         history.legal,
       ),
     resolveHoliday: (effectiveDate: string) =>
-      resolveWithHistory(
-        source.holiday,
-        "HOLIDAY",
-        packageIds.holiday,
-        packageIds.holiday,
-        effectiveDate,
-        history.holiday,
-      ),
+      catalog === fallbackCatalog && effectiveDate.startsWith("2027-")
+        ? resolvePackage(source.holiday, "HOLIDAY", REVIEWED_HOLIDAY_2027.packageId, effectiveDate)
+        : resolveWithHistory(
+            source.holiday,
+            "HOLIDAY",
+            packageIds.holiday,
+            packageIds.holiday,
+            effectiveDate,
+            history.holiday,
+          ),
   });
   let serialized: string | null = null;
   cacheSources.set(resolver, () => {
@@ -365,7 +375,7 @@ export function createRuleResolverFromCatalog(
   );
 }
 
-export const bundledRuleResolver = createRuleResolver();
+export const bundledRuleResolver = createRuleResolver(fallbackCatalog);
 
 export function requireResolvedPackage<T extends RulePackage>(resolution: RuleResolution<T>): T {
   if (!resolution.ok) throw new RuleResolutionError(resolution.error);

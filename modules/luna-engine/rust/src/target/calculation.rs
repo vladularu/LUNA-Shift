@@ -301,6 +301,30 @@ pub(crate) fn calculate(
         }
         let supported = tariff.is_some_and(TargetTariff::reviewed_kind);
         let reviewed = tariff.and_then(|t| rules::reviewed(t, &date));
+        // TV-L § 6 and TVA-L Pflege § 7. Check only reviewed periods after the youth guard.
+        if let Some(p) = period.filter(|p| {
+            first.year() == 2027
+                && reviewed.is_some()
+                && p.tvl_east_university == Some(true)
+                && matches!(
+                    p.tariff.kind,
+                    TariffKind::TvlKr
+                        | TariffKind::TvalKr
+                        | TariffKind::TvalCommon
+                        | TariffKind::TvalGeneral
+                )
+                && p.tariff.scope_confirmed != Some(false)
+                && weekly > 39 * 60 + 30
+        }) {
+            notices.add(Some(p.valid_from.as_str().max("2027-01-01")), "TVL_EAST_UNIVERSITY_WEEK_EXCEEDED", "TV-L an Unikliniken Ost: Ab 01.01.2027 gelten 39,5 Stunden für Vollzeit. Bitte die vereinbarten Wochenstunden mit Gültigkeitsdatum prüfen.", true);
+            raw.push(RawDay {
+                date,
+                base,
+                adjustments: vec![],
+                unavailable: true,
+            });
+            continue;
+        }
         let verified = reviewed.is_some()
             && supported
             && tariff.is_some_and(|t| t.scope_confirmed == Some(true));

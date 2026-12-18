@@ -4865,8 +4865,8 @@
     {
       "path": "modules/luna-engine/rust/src/rules/mod.rs",
       "kind": "added",
-      "sha256": "d2b01d94ce572b18ecfe6f520d46aaf4febcfff36e6899481c96a8b38f849e2c",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "a4603b835d12dfedf735e617fed81844ca504c3ea13d8c5bd257e0b030c0aa64",
+      "reason": "Jahreswechsel 2027, Paket D. Erlaubt der nativen App den geprüften Feiertagszusatz für 2027 im Ausweichkatalog und berücksichtigt ihn bei der Cache-Identität. Historische und externe Kataloge bleiben eigenständig."
     },
     {
       "path": "modules/luna-engine/rust/src/rules/profile_holidays.rs",
@@ -5213,8 +5213,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/catalog.rs",
       "kind": "added",
-      "sha256": "0c000b0d3401795ed2963497f9aa5b43cb7edba10df4672b755384bedecc7f18",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "add745ea662bece3262b34a0ad54a738e90f236094d5f6f3edfbfc3ef910b740",
+      "reason": "Jahreswechsel 2027, Paket D. Lädt ausschließlich das geprüfte regionale Feiertagspaket 2027 aus der vorhandenen eingebetteten Quelle für den lokalen Ausweichmodus."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/catalog_artifact.rs",
@@ -5831,8 +5831,8 @@
     {
       "path": "modules/luna-engine/rust/src/target/calculation.rs",
       "kind": "added",
-      "sha256": "3849f790d1d9c7579388919cfadad5e0677348eae65670fb04b0bd36ecda51f6",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "175963929afc8056d4f139af652d6808f62b30cd26fc710d1b77c86665e58eae",
+      "reason": "Jahreswechsel 2027, Paket D. Verhindert ein widersprüchliches Soll über 39,5 Wochenstunden bei betroffener Uniklinik Ost im Jahr 2027. Jugendschutz und datierte Wochenstunden bleiben maßgeblich."
     },
     {
       "path": "modules/luna-engine/rust/src/target/mod.rs",
@@ -5843,8 +5843,8 @@
     {
       "path": "modules/luna-engine/rust/src/target/model.rs",
       "kind": "added",
-      "sha256": "11c98e0033ebf7941ade44f755df8d02f936d5382858c22c94e84ab7ae0a8041",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "6140ebf783780db4987dca1edfc2b390f6037ec57d8bbf767d4e1f64a78d8f80",
+      "reason": "Jahreswechsel 2027, Paket D. Transportiert die optionale Uniklinik-Zuordnung nur im berechneten Zeitraum. Bestehende Eingaben bleiben lesbar."
     },
     {
       "path": "modules/luna-engine/rust/src/target/policies.rs",
@@ -5867,8 +5867,8 @@
     {
       "path": "modules/luna-engine/rust/src/target/profile.rs",
       "kind": "added",
-      "sha256": "07ffef559b61e96788a83a5b185645307aeeec14d487ef78d644751de5f9afc2",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "c415e14d93297418e4d3e37a4ecaf7f43afa21f389f6fd1a38daf1b840cdbdb8",
+      "reason": "Jahreswechsel 2027, Paket D. Übernimmt die explizite Uniklinikregion aus der jeweils gültigen TV-L- oder TVA-L-Pflege-Auswahl für die Sollzeit."
     },
     {
       "path": "modules/luna-engine/rust/src/target/repository.rs",
@@ -7797,6 +7797,12 @@
       "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
     },
     {
+      "path": "modules/luna-engine/rust/tests/support/holidays-2027.json",
+      "kind": "added",
+      "sha256": "3671f7e3a33bd4f0dd2b1e57b0bcca79d7a47467bdaf5fa443a3dffde1106327",
+      "reason": "Jahreswechsel 2027, Paket D. Gemeinsame unabhängige Kalenderreferenz 2027 für 16 Länder und regionale Ausnahmen. Ausschließlich Testdaten."
+    },
+    {
       "path": "modules/luna-engine/rust/tests/support/issues.rs",
       "kind": "added",
       "sha256": "697b3244b9e48fdd04852d53ed0e260b9f4ae6e87dba183ebf4e91803d847f49",
@@ -8053,6 +8059,12 @@
       "kind": "added",
       "sha256": "74a196f2ce36160aa8100862cb7217e1cea2b99972b8c3306682106ef074458a",
       "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+    },
+    {
+      "path": "modules/luna-engine/rust/tests/year_change_target.rs",
+      "kind": "added",
+      "sha256": "068c2ee071316cc5f19e510cd1cae56c09ebe8c2e49c32e0840ec678fe13b6c2",
+      "reason": "Jahreswechsel 2027, Paket D. Native Gegenproben für alle Monate, regionale Feiertage, Wochenenddienste, Tarifwechsel und Bestandsschutz der Teilzeit. Ausschließlich Tests."
     },
     {
       "path": "modules/luna-engine/rust/tests/youth_compliance_reference.rs",
@@ -8769,6 +8781,12 @@
       "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Attach optional monthly weekend assessment metadata to calculated compliance results. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Beschreibt Abwesenheitsangaben im Dienst und nachvollziehbare Beträge im Monatsergebnis. Preview-Sammelstand. Ergänzt das optionale Weckerfeld für Termine und deren Speichereingaben. Verwendet die gemeinsame Wecker-Auswahl oder übernimmt die eingestellte Uhrzeit beim Speichern des Eintrags. Kennzeichnet die Gehaltsbasis sowie feste Zulagen und Zuschlagssätze pro Stunde für gemeinsame Auswertungen. Kennzeichnet die offenen Bestandteile der eigenen Vergütung einzeln. Kennzeichnet die Gehaltsbestandteile, für die tatsächlich noch Berechnungsangaben offen sein können. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
     },
     {
+      "path": "src/domain/working-time-target.ts",
+      "kind": "modified",
+      "sha256": "77b318870be4a13b510fa5b06bf3161021f01b41ebb61e0c63e31aca5d8597b3",
+      "reason": "Jahreswechsel 2027, Paket D. Kennzeichnet ausdrücklich zugeordnete TV-L-Unikliniken Ost in der Sollzeitprojektion, ohne gespeicherte Verträge zu ändern."
+    },
+    {
       "path": "src/domain/workplace-rules.ts",
       "kind": "added",
       "sha256": "e54c20f6baed0a6f42930ff0c0dee15af5a61fd4914ea3cb0f1cd79ce630c674",
@@ -9081,6 +9099,18 @@
       "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen."
     },
     {
+      "path": "src/engine/working-time-calculation-profile.ts",
+      "kind": "modified",
+      "sha256": "20d276b66d790f02bfa6e186b51def7ffd5d29bb0d830d243cdcf15b244bf158",
+      "reason": "Jahreswechsel 2027, Paket D. Ordnet den Uniklinikbezug anhand des gültigen Vertrags oder der expliziten Tarifregion zu. Ein östliches Bundesland genügt nicht."
+    },
+    {
+      "path": "src/engine/working-time-target.ts",
+      "kind": "modified",
+      "sha256": "e35690216f3edf6897afb009b055835b7df9d19a7dffe7e7843d2ff2bc9845ec",
+      "reason": "Jahreswechsel 2027, Paket D. Begrenzt die Prüfung auf bestätigte Tarifstände für 2027 und meldet veraltete Wochenstunden zur datierten Klärung. Teilzeit bleibt unverändert."
+    },
+    {
       "path": "src/engine/workplace-check.ts",
       "kind": "added",
       "sha256": "bf07b6cf1c9b0e0a07038080761a838deb3c5798f6815ff1f57a0fbde14cc20e",
@@ -9131,8 +9161,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "c556f51875874a58812acb7defeb39c6f689769c520f1649224c10ac2e3b8000",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen. Jahreswechsel 2026/27. Verwirft zwischengespeicherte Prognosen mit alten Beitragssätzen. Sonderdienste 2026/27. Verwirft alte Auswertungen ohne die neue Sonderdienstberechnung."
+      "sha256": "44224b523e60feb4c83725ad83468e791fb0ca309631bb152763de6600dd0cf2",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen. Jahreswechsel 2026/27. Verwirft zwischengespeicherte Prognosen mit alten Beitragssätzen. Sonderdienste 2026/27. Verwirft alte Auswertungen ohne die neue Sonderdienstberechnung. Jahreswechsel 2027, Paket D. Berechnet Auswertungen mit den geprüften regionalen Feiertagen und der Wochenzeitprüfung für Unikliniken Ost neu."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -10947,6 +10977,12 @@
       "reason": "iOS Preview 64, Update d240156d: Kalender und Auswertung zu offenen Bereitschaftsdaten führen und den Hinweis nach einer Korrektur entfernen."
     },
     {
+      "path": "src/rules/bundled-rules.ts",
+      "kind": "modified",
+      "sha256": "a07579687c2fa2767b5b1b38123d78bd9dc7b2a9d414659d5d7e54bd96b0532e",
+      "reason": "Jahreswechsel 2027, Paket D. Validiert die vorhandene geprüfte Feiertagsversion 2027 für die lokale Ausweichberechnung. Ursprüngliche Regelpakete bleiben unverändert."
+    },
+    {
       "path": "src/rules/embedded-reviewed-rules.ts",
       "kind": "added",
       "sha256": "0b43729b8efab568cbbf556b8f839d384153730b772fd398b921ca41c9e62149",
@@ -10955,8 +10991,8 @@
     {
       "path": "src/rules/rule-resolver.ts",
       "kind": "modified",
-      "sha256": "cbf20703e282f683b28cc434d0fe381aec305cfc6594f758af830c6fbcb595df",
-      "reason": "Preserve the already merged master resolver history and cache identity for the current reviewed tariff/legal/holiday tracks. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen."
+      "sha256": "6affb6a6798e679e4aa81b224b488dd6311a412c87914416f7162ff0aa069aa3",
+      "reason": "Jahreswechsel 2027, Paket D. Aktiviert regionale Feiertage im integrierten Ausweichkatalog nur für 2027 und trennt dessen Cache von historischen Berechnungen."
     },
     {
       "path": "src/testing/reviewed-rule-catalog-fixtures.ts",

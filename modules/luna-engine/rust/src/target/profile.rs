@@ -513,9 +513,31 @@ fn project(
                 period,
                 &json!({"validFrom":valid_from,"validTo":valid_to,"weeklyMinutes":new_week,"model":model,"tariff":selected_target}),
             )?;
-            if let Some(e) = employment {
+            if let Some(e) = employment.as_ref() {
                 next["federalState"] = e["federalState"].clone();
                 next["holidayRegion"] = e["holidayRegion"].clone();
+            }
+            // The eastern state or a general EAST selection alone is not university evidence.
+            let kind = text(&selected_target, "kind");
+            let field = match kind {
+                Some("TVL_KR") => Some("tvlKrTariff"),
+                Some("TVAL_COMMON" | "TVAL_GENERAL" | "TVAL_KR") => Some("tvalPflegeTariff"),
+                _ => None,
+            };
+            if let Some(key) = field.filter(|_| !present(profile, "salaryBasisConflict")) {
+                let east = if employment.is_some() || dated.is_none() {
+                    let source = employment.as_ref().unwrap_or(profile);
+                    text(&current_tariff(source), "kind") == kind
+                        && source[key]["universityRegion"] == "EAST"
+                } else if let Some(s) = selected.filter(|s| text(s, "kind") == Some("tariff")) {
+                    s["region"] == "EAST_UNIVERSITY_HOSPITAL"
+                        && text(&selected_tariff(s)?, "kind") == kind
+                } else {
+                    false
+                };
+                if east {
+                    next["tvlEastUniversity"] = Value::Bool(true);
+                }
             }
             periods.push(next);
         }

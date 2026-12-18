@@ -92,9 +92,19 @@ fn checked(resolver: RuleResolver) -> Result<Arc<RuleResolver>, CatalogLoadError
 pub fn compiled_legacy() -> Result<RuntimeCatalog, CatalogLoadError> {
     LEGACY
         .get_or_init(|| {
+            // Like the TS app fallback, select just the reviewed regional calendar for 2027.
+            let mut matching = preview_data()?.catalog.holiday.into_iter().filter(|p| {
+                p.package_id == "de-holidays"
+                    && p.version_id == "2027"
+                    && p.status() == Some("REVIEWED")
+            });
+            let (Some(regional), None) = (matching.next(), matching.next()) else {
+                return Err(CatalogLoadError::Malformed);
+            };
             Ok(RuntimeCatalog {
                 resolver: checked(
-                    RuleResolver::bundled().map_err(|_| CatalogLoadError::Malformed)?,
+                    RuleResolver::bundled_catalog(Some(regional))
+                        .map_err(|_| CatalogLoadError::Malformed)?,
                 )?,
                 origin: CatalogOrigin::CompiledLegacy,
                 generation: None,

@@ -1,4 +1,5 @@
 import legacyLegalValue from "../../rules/packages/legacy/de-arbzg-care.json";
+import reviewedHoliday2027 from "../../rules/packages/reviewed/de-holidays/2027.json";
 import legacyHolidayValue from "../../rules/packages/legacy/de-holidays.json";
 import legacyTariff2025Value from "../../rules/packages/legacy/tvoed-p-vka-2025-04.json";
 import legacyTariff2026Value from "../../rules/packages/legacy/tvoed-p-vka-2026-05.json";
@@ -76,6 +77,21 @@ export const BUNDLED_TARIFF_RULES: readonly RuleTariffPackage[] = Object.freeze(
   tariff2026,
 ]);
 export const BUNDLED_LEGAL_RULES: readonly RuleLegalPackage[] = Object.freeze([legal]);
+// Keep the frozen historical track unchanged, including one-off holidays outside 2027.
+function reviewedFallback2027(): RuleHolidayPackage {
+  const result = validateRulePackage(reviewedHoliday2027);
+  if (
+    !result.ok ||
+    result.value.kind !== "HOLIDAY" ||
+    result.value.status !== "REVIEWED" ||
+    result.value.packageId !== "de-holidays" ||
+    result.value.versionId !== "2027"
+  )
+    throw new Error("Invalid embedded holiday fallback for 2027.");
+  return deepFreeze(result.value);
+}
+export const REVIEWED_HOLIDAY_2027 = reviewedFallback2027();
+
 export const BUNDLED_HOLIDAY_RULES: readonly RuleHolidayPackage[] = Object.freeze([holiday]);
 export const BUNDLED_RULE_PACKAGES: readonly RulePackage[] = Object.freeze([
   ...BUNDLED_TARIFF_RULES,

@@ -434,14 +434,22 @@ impl RuleResolver {
         self.collation_ranks.get(text).copied()
     }
 
+    /// Frozen engine reference, also used to replay historical calculation fixtures.
     pub fn bundled() -> Result<Self, CatalogError> {
+        Self::bundled_catalog(None)
+    }
+    pub(crate) fn bundled_catalog(regional: Option<RulePackage>) -> Result<Self, CatalogError> {
         let value: Value = serde_json::from_str(include_str!("bundled.json"))
             .map_err(|_| CatalogError::Malformed)?;
         let ids: PackageIds = serde_json::from_value(value["packageIds"].clone())
             .map_err(|_| CatalogError::Malformed)?;
         let ranks: BTreeMap<String, u32> = serde_json::from_value(value["collationRanks"].clone())
             .map_err(|_| CatalogError::Malformed)?;
-        Self::from_catalog_json(value["catalog"].clone(), ids, None).map(|r| {
+        let mut catalog: RuleResolverCatalog = serde_json::from_value(value["catalog"].clone())
+            .map_err(|_| CatalogError::Malformed)?;
+        // Include the additional app calendar in the cache identity, never mutate an active resolver.
+        catalog.holiday.extend(regional);
+        Self::new(catalog, ids, None).map(|r| {
             let mut resolver = r.with_collation_ranks(ranks);
             resolver.compiled_bundled_origin = true;
             resolver
@@ -559,7 +567,19 @@ impl RuleResolver {
         self.resolve(RuleKind::Legal, date, &self.package_ids.legal)
     }
     pub fn resolve_holiday(&self, date: &str) -> Result<&RulePackage, RuleResolutionFailure> {
-        self.resolve(RuleKind::Holiday, date, &self.package_ids.holiday)
+        let track = if self.is_bundled()
+            && date.starts_with("2027-")
+            && self
+                .catalog
+                .holiday
+                .iter()
+                .any(|p| p.package_id == "de-holidays" && p.version_id == "2027")
+        {
+            "de-holidays"
+        } else {
+            &self.package_ids.holiday
+        };
+        self.resolve(RuleKind::Holiday, date, track)
     }
     pub fn tariff_package_ids(&self) -> Vec<&str> {
         let mut seen = BTreeSet::new();
