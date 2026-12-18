@@ -627,18 +627,24 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
     expect(screen.getByTestId("analysis-month-page-2026-10")).toBeTruthy();
   });
 
-  it("waits for payout inputs and the projection on the first visit instead of showing earned-month fallback values", async () => {
+  it("shows the work card immediately on first visit without displaying earned-month fallback pay", async () => {
     mockRouteMonth = "2026-10";
     mockSalaryInputsStatus = "loading";
     const screen = await render(<AnalysisScreen />);
-    expect(screen.queryByRole("button", { name: /^Gehalt,/ })).toBeNull();
+    const expectPartial = () => {
+      expect(screen.getByTestId("worktime-values")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Gehalt, Wird berechnet …" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /^Gehalt, \d/ })).toBeNull();
+    };
+    expectPartial();
     mockSalaryInputsStatus = "ready";
     mockPreparedSalaryPending = true;
     await screen.rerender(<AnalysisScreen />);
-    expect(screen.queryByRole("button", { name: /^Gehalt,/ })).toBeNull();
+    expectPartial();
     mockPreparedSalaryPending = false;
     await screen.rerender(<AnalysisScreen />);
     expect(screen.getByRole("button", { name: /^Gehalt,/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Gehalt, Wird berechnet …" })).toBeNull();
   });
 
   it("does not calculate a hidden month and uses the latest month when focused again", async () => {

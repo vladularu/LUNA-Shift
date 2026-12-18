@@ -4,6 +4,20 @@ import { TYPOGRAPHY } from "./typography";
 import { DARK_PALETTE, LIGHT_PALETTE } from "./palette-values";
 export const MONDGLAS = {
   color: {
+    hintInk: "#392d38",
+    floorLight: "#fff5ee",
+    floorShade: "#ffe4d8",
+    floorBase: "#ffded1",
+    lens: "#fce2de",
+    lensEdge: "#fff8df",
+    lensLight: "#fffff9",
+    rim: "#fff9df",
+    rimShade: "#ffe5df",
+    blush: "#deb7ae",
+    drop: "rgba(255,244,234,.42)",
+    dropLine: "rgba(255,255,255,.92)",
+    dropShadow: "#915679",
+    reflection: "#ffffff",
     ink: "#101018",
     body: "#36384a",
     step: "#303242",
@@ -23,6 +37,8 @@ export const MONDGLAS = {
     webSmall: "drop-shadow(0px 6px 6px rgba(81,60,155,0.17))",
   },
   font: {
+    swipe: 12,
+    ready: 47,
     progress: 13,
     caption: 14,
     option: 15,
@@ -39,6 +55,7 @@ export const MONDGLAS = {
     poster: 91,
   },
   line: {
+    ready: 55,
     caption: 18,
     compact: 19,
     note: 20,

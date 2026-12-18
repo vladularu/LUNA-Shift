@@ -1,5 +1,5 @@
 import { useMonthlyRustNetCalculator } from "./use-monthly-rust-net-calculator";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useIsFocused } from "expo-router";
 import {
   usePflegeShiftEntries,
@@ -16,6 +16,7 @@ import { usePreparedMonthlyAnalysis } from "./use-prepared-monthly-analysis";
 import { useDeferredMonthlyCompliance } from "./use-monthly-compliance";
 import { analysisWorkPriority } from "./analysis-work-queue";
 import { useAnalysisPersistentResults } from "./analysis-persistent-results";
+import { prepareSalaryReport } from "@/features/salary/prepared-salary-report";
 import { useSalaryPaymentPreferences } from "@/features/salary/salary-payment-preferences";
 import { useMonthlyRustCalculator } from "./use-monthly-rust-calculator";
 const EMPTY_SHIFTS: readonly ShiftEntry[] = Object.freeze([]);
@@ -86,6 +87,24 @@ function usePrepareMonth(month: string, active: boolean, enabled: boolean, dista
     persistent,
     netCalculator,
   );
+  // Detail calculations may use a different working-time profile than the overview.
+  const hasSalary = salary.result?.projection !== undefined;
+  useEffect(() => {
+    if (
+      process.env.EXPO_PUBLIC_RUST_SALARY_PREPARATION === "1" ||
+      !active ||
+      !hasSalary ||
+      !profile ||
+      !salaryRequest
+    )
+      return;
+    return prepareSalaryReport({
+      month,
+      profile,
+      context: salaryRequest.context,
+      preferences: salaryRequest.payment.preferences,
+    });
+  }, [active, hasSalary, month, profile, salaryRequest]);
   const monthlyRequest = useMemo(
     () =>
       canPrepare && profile !== null

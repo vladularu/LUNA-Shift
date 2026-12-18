@@ -119,8 +119,11 @@ export function createAnalysisWarmupRuntime(
     );
     setups.add(task);
   };
-  const stage = <T, P = never>(options: Parameters<typeof requestSharedAnalysis<T, P>>[0]) => {
-    const id = `${options.kind}:${options.month}`,
+  const stage = <T, P = never>(
+    options: Parameters<typeof requestSharedAnalysis<T, P>>[0],
+    slot: string = options.kind,
+  ) => {
+    const id = `${slot}:${options.month}`,
       existing = stages.get(id);
     if (
       existing?.key === options.key &&
@@ -232,9 +235,15 @@ export function createAnalysisWarmupRuntime(
     prepare(input: AnalysisWarmupInput) {
       generation++;
       cancelSetup();
+      // The startup read is not an edit. Begin as soon as both salary inputs arrive.
+      const inputsArrived =
+        input.payment &&
+        input.timeline &&
+        input.annualPayments &&
+        (!latest?.payment || !latest.timeline || !latest.annualPayments);
       latest = input;
       const current = generation,
-        delay = started ? editDelayMs : 0;
+        delay = started && !inputsArrived ? editDelayMs : 0;
       started = true;
       const months = [...new Set(input.months)]
         .filter((month) => !input.testMonths.includes(month))
@@ -243,7 +252,11 @@ export function createAnalysisWarmupRuntime(
         const [kind, month] = id.split(":");
         if (
           !months.includes(month) ||
-          (kind === "salary" &&
+          (kind === "detail" &&
+            (months[0] !== month ||
+              !input.netCalculator?.prepare ||
+              input.profile === input.savedProfile)) ||
+          ((kind === "salary" || kind === "detail") &&
             (!input.payment || input.timeline === null || input.annualPayments === null)) ||
           (kind === "checks" && input.youthProtection === null)
         )
@@ -305,7 +318,7 @@ export function createAnalysisWarmupRuntime(
                 input.annualPayments === null
               )
                 return;
-              const salary: AnalysisSalaryRequest = monthlyRustNetRequest(
+              const overview: AnalysisSalaryRequest = monthlyRustNetRequest(
                 {
                   month,
                   profile: input.savedProfile,
@@ -322,29 +335,47 @@ export function createAnalysisWarmupRuntime(
                 },
                 input.netCalculator,
               );
-              const salaryKey = measureAnalysisInput(10, input.entries.length, () =>
-                analysisSalaryKey(salary),
-              );
-              yield 0;
-              if (current !== generation) return;
-              stage<PreparedAnalysisSalary, PreparedAnalysisSalary["annual"]>({
-                kind: "salary",
-                key: salaryKey,
-                month,
-                resolver: input.resolver,
-                persistent,
-                priority,
-                prepared: readAnalysisSalary(salary, salaryKey),
-                accept: (value): value is PreparedAnalysisSalary =>
-                  persistentSalaryValue(value, salary),
-                retain: (value) => persistentSalaryValue(value, salary),
-                steps: (progress) =>
-                  prepareAnalysisSalarySteps(salary, salaryKey, progress, input.netCalculator),
-                complete: (result) => {
-                  retainPreparedAnalysisSalary(salary, salaryKey, result);
-                },
-                fail: () => {},
-              });
+              // The detail page uses the working-time profile. Only prepare an extra
+              // result when its full key differs, and only for the first visible month.
+              const prepareDetail =
+                index === 0 && input.netCalculator?.prepare && input.profile !== input.savedProfile;
+              let overviewKey: string | undefined;
+              for (const salary of prepareDetail
+                ? [overview, { ...overview, profile: input.profile }]
+                : [overview]) {
+                const detail = salary !== overview;
+                const salaryKey = measureAnalysisInput(10, input.entries.length, () =>
+                  analysisSalaryKey(salary),
+                );
+                yield 0;
+                if (current !== generation) return;
+                if (detail && salaryKey === overviewKey) {
+                  discard("detail:" + month);
+                  continue;
+                }
+                if (!detail) overviewKey = salaryKey;
+                stage<PreparedAnalysisSalary, PreparedAnalysisSalary["annual"]>(
+                  {
+                    kind: "salary",
+                    key: salaryKey,
+                    month,
+                    resolver: input.resolver,
+                    persistent,
+                    priority: detail ? priority + 1 : priority,
+                    prepared: readAnalysisSalary(salary, salaryKey),
+                    accept: (value): value is PreparedAnalysisSalary =>
+                      persistentSalaryValue(value, salary),
+                    retain: (value) => persistentSalaryValue(value, salary),
+                    steps: (progress) =>
+                      prepareAnalysisSalarySteps(salary, salaryKey, progress, input.netCalculator),
+                    complete: (result) => {
+                      retainPreparedAnalysisSalary(salary, salaryKey, result);
+                    },
+                    fail: () => {},
+                  },
+                  detail ? "detail" : "salary",
+                );
+              }
             })(),
             priority,
           );

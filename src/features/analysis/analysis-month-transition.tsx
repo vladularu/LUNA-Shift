@@ -5,6 +5,7 @@ export function AnalysisMonthTransition({
   month,
   ready,
   available,
+  partial = false,
   header,
   onVisibleMonthChange,
   children,
@@ -12,22 +13,23 @@ export function AnalysisMonthTransition({
   readonly month: string;
   readonly ready: boolean;
   readonly available: boolean;
+  readonly partial?: boolean;
   readonly header?: (visibleMonth: string) => ReactNode;
   readonly onVisibleMonthChange?: (visibleMonth: string) => void;
   readonly children: ReactNode;
 }) {
-  const [page, setPage] = useState({ month, children });
-  useLayoutEffect(() => {
-    if (!ready && !(available && page.month === month)) return;
-    setPage((current) =>
-      current.month === month && current.children === children
-        ? current
-        : {
-            month,
-            children,
-          },
-    );
-  }, [available, children, month, page.month, ready]);
+  const complete = ready || available;
+  const [page, setPage] = useState({ month, children, complete });
+  // Only the first opening may fill in work hours before the payout is ready.
+  // A refresh or a month change must never displace a complete page with partial data.
+  const showCurrent = page.month === month && (available || (partial && !page.complete));
+  // Update this boundary before rendering descendants, keeping pending pages intact.
+  if (
+    (ready || showCurrent) &&
+    (page.month !== month || page.children !== children || page.complete !== complete)
+  ) {
+    setPage({ month, children, complete });
+  }
   useLayoutEffect(() => {
     onVisibleMonthChange?.(page.month);
   }, [onVisibleMonthChange, page.month]);

@@ -14,6 +14,20 @@ const page = (month: string, ready: boolean, available = true, value = month) =>
   </AnalysisMonthTransition>
 );
 
+it("reveals hours after a cold placeholder but keeps a completed payout during refresh", async () => {
+  const view = (value: string, partial = false, available = false) => (
+    <AnalysisMonthTransition month="2026-12" ready={false} available={available} partial={partial}>
+      <Text>{value}</Text>
+    </AnalysisMonthTransition>
+  );
+  const screen = await render(view("Laden"));
+  await screen.rerender(view("Stunden", true));
+  expect(screen.getByText("Stunden")).toBeTruthy();
+  await screen.rerender(view("Auszahlung", false, true));
+  await screen.rerender(view("Stunden", true));
+  expect(screen.getByText("Auszahlung")).toBeTruthy();
+});
+
 it("reports the visible month to a fixed header while retaining pending values", async () => {
   const visible = jest.fn();
   const content = (month: string, ready: boolean) => (
