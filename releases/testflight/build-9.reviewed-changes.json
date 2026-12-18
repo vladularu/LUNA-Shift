@@ -4571,8 +4571,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/export_view/selection.rs",
       "kind": "added",
-      "sha256": "2199a0e472af81a9da8a65943a6b398dd588b01674b4611019be76b1053202f5",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Präzisiert den Steuerstand im nativen Export."
+      "sha256": "16f5f192b02f513a343cb1e546ae5654aed26fdae19710b0f79d784c48e844e3",
+      "reason": "Jahreswechsel 2027, Paket E. Rust wertet die ausgewiesenen Monatsbruttowerte, Einspringzulagen und U/K-Aufschläge im PDF aus."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/annual_salary.rs",
@@ -6797,8 +6797,8 @@
     {
       "path": "modules/luna-engine/rust/tests/export_view_reference.rs",
       "kind": "added",
-      "sha256": "214b6bf73c2c82c51bbd47454c99e27f2771d510530e64c68fc490094f4461b5",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "78734ed910148c2a50a8df7939e99448481554a4feb4f1a536d92af72f9d28ac",
+      "reason": "Jahreswechsel 2027, Paket E. Rust-Gegenproben für verfügbare Auszahlungen, Nullbeträge und getrennte Zulagen im PDF."
     },
     {
       "path": "modules/luna-engine/rust/tests/family_pay_reference.rs",
@@ -9161,8 +9161,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "44224b523e60feb4c83725ad83468e791fb0ca309631bb152763de6600dd0cf2",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen. Jahreswechsel 2026/27. Verwirft zwischengespeicherte Prognosen mit alten Beitragssätzen. Sonderdienste 2026/27. Verwirft alte Auswertungen ohne die neue Sonderdienstberechnung. Jahreswechsel 2027, Paket D. Berechnet Auswertungen mit den geprüften regionalen Feiertagen und der Wochenzeitprüfung für Unikliniken Ost neu."
+      "sha256": "bae8e104c55ef571ddd1d491e026ab107bb304a3c2febc6258ec55113072cc4b",
+      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -10337,8 +10337,8 @@
     {
       "path": "src/features/report-export/report-view-data.ts",
       "kind": "modified",
-      "sha256": "9b819745f124b8b12acb507959af839b99eb7813eab7096cb94eddbded1c96e4",
-      "reason": "Align the human-readable planning category comparison and annotation with the renamed export label. Preserve findings and calculations. iPhone visual acceptance pending.  Annual net/PDF consistency requested on 2026-11-07: use the same payout preparation, dated settings and summary helpers as annual net UI, retain available base net when an annual payment lacks a net basis, exclude test months consistently, and remove the duplicate PDF month exclusion. Load payout preferences only for annual PDF with salary. Preserve calendar CSV, monthly PDF behavior, Luftig, existing rules and stored data. Own Preview OTA authorized; device acceptance and Git delivery pending. Premium deferred. Preserve the independently published Dienstfolgen preview predecessor; merge only its existing wording in shared report files. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. User-approved special-duty recovery: preserve known salary components and label the partial payout consistently in the existing PDF report; full gross and net stay unavailable until billing is complete. Jahreswechsel 2026/27. Beschränkt den Vorjahreshinweis im Bericht auf die Lohnsteuer."
+      "sha256": "ba3e0925e6917804ff670f2992b45e512a53bce9b79bddb2aecc83a8db772927",
+      "reason": "Jahreswechsel 2027, Paket E. PDF-Jahressumme und Monatsanzahl aus vollständigen Monatszeilen, einschließlich Ausfall- und Einspringzulagen in der monatlichen Aufschlüsselung."
     },
     {
       "path": "src/features/salary/annual-salary-forecast.ts",

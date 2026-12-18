@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
+import { employmentDataFromProfile } from "@/domain/employment-history";
+import { remunerationDataFromLegacy } from "@/domain/remuneration-profile";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { newStandbyAgreement } from "@/domain/standby-agreement";
-import { reportView } from "./report-view-data";
+import { EMPTY_ABSENCE_PAY } from "@/domain/absence-pay";
+import { analysisSalaryKey, prepareAnalysisSalarySteps } from "@/features/analysis/analysis-salary";
+import { reportMoney, reportView } from "./report-view-data";
 import type { CalendarEntry, ShiftEntry, UserProfile } from "@/domain/types";
 import { bundledRuleResolver, RuleResolutionError, type RuleResolver } from "@/rules/rule-resolver";
 import { buildReportSteps, type ReportInput } from "./report-data";
@@ -261,6 +265,193 @@ function savedNet(settings: MonthlyNetPaySettings): SavedMonthlyNetPaySettings {
 }
 
 describe("Netto im gemeinsamen PDF-/CSV-Bericht", () => {
+  it.each([
+    ["2026-11-18", "2027-01"],
+    ["2026-12-31", "2027-02"],
+  ])(
+    "pays the %s night and substitution once in %s after a step, hours and insurance change",
+    (date, period) => {
+      const changed = {
+        ...forecastProfile,
+        weeklyMinutes: 1800,
+        tariff: { ...forecastProfile.tariff!, payLevel: 5 as const },
+      };
+      const profile: UserProfile = {
+        ...changed,
+        employmentTimeline: [forecastProfile, changed].map((p, i) => ({
+          effectiveFrom: i ? "2027-01-01" : null,
+          data: remunerationDataFromLegacy(p),
+          employment: employmentDataFromProfile(p),
+          revision: 1,
+          createdAt: p.createdAt,
+          updatedAt: p.updatedAt,
+        })),
+      };
+      const old = automatedSettings("2026-01");
+      const settings = {
+        ...old,
+        month: "2027-01",
+        profile: { ...old.profile, healthAdditionalRateBps: 350 },
+      };
+      const entries = [
+        forecastShift({ id: "claim", date, substitutionBonusCents: 7551 }),
+        forecastShift({ id: "current", date: period + "-15", substitutionBonusCents: 9200 }),
+      ];
+      const preferences = setSalaryPaymentLag(DEFAULT_SALARY_PAYMENT_PREFERENCES, "2027-01", 2);
+      const timeline = [savedNet(old), savedNet(settings)];
+      const data = input({
+        period,
+        entries,
+        profile,
+        salaryPaymentPreferences: preferences,
+        netPayTimeline: timeline,
+        referenceDate: period + "-22",
+      });
+      const ctx = {
+        entries,
+        tariffDecisions: [],
+        workPatternSettings: data.workPatternSettings,
+        resolver: bundledRuleResolver,
+      };
+      const projection = salaryPaymentInput(period, profile, ctx, preferences, "PAYOUT");
+      const claim = projection.sources.find((s) => s.month === date.slice(0, 7))!;
+      const current = projection.sources.find((s) => s.month === period)!;
+      expect(claim.profile.tariff?.payLevel).toBe(4);
+      expect(current.profile.tariff?.payLevel).toBe(5);
+      expect(current.profile.weeklyMinutes).toBe(1800);
+      expect(projection.pay.substitutionBonuses).toEqual([
+        { shiftId: "claim", date, amountCents: 7551 },
+      ]);
+      expect(projection.pay.timePremiumAmount).toBe(claim.pay.timePremiumAmount);
+      expect(projection.pay.personalBaseAmount).toBe(current.pay.personalBaseAmount);
+      const forecast = prepareAutomaticNetPay(period, settings, profile, ctx, {
+        preferences,
+        perspective: "PAYOUT",
+        sourceSettings: timeline,
+      });
+      expect(forecast.result).toMatchObject({ status: "available" });
+      if (forecast.result.status !== "available") return;
+      const gross = projection.pay.estimatedGrossAmount!;
+      expect(forecast.result.pay.amounts.grossCents).toBe(Math.round(gross * 100));
+      const report = build(data);
+      const view = reportView(report);
+      expect(view.gross).toBe(gross);
+      expect(current.pay.personalBaseAmount).toBe(3310.07);
+      expect(forecast.result.pay.socialInsurance.healthCents).toBe(31793);
+      if (period === "2027-02") {
+        expect(claim.pay.shiftBreakdowns?.[0]?.premiumLines).toMatchObject([
+          { key: "night", minutes: 480, amount: 36.45 },
+          { key: "holiday", minutes: 360, amount: 47.84 },
+          { key: "preholiday", minutes: 180, amount: 23.92 },
+        ]);
+        expect([gross, forecast.result.pay.netCents]).toEqual([3623.78, 243284]);
+      } else {
+        expect([gross, forecast.result.pay.netCents]).toEqual([3552.02, 236108]);
+      }
+      expect(view.net).toBe(forecast.result.pay.netCents / 100);
+      const request = {
+        month: period,
+        profile,
+        settings,
+        annualPayments: [],
+        context: ctx,
+        payment: { preferences, perspective: "PAYOUT" as const, sourceSettings: timeline },
+      };
+      const steps = prepareAnalysisSalarySteps(request, analysisSalaryKey(request));
+      let step = steps.next();
+      while (!step.done) step = steps.next();
+      expect(step.value.projection?.pay.estimatedGrossAmount).toBe(view.gross);
+      expect(step.value.forecast?.result).toEqual(forecast.result);
+      const expected =
+        Math.round(
+          (projection.pay.allowanceAmount +
+            projection.pay.careAllowanceAmount +
+            projection.pay.tvoedAllowanceAmount) *
+            100 +
+            7551,
+        ) / 100;
+      expect(view.allowances).toBe(expected);
+      expect(reportToHtml(report)).toContain(reportMoney(expected));
+      expect(reportToHtml(report)).toContain(reportMoney(gross));
+      expect(reportToHtml(report)).toContain("vorläufig");
+    },
+  );
+  it("counts a zero payout but never fills missing payouts with earned pay", () => {
+    const rows: ReportRow[] = [];
+    appendReportData(rows, "Jahresauswertung", "2027", "Jahresübersicht", {
+      estimatedGrossAmount: 9000,
+      availablePayMonthCount: 12,
+    });
+    for (let month = 1; month <= 12; month++) {
+      const period = "2027-" + String(month).padStart(2, "0");
+      appendReportData(
+        rows,
+        "Gehaltsprognose",
+        period,
+        "Bruttoschätzung",
+        month <= 3
+          ? { available: true, estimatedGrossAmount: [3100.31, 3220.52, 0][month - 1] }
+          : { status: "Nicht verfügbar" },
+      );
+    }
+    const report = { period: "2027", createdAt: "2027-01-15T00:00:00Z", rows };
+    expect(reportView(report)).toMatchObject({ gross: 6320.83, payCount: 3 });
+    const historical = {
+      ...report,
+      period: "2026",
+      rows: rows.map((row) => ({ ...row, period: row.period.replace("2027", "2026") })),
+    };
+    expect(reportView(historical)).toMatchObject({ gross: 9000, payCount: 12 });
+    expect(
+      reportView({
+        ...report,
+        rows: rows.map((row) =>
+          row.section === "Gehaltsprognose" ? { ...row, value: "Nicht verfügbar" } : row,
+        ),
+      }),
+    ).toMatchObject({ gross: null, payCount: 0 });
+  });
+  it("reports paid holiday sickness and both prior-year bonuses once in February", () => {
+    const period = "2027-02";
+    const entries = [
+      forecastShift({
+        id: "sick",
+        date: "2026-12-25",
+        type: "SICK",
+        allDay: true,
+        startTime: null,
+        endTime: null,
+        breakMinutes: 0,
+        absencePay: {
+          ...EMPTY_ABSENCE_PAY,
+          day: "PAID",
+          workdaysPerWeek: 5,
+          referenceCents: 97500,
+        },
+      }),
+      forecastShift({ id: "first", date: "2026-12-05", substitutionBonusCents: 7551 }),
+      forecastShift({ id: "second", date: "2026-12-06", substitutionBonusCents: 2001 }),
+      forecastShift({ id: "current", date: "2027-02-01" }),
+    ];
+    const data = input({
+      period,
+      profile: forecastProfile,
+      entries,
+      salaryPaymentPreferences: setSalaryPaymentLag(
+        DEFAULT_SALARY_PAYMENT_PREFERENCES,
+        "2027-01",
+        2,
+      ),
+      netPayTimeline: [savedNet(automatedSettings("2026-01"))],
+    });
+    const report = build(data);
+    expect(value(report, "Gehaltsprognose", "absencePayAmount", period)).toEqual("15");
+    const view = reportView(report);
+    // Pflege- und Tarifzulage, U/K, zwei Einspringzulagen
+    expect(view.allowances).toBe((14182 + 2500 + 1500 + 7551 + 2001) / 100);
+    expect(view.net).toBeGreaterThan(0);
+    expect(reportToHtml(report)).toContain(reportMoney(view.allowances));
+  });
   it("exports standby cash, valuation and proposed leave as separate financial facts", () => {
     const entry = forecastShift({
       date: "2026-07-07",

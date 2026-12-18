@@ -81,6 +81,35 @@ export function reportView(report: ReportDocument) {
   }));
   const salarySection = annual ? "Jahresauswertung" : "Gehaltsprognose";
   const checkSection = annual ? "Jahresauswertung" : "Auswertung";
+  // Preserve historical earned-year reports through 2026. From 2027 the
+  // total follows the payout table when all monthly statuses are present.
+  const useMonthlyGross =
+    annual &&
+    report.period >= "2027" &&
+    periods.every((period) =>
+      ["available", "status"].some((field) => index.has(`Gehaltsprognose/${period}/${field}`)),
+    );
+  const paid = monthly.flatMap(({ period, gross }) =>
+    gross !== null && text("Gehaltsprognose", "available", period) === "Ja"
+      ? [Math.round(gross * 100)]
+      : [],
+  );
+  const gross = useMonthlyGross
+    ? paid.length
+      ? paid.reduce((total, cents) => total + cents, 0) / 100
+      : null
+    : (number(salarySection, "estimatedGrossAmount") ?? number(salarySection, "knownGrossAmount"));
+  // Amounts in report rows are already in euros, including the per-shift bonuses.
+  const bonusFields = new Set<string>();
+  if (!annual)
+    for (const row of report.rows) {
+      if (
+        row.section === "Gehaltsprognose" &&
+        row.period === report.period &&
+        /^substitutionBonuses\.\d+\.amountCents$/.test(row.field)
+      )
+        bonusFields.add(row.field);
+    }
   const warnings = number(checkSection, "warningCount");
   const critical = number(checkSection, "criticalCount");
   const info = number(checkSection, "infoCount") ?? 0;
@@ -119,8 +148,7 @@ export function reportView(report: ReportDocument) {
     hasTimeAccount: text(section, "timeAccountMinutes") !== "",
     timeAccount: completeTime ? number(section, "timeAccountMinutes") : null,
     balance: completeTime ? number(section, "balanceMinutes") : null,
-    gross:
-      number(salarySection, "estimatedGrossAmount") ?? number(salarySection, "knownGrossAmount"),
+    gross,
     grossPartial: number(salarySection, "knownGrossAmount") !== null,
     net,
     netDisplay: reportNetMoney(
@@ -133,11 +161,13 @@ export function reportView(report: ReportDocument) {
     base: annual ? null : number("Gehaltsprognose", "personalBaseAmount"),
     allowances: annual
       ? null
-      : sum(
-          ["allowanceAmount", "tvoedAllowanceAmount", "careAllowanceAmount"].map((field) =>
+      : sum([
+          ...["allowanceAmount", "tvoedAllowanceAmount", "careAllowanceAmount"].map((field) =>
             number("Gehaltsprognose", field),
           ),
-        ),
+          number("Gehaltsprognose", "absencePayAmount") ?? 0,
+          ...Array.from(bonusFields, (field) => number("Gehaltsprognose", field)),
+        ]),
     premiums: number(salarySection, annual ? "premiumAmount" : "timePremiumAmount"),
     overtime: number(salarySection, "overtimeAmount"),
     specialDuties: annual ? null : number("Gehaltsprognose", "specialDutyAmount"),
@@ -178,7 +208,11 @@ export function reportView(report: ReportDocument) {
         : !annual && text("Netto-Prognose", "annualPayment.pensionOmitted") === "Ja"
           ? "Netto vor Zusatzversorgung der Sonderzahlung"
           : "Netto geschätzt",
-    payCount: annual ? (number("Jahresauswertung", "availablePayMonthCount") ?? 0) : 0,
+    payCount: useMonthlyGross
+      ? paid.length
+      : annual
+        ? (number("Jahresauswertung", "availablePayMonthCount") ?? 0)
+        : 0,
     netCount: annual ? (number("Jahresauswertung", "availableNetMonthCount") ?? 0) : 0,
     testData: report.rows.some(
       (row) =>
