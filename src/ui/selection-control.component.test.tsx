@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { fireEvent, render } from "@testing-library/react-native";
+import { getAnimatedStyle } from "react-native-reanimated";
+import { State, type PanGesture } from "react-native-gesture-handler";
+import { fireGestureHandler, getByGestureTestId } from "react-native-gesture-handler/jest-utils";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
 
 import { DARK_PALETTE, LIGHT_PALETTE } from "@/theme/palette-values";
 import { SelectionControl } from "@/ui/selection-control";
@@ -64,6 +67,102 @@ describe("shared selection family", () => {
     }
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  it("stretches across the gap and commits a drag once on release", async () => {
+    jest.useFakeTimers();
+    const onChange = jest.fn();
+    try {
+      const screen = await render(
+        <SelectionControl
+          items={items}
+          value="tariff"
+          onChange={onChange}
+          centered
+          highContrast
+          density="compact"
+          testID="salary"
+        />,
+      );
+      await fireEvent(screen.getByTestId("salary"), "layout", {
+        nativeEvent: { layout: { width: 216, height: 44, x: 0, y: 0 } },
+      });
+      const pill = screen.getByTestId("salary:active-surface");
+      const labels = within(pill).getByText("Nach Tarif", { includeHiddenElements: true }).parent
+        ?.parent;
+      if (!labels) throw new Error("Missing active label row");
+      const expectCenteredLabels = () => {
+        const { top, bottom } = getAnimatedStyle(pill);
+        const row = getAnimatedStyle(labels);
+        expect(Number.isInteger(Number(top) * nativeModule.PixelRatio.get())).toBe(true);
+        expect(row.top).toBeCloseTo(-Number(top));
+        expect(row.bottom).toBeCloseTo(-Number(bottom));
+      };
+      expect(getAnimatedStyle(pill)).toMatchObject({ width: 102, top: 6 });
+      expectCenteredLabels();
+      await act(async () => {
+        jest.advanceTimersByTime(32);
+        fireGestureHandler<PanGesture>(getByGestureTestId("salary:pan"), [
+          { state: State.BEGAN, x: 55, translationX: 0 },
+          { state: State.ACTIVE, x: 118, translationX: 63 },
+          { state: State.END, x: 125, translationX: 70 },
+        ]);
+        jest.runAllTicks();
+      });
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith("manual");
+      await act(async () => {
+        jest.advanceTimersByTime(64);
+      });
+      expect(getAnimatedStyle(pill).width).toBeGreaterThan(102);
+      expectCenteredLabels();
+      await act(async () => {
+        jest.advanceTimersByTime(1200);
+      });
+      expect(getAnimatedStyle(pill)).toMatchObject({
+        width: 102,
+        top: 6,
+        transform: [{ translateX: 106 }],
+      });
+      expectCenteredLabels();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+  it.each([
+    { left: "Stündlich", right: "Monatlich", compact: true, height: 44, inset: 6 },
+    { left: "Ganztägig", right: "Zeitfenster", compact: true, height: 44, inset: 6 },
+    { left: "%", right: "€/Std.", compact: true, height: 44, inset: 6 },
+    { left: "Nach Tarif", right: "Eigenes Brutto", compact: false, height: 48, inset: 4 },
+  ])(
+    "aligns both labels in the $left / $right control",
+    async ({ left, right, compact, height, inset }) => {
+      const options = [
+        { value: "left", label: left },
+        { value: "right", label: right },
+      ];
+      const screen = await render(
+        <SelectionControl
+          items={options}
+          value="right"
+          onChange={jest.fn()}
+          centered={compact}
+          density={compact ? "compact" : "regular"}
+          highContrast={compact}
+          testID="aligned"
+        />,
+      );
+      await fireEvent(screen.getByTestId("aligned"), "layout", {
+        nativeEvent: { layout: { width: compact ? 216 : 320, height, x: 0, y: 0 } },
+      });
+      const pill = screen.getByTestId("aligned:active-surface");
+      expect(getAnimatedStyle(pill)).toMatchObject({ top: inset, bottom: inset });
+      for (const name of [left, right]) {
+        expect(screen.getByRole("radio", { name })).toHaveStyle({ minHeight: height });
+        const active = within(pill).getByText(name, { includeHiddenElements: true });
+        expect(active.parent?.parent).toHaveStyle({ top: -inset, bottom: -inset });
+      }
+    },
+  );
 
   it("gives compact centered settings equal segments and a 44-point tap target", async () => {
     const screen = await render(

@@ -10457,14 +10457,14 @@
     {
       "path": "src/features/settings/appearance-calendar-preview.tsx",
       "kind": "modified",
-      "sha256": "500c18eec81796b0afdf88c13326b0c15249091ba9f7d2acc886f93d41e2028d",
-      "reason": "Keep the fixed two-week preview using the medium native widget metrics. Without a photo, match the month grid surface in both themes and draw a continuous weekend band. Preserve the existing photo overlay, shift detail, date markers and holiday colors. Die Zwei-Wochen-Vorschau spiegelt die grossen Dienstzeichen ohne Zeitangabe im Symbolmodus. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+      "sha256": "fe9a423b990d4282796d0e0778bf46513e0587a1e58a9e0a296285dccda66f6e",
+      "reason": "Keep the fixed two-week preview using the medium native widget metrics. Without a photo, match the month grid surface in both themes and draw a continuous weekend band. Preserve the existing photo overlay, shift detail, date markers and holiday colors. Die Zwei-Wochen-Vorschau spiegelt die grossen Dienstzeichen ohne Zeitangabe im Symbolmodus. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung. Kalendervorschau und Wochenendfläche wechseln sanft die Farbe, ohne die Datumsansicht neu aufzubauen."
     },
     {
       "path": "src/features/settings/appearance-mode-control.tsx",
       "kind": "modified",
-      "sha256": "5e9b55dfc85a148c95caa9552975723a753bae4cbe59fa0f29c4fd27c4537702",
-      "reason": "Kalender gestalten, Aussehen: Glasleiste mit einer federnd gleitenden Auswahl für Hell, Dunkel und System. Beim Ziehen folgen Pille und Kontrast dem Finger. Nur die endgültige Änderung löst Haptik und Speicherung aus. Reduzierte Bewegung und die drei zugänglichen Optionen bleiben erhalten. iPhone-Abnahme ausstehend."
+      "sha256": "808b1283469e236b4fa0668d5ac47d3864e83e65c3df3f2da4b5048222b91094",
+      "reason": "Kalender gestalten, Aussehen: Glasleiste mit einer federnd gleitenden Auswahl für Hell, Dunkel und System. Beim Ziehen folgen Pille und Kontrast dem Finger. Nur die endgültige Änderung löst Haptik und Speicherung aus. Reduzierte Bewegung und die drei zugänglichen Optionen bleiben erhalten. Die Wahl von Hell, Dunkel und System nutzt die gemeinsame Markierung mit den bisherigen Federwerten. Moduswechsel in der iPhone-Preview bestätigt."
     },
     {
       "path": "src/features/settings/calendar-background-control.tsx",
@@ -10481,8 +10481,8 @@
     {
       "path": "src/features/settings/calendar-design-screen.tsx",
       "kind": "modified",
-      "sha256": "616f6eca26e4142fc229be7f8704d466face428e8f89db766680e8d60bc6fa87",
-      "reason": "Requested calendar-preview refinement: pin only the rounded preview in a transparent absolute frame above scrolling controls; remove the full-width fade and outer reserved background strip. Reserve the initial content offset using the same fixed preview height; preserve reset, saving feedback, footer padding and all preference handlers. iPhone visual acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview."
+      "sha256": "633e1ebba4f0f7e5fa93d8e2c8958df6c40e7cf9e855c4f274c0d4df4c05ba15",
+      "reason": "Requested calendar-preview refinement: pin only the rounded preview in a transparent absolute frame above scrolling controls; remove the full-width fade and outer reserved background strip. Reserve the initial content offset using the same fixed preview height; preserve reset, saving feedback, footer padding and all preference handlers. iPhone visual acceptance remains pending. iOS Preview Build 56 source for the confirmed native soft scroll edge and fixed calendar preview. Blendet beim Moduswechsel den Hintergrund der Kalendergestaltung weich über und aktiviert die Farbübergänge nur in dieser Ansicht."
     },
     {
       "path": "src/features/settings/calendar-display-controls.tsx",
@@ -10955,8 +10955,8 @@
     {
       "path": "src/ui/design-system.tsx",
       "kind": "modified",
-      "sha256": "87726c7bfbb7f71001637d26da62fed14ea78d75d59933cdbb1607641be63245",
-      "reason": "Preview-only preservation of src/ui/design-system.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Requested More-card typography refinement: add an optional titleColor prop to RowButton so only the explicitly selected More rows use primary text. Preserve default title styling for other callers, caption styling, destructive color precedence, layout and interaction behavior. Hide the generic dark card outline while keeping the card geometry and explicit semantic border overrides. Nutzt bei einem Kartenhinweis den vorhandenen Bereich unter der Trennlinie und dessen Abstände. iOS Preview 64, Update d240156d: Kartenhinweise und ergänzende Angaben in der vorhandenen Fusszeile mit zugänglicher Textdarstellung platzieren. Preview-Kandidat für Build 64. Oberfläche, Kontur und Kartenkopf verwenden gemeinsame Tokens. Warnhinweistext und Kopfaktionen nutzen die neuen Rollen. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Verlegt bei sehr großer Schrift Icon und Zubehör oberhalb der Beschriftungen, damit Titel und Untertitel die volle Zeilenbreite erhalten. iOS Preview. Bemisst Kartenfußzeilen nach der effektiven Schrift.Preview 67. Erlaubt eine mittige Ausrichtung für die Abschnittsüberschrift Mit dir geteilt mit Sortierbutton. Der Standard für bestehende Abschnitte bleibt erhalten."
+      "sha256": "8b14d352071c4a9817e75fefff8410b2fce4add9182239df5b3a2aab06e7517c",
+      "reason": "Preview-only preservation of src/ui/design-system.tsx byte-equivalent to the verified source archive for live Preview group 8487d18d-60b7-4774-bc82-dfe9a3a0675e. User explicitly requested retaining the separate Luftig appearance. Not a new Paket-1 design change and not part of its master integration. Requested More-card typography refinement: add an optional titleColor prop to RowButton so only the explicitly selected More rows use primary text. Preserve default title styling for other callers, caption styling, destructive color precedence, layout and interaction behavior. Hide the generic dark card outline while keeping the card geometry and explicit semantic border overrides. Nutzt bei einem Kartenhinweis den vorhandenen Bereich unter der Trennlinie und dessen Abstände. iOS Preview 64, Update d240156d: Kartenhinweise und ergänzende Angaben in der vorhandenen Fusszeile mit zugänglicher Textdarstellung platzieren. Preview-Kandidat für Build 64. Oberfläche, Kontur und Kartenkopf verwenden gemeinsame Tokens. Warnhinweistext und Kopfaktionen nutzen die neuen Rollen. iPhone-Abnahme ausstehend. iOS Preview, dynamische Schrift. Verlegt bei sehr großer Schrift Icon und Zubehör oberhalb der Beschriftungen, damit Titel und Untertitel die volle Zeilenbreite erhalten. iOS Preview. Bemisst Kartenfußzeilen nach der effektiven Schrift.Preview 67. Erlaubt eine mittige Ausrichtung für die Abschnittsüberschrift Mit dir geteilt mit Sortierbutton. Der Standard für bestehende Abschnitte bleibt erhalten. Kartenfarben folgen dem lokalen Farbübergang in der Kalendergestaltung. Andere Ansichten behalten die bisherige Darstellung."
     },
     {
       "path": "src/ui/dropdown-field.tsx",
@@ -11531,8 +11531,8 @@
     {
       "path": "src/ui/selection-control.tsx",
       "kind": "modified",
-      "sha256": "2bcf2302a3eb0393f18b2fee2f6a605d676e02d93f960ba60751965c3eeab085",
-      "reason": "Preview-Kandidat für Build 64. Gruppiert Auswahlsegmente auf einer gemeinsamen Glasfläche und bezieht Radien und Höhen aus den Auswahl-Tokens. iPhone-Abnahme ausstehend. Ergänzt die kontrastreiche aktive Auswahl für Gehaltseinstellungen. Bietet eine zentrierte, kompakte Darstellung für die Gehaltsauswahl mit ausreichend großer Berührungsfläche. Teilt zentrierte Auswahlpillen gleichmäßig auf, unabhängig von der Länge ihrer Beschriftungen. iOS Preview. Nutzt für das Stapeln von Optionen die gemeinsame Schriftgrenze."
+      "sha256": "d5598e34f3025ec0d6a26b72236574da16af64f1ea65b53d9ccdf96a7856c5f6",
+      "reason": "Preview-Kandidat für Build 64. Gruppiert Auswahlsegmente auf einer gemeinsamen Glasfläche und bezieht Radien und Höhen aus den Auswahl-Tokens. iPhone-Abnahme ausstehend. Ergänzt die kontrastreiche aktive Auswahl für Gehaltseinstellungen. Bietet eine zentrierte, kompakte Darstellung für die Gehaltsauswahl mit ausreichend großer Berührungsfläche. Teilt zentrierte Auswahlpillen gleichmäßig auf, unabhängig von der Länge ihrer Beschriftungen. iOS Preview. Nutzt für das Stapeln von Optionen die gemeinsame Schriftgrenze. Gleich breite horizontale Optionen verwenden die gemeinsame Bewegung. Gestapelte Auswahl und variable Breiten bleiben separat."
     },
     {
       "path": "src/ui/glass-toolbar.tsx",
@@ -11597,8 +11597,8 @@
     {
       "path": "src/ui/text.tsx",
       "kind": "modified",
-      "sha256": "20c785c819f40d7f90d7d0ed4cf9c190c31397ff2e72a6c5ef41034d6d8e7600",
-      "reason": "iOS Preview, dynamische Schrift. Misst einzelne Texte nach einem Schriftgrößenwechsel neu und verwendet bei großer Schrift native Zeilenhöhen. Eingabefelder bleiben montiert. iOS Preview. Skaliert Text und Eingabe einschließlich Zeilenhöhe einmalig und hält kompakte Symbole stabil."
+      "sha256": "8510ca61a85539cae2971c94d88ab804d6230b657515ec4bc0aa4e47fdda6969",
+      "reason": "iOS Preview, dynamische Schrift. Misst einzelne Texte nach einem Schriftgrößenwechsel neu und verwendet bei großer Schrift native Zeilenhöhen. Eingabefelder bleiben montiert. iOS Preview. Skaliert Text und Eingabe einschließlich Zeilenhöhe einmalig und hält kompakte Symbole stabil. Textfarben wechseln innerhalb der Kalendergestaltung weich. Textskalierung und Darstellung außerhalb bleiben unverändert."
     },
     {
       "path": "src/ui/screen-layout.component.test.tsx",
@@ -11675,8 +11675,8 @@
     {
       "path": "src/features/onboarding/onboarding-tariff-picker.tsx",
       "kind": "modified",
-      "sha256": "eb14edae379e983018b24d38e05d702036cd9c5759c91fedf131853389f2fd16",
-      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Tarifauswahl. Mondglas-Onboarding. Zeigt Beruf und Ausbildung mit einzeln wählbaren Tarifzeilen. Lässt die Auswahl für Beruf und Ausbildung bei Berührung leicht nachgeben."
+      "sha256": "3866bcbb33e553172fe0e2dd4bb5c8fa09ead4a9616ae069c578835c4035a16c",
+      "reason": "iOS Preview. Nutzt die effektive Textgröße für die Tarifauswahl. Mondglas-Onboarding. Zeigt Beruf und Ausbildung mit einzeln wählbaren Tarifzeilen. Lässt die Auswahl für Beruf und Ausbildung bei Berührung leicht nachgeben. Beruf und Ausbildung teilen sich eine verschiebbare elastische Markierung."
     },
     {
       "path": "src/features/onboarding/onboarding-work-time.tsx",
@@ -12220,9 +12220,9 @@
     },
     {
       "path": "src/features/day-editor/schedule-controls.tsx",
-      "sha256": "08ba9d046369d3e2aaf62ce459ad7e0ac9b3d722c092f989ffe107235b39ecd7",
+      "sha256": "3e1e5d2aec0208e3859ac2226a3f58ba45443d97fcf235a75475730ef7999ced",
       "kind": "added",
-      "reason": "Gemeinsame animierte Auswahl, Zahlenräder und monochrome Aktionen für die drei Zeitdialoge. Plattformspezifische Rollendarstellung ausgelagert, gemeinsame Typen und LUNA-Karten erhalten."
+      "reason": "Gemeinsame animierte Auswahl, Zahlenräder und monochrome Aktionen für die drei Zeitdialoge. Plattformspezifische Rollendarstellung ausgelagert, gemeinsame Typen und LUNA-Karten erhalten. Wecker und Zeitoptionen reagieren auf Tippen und Ziehen mit der gemeinsamen Federbewegung."
     },
     {
       "path": "src/features/day-editor/schedule-wheel.ios.tsx",
@@ -12244,9 +12244,9 @@
     },
     {
       "path": "src/features/analysis/annual-check-filter.tsx",
-      "sha256": "5b6664e1c1cfda72ad1c49a1350a678d879d81010ec6d1e0794bbd503f0bc11a",
+      "sha256": "947b0ffd099ee5a9eb21b8ee124a83dc00fbc68c97858f6be874ed2544223a0e",
       "kind": "added",
-      "reason": "Gleitende monochrome Auswahl mit LUNA-Glas und Haptik."
+      "reason": "Gleitende monochrome Auswahl mit LUNA-Glas und Haptik. Die vier Monatsprüfungsfilter nutzen den gemeinsamen elastischen Schalter. Beim Ziehen wechselt der Filter weiterhin laufend."
     },
     {
       "path": "src/features/analysis/annual-check-source.tsx",
@@ -12319,6 +12319,42 @@
       "kind": "added",
       "sha256": "f40b1a7465ae47c6272c793b3eb6f555dcdc9cdf14092f149bd4d9d051ff59e8",
       "reason": "Bereitet die bestehende Auszahlungsrechnung schrittweise vor. Verwendet nur vollständige verfügbare Ergebnisse für denselben Monat und identische Eingaben."
+    },
+    {
+      "path": "app/calendar-design.tsx",
+      "kind": "modified",
+      "sha256": "b8f2086e7ca1482468e6dee323424b43386e14bc8d806f358080f8696242de1a",
+      "reason": "Begrenzt die direkte Farbvorschau auf die Kalendergestaltung samt Kopf- und Fußbereich."
+    },
+    {
+      "path": "src/features/calendar/calendar-background.tsx",
+      "kind": "modified",
+      "sha256": "1b1156e43eccd524f010bf46c21c8521dc60898970edc7d9bedb121cd073b390",
+      "reason": "Die Farbschicht über dem Kalenderfoto blendet nur innerhalb der Kalendergestaltung weich über."
+    },
+    {
+      "path": "src/features/settings/calendar-design-appearance.tsx",
+      "kind": "added",
+      "sha256": "db7a974d50686dd2512117ec06e565315d58524ed5bca04cb317b1ebfe8f924e",
+      "reason": "Zeigt Hell und Dunkel sofort lokal und übernimmt die letzte Wahl nach der Überblendung oder beim Verlassen. System folgt unmittelbar iOS."
+    },
+    {
+      "path": "src/theme/appearance-transition.ts",
+      "kind": "added",
+      "sha256": "77a958ba012bfd0e920e0881de67d6917d3b234f3a351bff543e07074e840747",
+      "reason": "Begrenzt den gemeinsamen Farbübergang von 320 ms auf den aktivierten Bildschirm."
+    },
+    {
+      "path": "src/ui/liquid-pill.ts",
+      "kind": "added",
+      "sha256": "f6ef5c001eb82286b33d1362e8293bb5fd437ffd36f27c2261de99473b4a39bc",
+      "reason": "Übernimmt die unveränderte Begrenzung für Dehnung und Stauchung aus der Kalendergestaltung."
+    },
+    {
+      "path": "src/ui/liquid-track.tsx",
+      "kind": "added",
+      "sha256": "55fca5125285236fe9c18856faadd63d46dd10d751152debcf8becc7fe9fef3c",
+      "reason": "Gemeinsame auswählbare Leiste mit elastischer Markierung, feststehenden Beschriftungen, Ziehgesten und reduzierter Bewegung. Die aktive Beschriftung bleibt beim Dehnen und Einrasten vertikal mittig auf der gesamten Bedienfläche. iPhone-Preview 67 vom 18.12.2026 für die Ausrichtung der Gehaltspillen bestätigt."
     }
   ]
 }

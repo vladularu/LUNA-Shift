@@ -1,10 +1,19 @@
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
+import { CalendarDesignAppearance } from "@/features/settings/calendar-design-appearance";
 import { CalendarDesignScreen } from "@/features/settings/calendar-design-screen";
 import { usePalette } from "@/theme/palette";
 import { BackFooterLayout } from "@/ui/back-footer-layout";
 
 export default function CalendarDesignRoute() {
+  return (
+    <CalendarDesignAppearance>
+      <CalendarDesignContent />
+    </CalendarDesignAppearance>
+  );
+}
+
+function CalendarDesignContent() {
   const palette = usePalette();
   const { origin, notice } = useLocalSearchParams<{
     origin?: string | string[];

@@ -1,8 +1,7 @@
 import { AlarmClock, AlarmClockOff, Bell, Repeat2 } from "lucide-react-native";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { MOTION } from "@/theme/motion";
+import { LiquidTrack } from "@/ui/liquid-track";
 import { usePalette } from "@/theme/palette";
 import { MINIMUM_TOUCH_TARGET, RADII, SPACING } from "@/theme/tokens";
 import { TEXT_MAX_SCALE, TYPOGRAPHY as FONT } from "@/theme/typography";
@@ -80,77 +79,63 @@ export function ScheduleSegments<T extends string>({
   readonly alarm?: boolean;
 }) {
   const p = usePalette();
-  const second = options[1].value === value;
-  const progress = useSharedValue(second ? 1 : 0);
-  useEffect(() => {
-    progress.set(
-      withTiming(second ? 1 : 0, {
-        duration: MOTION.duration.scene,
-        easing: MOTION.easing.calm,
-        reduceMotion: MOTION.reduceMotion,
-      }),
-    );
-  }, [progress, second]);
-  const slide = useAnimatedStyle(() => ({ left: `${progress.get() * 50}%` as const }));
+  const index = options[1].value === value ? 1 : 0;
   return (
-    <View
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="radiogroup"
-      style={[
-        styles.track,
-        {
-          backgroundColor: alarm
-            ? p.dark
-              ? p.surfaceRaised
-              : p.surface
-            : p.dark
-              ? p.border
-              : p.surfaceMuted,
-        },
-      ]}
-    >
-      <View style={styles.segments}>
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.selection, { backgroundColor: p.text }, slide]}
-        />
-        {options.map(({ value: option, label }, index) => {
-          const selected = option === value;
-          const color = selected ? p.background : p.textSecondary;
-          const Icon = index === 0 ? AlarmClockOff : AlarmClock;
-          return (
-            <Pressable
-              key={option}
-              accessibilityRole="radio"
-              accessibilityLabel={alarm ? label : `${accessibilityLabel}: ${label}`}
-              accessibilityState={{ selected, checked: selected }}
-              onPress={() => onChange(option)}
-              hitSlop={{ top: SPACING.xxs, bottom: SPACING.xxs }}
-              style={({ pressed }) => [
-                styles.segment,
-                { minHeight: alarm ? 40 : 36, opacity: pressed ? 0.76 : 1 },
+    <LiquidTrack
+      track={{
+        accessibilityLabel,
+        accessibilityRole: "radiogroup",
+        style: [
+          styles.track,
+          {
+            backgroundColor: alarm
+              ? p.dark
+                ? p.surfaceRaised
+                : p.surface
+              : p.dark
+                ? p.border
+                : p.surfaceMuted,
+          },
+        ],
+      }}
+      insetX={SPACING.xxs}
+      insetY={SPACING.xxs}
+      index={index}
+      color={p.text}
+      optionStyle={[styles.segment, { minHeight: alarm ? 40 : 36 }]}
+      choices={options.map(({ value: option, label }, i) => ({
+        id: option,
+        accessibilityRole: "radio",
+        accessibilityLabel: alarm ? label : accessibilityLabel + ": " + label,
+        accessibilityState: { selected: i === index, checked: i === index },
+        hitSlop: { top: SPACING.xxs, bottom: SPACING.xxs },
+      }))}
+      onSelect={(i) => onChange(options[i].value)}
+      label={(i, active) => {
+        const color = active ? p.background : p.textSecondary;
+        const Icon = i === 0 ? AlarmClockOff : AlarmClock;
+        const label = options[i].label;
+        return (
+          <>
+            {alarm ? <Icon accessible={false} size={17} color={color} strokeWidth={1.8} /> : null}
+            <Text
+              maxFontSizeMultiplier={TEXT_MAX_SCALE}
+              style={[
+                FONT.button,
+                {
+                  fontSize: alarm ? FONT.small.fontSize : FONT.compact.fontSize,
+                  color,
+                  flexShrink: 1,
+                  textAlign: "center",
+                },
               ]}
             >
-              {alarm ? <Icon accessible={false} size={17} color={color} strokeWidth={1.8} /> : null}
-              <Text
-                maxFontSizeMultiplier={TEXT_MAX_SCALE}
-                style={[
-                  FONT.button,
-                  {
-                    fontSize: alarm ? FONT.small.fontSize : FONT.compact.fontSize,
-                    color,
-                    flexShrink: 1,
-                    textAlign: "center",
-                  },
-                ]}
-              >
-                {label.charAt(0).toUpperCase() + label.slice(1)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
+              {label.charAt(0).toUpperCase() + label.slice(1)}
+            </Text>
+          </>
+        );
+      }}
+    />
   );
 }
 
@@ -193,8 +178,6 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   track: { padding: SPACING.xxs, borderRadius: RADII.pill },
-  segments: { flexDirection: "row" },
-  selection: { position: "absolute", top: 0, bottom: 0, width: "50%", borderRadius: RADII.pill },
   segment: {
     flex: 1,
     flexDirection: "row",

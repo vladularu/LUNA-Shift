@@ -1,5 +1,5 @@
-import { OnboardingOption } from "./onboarding-motion";
-import { MONDGLAS as M, useOnboardingPalette } from "@/theme/onboarding";
+import { LiquidTrack } from "@/ui/liquid-track";
+import { useOnboardingPalette } from "@/theme/onboarding";
 import { useState } from "react";
 import { FileText } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
@@ -35,20 +35,33 @@ export function OnboardingTariffPicker({
       <Text accessibilityRole="header" style={[form.title, { color: p.text }]}>
         Welcher Tarif gilt für dich?
       </Text>
-      <View style={[form.pill, s.filters, { borderColor: p.control, backgroundColor: p.surface }]}>
-        {[false, true].map((value) => (
-          <OnboardingOption
-            key={String(value)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: training === value }}
-            onPress={() => setTraining(value)}
-            style={[form.option, s.filter, training === value && { backgroundColor: p.accent }]}
-          >
-            <Text style={[form.unit, s.label, { color: training === value ? p.onAccent : p.text }]}>
-              {value ? "Ausbildung" : "Beruf"}
+      <View
+        style={[
+          form.pill,
+          { borderColor: p.control, backgroundColor: p.surface, marginTop: 15, marginBottom: 12 },
+        ]}
+      >
+        <LiquidTrack
+          track={{ style: { paddingVertical: 4 } }}
+          insetX={4}
+          insetY={4}
+          gap={3}
+          color={p.accent}
+          index={Number(training)}
+          optionStyle={form.option}
+          choices={["Beruf", "Ausbildung"].map((id, i) => ({
+            id,
+            accessibilityRole: "button",
+            accessibilityLabel: id,
+            accessibilityState: { selected: Number(training) === i },
+          }))}
+          onSelect={(i) => setTraining(i === 1)}
+          label={(i, active) => (
+            <Text style={[form.unit, s.label, { color: active ? p.onAccent : p.text }]}>
+              {i === 1 ? "Ausbildung" : "Beruf"}
             </Text>
-          </OnboardingOption>
-        ))}
+          )}
+        />
       </View>
       <View style={s.list}>
         {SALARY_BASIS_OPTIONS.map((option) => {
@@ -79,8 +92,6 @@ export function OnboardingTariffPicker({
 }
 
 const s = StyleSheet.create({
-  filters: { flexDirection: "row", padding: 4, marginTop: 15, marginBottom: 12, gap: 3 },
-  filter: { borderRadius: M.radius.pill },
   label: { fontWeight: "600", textAlign: "center" },
   list: { gap: 8 },
   training: { marginHorizontal: 2, marginTop: 20 },

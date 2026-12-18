@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { AppearanceTransition, surfaceTransition } from "@/theme/appearance-transition";
 import { Image, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { usePalette } from "@/theme/palette";
@@ -6,6 +8,8 @@ import { useCalendarBackground } from "@/features/settings/calendar-background-c
 
 export function CalendarBackground({ uri: overrideUri }: { readonly uri?: string | null }) {
   const palette = usePalette();
+  const fade = useContext(AppearanceTransition);
+  const Overlay = fade ? Animated.View : View;
   const background = useCalendarBackground();
   const uri = overrideUri === undefined ? background.uri : overrideUri;
   if (!uri) return null;
@@ -24,11 +28,12 @@ export function CalendarBackground({ uri: overrideUri }: { readonly uri?: string
         style={StyleSheet.absoluteFill}
         accessible={false}
       />
-      <View
+      <Overlay
         testID="calendar-custom-background-overlay"
         style={[
           StyleSheet.absoluteFill,
           {
+            ...(fade && surfaceTransition),
             backgroundColor: palette.calendarBackground,
             opacity: calendarImageOverlayOpacity(background.previewStrength ?? background.strength),
           },

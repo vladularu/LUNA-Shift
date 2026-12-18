@@ -16,6 +16,8 @@ import {
   type TextStyle,
 } from "react-native";
 
+import Animated from "react-native-reanimated";
+import { AppearanceTransition, textTransition } from "@/theme/appearance-transition";
 import { APP_FONT_FAMILY } from "@/theme/app-font";
 import { COMPACT_TEXT_MAX_SCALE, DYNAMIC_TYPE } from "@/theme/typography";
 
@@ -80,14 +82,16 @@ export const Text = forwardRef<ComponentRef<typeof NativeText>, TextProps>(funct
   // Re-measure leaf labels when returning from iOS Settings. Never remount
   // interactive descendants or an editor when the preferred size changes.
   const leaf = typeof props.children === "string" || typeof props.children === "number";
+  const fade = useContext(AppearanceTransition) && leaf;
+  const Label = fade ? Animated.Text : NativeText;
   return (
-    <NativeText
+    <Label
       key={scales && leaf ? fontScale : undefined}
       ref={ref}
       lineBreakStrategyIOS={nativeMetrics ? "standard" : undefined}
       {...props}
       allowFontScaling={Platform.OS === "ios" ? false : props.allowFontScaling}
-      style={[style, font, nativeMetrics && { lineHeight: undefined }]}
+      style={[style, font, nativeMetrics && { lineHeight: undefined }, fade && textTransition]}
     />
   );
 });

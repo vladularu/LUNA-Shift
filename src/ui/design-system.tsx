@@ -3,7 +3,8 @@ import { SelectionControl, type SelectionControlProps } from "@/ui/selection-con
 import { Text, useTextScale } from "@/ui/text";
 import { INTER_FONTS } from "@/theme/shadcn";
 import Ionicons from "@/ui/icon";
-import { type PropsWithChildren, type ReactNode } from "react";
+import { AppearanceTransition, surfaceTransition } from "@/theme/appearance-transition";
+import { useContext, type PropsWithChildren, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 import Animated from "react-native-reanimated";
 
@@ -29,8 +30,10 @@ export function SurfaceCard({
   readonly testID?: string;
 }>) {
   const palette = usePalette();
+  const fade = useContext(AppearanceTransition);
+  const Card = fade ? Animated.View : View;
   return (
-    <View
+    <Card
       accessibilityLabel={accessibilityLabel}
       testID={testID}
       style={{
@@ -40,12 +43,13 @@ export function SurfaceCard({
         borderRadius: RADII.card,
         borderCurve: CORNER_CURVE,
         backgroundColor: palette.surface,
+        ...(fade && surfaceTransition),
         boxShadow: palette.dark ? SHADOWS.card : SHADOWS.cardLight,
         ...style,
       }}
     >
       {children}
-    </View>
+    </Card>
   );
 }
 
