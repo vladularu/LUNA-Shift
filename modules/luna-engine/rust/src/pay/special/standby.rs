@@ -83,9 +83,7 @@ pub fn calculate_standby_pay(
             "Prüfe die Dauer und Pausenangabe deines Bereitschaftsdienstes.",
         ));
     }
-    if text(shift, "date")? < duty_policy::rule_source(family).version
-        || last.as_str() > "2026-12-31"
-    {
+    if !duty_policy::supports_duty_rules(family, text(shift, "date")?, &last) {
         return Ok(unknown(
             actual,
             "Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln.",

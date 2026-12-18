@@ -30577,15 +30577,52 @@
     {
       "expected": [
         {
-          "baseAmountCents": null,
-          "complete": false,
+          "baseAmountCents": 6288,
+          "complete": true,
           "date": "2026-12-31",
-          "durationMinutes": 600,
-          "hourlyCents": null,
-          "notes": ["Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln."],
-          "paidHours": null,
+          "durationMinutes": 180,
+          "hourlyCents": 2329,
+          "notes": [],
+          "paidHours": 2.25,
           "shiftId": "standby-p",
-          "source": null,
+          "source": "§§ 45–46 TVöD BT-K / Anlage G",
+          "standbyPay": {
+            "actualMinutes": 180,
+            "baseAmountCents": 5240,
+            "cashAmountCents": 6288,
+            "factorBasisPoints": 7500,
+            "holidayPremiumCents": 0,
+            "hourlyCents": 2329,
+            "mandatoryRestMinutes": 0,
+            "nightPremiumCents": 1048,
+            "notes": [],
+            "overtimePremiumCents": 0,
+            "payGroup": "P8",
+            "payrollTrace": {
+              "end": "2027-01-01T00:00+01:00",
+              "id": "standby-p",
+              "payments": [
+                {
+                  "additionalToBasicPay": true,
+                  "amountCents": 1048,
+                  "category": "NIGHT",
+                  "id": "standby-p:standby:night",
+                  "kind": "NIGHT",
+                  "periods": [
+                    {
+                      "end": "2027-01-01T00:00+01:00",
+                      "start": "2026-12-31T21:00+01:00"
+                    }
+                  ]
+                }
+              ],
+              "start": "2026-12-31T21:00+01:00",
+              "unpaidBreaks": []
+            },
+            "sundayPremiumCents": 0,
+            "timeCreditMinutes": 0,
+            "weightedMinutes": 135
+          },
           "title": "Bereitschaftsdienst"
         }
       ],
@@ -30658,24 +30695,25 @@
     },
     {
       "expected": {
-        "creditedMinutes": null,
-        "ids": { "$type": "Set", "values": ["standby-p"] },
+        "creditedMinutes": 0,
+        "ids": {
+          "$type": "Set",
+          "values": [
+            "standby-p"
+          ]
+        },
         "lines": [
           {
-            "creditedMinutes": null,
+            "creditedMinutes": 0,
             "date": "2026-12-31",
-            "notes": [
-              "Bereitschaftsdienst: Die Grundlage für die Zeitgutschrift fehlt oder ist noch offen."
-            ],
-            "recordedMinutes": 600,
+            "notes": [],
+            "recordedMinutes": 180,
             "settlement": "PAY",
             "shiftId": "standby-p",
             "title": "Bereitschaftsdienst"
           }
         ],
-        "notes": [
-          "Bereitschaftsdienst: Die Grundlage für die Zeitgutschrift fehlt oder ist noch offen."
-        ]
+        "notes": []
       },
       "id": "account-variant-future-rule-boundary",
       "input": {
@@ -30745,7 +30783,29 @@
       "operation": "special.specialDutyTimeAccount"
     },
     {
-      "expected": [],
+      "expected": [
+        {
+          "end": "2027-01-01T00:00+01:00",
+          "id": "standby-p",
+          "payments": [
+            {
+              "additionalToBasicPay": true,
+              "amountCents": 1048,
+              "category": "NIGHT",
+              "id": "standby-p:standby:night",
+              "kind": "NIGHT",
+              "periods": [
+                {
+                  "end": "2027-01-01T00:00+01:00",
+                  "start": "2026-12-31T21:00+01:00"
+                }
+              ]
+            }
+          ],
+          "start": "2026-12-31T21:00+01:00",
+          "unpaidBreaks": []
+        }
+      ],
       "id": "traces-variant-future-rule-boundary",
       "input": {
         "entries": [
@@ -53289,7 +53349,7 @@
       "operation": "special.payrollTraces"
     }
   ],
-  "casesSha256": "9a5cb8cb865c682769671b3bc2074e52ac307c649635aa06559db77ba6e615fe",
+  "casesSha256": "589d725f448c69c2c5425a124f799b50ee6dcc589b9548f3a9be4dc2a3239946",
   "coverage": {
     "cases": 766,
     "gaps": [

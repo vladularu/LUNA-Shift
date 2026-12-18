@@ -29243,36 +29243,48 @@
     {
       "expected": {
         "actualMinutes": 180,
-        "balanceMinutes": -9984,
-        "free": { "entryCount": 0, "minutes": 0 },
+        "balanceMinutes": -10164,
+        "free": {
+          "entryCount": 0,
+          "minutes": 0
+        },
         "month": "2026-12",
         "overlapMinutes": 0,
-        "sick": { "entryCount": 0, "minutes": 0 },
-        "specialDutyNotes": [
-          "Bereitschaftsdienst: Die Grundlage für die Zeitgutschrift fehlt oder ist noch offen."
-        ],
+        "sick": {
+          "entryCount": 0,
+          "minutes": 0
+        },
         "specialDutyTimeCredits": [
           {
-            "creditedMinutes": null,
+            "creditedMinutes": 0,
             "date": "2026-12-31",
-            "notes": [
-              "Bereitschaftsdienst: Die Grundlage für die Zeitgutschrift fehlt oder ist noch offen."
-            ],
-            "recordedMinutes": 600,
+            "notes": [],
+            "recordedMinutes": 180,
             "settlement": "PAY",
             "shiftId": "standby-p",
             "title": "Bereitschaftsdienst"
           }
         ],
         "targetMinutes": 10164,
-        "timeAccountMinutes": null,
-        "training": { "entryCount": 0, "minutes": 0 },
-        "vacation": { "entryCount": 0, "minutes": 0 },
-        "work": { "entryCount": 1, "minutes": 180 }
+        "timeAccountMinutes": 0,
+        "training": {
+          "entryCount": 0,
+          "minutes": 0
+        },
+        "vacation": {
+          "entryCount": 0,
+          "minutes": 0
+        },
+        "work": {
+          "entryCount": 1,
+          "minutes": 180
+        }
       },
       "id": "summary-special-pay-variant-future-rule-boundary",
       "input": {
-        "collationRanks": { "standby-p": 0 },
+        "collationRanks": {
+          "standby-p": 0
+        },
         "entries": [
           {
             "breakMinutes": 0,
@@ -59201,7 +59213,7 @@
       "operation": "metrics.combineShiftTypeAnalyses"
     }
   ],
-  "casesSha256": "860c4004876aeea0dd531e5b5cb5aa89828e4e4de97fa8f874bc2ea388852adf",
+  "casesSha256": "2f793b59d2323b7eca75bb236cf5d7efe76c3871fd2e71d7663c8f5cc9b4725d",
   "coverage": {
     "cases": 449,
     "gaps": [

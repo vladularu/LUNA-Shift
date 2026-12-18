@@ -7997,8 +7997,13 @@
         "value": {
           "activeMonthCount": 1,
           "actualMinutes": 180,
-          "balanceMinutes": null,
-          "distribution": [["CUSTOM", 1]],
+          "balanceMinutes": -116886,
+          "distribution": [
+            [
+              "CUSTOM",
+              1
+            ]
+          ],
           "entryCount": 1,
           "freeDays": 0,
           "months": [
@@ -8081,36 +8086,56 @@
             },
             {
               "actualMinutes": 180,
-              "balanceMinutes": null,
+              "balanceMinutes": -10164,
               "entryCount": 1,
               "month": "2026-12",
               "targetMinutes": 10164,
-              "timeAccountMinutes": null
+              "timeAccountMinutes": 0
             }
           ],
           "shiftTypeAnalysis": {
             "appearances": {
-              "CUSTOM": [{ "color": "#EA5B55", "symbol": "N", "title": "Nachtdienst" }]
+              "CUSTOM": [
+                {
+                  "color": "#EA5B55",
+                  "symbol": "N",
+                  "title": "Nachtdienst"
+                }
+              ]
             },
             "groups": [
               {
                 "color": "#EA5B55",
                 "count": 1,
-                "entries": [{ "date": "2026-12-31", "id": "standby-p", "minutes": 180 }],
+                "entries": [
+                  {
+                    "date": "2026-12-31",
+                    "id": "standby-p",
+                    "minutes": 180
+                  }
+                ],
                 "key": "[\"Nachtdienst\",\"#EA5B55\",\"N\"]",
                 "minutes": 180,
                 "symbol": "N",
                 "title": "Nachtdienst",
-                "types": ["CUSTOM"]
+                "types": [
+                  "CUSTOM"
+                ]
               }
             ],
-            "items": [{ "count": 1, "minutes": 180, "type": "CUSTOM" }],
+            "items": [
+              {
+                "count": 1,
+                "minutes": 180,
+                "type": "CUSTOM"
+              }
+            ],
             "totalCount": 1,
             "totalMinutes": 180
           },
           "sickDays": 0,
           "targetMinutes": 116886,
-          "timeAccountMinutes": null,
+          "timeAccountMinutes": 0,
           "trainingMinutes": 0,
           "vacationDays": 0,
           "workMinutes": 180,
@@ -8120,7 +8145,9 @@
       },
       "id": "summary-special-pay-variant-future-rule-boundary",
       "input": {
-        "collationRanks": { "standby-p": 0 },
+        "collationRanks": {
+          "standby-p": 0
+        },
         "entries": [
           {
             "breakMinutes": 0,
@@ -98590,7 +98617,7 @@
       }
     }
   ],
-  "casesSha256": "e831e7d4d020208f99e4a53e116ed3afd88ff662dfa8afe85127b0ecb26f682e",
+  "casesSha256": "984b779ba154b07815670b0c213ac27d45bfded8219749aa423d91999b873ef4",
   "representation": "Full time section of unchanged complete buildAnnualAvailableReportSteps. Finance and legal fields are deliberately outside this independent section; distribution Map is an ordered array.",
   "schemaVersion": 1,
   "sourceDigest": "92f8505f38e00e19c45c4e7957ac1d559e2712fa9a59e769bab83467e6cbb0d9"

@@ -56,12 +56,16 @@ const DUTY_RULE_REVIEWED_UNTIL: Readonly<Record<DutyTariffFamily, string>> = {
   TVOED_K: "2027-12-31",
   TVOED_B: "2027-12-31",
   TVL_43: "2027-12-31",
-  TVH_43: "2026-12-31",
+  TVH_43: "2027-12-31",
   TVUK: "2027-12-31",
 };
 
 export function supportsDutyRules(family: DutyTariffFamily, from: string, to = from): boolean {
-  return from >= DUTY_RULE_SOURCES[family].version && to <= DUTY_RULE_REVIEWED_UNTIL[family];
+  return (
+    from >= DUTY_RULE_SOURCES[family].version &&
+    from <= to &&
+    to <= DUTY_RULE_REVIEWED_UNTIL[family]
+  );
 }
 
 /** Normal case only. These are entgelt factors, NEVER the legal working-time factor. */

@@ -233,8 +233,8 @@
     {
       "path": "modules/luna-engine/reference/annual-time-golden.json",
       "kind": "added",
-      "sha256": "07271fa8c3ca79308c4d35abc7ddf2d69cb657bf8a2f503054d5a0ce90bc04f1",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "f0b7daeae9fe22fd4824891c41ae62a38e00b216342b93b8fee32130897150e3",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Erwartet im Jahreskonto für Silvester null gutgeschriebene Minuten bei Barauszahlung und einen berechenbaren Saldo."
     },
     {
       "path": "modules/luna-engine/reference/assessed-provider-golden.json",
@@ -1025,8 +1025,8 @@
     {
       "path": "modules/luna-engine/reference/financial-source-golden.json",
       "kind": "added",
-      "sha256": "7a9f3f0577b6f72c21d7343d10ac2fe5ffa9f902659d3515e62fe7557353b1ef",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "d1a292e09d365e5f2197287aa4bf4a2335ec2c9fdc92db6297e0f7d3393a560c",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Führt 62,88 Euro für den Dezemberanteil als Anspruch aus Sonderdienst."
     },
     {
       "path": "modules/luna-engine/reference/form-number-boundaries-golden.json",
@@ -1205,8 +1205,8 @@
     {
       "path": "modules/luna-engine/reference/monthly-metrics-golden.json",
       "kind": "added",
-      "sha256": "bc0bac4b9ff656a938e01c28498bda03c21becd3734792541bb588ca7a6f86cf",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "bad62797cc0d01d95039342b1e8f6ba7ab078336f4203c39a36c0bf43f5441ca",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft 180 erfasste Minuten und die Auswirkung der Barauszahlung auf den Dezembersaldo."
     },
     {
       "path": "modules/luna-engine/reference/monthly-salary-ui-bridge-golden.json",
@@ -1223,14 +1223,14 @@
     {
       "path": "modules/luna-engine/reference/monthly-time-golden.json",
       "kind": "added",
-      "sha256": "f84d6ffd52621d15635eacc73ac94700f03e3dcc83de06c48586aaa39e95821a",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "ce25fa3e6f3e8b0a0f8c04e8cc0e1f15648966fab0bec1f2223935dce5073b25",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft die Monatszeit für den Dezemberanteil des Silvesterdienstes."
     },
     {
       "path": "modules/luna-engine/reference/native-gross-provider-golden.json",
       "kind": "added",
-      "sha256": "5031d6a114db55246a329cfb996ba3c7e37234161f5b67f5ddddbc1d44e40603",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Berücksichtigt den Anspruchsmonat für die SV verschobener Zulagen."
+      "sha256": "782e51558c3bf1ecb429c291377dd986cff4a13a84d795103e5dfe7467c33d27",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Berücksichtigt den Anspruchsmonat für die SV verschobener Zulagen. Sonderdienste 2026/27. Übernimmt die Brutto- und Nettoerwartung sowie die Zeitgutschrift aus TypeScript für den Silvesterdienst."
     },
     {
       "path": "modules/luna-engine/reference/net-2026-golden.json",
@@ -1307,8 +1307,8 @@
     {
       "path": "modules/luna-engine/reference/pay-basics-golden.json",
       "kind": "added",
-      "sha256": "bb3707ffca3d767604751947a6cab09c8c62c0c6c469a8d0587c2464a9e46d4d",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "42c57c76dd23e912b195631e5ecdc3ea5b512d6dd2bbd363b7b9f5fa2bb36726",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft die gültigen Faktoren zum 1. Januar 2027 für 122 bestätigte Kombinationen. Alle übrigen Eingaben und Ergebnisse bleiben erhalten."
     },
     {
       "path": "modules/luna-engine/reference/payment-projection-golden.json",
@@ -1349,8 +1349,8 @@
     {
       "path": "modules/luna-engine/reference/payroll-panel-golden.json",
       "kind": "added",
-      "sha256": "2dc18da21d0351562e06e895aa7917a0ab586a09fd4c54084d5a5262ba9c7126",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft die aktualisierte Abzugssumme im Detailbereich."
+      "sha256": "fc0c08a0065b77c2381aa0db26961fe40630e00da81e617f1d6a0e6102df40db",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Prüft die aktualisierte Abzugssumme im Detailbereich. Sonderdienste 2026/27. Prüft die Berechnung des Grundbetrags und Nachtzuschlags im Gehaltsdetail für den 31. Dezember."
     },
     {
       "path": "modules/luna-engine/reference/payroll-periods-golden.json",
@@ -1679,8 +1679,8 @@
     {
       "path": "modules/luna-engine/reference/special-duty-pay-golden.json",
       "kind": "added",
-      "sha256": "e223a75ad45a6af8d386c8c069f28c9b6bf945281822a8d9f8673475b1a73ff4",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "09f4251f3ba5b8b41946616b873d7e7289d28137e9a1576e0f631eb4e4cff34e",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Aktualisiert bei identischen Eingaben ausschließlich Dezemberentgelt, Zeitkonto und Zuschlagsnachweis des Silvesterfalls."
     },
     {
       "path": "modules/luna-engine/reference/standby-fields-golden.json",
@@ -3497,8 +3497,8 @@
     {
       "path": "modules/luna-engine/rust/src/pay/duty_policy.rs",
       "kind": "added",
-      "sha256": "82911f44d59600f6b3cfe61fc52b4162db61d770fca981a7435611ea07f2e87c",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "86851f699ba20b4e8d8a9508b9fda6f9d29addadabc4ad178c8b86f6218d99d5",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft den bestätigten Zeitraum bis Ende 2027 zentral für die Bereitschaftsfaktoren."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/families/common.rs",
@@ -3611,26 +3611,32 @@
     {
       "path": "modules/luna-engine/rust/src/pay/special/mod.rs",
       "kind": "added",
-      "sha256": "cc593d28949ef7ba505e4a52f9a5778c77976406da56fe3821f05ee6215b94e8",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "461760fcb5d11d2d318aa2ccbd8deba421fee02cddae6ea72eda5249824c2144",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Verwendet die Monatsanteile für die Vergütung und berechnet die Tagespauschale am Starttag nur einmal."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/pay/special/month.rs",
+      "kind": "added",
+      "sha256": "800f6798b9ef3edd4e10a443cae59bf82a431f139141e4c3eb44ebc06a90b11d",
+      "reason": "Sonderdienste 2026/27. Teilt eindeutige Silvesterdienste, Pausen und Einsätze für die native Monatsabrechnung auf. Unklare Grenzfälle bleiben offen."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/rates.rs",
       "kind": "added",
-      "sha256": "30b9ac8975aeb4a0985f79c78c84fc69117f1701baeec8fb5f538caaa5bc1233",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "d335bf973d229c9a4ce0400eb331d7c2dfc916398f57ef559a3857bf00c4e3bb",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Wählt die geprüften Stundensätze für TV-L und TV-H und befristet die festen TVöD-Tabellen bis März 2027."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/standby.rs",
       "kind": "added",
-      "sha256": "fe1f1ea12d730fa03610b4afa208095ad5ab6f7f0397c13c69ca43031a6c0289",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "edb73a6c4e70388ac5007fb2ac72edc7c6ada1f8f6691cc3b54caaf417b407e9",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Nutzt den geprüften Tarifzeitraum auch im direkten Bereitschaftsdienst."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/time_account.rs",
       "kind": "added",
-      "sha256": "3a09f2d7c9e0a2b0ddbb07c515ea9d21727a5c1d5dc5294d22b9f54803d3e28e",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "5c6607a21407224aded566de4bcdf2f2b3b8eed9de890e99e0a117ab5ab58cac",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Ordnet erfasste und gutgeschriebene Minuten des Silvesterdienstes dem jeweiligen Monat zu."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/trace.rs",
@@ -7751,8 +7757,8 @@
     {
       "path": "modules/luna-engine/rust/tests/special_duty_pay_reference.rs",
       "kind": "added",
-      "sha256": "b254e14925cbc89f747de331b18d901a2058f3b6350877c23d136bbf70816af9",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "ebbe971a7dd605a10e6c9ee07b4154a661e9586c69112dd7ce9faa823bccf5b0",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft Tarifwechsel, Rufpauschale, Einsätze, Silvesterzuschläge und Zeitgutschriften neben den 766 bestehenden Fällen."
     },
     {
       "path": "modules/luna-engine/rust/tests/standby_fields_reference.rs",
@@ -9009,28 +9015,46 @@
       "reason": "User-requested local consistency correction: Correct the youth weekday-holiday replacement description to a school-free working day in the same or following week under section 18(3) JArbSchG. No new device acceptance or publication is asserted. iOS Preview 67. Teilt die unveränderte Berechnung der Wochenstunden mit der Detailansicht."
     },
     {
+      "path": "src/engine/special-duty-month.ts",
+      "kind": "added",
+      "sha256": "47a1d1e15a65f8714a3e9dac95d169afc871fec6a96f78d81d0301287e9423d4",
+      "reason": "Sonderdienste 2026/27. Teilt eindeutige Silvesterdienste, Pausen und Einsätze ohne Änderung der gespeicherten Schicht auf."
+    },
+    {
       "path": "src/engine/special-duty-pay.ts",
       "kind": "modified",
-      "sha256": "65180ebb0f4201fb90b007f08fee60c418fba7db252e66b96cc73413873522ab",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen."
+      "sha256": "0bc161a7352430a16bd268a93cf88fc38d479c468367ce63edd4beb4c370aa1d",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Berechnet nur das Entgelt des ausgewählten Monats und ordnet die Rufpauschale dem Starttag zu."
     },
     {
       "path": "src/engine/special-duty-tariff.ts",
       "kind": "modified",
-      "sha256": "01afabcebfa8f2635ff28d73ab01ea8e1521d5798307b05296571f93136ddcac",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen."
+      "sha256": "f95a4900b9a949d0137fb09b747205544092f747d0b0b0dd9d6fc1a3cf6300c5",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Ergänzt den geprüften TV-H-Zeitraum 2027 und sperrt umgekehrte Zeiträume."
+    },
+    {
+      "path": "src/engine/special-duty-time-account.ts",
+      "kind": "modified",
+      "sha256": "b7eb59127ae8c9593fee5e94798dfb88e91024cc9afa9ef80c1d1d80f197d38d",
+      "reason": "Sonderdienste 2026/27. Begrenzt die Zeitgutschrift und erfasste Dienstzeit am Jahreswechsel auf den Monatsanteil."
     },
     {
       "path": "src/engine/standby-hourly-rate.ts",
       "kind": "modified",
-      "sha256": "d6f4039fe9c449ef393d3c1ba95f9c38533b738abb61edd0cc1ab8e8af2e7b69",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen."
+      "sha256": "e4a7454d31fe9a45e6762ba754bf31dd844a22b4ca73ae5a27bc373e39b2765b",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Wählt die neuen KR-Bereitschaftssätze für West und Ost ab März sowie Hessen ab Oktober 2027."
     },
     {
       "path": "src/engine/standby-pay.ts",
       "kind": "modified",
       "sha256": "5ed21df68377a81abee42f461ae70fce59aaaef4d1f97e041a6f60aab349d8f4",
       "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. iOS Preview 64, Update d240156d: Bei offener Bewertung auf die fehlende Angabe des Arbeitgebers hinweisen."
+    },
+    {
+      "path": "src/engine/standby-tables.json",
+      "kind": "modified",
+      "sha256": "00e8d1959a32f62970b5a72c3f2960b2fd3bf17120268ac28be1eb55daedfbf1",
+      "reason": "Sonderdienste 2026/27. Ergänzt die amtlich veröffentlichten 42 Werte aus Anlage E TV-L und Anlage D TV-H sowie den hessischen Quellennachweis."
     },
     {
       "path": "src/engine/substitution-bonus.ts",
@@ -9107,8 +9131,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "2aa15c389ca813cf590b1ba4ec2799fc286986be9d75dd022482a6fe680267f0",
-      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen. Jahreswechsel 2026/27. Verwirft zwischengespeicherte Prognosen mit alten Beitragssätzen."
+      "sha256": "c556f51875874a58812acb7defeb39c6f689769c520f1649224c10ac2e3b8000",
+      "reason": "Verwirft Auswertungen mit der alten Berechnung für ganztägige Ausfälle. Preview 67. Der generierte Hash berücksichtigt die beiden geänderten Freigabe-Schnittstellen unter src/domain. Gespeicherte Auswertungen werden einmal mit unveränderten Berechnungsregeln erneuert. iOS Preview 67. Aktualisiert die generierte Kennung für die ergänzten Vergleichswerte der Betriebsregeln. iOS Preview 67. Die automatisch erzeugte Kennung berücksichtigt die neue Darstellung der Tarifvergleiche. iOS Preview 67. Aktualisiert den Analyse-Cache für die geänderten Hinweise. Automatisch erzeugte Cache-Kennung für 5 geänderte Texte und Darstellungen in der Analyse. Keine geänderten Berechnungsregeln. Aktualisiert die generierte Versionskennung für die Vorbereitung der Gehaltsdetails. Aktualisiert die generierte Kennung für die frühere Vorbereitung von Detailprofilen. Jahreswechsel 2026/27. Verwirft zwischengespeicherte Prognosen mit alten Beitragssätzen. Sonderdienste 2026/27. Verwirft alte Auswertungen ohne die neue Sonderdienstberechnung."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",

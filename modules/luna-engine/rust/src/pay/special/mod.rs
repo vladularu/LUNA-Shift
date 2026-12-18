@@ -1,5 +1,7 @@
 //! Special-duty remuneration from canonical entries and raw employment profiles.
 pub mod callout;
+mod month;
+use month::DailyFlat;
 pub mod rates;
 pub mod standby;
 pub mod time_account;
@@ -17,6 +19,7 @@ fn calculate_duty_base(
     shift: &Value,
     profile: &Value,
     resolver: &RuleResolver,
+    daily_flat: Option<DailyFlat>,
 ) -> Result<Value, SpecialDutyError> {
     let duty = duty(shift)?;
     let mut notes: Vec<String> = Vec::new();
@@ -40,9 +43,7 @@ fn calculate_duty_base(
             );
             return Ok(());
         };
-        if text(shift, "date")? < duty_policy::rule_source(family).version
-            || last_date.as_str() > "2026-12-31"
-        {
+        if !duty_policy::supports_duty_rules(family, text(shift, "date")?, &last_date) {
             notes.push("Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln.".into());
         } else if duty["kind"] == "STANDBY" {
             source = Some(duty_policy::rule_source(family).standby);
@@ -82,7 +83,10 @@ fn calculate_duty_base(
                 notes.push("Die Berechnungsgrundlage wechselt während der Rufbereitschaft.".into());
             } else {
                 let weekend_or_holiday = day.weekday().to_monday_one_offset() >= 6
-                    || if family != F::Tvuk && duration >= 720.0 {
+                    || if family != F::Tvuk
+                        && (daily_flat == Some(DailyFlat::Start)
+                            || daily_flat.is_none() && duration >= 720.0)
+                    {
                         crate::rules::holidays::holiday_calendar(
                             i32::from(day.year()),
                             text(&work, "federalState")?,
@@ -93,7 +97,13 @@ fn calculate_duty_base(
                     } else {
                         false
                     };
-                paid_hours = duty_policy::on_call_base_hours(family, duration, weekend_or_holiday);
+                paid_hours = match daily_flat {
+                    Some(DailyFlat::Following) => Some(0.0),
+                    Some(DailyFlat::Start) => {
+                        duty_policy::on_call_base_hours(family, 720.0, weekend_or_holiday)
+                    }
+                    None => duty_policy::on_call_base_hours(family, duration, weekend_or_holiday),
+                };
                 if let Some(hours) = paid_hours {
                     base = Some(round_integer(
                         hours
@@ -197,7 +207,8 @@ pub fn calculate_special_duty_pay_refs(
             continue;
         }
         ids.insert(id.to_owned());
-        result.push(calculate_duty_base(shift, profile, resolver)?);
+        let (entry, flat) = month::project(month, shift, profile)?;
+        result.push(calculate_duty_base(&entry, profile, resolver, flat)?);
     }
     Ok(result)
 }

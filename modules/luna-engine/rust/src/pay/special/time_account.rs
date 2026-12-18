@@ -98,7 +98,9 @@ pub fn special_duty_time_account_with_pay_refs(
         .collect::<Result<_, _>>()?;
     let mut lines = Vec::new();
     let mut ids = BTreeSet::new();
-    for entry in selected {
+    for original in selected {
+        let (part, _) = super::month::project(month, original, profile)?;
+        let entry = part.as_ref();
         let duty = duty(entry)?;
         let id = text(entry, "id")?;
         let kind = text(duty, "kind")?;
