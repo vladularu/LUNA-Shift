@@ -312,7 +312,7 @@ impl<'a> NativeGrossEvidenceProvider<'a> {
                 month,
                 &self.scope.shifts,
                 calculation_profile,
-                self.resolver.as_ref(),
+                &self.resolver.as_ref().for_payroll(month),
             )
             .map_err(|_| GrossEvidenceError)?
         } else {

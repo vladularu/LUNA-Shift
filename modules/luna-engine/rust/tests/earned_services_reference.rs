@@ -42,6 +42,40 @@ fn original_earned_services_route_policy_matches_every_frozen_jsx_branch() {
     }
 }
 #[test]
+fn dated_payroll_is_opt_in_across_the_whole_validated_snapshot() {
+    let fixture = value_pool::decode(include_str!(
+        "../../reference/earned-services-raw-golden.json"
+    ));
+    let mut case = fixture["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["id"] == "combined-valid-2-0-2026-11-EARNED-true-2027-04-false-ready")
+        .unwrap()
+        .clone();
+    case["platformCollationRanks"] = case["input"]["platformCollationRanks"].clone();
+    let mut raw = salary_snapshot::raw(&case);
+    for kind in ["tariff", "legal", "holiday"] {
+        raw["catalogs"]["current"][kind] = ready(json!({"mode":"COMPILED_PREVIEW_PAYROLL_V1"}));
+    }
+    let facts = salary_snapshot::facts(raw);
+    let gross = value(
+        ViewCompositionSource::from_facts(&facts)
+            .gross(
+                &ReportPeriod::Month {
+                    month: "2027-04".to_owned(),
+                },
+                SalaryPerspective::Earned,
+            )
+            .overlay,
+    );
+    assert_eq!(gross["earnedServicesPageUi"]["value"]["kind"], "SERVICES");
+    let pay = &gross["monthlyAnalysis"]["pay"]["value"];
+    assert_eq!(pay["available"], true);
+    assert_eq!(pay["provisionalTariffMonths"], json!(["2027-03"]));
+}
+
+#[test]
 fn actual_raw_sql_route_matches_original_manual_test_tax_and_future_coverage_states() {
     let fixture = value_pool::decode(include_str!(
         "../../reference/earned-services-raw-golden.json"

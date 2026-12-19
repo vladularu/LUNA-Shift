@@ -1,10 +1,7 @@
 //! Dated legal tariff scope is separate from a monetary table selection.
 use super::policy;
 use crate::compliance::{
-    average::add_days,
-    holiday_coverage::truthy,
-    model::{ComplianceError, text},
-    profile::ComplianceProfile,
+    average::add_days, holiday_coverage::truthy, model::ComplianceError, profile::ComplianceProfile,
 };
 use crate::{calendar::parse_date, employment};
 use serde_json::{Value, json};
@@ -307,8 +304,7 @@ pub(super) fn tariff_context_for_basis(
         _ => (None, false, false),
     };
     let policy = family.and_then(policy::family);
-    let reviewed = date >= text(&policy::data()["review"], "from")?
-        && date <= text(&policy::data()["review"], "until")?;
+    let reviewed = family.is_none_or(|family| policy::reviewed(family, date));
     if !reviewed {
         requirements.push(
             "Die Tarifregeln sind für diesen Zeitraum noch nicht in dieser Prüffassung geprüft."

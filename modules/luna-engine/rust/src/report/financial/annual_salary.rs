@@ -111,11 +111,35 @@ fn rounded_cents(value: f64) -> Option<i64> {
         .then_some(cents as i64)
 }
 
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct AnnualRule {
+    field: String,
+    first_year: i32,
+    last_year: i32,
+    months: Vec<u8>,
+    bands: Vec<AnnualBand>,
+}
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct AnnualBand {
+    through: Option<i64>,
+    rate_bps: i64,
+}
+fn annual_rules() -> &'static [AnnualRule] {
+    static RULES: std::sync::LazyLock<Vec<AnnualRule>> = std::sync::LazyLock::new(|| {
+        serde_json::from_str(include_str!("annual_salary_rules.json"))
+            .expect("validated annual-payment schedule")
+    });
+    &RULES
+}
+
 pub fn annual_salary_proposal_result(
     year: i32,
     context: &mut FinancialContext<'_>,
 ) -> Result<AnnualSalaryProposalResult, FinancialError> {
-    if year != 2026 {
+    let in_year = |rule: &AnnualRule| (rule.first_year..=rule.last_year).contains(&year);
+    if !context.resolver().supports_annual_proposal(year) || !annual_rules().iter().any(in_year) {
         return Ok(unavailable("UNSUPPORTED_YEAR"));
     }
     let original = std::sync::Arc::clone(context.calculation_profile());
@@ -155,47 +179,30 @@ pub fn annual_salary_proposal_result(
     let profile = crate::employment::employment_profile_at(&original, &format!("{year}-12-01"))
         .map_err(|error| FinancialError::invalid(error.to_string()))?;
     let yes = |key: &str| crate::net::js_truthy(&profile[key]);
-    let mut months = vec![7, 8, 9];
-    let rate = if yes("nursingTrainingTariff") {
-        months = vec![8, 9, 10];
-        9000
-    } else if yes("tvalPflegeTariff") {
-        months = vec![11];
-        9500
-    } else if yes("tariff") {
-        if group(&profile["tariff"]["payGroup"]) <= 8 {
-            9000
-        } else {
-            8500
-        }
-    } else if yes("vkaETariff") {
-        if group(&profile["vkaETariff"]["payGroup"]) <= 8 {
-            9000
-        } else {
-            8500
-        }
-    } else if yes("tvUkNursingTariff") {
-        8800
-    } else if yes("tvhKrTariff") {
-        let group = group(&profile["tvhKrTariff"]["payGroup"]);
-        if group > 12 {
-            return Ok(unavailable("UNSUPPORTED_GROUP"));
-        }
-        if group <= 8 { 9000 } else { 6000 }
-    } else if yes("tvlKrTariff") {
-        let group = group(&profile["tvlKrTariff"]["payGroup"]);
-        if group <= 6 {
-            8743
-        } else if group <= 8 {
-            8814
-        } else if group <= 15 {
-            7435
-        } else {
-            4647
-        }
-    } else {
+    let mut families = annual_rules().iter().filter(|rule| yes(&rule.field));
+    let Some(first) = families.next() else {
         return Ok(unavailable("NO_TARIFF"));
     };
+    // Preserve the historical 2026 priority order for raw profiles with multiple fields.
+    if year != 2026 && families.any(|rule| rule.field != first.field) {
+        return Ok(unavailable("SALARY_BASIS_CONFLICT"));
+    }
+    let Some(rule) = annual_rules()
+        .iter()
+        .find(|rule| rule.field == first.field && in_year(rule))
+    else {
+        return Ok(unavailable("UNSUPPORTED_YEAR"));
+    };
+    let level = group(&profile[rule.field.as_str()]["payGroup"]);
+    let Some(rate) = rule
+        .bands
+        .iter()
+        .find(|band| band.through.is_none_or(|max| level <= max))
+        .map(|band| band.rate_bps)
+    else {
+        return Ok(unavailable("UNSUPPORTED_GROUP"));
+    };
+    let months = &rule.months;
     if let Some(cached) = context.annual_proposals.get(&year) {
         return Ok(cached.clone());
     }
@@ -209,6 +216,9 @@ pub fn annual_salary_proposal_result(
             let source = context.salary_month(month)?;
             let pay = source.pay();
             if pay["available"] != true
+                || pay["provisionalTariffMonths"]
+                    .as_array()
+                    .is_some_and(|months| !months.is_empty())
                 || pay["estimatedGrossAmount"].is_null()
                 || pay["personalBaseAmount"].is_null()
             {

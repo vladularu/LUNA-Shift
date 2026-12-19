@@ -120,7 +120,10 @@ pub fn calculate_standby_pay(
             if truthy(work.get("nursingTrainingTariff")) || truthy(work.get("tvalPflegeTariff")) {
                 "Für deine Ausbildung: Öffne Abrechnung, tippe auf Stundenentgelt und trage den bestätigten Grundstundensatz deines Arbeitgebers ohne Zuschläge ein."
             } else if matches!(family, F::TvoedK | F::TvoedB)
-                && text(shift, "date")? > rates::TVOED_STANDBY_TABLE_END
+                && text(shift, "date")?
+                    > duty_policy::policy()
+                        .ok_or(SpecialDutyError::InvalidInput)?
+                        .tvoed_table_end
             {
                 let table = &rates::tables()?["vka"][text(agreement, "tariff")?];
                 match agreement["rateMode"].as_str() {

@@ -55,6 +55,46 @@ describe("Rust month domain boundary", () => {
       calculate(request(), { referenceDate: "2026-07-01", sources: {}, catalogs: {} }),
     ).rejects.toThrow("RUST_MONTH_ENGINE_MISMATCH");
   });
+  it.each([
+    [undefined, "COMPILED_PREVIEW", "COMPILED_PREVIEW"],
+    [1, "COMPILED_PREVIEW", "COMPILED_PREVIEW_PAYROLL_V1"],
+    [1, "COMPILED_LEGACY", "COMPILED_LEGACY_PAYROLL_V1"],
+    [1, "EXTERNAL", "EXTERNAL"],
+  ] as const)(
+    "negotiates version %s for %s without modifying source facts",
+    async (version, mode, expected) => {
+      const seen: string[] = [];
+      const ok = async () => JSON.stringify({ ok: true });
+      const calculate = createMonthlyRustBridge({
+        expectedEngineVersion: "test",
+        payrollContinuationVersion: version,
+        invoke: async (operation) => {
+          if (operation === "snapshotCalendarCandidates") throw Error("end of source intake");
+          return JSON.stringify({ ok: true, engineVersion: "test", sourceKinds: [], builderId: 1 });
+        },
+        source: async (_header, body) => {
+          seen.push(JSON.parse(body).mode);
+          return ok();
+        },
+        calendarRanks: ok,
+        catalogFinalize: ok,
+      });
+      const data = { value: { mode } };
+      const source = { state: "READY", payload: { data } };
+      await expect(
+        calculate(
+          { ...request(), month: "2027-04" },
+          {
+            referenceDate: "2027-04-06",
+            sources: {},
+            catalogs: { current: { tariff: source, legal: source, holiday: source } },
+          },
+        ),
+      ).rejects.toThrow("end of source intake");
+      expect(seen).toEqual([expected, expected, expected]);
+      expect(data.value.mode).toBe(mode);
+    },
+  );
   it("uses real recorded domain fields without touching native UI output", () => {
     expect(monthlyRustResult(request(), report())).toEqual(value);
   });

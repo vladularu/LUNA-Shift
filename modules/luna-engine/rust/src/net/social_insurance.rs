@@ -1,33 +1,56 @@
 use super::NetPayProfile;
 use crate::money::round_ratio;
 use crate::tax::PapError;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-pub const TRANSITION_ZONE_UPPER_CENTS: i64 = 200_000;
-
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SocialInsuranceLimits {
+    #[serde(rename = "healthMonthlyLimitCents")]
     pub health_cents: i64,
+    #[serde(rename = "careChildlessSurchargeBps")]
     pub childless_surcharge_bps: i64,
+    #[serde(rename = "pensionMonthlyLimitCents")]
     pub pension_cents: i64,
+    pub transition_zone_upper_cents: i64,
+    pub apprentice_upper_cents: i64,
+    pub health_rate_bps: i64,
+    pub pension_rate_bps: i64,
+    pub unemployment_rate_bps: i64,
+    pub care_employee_rate_bps: i64,
+    pub saxony_care_employee_rate_bps: i64,
+    pub care_child_discount_bps: i64,
 }
 
 impl SocialInsuranceLimits {
     pub fn monthly(payroll_year: i16) -> Result<Self, PapError> {
-        match payroll_year {
-            2026 => Ok(Self {
-                health_cents: 581_250,
-                childless_surcharge_bps: 60,
-                pension_cents: 845_000,
-            }),
-            // PNOG, Bundesrat 18 Dec 2026, TOP 50. Forecast only until promulgation.
-            2027 => Ok(Self {
-                health_cents: 637_500,
-                childless_surcharge_bps: 90,
-                pension_cents: 885_000,
-            }),
-            _ => Err(PapError::InvalidDecimal),
-        }
+        super::annual_rules::find(payroll_year)
+            .map(|annual| annual.social_insurance)
+            .ok_or(PapError::InvalidDecimal)
+    }
+
+    pub(super) fn valid(&self) -> bool {
+        self.apprentice_upper_cents > 0
+            && self.apprentice_upper_cents < self.transition_zone_upper_cents
+            && self.transition_zone_upper_cents < self.health_cents
+            && self.health_cents <= self.pension_cents
+            && self.pension_cents <= 10_000_000
+            && self.pension_cents % 25 == 0
+            && [
+                self.health_rate_bps,
+                self.pension_rate_bps,
+                self.unemployment_rate_bps,
+                self.care_employee_rate_bps,
+                self.saxony_care_employee_rate_bps,
+            ]
+            .iter()
+            .all(|bps| (1..=10_000).contains(bps))
+            && (0..=10_000).contains(&self.childless_surcharge_bps)
+            && (0..=10_000).contains(&self.care_child_discount_bps)
+            && 4 * self.care_child_discount_bps
+                <= self
+                    .care_employee_rate_bps
+                    .min(self.saxony_care_employee_rate_bps)
     }
 }
 
@@ -76,19 +99,21 @@ pub fn calculate_social_insurance(
     let health_basis_cents = gross_cents.min(limits.health_cents);
     let pension_basis_cents = gross_cents.min(limits.pension_cents);
     // § 2 BVV: round the standard and additional GKV contributions separately.
-    let health_standard_cents = contribution(health_basis_cents, 1_460, true)?;
+    let health_standard_cents = contribution(health_basis_cents, limits.health_rate_bps, true)?;
     let health_additional_cents =
         contribution(health_basis_cents, profile.health_additional_rate_bps, true)?;
-    let care_rate_bps = if profile.works_in_saxony { 230 } else { 180 }
-        + if childless_surcharge {
-            limits.childless_surcharge_bps
-        } else {
-            0
-        }
-        - care_discount_count(profile) * 25;
+    let care_rate_bps = if profile.works_in_saxony {
+        limits.saxony_care_employee_rate_bps
+    } else {
+        limits.care_employee_rate_bps
+    } + if childless_surcharge {
+        limits.childless_surcharge_bps
+    } else {
+        0
+    } - care_discount_count(profile) * limits.care_child_discount_bps;
     let care_cents = contribution(health_basis_cents, care_rate_bps, false)?;
-    let pension_cents = contribution(pension_basis_cents, 1_860, true)?;
-    let unemployment_cents = contribution(pension_basis_cents, 260, true)?;
+    let pension_cents = contribution(pension_basis_cents, limits.pension_rate_bps, true)?;
+    let unemployment_cents = contribution(pension_basis_cents, limits.unemployment_rate_bps, true)?;
     let health_cents = health_standard_cents + health_additional_cents;
     Ok(SocialInsurance {
         health_basis_cents,

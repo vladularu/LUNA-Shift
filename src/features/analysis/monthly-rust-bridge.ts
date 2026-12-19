@@ -14,6 +14,7 @@ export type MonthlyRustCalculator = ((
   request: MonthlyAnalysisRequest,
 ) => Promise<MonthlyAnalysisCalculation>) & {
   readonly cacheIdentity?: string;
+  readonly payrollContinuationVersion?: number;
 };
 
 export function monthlyRustRequest(

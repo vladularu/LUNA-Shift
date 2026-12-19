@@ -3,6 +3,7 @@ import type { UserProfile } from "@/domain/types";
 import type { RuleResolver } from "@/rules/rule-resolver";
 import { specialDutyHourlyCents } from "./special-duty-hourly-rate";
 import { dutyTariffFamily, supportsDutyRules } from "./special-duty-tariff";
+import policy from "../../modules/luna-engine/rust/src/pay/duty_policy.json";
 import tables from "./standby-tables.json";
 
 export function standbyGroupOptions(
@@ -25,7 +26,7 @@ export function standbyGroupOptions(
   return [];
 }
 
-export const TVOED_STANDBY_TABLE_END = "2027-03-31";
+export const TVOED_STANDBY_TABLE_END = policy.tvoedTableEnd;
 
 export function tvoedStandbyKey(profile: UserProfile, agreement: StandbyAgreement) {
   if (agreement.tariff !== "TVOED_K" && agreement.tariff !== "TVOED_B") return null;
@@ -48,7 +49,7 @@ export function standbyHourlyRate(
   if (
     regular === null ||
     dutyTariffFamily(profile) !== agreement.tariff ||
-    date < "2026-01-01" ||
+    date < policy.hourlyFrom ||
     !supportsDutyRules(agreement.tariff, date)
   )
     return null;
@@ -64,53 +65,47 @@ export function standbyHourlyRate(
     return {
       cents: regular,
       group: profile.tvUkNursingTariff!.payGroup,
-      source: "§ 12 Abs. 1 TV-UK",
+      source: policy.sources.TVUK.standby,
     };
   if (profile.nursingTrainingTariff || profile.tvalPflegeTariff) return null;
   if (agreement.tariff === "TVL_43" || agreement.tariff === "TVH_43") {
     const key = agreement.payGroup;
     if (!key) return null;
     if (agreement.tariff === "TVH_43") {
-      if (!Object.hasOwn(tables.tvh, key)) return null;
-      const row = tables.tvh[key as keyof typeof tables.tvh];
-      return {
-        cents: row[date >= "2027-10-01" ? 2 : date < "2026-07-01" ? 0 : 1],
-        group: `Kr. ${key.slice(3)}`,
-        source:
-          date >= "2027-10-01"
-            ? "Anlage D TV-H, 01.10.2027"
-            : "Anlage D TV-H, 01.08.2025 / 01.07.2026",
-      };
+      const period = policy.tvh.findLast(({ from }) => date >= from);
+      if (!period || !Object.hasOwn(tables.tvh, key)) return null;
+      const cents = tables.tvh[key as keyof typeof tables.tvh][period.column];
+      return cents === undefined
+        ? null
+        : { cents, group: `Kr. ${key.slice(3)}`, source: period.source };
     }
-    if (!Object.hasOwn(tables.tvl, key)) return null;
     const region = profile.tvlKrTariff!.universityRegion;
     if (region !== "WEST" && region !== "EAST") return null;
+    const period = policy.tvl.findLast(({ from }) => date >= from);
+    if (!period || !Object.hasOwn(tables.tvl, key)) return null;
     const row = tables.tvl[key as keyof typeof tables.tvl];
-    return {
-      cents:
-        row[
-          date >= "2027-03-01"
-            ? region === "EAST"
-              ? 5
-              : 4
-            : (date < "2026-04-01" ? 0 : 1) + (region === "EAST" ? 2 : 0)
-        ],
-      group: `Kr. ${key.slice(3)} · ${region === "WEST" ? "West" : "Ost"}`,
-      source:
-        date >= "2027-03-01"
-          ? "Anlage E TV-L, 01.03.2027"
-          : "Anlage E TV-L, 01.11.2025 / 01.04.2026",
-    };
+    const cents = row[region === "EAST" ? period.eastColumn : period.column];
+    return cents === undefined
+      ? null
+      : {
+          cents,
+          group: `Kr. ${key.slice(3)} · ${region === "WEST" ? "West" : "Ost"}`,
+          source: period.source,
+        };
   }
   // The local Anlage G amounts end with the 2026/27 round. Agreed and TV-UK rates above
   // use their own basis, independently of these fixed TVöD rows.
   if (date > TVOED_STANDBY_TABLE_END) return null;
   const key = tvoedStandbyKey(profile, agreement);
-  if (!key) return null;
+  const period = policy.vka.findLast(({ from }) => date >= from);
+  if (!key || !period) return null;
   const table = tables.vka[agreement.tariff] as Record<string, number[]>;
-  return {
-    cents: table[key][date < "2026-05-01" ? 0 : 1],
-    group: key,
-    source: `Anlage G TVöD ${agreement.tariff === "TVOED_K" ? "BT-K" : "BT-B"}, 01.04.2025 / 01.05.2026`,
-  };
+  const cents = table[key][period.column];
+  return cents === undefined
+    ? null
+    : {
+        cents,
+        group: key,
+        source: period.source.replace("{part}", agreement.tariff === "TVOED_K" ? "BT-K" : "BT-B"),
+      };
 }

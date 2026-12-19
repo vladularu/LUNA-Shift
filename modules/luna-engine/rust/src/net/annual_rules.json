@@ -1,0 +1,322 @@
+[
+  {
+    "basis": {
+      "payrollYear": 2026,
+      "rulesYear": 2026,
+      "status": "VERIFIED",
+      "revision": "DE-NET-2026-VERIFIED-v1"
+    },
+    "ruleVersion": "DE-2026-PAP1-SV2026-PROTOTYPE",
+    "socialInsurance": {
+      "healthMonthlyLimitCents": 581250,
+      "pensionMonthlyLimitCents": 845000,
+      "transitionZoneUpperCents": 200000,
+      "healthRateBps": 1460,
+      "pensionRateBps": 1860,
+      "unemploymentRateBps": 260,
+      "careEmployeeRateBps": 180,
+      "saxonyCareEmployeeRateBps": 230,
+      "careChildlessSurchargeBps": 60,
+      "careChildDiscountBps": 25,
+      "apprenticeUpperCents": 32500
+    },
+    "pensionBasisUpperCents": 897396,
+    "pensions": {
+      "VBL_WEST": {
+        "employeeBps": 181,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 549,
+        "flatTaxAllowanceCents": 9203
+      },
+      "VBL_EAST": {
+        "employeeBps": 425,
+        "employeeCapitalBps": 425,
+        "employerCapitalBps": 200,
+        "employerUmlageBps": 106,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KZVK": {
+        "employeeBps": 40,
+        "employeeCapitalBps": 40,
+        "employerCapitalBps": 560,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "KZVK_DORTMUND": {
+        "employeeBps": 75,
+        "employeeCapitalBps": 75,
+        "employerCapitalBps": 525,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "EZVK_DARMSTADT": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 660,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0,
+        "sharedCapitalBps": 660
+      },
+      "EZVK_KARLSRUHE": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 700,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0,
+        "sharedCapitalBps": 700
+      },
+      "BVK_I": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 400,
+        "employerUmlageBps": 375,
+        "flatTaxAllowanceCents": 8948
+      },
+      "BVK_II": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 480,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "KVBW_I": {
+        "employeeBps": 55,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 65,
+        "employerUmlageBps": 575,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVBW_II": {
+        "employeeBps": 40,
+        "employeeCapitalBps": 40,
+        "employerCapitalBps": 810,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "RZVK": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 425,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVW_I": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 450,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVW_II": {
+        "employeeBps": 40,
+        "employeeCapitalBps": 40,
+        "employerCapitalBps": 400,
+        "employerUmlageBps": 250,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVK_I": {
+        "employeeBps": 65,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 585,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_DARMSTADT_I": {
+        "employeeBps": 50,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 570,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_DARMSTADT_II": {
+        "employeeBps": 40,
+        "employeeCapitalBps": 40,
+        "employerCapitalBps": 611,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "KVBBG": {
+        "employeeBps": 240,
+        "employeeCapitalBps": 240,
+        "employerCapitalBps": 240,
+        "employerUmlageBps": 110,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_SACHSEN": {
+        "employeeBps": 240,
+        "employeeCapitalBps": 240,
+        "employerCapitalBps": 246,
+        "employerUmlageBps": 160,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_THUERINGEN": {
+        "employeeBps": 240,
+        "employeeCapitalBps": 240,
+        "employerCapitalBps": 200,
+        "employerUmlageBps": 170,
+        "flatTaxAllowanceCents": 8948
+      }
+    }
+  },
+  {
+    "basis": {
+      "payrollYear": 2027,
+      "rulesYear": 2026,
+      "status": "PREVIOUS_YEAR_ESTIMATE",
+      "revision": "DE-NET-2027-PAP2026-SV2027-v2"
+    },
+    "ruleVersion": "DE-NET-2027-PAP2026-SV2027-v2",
+    "socialInsurance": {
+      "healthMonthlyLimitCents": 637500,
+      "pensionMonthlyLimitCents": 885000,
+      "transitionZoneUpperCents": 200000,
+      "healthRateBps": 1460,
+      "pensionRateBps": 1860,
+      "unemploymentRateBps": 260,
+      "careEmployeeRateBps": 180,
+      "saxonyCareEmployeeRateBps": 230,
+      "careChildlessSurchargeBps": 90,
+      "careChildDiscountBps": 25,
+      "apprenticeUpperCents": 32500
+    },
+    "pensionBasisUpperCents": 897396,
+    "pensions": {
+      "VBL_WEST": {
+        "employeeBps": 181,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 549,
+        "flatTaxAllowanceCents": 9203
+      },
+      "VBL_EAST": {
+        "employeeBps": 425,
+        "employeeCapitalBps": 425,
+        "employerCapitalBps": 200,
+        "employerUmlageBps": 259,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KZVK": {
+        "employeeBps": 75,
+        "employeeCapitalBps": 75,
+        "employerCapitalBps": 595,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "KZVK_DORTMUND": {
+        "employeeBps": 75,
+        "employeeCapitalBps": 75,
+        "employerCapitalBps": 525,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "EZVK_DARMSTADT": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 660,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0,
+        "sharedCapitalBps": 660
+      },
+      "EZVK_KARLSRUHE": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 700,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0,
+        "sharedCapitalBps": 700
+      },
+      "BVK_I": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 400,
+        "employerUmlageBps": 375,
+        "flatTaxAllowanceCents": 8948
+      },
+      "BVK_II": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 480,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "KVBW_I": {
+        "employeeBps": 15,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 420,
+        "employerUmlageBps": 345,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVBW_II": {
+        "employeeBps": 40,
+        "employeeCapitalBps": 40,
+        "employerCapitalBps": 810,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "RZVK": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 425,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVW_I": {
+        "employeeBps": 0,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 450,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVW_II": {
+        "employeeBps": 40,
+        "employeeCapitalBps": 40,
+        "employerCapitalBps": 400,
+        "employerUmlageBps": 250,
+        "flatTaxAllowanceCents": 8948
+      },
+      "KVK_I": {
+        "employeeBps": 65,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 585,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_DARMSTADT_I": {
+        "employeeBps": 50,
+        "employeeCapitalBps": 0,
+        "employerCapitalBps": 0,
+        "employerUmlageBps": 570,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_DARMSTADT_II": {
+        "employeeBps": 40,
+        "employeeCapitalBps": 40,
+        "employerCapitalBps": 611,
+        "employerUmlageBps": 0,
+        "flatTaxAllowanceCents": 0
+      },
+      "KVBBG": {
+        "employeeBps": 240,
+        "employeeCapitalBps": 240,
+        "employerCapitalBps": 240,
+        "employerUmlageBps": 110,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_SACHSEN": {
+        "employeeBps": 240,
+        "employeeCapitalBps": 240,
+        "employerCapitalBps": 246,
+        "employerUmlageBps": 160,
+        "flatTaxAllowanceCents": 8948
+      },
+      "ZVK_THUERINGEN": {
+        "employeeBps": 240,
+        "employeeCapitalBps": 240,
+        "employerCapitalBps": 200,
+        "employerUmlageBps": 170,
+        "flatTaxAllowanceCents": 8948
+      }
+    }
+  }
+]

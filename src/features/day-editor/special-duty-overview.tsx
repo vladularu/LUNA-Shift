@@ -3,9 +3,11 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { SfnPremiumCategory } from "@/domain/net-pay-sfn";
 import { knownSpecialDutyCashCents, type SpecialDutyPayLine } from "@/domain/special-duty-pay";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
+import { payrollTariffContinuation } from "@/engine/payroll-tariff-continuation";
 import { calculateSpecialDutyPay } from "@/engine/special-duty-pay";
 import { formatPreciseMinutes } from "@/engine/working-time";
 import { formatEuro } from "@/features/analysis/salary-summary-state";
+import { provisionalTariffCaption } from "@/features/salary/provisional-tariff-caption";
 import type { RuleResolver } from "@/rules/rule-resolver";
 import { usePalette } from "@/theme/palette";
 import { CONTROL_HEIGHT, SPACING } from "@/theme/tokens";
@@ -67,13 +69,13 @@ export function SpecialDutyOverview({
 }) {
   const palette = usePalette();
   const [expanded, setExpanded] = useState(false);
-  const line = useMemo(
-    () =>
-      profile
-        ? calculateSpecialDutyPay(shift.date.slice(0, 7), [shift], profile, resolver)[0]
-        : undefined,
-    [profile, resolver, shift],
-  );
+  const { line, tariffCaption } = useMemo(() => {
+    if (!profile) return { line: undefined, tariffCaption: undefined };
+    const month = shift.date.slice(0, 7);
+    const continuation = payrollTariffContinuation(resolver, month);
+    const [line] = calculateSpecialDutyPay(month, [shift], profile, continuation.resolver);
+    return { line, tariffCaption: provisionalTariffCaption([...continuation.referenceMonths]) };
+  }, [profile, resolver, shift]);
   const duty = shift.specialDuty;
   const timeOff = duty?.settlement === "TIME_OFF";
   const amount = line ? knownSpecialDutyCashCents(line) : null;
@@ -189,6 +191,11 @@ export function SpecialDutyOverview({
           }}
         >
           {note}
+        </Text>
+      ) : null}
+      {amount !== null && tariffCaption ? (
+        <Text style={{ ...TYPOGRAPHY.small, color: palette.textMuted, textAlign: "center" }}>
+          {tariffCaption}
         </Text>
       ) : null}
       {available && expanded ? (

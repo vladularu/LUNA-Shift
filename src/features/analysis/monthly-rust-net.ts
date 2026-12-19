@@ -1,4 +1,4 @@
-import { needsCalendarSalaryInYear } from "./calendar-salary-projection";
+import { supportsNativeYear } from "./analysis-calculator";
 import { prepareAutomaticNetPaySteps } from "@/features/salary/automatic-net-pay-preparation";
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { RuleCatalogRuntimeDiagnosis } from "@/application/rule-catalog-runtime";
@@ -41,7 +41,21 @@ export function monthlyRustNetRequest(
   request: AnalysisSalaryRequest,
   calculator: MonthlyRustNetCalculator | null | undefined,
 ): AnalysisSalaryRequest {
-  return calculator ? { ...request, netCalculationIdentity: calculator.cacheIdentity } : request;
+  if (
+    calculator &&
+    supportsNativeYear(
+      Number(request.month.slice(0, 4)),
+      request.context.entries,
+      request.profile,
+      request.context.resolver,
+    )
+  ) {
+    return { ...request, netCalculationIdentity: calculator.cacheIdentity };
+  }
+  if (!request.netCalculationIdentity) return request;
+  const clean = { ...request };
+  delete clean.netCalculationIdentity;
+  return clean;
 }
 
 export function readMonthlyRustNetForecast(
@@ -161,10 +175,11 @@ export function* monthlyRustNetSteps(
 ): Generator<AnalysisWorkYield, AutomaticNetPayForecast, void> {
   if (
     request.settings &&
-    needsCalendarSalaryInYear(
+    !supportsNativeYear(
       Number(request.month.slice(0, 4)),
       request.context.entries,
       request.profile,
+      request.context.resolver,
     )
   )
     return yield* prepareAutomaticNetPaySteps(

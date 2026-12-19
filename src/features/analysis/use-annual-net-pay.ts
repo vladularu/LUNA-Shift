@@ -1,4 +1,4 @@
-import { needsCalendarSalaryInYear } from "./calendar-salary-projection";
+import { supportsNativeYear } from "./analysis-calculator";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useIsFocused } from "expo-router";
 import {
@@ -90,17 +90,20 @@ export function usePreparedAnnualNetPay(
   priority = -1,
 ): AnnualNetPayState {
   const nativeCalculator = useAnnualRustCalculator();
-  const calculator =
-    inputRequest &&
-    (inputRequest.year === 2027 ||
-      (nativeCalculator &&
-        needsCalendarSalaryInYear(
-          inputRequest.year,
-          inputRequest.context.entries,
-          inputRequest.profile,
-        )))
-      ? null
-      : nativeCalculator;
+  const calculator = useMemo(
+    () =>
+      inputRequest &&
+      nativeCalculator &&
+      supportsNativeYear(
+        inputRequest.year,
+        inputRequest.context.entries,
+        inputRequest.profile,
+        inputRequest.context.resolver,
+      )
+        ? nativeCalculator
+        : null,
+    [nativeCalculator, inputRequest],
+  );
   const request = useMemo(
     () => (inputRequest ? annualRustNetRequest(inputRequest, calculator) : null),
     [inputRequest, calculator],
@@ -137,7 +140,13 @@ export function usePreparedAnnualNetPay(
         persistentAnnualNetPay(
           value,
           input.year,
-          calculator !== null &&
+          (calculator !== null ||
+            !supportsNativeYear(
+              input.year,
+              input.context.entries,
+              input.profile,
+              input.context.resolver,
+            )) &&
             !input.context.testMonths?.some((month) => month.startsWith(`${input.year}-`)),
         ),
       steps: () =>

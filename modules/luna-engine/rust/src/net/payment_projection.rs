@@ -456,6 +456,17 @@ where
             .collect::<Vec<_>>()
     };
     let special = selected(&["SPECIAL_DUTY"]);
+    let provisional = selected(&PAYMENT_GROUPS.map(|group| group.label()))
+        .into_iter()
+        .chain(std::iter::once(current))
+        .flat_map(|source| {
+            source.pay["provisionalTariffMonths"]
+                .as_array()
+                .into_iter()
+                .flatten()
+        })
+        .filter_map(Value::as_str)
+        .collect::<std::collections::BTreeSet<_>>();
     let available = issues.is_empty();
     let known_gross = if !available
         && issues.iter().all(|issue| {
@@ -477,6 +488,9 @@ where
     };
     let mut pay = current.pay.clone();
     let object = pay.as_object_mut().ok_or(ProjectionError::InvalidSource)?;
+    if !provisional.is_empty() {
+        object.insert("provisionalTariffMonths".into(), json!(provisional));
+    }
     for key in ["absencePayAmount", "absencePayDays", "absencePayNotes"] {
         object.remove(key);
         if let Some(value) = absence_source.and_then(|source| source.pay.get(key)) {

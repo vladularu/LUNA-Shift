@@ -17,6 +17,8 @@ type RecordValue = Record<string, unknown>;
 export interface MonthlyRustTransport {
   readonly expectedEngineVersion: string;
   readonly supportsAnnualGrossSummary?: boolean;
+  readonly timeChecksVersion?: number;
+  readonly payrollContinuationVersion?: number;
   invoke(operation: MonthlyRustOperation, json: string): Promise<string>;
   source(header: string, body: string): Promise<string>;
   calendarRanks(header: string, body: string): Promise<string>;
@@ -158,7 +160,23 @@ export function createMonthlyRustFinanceBridge(
           !record(part.payload.data)
         )
           throw new Error("RUST_MONTH_CATALOG_INVALID");
-        const value = part.payload.data.value;
+        const rawCatalog = part.payload.data.value;
+        // Exact-only snapshots (including net, annual and old iOS adapters)
+        // keep their original wire contract and cannot observe provisional pay.
+        const useDatedPayroll =
+          transport.payrollContinuationVersion === 1 &&
+          "month" in request &&
+          request.perspective === "EARNED" &&
+          request.sections.time &&
+          request.sections.gross &&
+          !request.sections.net &&
+          !request.sections.checks;
+        const value =
+          useDatedPayroll &&
+          record(rawCatalog) &&
+          (rawCatalog.mode === "COMPILED_PREVIEW" || rawCatalog.mode === "COMPILED_LEGACY")
+            ? { ...rawCatalog, mode: rawCatalog.mode + "_PAYROLL_V1" }
+            : rawCatalog;
         parsed(
           await transport.source(
             JSON.stringify({

@@ -1,4 +1,4 @@
-import { needsCalendarSalaryInMonth } from "./calendar-salary-projection";
+import { selectMonthCalculator, selectChecksCalculator } from "./analysis-calculator";
 import { monthlyRustNetRequest, type MonthlyRustNetCalculator } from "./monthly-rust-net";
 import {
   monthlyRustChecksKey,
@@ -177,11 +177,17 @@ export function createAnalysisWarmupRuntime(
         } = input;
         if (youthEnabled === null) return;
         const shifts = value.complianceShifts.ok ? value.complianceShifts.value : [];
+        const checksCalculator = selectChecksCalculator(
+          input.checksCalculator,
+          month,
+          profile,
+          ruleResolver,
+        );
         const key = monthlyRustChecksKey(
           measureAnalysisInput(11, shifts.length, () =>
             monthlyComplianceKey(month, profile, referenceDate, shifts, youthEnabled),
           ),
-          input.checksCalculator,
+          checksCalculator,
         );
         yield 0;
         if (current !== generation) return;
@@ -199,10 +205,10 @@ export function createAnalysisWarmupRuntime(
           ),
           accept: persistentCheckValue,
           steps: () =>
-            input.checksCalculator
+            checksCalculator
               ? monthlyRustChecksSteps(
                   { month, shifts, profile, referenceDate, youthProtection: youthEnabled },
-                  input.checksCalculator,
+                  checksCalculator,
                 )
               : calculateMonthlyComplianceSteps(month, shifts, profile.timeZone, {
                   employmentProfile: profile,
@@ -269,12 +275,13 @@ export function createAnalysisWarmupRuntime(
           const priority = ANALYSIS_WARMUP_PRIORITY + index;
           setup(
             (function* () {
-              const monthlyCalculator =
-                month.startsWith("2027-") ||
-                (input.monthlyCalculator &&
-                  needsCalendarSalaryInMonth(month, input.entries, input.profile))
-                  ? null
-                  : input.monthlyCalculator;
+              const monthlyCalculator = selectMonthCalculator(
+                input.monthlyCalculator,
+                month,
+                input.entries,
+                input.profile,
+                input.resolver,
+              );
               const request = monthlyRustRequest(
                 {
                   month,
@@ -341,7 +348,13 @@ export function createAnalysisWarmupRuntime(
                 index === 0 && input.netCalculator?.prepare && input.profile !== input.savedProfile;
               let overviewKey: string | undefined;
               for (const salary of prepareDetail
-                ? [overview, { ...overview, profile: input.profile }]
+                ? [
+                    overview,
+                    monthlyRustNetRequest(
+                      { ...overview, profile: input.profile },
+                      input.netCalculator,
+                    ),
+                  ]
                 : [overview]) {
                 const detail = salary !== overview;
                 const salaryKey = measureAnalysisInput(10, input.entries.length, () =>

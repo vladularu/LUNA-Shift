@@ -34,6 +34,12 @@ pub struct RuntimeCatalog {
     generation: Option<u64>,
 }
 impl RuntimeCatalog {
+    /// Only opted-in payroll callers may use expired tables as estimates.
+    /// The original immutable catalog remains available to exact-only readers.
+    pub fn with_payroll_continuation(mut self) -> Self {
+        self.resolver = Arc::new((*self.resolver).clone().with_payroll_continuation());
+        self
+    }
     pub fn resolver(&self) -> &Arc<RuleResolver> {
         &self.resolver
     }

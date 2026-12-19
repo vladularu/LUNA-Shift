@@ -12,9 +12,9 @@ import { isNetPayProfileValid } from "@/domain/net-pay-profile";
 import {
   calculateNetPaySocialInsurance,
   careDiscountCount,
-  socialInsuranceRules,
 } from "@/engine/net-pay-social-insurance";
 import { Lohnsteuer2026 } from "@/vendor/bmf/lohnsteuer2026";
+import { requireNetPayRules } from "./net-pay-annual-rules";
 import { calculateNetPayPension } from "./net-pay-pension";
 import { resolveNetPayCalculationBasis } from "./net-pay-calculation-basis";
 
@@ -166,7 +166,7 @@ export function calculateMonthlyNetPay(
   if (!integerInRange(additionalNetDeductionCents, 0, 10_000_000))
     return { status: "invalid-input", reason: "Die weiteren Netto-Abzüge sind ungültig." };
   let pension;
-  const rules = socialInsuranceRules(calculationBasis.payrollYear);
+  const { socialInsurance: rules, ruleVersion } = requireNetPayRules(calculationBasis.payrollYear);
   let regularPension;
   try {
     pension = input.pension
@@ -214,7 +214,7 @@ export function calculateMonthlyNetPay(
     };
   if (
     adjustedAmounts.regularMonthlySocialInsuranceGrossCents <=
-    (apprentice ? 32_500 : rules.transitionZoneUpperCents)
+    (apprentice ? rules.apprenticeUpperCents : rules.transitionZoneUpperCents)
   )
     return {
       status: "unsupported",
@@ -241,10 +241,7 @@ export function calculateMonthlyNetPay(
   return Object.freeze({
     status: "available",
     month: input.month,
-    ruleVersion:
-      calculationBasis.payrollYear === 2027
-        ? "DE-NET-2027-PAP2026-SV2027-v2"
-        : "DE-2026-PAP1-SV2026-PROTOTYPE",
+    ruleVersion,
     calculationBasis,
     amounts: Object.freeze(adjustedAmounts),
     tax,

@@ -2,8 +2,9 @@
 use crate::EngineError;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::{collections::BTreeMap, sync::OnceLock};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 pub enum DutyTariffFamily {
     #[serde(rename = "TVOED_K")]
     TvoedK,
@@ -16,40 +17,52 @@ pub enum DutyTariffFamily {
     #[serde(rename = "TVUK")]
     Tvuk,
 }
-pub struct DutyRuleSource {
-    pub version: &'static str,
-    pub standby: &'static str,
-    pub on_call: &'static str,
+#[derive(Clone, Copy, Default, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DutyRuleSource<'a> {
+    pub version: &'a str,
+    pub standby: &'a str,
+    pub on_call: &'a str,
 }
-pub fn rule_source(family: DutyTariffFamily) -> DutyRuleSource {
-    match family {
-        DutyTariffFamily::TvoedK => DutyRuleSource {
-            version: "2026-01-01",
-            standby: "§§ 45–46 TVöD BT-K / Anlage G",
-            on_call: "§ 8 Abs. 3 TVöD AT",
-        },
-        DutyTariffFamily::TvoedB => DutyRuleSource {
-            version: "2026-01-01",
-            standby: "§§ 45–46 TVöD BT-B / Anlage G",
-            on_call: "§ 8 Abs. 3 TVöD AT",
-        },
-        DutyTariffFamily::Tvl43 => DutyRuleSource {
-            version: "2026-02-14",
-            standby: "§ 42 Nr. 6 / § 43 Nr. 5 TV-L / Anlage E",
-            on_call: "§ 8 Abs. 5 TV-L",
-        },
-        DutyTariffFamily::Tvh43 => DutyRuleSource {
-            version: "2026-03-27",
-            standby: "§ 42 Nr. 6 / § 43 Nr. 5 TV-H / Anlage D",
-            on_call: "§ 8 Abs. 5 TV-H",
-        },
-        DutyTariffFamily::Tvuk => DutyRuleSource {
-            version: "2025-01-01",
-            standby: "§ 12 Abs. 1 TV-UK",
-            on_call: "§ 12 Abs. 2 TV-UK",
-        },
-    }
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct RatePeriod<'a> {
+    pub from: &'a str,
+    pub column: usize,
+    pub east_column: Option<usize>,
+    pub source: &'a str,
 }
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct DutyPolicy<'a> {
+    #[serde(borrow)]
+    sources: BTreeMap<DutyTariffFamily, DutyRuleSource<'a>>,
+    reviewed_until: &'a str,
+    pub hourly_from: &'a str,
+    pub tvoed_table_end: &'a str,
+    #[serde(borrow)]
+    pub tvl: Vec<RatePeriod<'a>>,
+    #[serde(borrow)]
+    pub tvh: Vec<RatePeriod<'a>>,
+    #[serde(borrow)]
+    pub vka: Vec<RatePeriod<'a>>,
+}
+
+pub(crate) fn policy() -> Option<&'static DutyPolicy<'static>> {
+    static DATA: OnceLock<Option<DutyPolicy<'static>>> = OnceLock::new();
+    DATA.get_or_init(|| serde_json::from_str(include_str!("duty_policy.json")).ok())
+        .as_ref()
+}
+
+pub fn rule_source(family: DutyTariffFamily) -> DutyRuleSource<'static> {
+    policy()
+        .and_then(|data| data.sources.get(&family))
+        .copied()
+        .unwrap_or_default()
+}
+
 fn truthy(v: Option<&Value>) -> bool {
     match v {
         None | Some(Value::Null) | Some(Value::Bool(false)) => false,
@@ -99,7 +112,11 @@ pub fn standby_levels(family: Option<DutyTariffFamily>) -> &'static [&'static st
     }
 }
 pub fn supports_duty_rules(family: DutyTariffFamily, from: &str, to: &str) -> bool {
-    from >= rule_source(family).version && from <= to && to <= "2027-12-31"
+    policy().is_some_and(|data| {
+        data.sources
+            .get(&family)
+            .is_some_and(|source| from >= source.version && from <= to && to <= data.reviewed_until)
+    })
 }
 
 pub fn standby_normal_factor(

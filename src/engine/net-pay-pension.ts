@@ -1,11 +1,6 @@
 import type { NetPayPension } from "@/domain/net-pay";
 import type { NetPayPensionScheme } from "@/domain/net-pay-automation";
-import type { KnownNetPayPensionScheme } from "@/domain/net-pay-pension-schemes";
-import { socialInsuranceRules } from "./net-pay-social-insurance";
-import {
-  NET_PAY_PENSION_RULES_2026,
-  NET_PAY_PENSION_RULES_2027,
-} from "./net-pay-pension-rules-2026";
+import { requireNetPayRules } from "./net-pay-annual-rules";
 
 const rate = (cents: number, bps: number) => Math.round((cents * bps) / 10_000);
 
@@ -22,6 +17,7 @@ export function calculateNetPayPension(
     contributionBasisCents > 10_000_000
   )
     throw new Error("Die Zusatzversorgungsgrundlage ist ungültig.");
+  const annual = requireNetPayRules(payrollYear);
   if (scheme === "OTHER")
     throw new Error("Für diese Zusatzversorgung fehlen die Beitrags- und Steuerregeln.");
   if (scheme === "NONE")
@@ -32,11 +28,10 @@ export function calculateNetPayPension(
       taxableAdjustmentCents: 0,
       socialInsuranceAdjustmentCents: 0,
     };
-  if (!Object.hasOwn(NET_PAY_PENSION_RULES_2026, scheme))
+  if (!Object.hasOwn(annual.pensions, scheme))
     throw new Error("Die Zusatzversorgung ist ungültig.");
-  const catalog = payrollYear === 2027 ? NET_PAY_PENSION_RULES_2027 : NET_PAY_PENSION_RULES_2026;
-  const rules = catalog[scheme as KnownNetPayPensionScheme];
-  const svLimit = (socialInsuranceRules(payrollYear).pensionMonthlyLimitCents * 4) / 100;
+  const rules = annual.pensions[scheme];
+  const svLimit = (annual.socialInsurance.pensionMonthlyLimitCents * 4) / 100;
   const taxLimit = svLimit * 2;
   if (
     rules.sharedCapitalBps !== undefined
@@ -48,7 +43,7 @@ export function calculateNetPayPension(
   )
     throw new Error("Der Eigenanteil der Zusatzversorgung fehlt oder ist ungültig.");
   // Higher VBL/KZVK remuneration can trigger extra contributions and special limits.
-  if (contributionBasisCents > 897_396)
+  if (contributionBasisCents > annual.pensionBasisUpperCents)
     throw new Error("Für dieses Entgelt müssen zusätzliche Versorgungsbeiträge geprüft werden.");
   const ownRate = rules.sharedCapitalBps === undefined ? rules.employeeBps : employeeRateBps!;
   const employeeCents = rate(contributionBasisCents, ownRate);

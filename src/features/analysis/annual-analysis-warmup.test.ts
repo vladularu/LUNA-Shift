@@ -112,6 +112,20 @@ describe("annual preparation reconciliation", () => {
     await vi.runAllTimersAsync();
     expect(mock.keys).toHaveLength(1);
   });
+  it("shares the foreground engine selection before annual cache lookup", async () => {
+    runtime = createAnnualAnalysisWarmupRuntime(null, 120, {
+      cacheIdentity: "old",
+      report: vi.fn(),
+      net: vi.fn(),
+    });
+    runtime.prepare({ ...input(), years: [2026, 2027, 2028] });
+    await vi.runAllTimersAsync();
+    expect(mock.keys.map((key) => JSON.parse(key).calculationIdentity)).toEqual([
+      "old",
+      undefined,
+      undefined,
+    ]);
+  });
   it("retries a failed lease and bounds requested years, then stops all remaining work", async () => {
     const first = input();
     runtime.prepare(first);

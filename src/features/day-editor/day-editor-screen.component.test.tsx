@@ -19,6 +19,7 @@ import type {
 import { asSickOutage, SickConflictError } from "@/domain/sick-outage";
 import { EMPTY_ABSENCE_PAY } from "@/domain/absence-pay";
 import { newSpecialDuty } from "@/domain/special-duty";
+import { TVOED_STANDBY_TABLE_MISSING } from "@/domain/special-duty-review";
 import { newStandbyAgreement } from "@/domain/standby-agreement";
 import { captureEmploymentProfile } from "@/domain/employment-history";
 import { remunerationDataFromLegacy } from "@/domain/remuneration-profile";
@@ -30,6 +31,10 @@ import {
   pendingEntryTextEditor,
   type EntryTextKind,
 } from "@/features/day-editor/entry-text-editor-session";
+import { formatEuro } from "@/features/analysis/salary-summary-state";
+import { salaryMonthInput } from "@/features/salary/salary-month-input";
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
+import { bundledRuleResolver } from "@/rules/rule-resolver";
 import { FeedbackProvider } from "@/ui/feedback";
 import { deletionFeedback, successFeedback } from "@/ui/haptics";
 
@@ -38,6 +43,7 @@ const mockUpsertAppointment = jest.fn<(input: SaveAppointmentInput) => Promise<A
 const mockRemoveEntry = jest.fn<(entry: CalendarEntry) => Promise<void>>();
 let mockProfile: UserProfile | null = null;
 let mockEntries: CalendarEntry[] = [];
+let mockRuleResolver = bundledRuleResolver;
 let mockBeforeRemoveListener:
   ((event: { preventDefault: () => void; data: { action: { type: string } } }) => void) | null =
   null;
@@ -102,11 +108,9 @@ jest.mock("@/application/pflegeshift-provider", () => ({
   usePflegeShiftTemplates: () => ({ templates: [] }),
 }));
 
-jest.mock("@/application/rule-catalog-runtime-provider", () => {
-  const { bundledRuleResolver } =
-    jest.requireActual<typeof import("@/rules/rule-resolver")>("@/rules/rule-resolver");
-  return { useRuleCatalogRuntime: () => ({ resolver: bundledRuleResolver }) };
-});
+jest.mock("@/application/rule-catalog-runtime-provider", () => ({
+  useRuleCatalogRuntime: () => ({ resolver: mockRuleResolver }),
+}));
 
 jest.mock("@/ui/haptics", () => ({
   deletionFeedback: jest.fn(),
@@ -132,6 +136,7 @@ async function confirmEntryText(
 
 describe("DayEditorScreen", () => {
   beforeEach(() => {
+    mockRuleResolver = bundledRuleResolver;
     mockRemoveEntry.mockReset().mockResolvedValue(undefined);
     jest.mocked(deletionFeedback).mockClear();
     mockUpsertShift.mockReset();
@@ -442,6 +447,68 @@ describe("DayEditorScreen", () => {
     expect(overview.getByText(/114,00\s*€/)).toBeTruthy();
     expect(overview.getByText(/Einspringzulage 100,00\s*€/)).toBeTruthy();
   });
+
+  it.each([
+    {
+      date: "2026-12-15",
+      catalog: "bundled",
+      substitutionBonusCents: 0,
+      amount: 36.45,
+      provisional: false,
+    },
+    {
+      date: "2027-03-31",
+      catalog: "reviewed",
+      substitutionBonusCents: 0,
+      amount: 36.93,
+      provisional: true,
+    },
+    {
+      date: "2027-04-06",
+      catalog: "bundled",
+      substitutionBonusCents: 0,
+      amount: 36.45,
+      provisional: true,
+    },
+    {
+      date: "2027-04-06",
+      catalog: "reviewed",
+      substitutionBonusCents: 0,
+      amount: 36.93,
+      provisional: true,
+    },
+    {
+      date: "2027-04-06",
+      catalog: "reviewed",
+      substitutionBonusCents: 10_000,
+      amount: 36.93,
+      provisional: true,
+    },
+  ])(
+    "shows the night premium for $date with the $catalog resolver and $substitutionBonusCents bonus cents",
+    async ({ date, catalog, substitutionBonusCents, amount, provisional }) => {
+      mockProfile = forecastProfile;
+      mockRuleResolver =
+        catalog === "reviewed" ? embeddedReviewedRuleResolver : bundledRuleResolver;
+      const entry = forecastShift({ date, substitutionBonusCents });
+      mockEntries = [entry];
+      mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+      const { pay } = salaryMonthInput(date.slice(0, 7), forecastProfile, {
+        entries: [entry],
+        resolver: mockRuleResolver,
+        tariffDecisions: [],
+        workPatternSettings: mockWorkPattern,
+      });
+      expect(pay.timePremiumAmount).toBe(amount);
+      const screen = await render(deletionScreen());
+      const card = within(screen.getByTestId("shift-edit-overview"));
+      expect(card.getByText(formatEuro(amount + substitutionBonusCents / 100))).toBeTruthy();
+      if (provisional) expect(card.getByText(/Vorläufig · Tarifstand März 2027/)).toBeTruthy();
+      else expect(card.queryByText(/Vorläufig · Tarifstand/)).toBeNull();
+      if (substitutionBonusCents > 0)
+        expect(card.getByText(/Einspringzulage 100,00\s*€/)).toBeTruthy();
+    },
+  );
 
   it.each(["SHIFT", "APPOINTMENT"] as const)(
     "protects %s native dismissal until one pending save succeeds",
@@ -769,6 +836,44 @@ describe("DayEditorScreen", () => {
     expect(card.getByText("Nachtzuschlag")).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
   });
+
+  it.each(["AGREED", "TABLE"] as const)(
+    "keeps the April standby estimate distinct for the %s rate",
+    async (rateMode) => {
+      mockProfile = forecastProfile;
+      const entry = forecastShift({
+        date: "2027-04-06",
+        type: "CUSTOM",
+        startTime: "06:00",
+        endTime: "14:00",
+        breakMinutes: 0,
+        specialDuty: {
+          ...newSpecialDuty("STANDBY", "06:00", "14:00", "Europe/Berlin"),
+          version: 2,
+          standbyLevel: "II",
+          settlement: "PAY",
+          standbyAgreement: {
+            ...newStandbyAgreement("TVOED_K"),
+            rule: "STANDARD",
+            rateMode,
+            hourlyCents: rateMode === "AGREED" ? 2_500 : null,
+          },
+        },
+      });
+      mockEntries = [entry];
+      mockRouteParams = { date: entry.date, mode: "SHIFT", entryId: entry.id };
+      const screen = await render(deletionScreen());
+      const card = within(screen.getByTestId("shift-edit-overview"));
+      if (rateMode === "AGREED") {
+        expect(card.getByText(/^150,00\s*€$/)).toBeTruthy();
+        expect(card.getByText("Vorläufig · Tarifstand März 2027")).toBeTruthy();
+      } else {
+        expect(card.getByText("Noch offen")).toBeTruthy();
+        expect(card.getByText(TVOED_STANDBY_TABLE_MISSING)).toBeTruthy();
+        expect(card.queryByText(/Vorläufig · Tarifstand/)).toBeNull();
+      }
+    },
+  );
 
   it("opens the full editor by button or swipe and keeps the draft when returning to the overview", async () => {
     const saved = deletionEntry("SHIFT");

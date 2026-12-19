@@ -25,6 +25,7 @@ interface MonthlyRustChecksRequest {
 export interface MonthlyRustChecksCalculator {
   (request: MonthlyRustChecksRequest): Promise<MonthlyComplianceResult>;
   readonly cacheIdentity: string;
+  readonly timeChecksVersion?: number;
 }
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -83,7 +84,10 @@ export function createStoredMonthlyRustChecksCalculator(
         ),
       );
     },
-    { cacheIdentity: transport.expectedEngineVersion + ":monthly-checks-v1" },
+    {
+      cacheIdentity: transport.expectedEngineVersion + ":monthly-checks-v1",
+      timeChecksVersion: transport.timeChecksVersion,
+    },
   );
   return stored;
 }

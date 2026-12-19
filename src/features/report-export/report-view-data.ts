@@ -1,3 +1,4 @@
+import { usesAnnualPayouts } from "@/domain/annual-payment-period";
 import type { ReportDocument, ReportEntry } from "./report-document";
 
 export const REPORT_MONTH_NAMES = [
@@ -85,7 +86,7 @@ export function reportView(report: ReportDocument) {
   // total follows the payout table when all monthly statuses are present.
   const useMonthlyGross =
     annual &&
-    report.period >= "2027" &&
+    usesAnnualPayouts(Number(report.period.slice(0, 4))) &&
     periods.every((period) =>
       ["available", "status"].some((field) => index.has(`Gehaltsprognose/${period}/${field}`)),
     );
@@ -112,7 +113,7 @@ export function reportView(report: ReportDocument) {
     }
   const basisNotes = new Set(monthly.map((month) => month.netBasisNote).filter(Boolean));
   if (useMonthlyGross) basisNotes.add("Brutto nach Auszahlungsmonat");
-  if (report.period >= "2027") {
+  if (usesAnnualPayouts(Number(report.period.slice(0, 4)))) {
     const tariffMonths = new Set<string>();
     for (const row of report.rows) {
       if (

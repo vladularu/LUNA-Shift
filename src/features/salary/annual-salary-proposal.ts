@@ -1,3 +1,4 @@
+import annualRules from "../../../modules/luna-engine/rust/src/report/financial/annual_salary_rules.json";
 import { incompleteSpecialDuties } from "@/domain/special-duty-review";
 import { employmentProfileAt } from "@/domain/employment-history";
 import type { UserProfile } from "@/domain/types";
@@ -15,7 +16,7 @@ export interface AnnualSalaryProposal {
 
 const cachedProposal = createAnnualSalaryProposalCache();
 
-/** Dated 2026 source-backed proposal, never a confirmation of the employee's entitlement.
+/** Dated source-backed proposal, never a confirmation of the employee's entitlement.
  * High TV-H KR groups absent from the published JSZ mapping and other years stay manual.
  * See docs/jahressonderzahlung-netto-2026.md for the normative references.
  */
@@ -49,7 +50,9 @@ export function* annualSalaryProposalResultSteps(
   void
 > {
   const unavailable = (issue: AnnualSalaryIssue) => ({ proposal: null, issue });
-  if (year !== 2026 && year !== 2027) return unavailable({ code: "UNSUPPORTED_YEAR" });
+  const inYear = (rule: (typeof annualRules)[number]) =>
+    Number.isInteger(year) && year >= rule.firstYear && year <= rule.lastYear;
+  if (!annualRules.some(inYear)) return unavailable({ code: "UNSUPPORTED_YEAR" });
   if (profile.salaryBasisConflict) return unavailable({ code: "SALARY_BASIS_CONFLICT" });
   if (context.testMonths?.length) return unavailable({ code: "TEST_DATA" });
   const contexts = [
@@ -70,33 +73,24 @@ export function* annualSalaryProposalResultSteps(
   if (new Set(contexts.map((p) => JSON.stringify(basis(p)))).size > 1)
     return unavailable({ code: "TARIFF_CHANGE" });
   profile = employmentProfileAt(profile, `${year}-12-01`);
-  if (
-    year === 2027 &&
-    !profile.tvlKrTariff &&
-    !profile.tvalPflegeTariff &&
-    !profile.tvUkNursingTariff
-  )
-    return unavailable({ code: "UNSUPPORTED_YEAR" });
-  let rate: number;
-  let months = [7, 8, 9];
-  const group = (value: string) => Number(value.replace(/\D/g, ""));
-  if (profile.nursingTrainingTariff) {
-    rate = 9000;
-    months = [8, 9, 10];
-  } else if (profile.tvalPflegeTariff) {
-    rate = 9500;
-    months = [11];
-  } else if (profile.tariff) rate = group(profile.tariff.payGroup) <= 8 ? 9000 : 8500;
-  else if (profile.vkaETariff) rate = group(profile.vkaETariff.payGroup) <= 8 ? 9000 : 8500;
-  else if (profile.tvUkNursingTariff) rate = 8800;
-  else if (profile.tvhKrTariff) {
-    const value = group(profile.tvhKrTariff.payGroup);
-    if (value > 12) return unavailable({ code: "UNSUPPORTED_GROUP" });
-    rate = value <= 8 ? 9000 : 6000;
-  } else if (profile.tvlKrTariff) {
-    const value = group(profile.tvlKrTariff.payGroup);
-    rate = value <= 6 ? 8743 : value <= 8 ? 8814 : value <= 15 ? 7435 : 4647;
-  } else return unavailable({ code: "NO_TARIFF" });
+  const families = annualRules.filter((rule) => profile[rule.field as keyof UserProfile]);
+  if (!families.length) return unavailable({ code: "NO_TARIFF" });
+  // Preserve the historical 2026 priority order for raw profiles with multiple fields.
+  const field = families[0].field;
+  if (year !== 2026 && families.some((rule) => rule.field !== field))
+    return unavailable({ code: "SALARY_BASIS_CONFLICT" });
+  const active = families.filter((rule) => rule.field === field && inYear(rule));
+  if (!active.length) return unavailable({ code: "UNSUPPORTED_YEAR" });
+  if (active.length !== 1) return unavailable({ code: "SALARY_BASIS_CONFLICT" });
+  const family = active[0];
+  const selected = profile[family.field as keyof UserProfile];
+  const group =
+    selected && typeof selected === "object" && "payGroup" in selected
+      ? Number(String(selected.payGroup).replace(/\D/g, ""))
+      : 0;
+  const rate = family.bands.find((band) => band.through === null || group <= band.through)?.rateBps;
+  if (rate === undefined) return unavailable({ code: "UNSUPPORTED_GROUP" });
+  const months = family.months;
   const referenceMonths = months.map((m) => `${year}-${String(m).padStart(2, "0")}`);
   const cached = cachedProposal.read(year, profile, context);
   if (cached !== null) return { proposal: cached, issue: null };

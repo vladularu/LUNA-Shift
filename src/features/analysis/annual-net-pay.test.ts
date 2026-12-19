@@ -1,3 +1,4 @@
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
 import { describe, expect, it } from "vitest";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import { resolveNetPaySettings } from "@/domain/net-pay-profile";
@@ -43,6 +44,44 @@ function finish(request: AnnualNetPayRequest) {
   }
 }
 describe("annual net pay from existing monthly payout forecasts", () => {
+  it("retains saved annual payments when an early tariff expiry requires the calendar path", () => {
+    const source = input();
+    const settings = source.timeline[0].settings;
+    const tableData = structuredClone(embeddedReviewedRuleResolver.simpleTariffData!);
+    const table = tableData.tables.find(
+      (row) => row.tariffId === "TVUK_PUK" && row.validFrom === "2025-10-01",
+    )!;
+    table.validTo = "2026-05-31";
+    const result = finish({
+      ...source,
+      profile: {
+        ...source.profile,
+        tariff: null,
+        tvUkNursingTariff: { payGroup: "PUK8", payLevel: 4 },
+      },
+      context: {
+        ...source.context,
+        resolver: { ...embeddedReviewedRuleResolver, simpleTariffData: tableData },
+      },
+      timeline: [
+        {
+          ...source.timeline[0],
+          settings: {
+            ...settings,
+            automation: {
+              ...settings.automation!,
+              annualPayments: [
+                { revision: 1, payoutMonth: "2026-11", grossCents: 12345, netBasis: null },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    expect(result.salaryForecast?.payments).toEqual(
+      expect.arrayContaining([expect.objectContaining({ grossCents: 12345 })]),
+    );
+  });
   it.each([0, 1, 2] as const)("matches every monthly forecast with payment delay %s", (lag) => {
     const request = {
       ...input(),

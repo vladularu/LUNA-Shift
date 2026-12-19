@@ -2,6 +2,7 @@
 //! Catalog download/signature verification belongs to the platform adapter;
 //! selecting dates, historical defaults and calculation rules belongs here.
 pub mod holidays;
+mod payroll;
 pub mod profile_holidays;
 pub mod validation;
 pub mod validation_tariff;
@@ -69,6 +70,8 @@ pub struct RulePackage {
     >,
     #[serde(skip)]
     pub(crate) validation: std::sync::OnceLock<validation::CachedPackageValidation>,
+    #[serde(skip)]
+    pub(crate) continued_for_payroll: bool,
 }
 
 fn deserialize_contract_version<'de, D: serde::Deserializer<'de>>(
@@ -217,10 +220,12 @@ pub enum CatalogError {
 /// No mutable package access is exposed after construction.
 #[derive(Debug, Clone)]
 pub struct RuleResolver {
-    catalog: RuleResolverCatalog,
+    catalog: std::sync::Arc<RuleResolverCatalog>,
+    payroll: Option<std::sync::Arc<payroll::Continuation>>,
+    payroll_continuation_enabled: bool,
     package_ids: PackageIds,
     history: [Option<HistoricalDefault>; 3],
-    collation_ranks: BTreeMap<String, u32>,
+    collation_ranks: std::sync::Arc<BTreeMap<String, u32>>,
     holiday_cache: std::sync::Arc<std::sync::Mutex<holidays::HolidayCache>>,
     compiled_bundled_origin: bool,
 }
@@ -407,10 +412,12 @@ impl RuleResolver {
             history[kind_index(kind)] = Some(selection);
         }
         Ok(Self {
-            catalog,
+            catalog: catalog.into(),
+            payroll: None,
+            payroll_continuation_enabled: false,
             package_ids,
             history,
-            collation_ranks: BTreeMap::new(),
+            collation_ranks: Default::default(),
             holiday_cache: Default::default(),
             compiled_bundled_origin: false,
         })
@@ -426,7 +433,7 @@ impl RuleResolver {
     }
 
     pub fn with_collation_ranks(mut self, ranks: BTreeMap<String, u32>) -> Self {
-        self.collation_ranks = ranks;
+        self.collation_ranks = ranks.into();
         self.holiday_cache = Default::default();
         self
     }
@@ -562,6 +569,7 @@ impl RuleResolver {
             date,
             package_id.unwrap_or(&self.package_ids.tariff),
         )
+        .or_else(|failure| self.continue_payroll(failure))
     }
     pub fn resolve_legal(&self, date: &str) -> Result<&RulePackage, RuleResolutionFailure> {
         self.resolve(RuleKind::Legal, date, &self.package_ids.legal)

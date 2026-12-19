@@ -143,8 +143,8 @@
     {
       "path": "modules/luna-engine/ios/LunaEngineModule.swift",
       "kind": "added",
-      "sha256": "b9bb2c868171f70798ff99de66ae7db11dc9aba4c6012f37243a580f45c3c5b6",
-      "reason": "Exportiert die native Fähigkeit und tatsächlich kompilierte Rust-Engine-Version für die Jahresbrutto-Summe. Preview-Sammelstand. Stellt die versionierte Exportoperation auf der vorhandenen nativen Arbeitswarteschlange bereit."
+      "sha256": "633c7ace6ebf944ee4da46adabc8928a3e5eeb4d98a28086b53db868b902d1b2",
+      "reason": "Exportiert die native Fähigkeit und tatsächlich kompilierte Rust-Engine-Version für die Jahresbrutto-Summe. Preview-Sammelstand. Stellt die versionierte Exportoperation auf der vorhandenen nativen Arbeitswarteschlange bereit. Meldet die Versionen der nativen Tarifzeitprüfung und der TVöD-P-Fortrechnung getrennt an iOS."
     },
     {
       "path": "modules/luna-engine/package.json",
@@ -2591,8 +2591,8 @@
     {
       "path": "modules/luna-engine/rust/src/compliance/tariff/context.rs",
       "kind": "added",
-      "sha256": "832c5046d1cd28509018942fa03b64192a76092e869e2a3c670dbe422971e5eb",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "c2982b023926f4e8f3805d07223bf4f3a6e74462fe97583869812326c7ef2313",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Bestimmt die Prüfung nach der betroffenen Tariffamilie und ihrem belegten Zeitraum."
     },
     {
       "path": "modules/luna-engine/rust/src/compliance/tariff/mod.rs",
@@ -2609,8 +2609,8 @@
     {
       "path": "modules/luna-engine/rust/src/compliance/tariff/policy.rs",
       "kind": "added",
-      "sha256": "e97ccbfa87cc0415eb3cea7f1eb53f3a293c6acdfac7f45b2915ab769fd169ac",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "242602978c4302bbe8876e65eaf01e2218cbcaa90c83314d2ff2a3db9a5397a1",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Liest die gemeinsam mit TypeScript verwendeten Zeitgrenzen für Dienstplanprüfungen."
     },
     {
       "path": "modules/luna-engine/rust/src/compliance/tariff/work_dates.rs",
@@ -3413,14 +3413,14 @@
     {
       "path": "modules/luna-engine/rust/src/net/mod.rs",
       "kind": "added",
-      "sha256": "da71b56effb69aa4548a934d8e8c11a85eca3eeea0ec2ead0405972f1fe27b3d",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Bindet die native Berechnung des Aufschlags im Nettomodul ein. Jahreswechsel 2026/27. Trennt die Jahresauswahl für Beiträge vom übergangsweise geltenden Steuerprogramm."
+      "sha256": "4e775b414ada1ea499cd748d8abdd38a841b461ddba9bd710c0235aca6f2682d",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Bindet die native Berechnung des Aufschlags im Nettomodul ein. Jahreswechsel 2026/27. Trennt die Jahresauswahl für Beiträge vom übergangsweise geltenden Steuerprogramm. Ermittelt den passenden Jahresstand und die Regelversion aus den validierten Daten. Für unbekannte Jahre bleibt die Nettoberechnung gesperrt."
     },
     {
       "path": "modules/luna-engine/rust/src/net/payment_projection.rs",
       "kind": "added",
-      "sha256": "2fd25c24b09773379366cb1348c3e41049395119cfe3fd5e76f44384067bdfd4",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Führt Aufschläge als eigene Anspruchs- und Zahlungsposition mit zwei Monaten Versatz. Jahreswechsel 2027, Bereitschaftshinweis. Rust erhält den konkreten Tarifhinweis bei späterer Auszahlung mit dem Dienstmonat."
+      "sha256": "92cfa1b9c09ac96c871758c2fdd81de2d8a0d9cd6d7d35eab3b02c73d8693765",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Führt Aufschläge als eigene Anspruchs- und Zahlungsposition mit zwei Monaten Versatz. Jahreswechsel 2027, Bereitschaftshinweis. Rust erhält den konkreten Tarifhinweis bei späterer Auszahlung mit dem Dienstmonat. Übernimmt vorläufige Tarifmonate der einbezogenen Ansprüche bei der Auszahlung."
     },
     {
       "path": "modules/luna-engine/rust/src/net/payment_schedule.rs",
@@ -3437,8 +3437,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/pension.rs",
       "kind": "added",
-      "sha256": "a144a0d78a3de4265c2056c5214e9d3c030fb95f26267f8fabb4675c9bdc4dfa",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Rechnet Zusatzversorgung mit den jahresbezogenen Freibeträgen und Kassensätzen."
+      "sha256": "b3d078320e044ae365d73a9593fafe0bd4cfe2d7ab9ba64dd6ba94d099c92f8e",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Rechnet Zusatzversorgung mit den jahresbezogenen Freibeträgen und Kassensätzen. Verwendet den ausgewählten Jahresstand der Zusatzversorgung für die bestehende Rundung und Kassenberechnung."
     },
     {
       "path": "modules/luna-engine/rust/src/net/premium_trace.rs",
@@ -3449,8 +3449,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/provider.rs",
       "kind": "added",
-      "sha256": "2047753bd9a6349568018a392ef340e696f3a9f1afc1dfb8568693119ae1fea9",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Lädt die vorherigen Anspruchsmonate für die Durchschnittsberechnung aus dem ursprünglichen Dienstplan."
+      "sha256": "40d0f4d1b4c840a66074f12de017dfa98d2bb7aabbe5d31e78870f3b96874c44",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Lädt die vorherigen Anspruchsmonate für die Durchschnittsberechnung aus dem ursprünglichen Dienstplan. Gibt Sonderdiensten im Gehaltskontext Zugriff auf die datierte Tariffortrechnung."
     },
     {
       "path": "modules/luna-engine/rust/src/net/provider_reuse.rs",
@@ -3467,8 +3467,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/settings.rs",
       "kind": "added",
-      "sha256": "4ff9e7663980bde872c86f4924a89a0dcbf9291ff909d873880a2d5397199708",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "78a16e2dcfbfaf1c1a0c4fa0adf50a46bb6b1d751994b0e9c7461849a9935924",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Stellt dieselben zulässigen Versorgungskassen für Einstellungsprüfung und Jahresdaten bereit."
     },
     {
       "path": "modules/luna-engine/rust/src/net/sfn.rs",
@@ -3479,14 +3479,14 @@
     {
       "path": "modules/luna-engine/rust/src/net/social_insurance.rs",
       "kind": "added",
-      "sha256": "a816a91b0832fd48a737bd4e1f40a6423702f74db2168344bcf9d50d6a1078b9",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Setzt die neuen Beitragsgrenzen und den Kinderlosenzuschlag für 2027 um."
+      "sha256": "bcf30a07d7511d8522308dfe0a0f7edb5d93dbfc907bda359a052d7bcfa12dad",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Setzt die neuen Beitragsgrenzen und den Kinderlosenzuschlag für 2027 um. Verwendet die expliziten Beitragssätze und Grenzwerte des gewählten Abrechnungsjahrs."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/allowances.rs",
       "kind": "added",
-      "sha256": "9e4a08162de5f23dcb270740637be8b27cbe29a173a8873687563c5e2940a676",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "b293e59c048815698b831d3443b3c95bead58bf778633dcce531272034bcaa5b",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Verhindert bei der Fortrechnung die Verlängerung einer separat abgelaufenen Zulage."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/conditions.rs",
@@ -3497,8 +3497,8 @@
     {
       "path": "modules/luna-engine/rust/src/pay/duty_policy.rs",
       "kind": "added",
-      "sha256": "86851f699ba20b4e8d8a9508b9fda6f9d29addadabc4ad178c8b86f6218d99d5",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft den bestätigten Zeitraum bis Ende 2027 zentral für die Bereitschaftsfaktoren."
+      "sha256": "89e722b7d2fe603ab1462a9a26dbcb8b1bed34ac9f397eb94b79a03e0d9f9ff7",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft den bestätigten Zeitraum bis Ende 2027 zentral für die Bereitschaftsfaktoren. Liest die gemeinsamen Tarifquellen und zeitlichen Grenzen der Sonderdienstberechnung."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/families/common.rs",
@@ -3551,8 +3551,8 @@
     {
       "path": "modules/luna-engine/rust/src/pay/legacy.rs",
       "kind": "added",
-      "sha256": "be334907627949e239dacf53c97a373f1e0ac7a3cbfe377ab6445f74d3ed2ac0",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "a847a152a1544171135407d375aca2f03fe23da7df2d062e0b324d38a59459b2",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Bewertet Nachtdienste beim Wechsel der Tarifversion nach den jeweils geltenden Abschnitten."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/legacy_interval.rs",
@@ -3575,8 +3575,8 @@
     {
       "path": "modules/luna-engine/rust/src/pay/month.rs",
       "kind": "added",
-      "sha256": "20d09e183752a9fb348d27c38ed49a90f2330c9d8d313951b83f6aad39b23c69",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "bccf986a757c094785c6e4f26f7123a51ced2a2c46c21272cf3734f0c628f1a3",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Trennt Entgeltperioden nach Tarifwechsel und Beschäftigungszeitraum und dokumentiert fortgerechnete Monate."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/pattern.rs",
@@ -3599,8 +3599,8 @@
     {
       "path": "modules/luna-engine/rust/src/pay/premium_minutes.rs",
       "kind": "added",
-      "sha256": "73948a542d7c1e86290382d52c0ddd051fbf52e1ad058f0a94fe1adfde9f6a7d",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "d2d453ac91faca518f122efce94ad8f786462e6d5be77c70efd3f377b0581bbb",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Erlaubt eine minutenbezogene Begrenzung auf den jeweiligen Tarifabschnitt eines Dienstes."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/callout.rs",
@@ -3623,14 +3623,14 @@
     {
       "path": "modules/luna-engine/rust/src/pay/special/rates.rs",
       "kind": "added",
-      "sha256": "e78e9f80f9d26a515ecf91614e4024ba440ec33ebeda5477e7e27b30d9f5361d",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Wählt die geprüften Stundensätze für TV-L und TV-H und befristet die festen TVöD-Tabellen bis März 2027. Jahreswechsel 2027, Bereitschaftshinweis. Rust prüft Tabellenende und Gruppenzuordnung für Satz und Hinweis gemeinsam."
+      "sha256": "7e2dba8e9c252dfb7a9360c3863dcc53dff7f487956ee72f8ed8d25a218d25e0",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Wählt die geprüften Stundensätze für TV-L und TV-H und befristet die festen TVöD-Tabellen bis März 2027. Jahreswechsel 2027, Bereitschaftshinweis. Rust prüft Tabellenende und Gruppenzuordnung für Satz und Hinweis gemeinsam. Bestimmt die Stundenbeträge aus der für den Diensttag und die Region gültigen Tabellenspalte."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/standby.rs",
       "kind": "added",
-      "sha256": "a2a1bef1a9807a1761c72aa157216e41c4fec20132fdc2cfb8844bb07762b5d4",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Nutzt den geprüften Tarifzeitraum auch im direkten Bereitschaftsdienst. Jahreswechsel 2027, Bereitschaftshinweis. Rust unterscheidet eine fehlende TVöD-Tabelle von unvollständigen Eingaben."
+      "sha256": "2c43f8f85c59cb8105f1edf557afbaf9f49dba605a59551f9f55bae5bb6fa961",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Nutzt den geprüften Tarifzeitraum auch im direkten Bereitschaftsdienst. Jahreswechsel 2027, Bereitschaftshinweis. Rust unterscheidet eine fehlende TVöD-Tabelle von unvollständigen Eingaben. Prüft die Lücke bei der TVöD-Bereitschaft anhand des gemeinsamen Tabellenendes."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/time_account.rs",
@@ -4577,8 +4577,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/financial/annual_salary.rs",
       "kind": "added",
-      "sha256": "45430f8769abe062a03ad2a3ad5e82f9f0dcb98db321acc2d78be9b164f1ddc6",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "6e63eb580b3cffb3157b592538f7c815b5c0148c8d535cfcf4e7ae20b96dee05",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Wählt Jahresregeln zu Familie, Gruppe und Jahr, lehnt unsichere Referenzmonate ab und bewahrt das ältere Katalogverhalten."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/assessed.rs",
@@ -4655,8 +4655,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/financial/fingerprint/legacy.rs",
       "kind": "added",
-      "sha256": "711497829868d95a614206482f6d6956fd4391ca98c33372b66666841ae1ad48",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "ce4e169b73799958144e16b430a0eea1a49ab58445c4a3b5adf238b14211c7b9",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Berücksichtigt bei der Ableitung der Gehaltsmerkmale auch den fortgerechneten Tarifstand."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/fingerprint/mod.rs",
@@ -4679,8 +4679,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/financial/gross.rs",
       "kind": "added",
-      "sha256": "b9ff02117cb90ceca52e99ab2b155278e58850d869c4956e9cafe9212da90500",
-      "reason": "Summiert Jahresbrutto mit denselben Monatsregeln wie die bereits ausgelieferte Berechnung. VKA-Preview § 21: Berücksichtigt die Fortzahlung in der nativen Übersicht der Bruttobestandteile."
+      "sha256": "ec61c1c492515a0df7dfcd18780aab2d66a3c72effe4e909b748009f732d3510",
+      "reason": "Summiert Jahresbrutto mit denselben Monatsregeln wie die bereits ausgelieferte Berechnung. VKA-Preview § 21: Berücksichtigt die Fortzahlung in der nativen Übersicht der Bruttobestandteile. Gibt die vorläufigen Tarifreferenzen pro Monat an die jährliche Bruttoauswertung weiter."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/mod.rs",
@@ -4865,8 +4865,8 @@
     {
       "path": "modules/luna-engine/rust/src/rules/mod.rs",
       "kind": "added",
-      "sha256": "a4603b835d12dfedf735e617fed81844ca504c3ea13d8c5bd257e0b030c0aa64",
-      "reason": "Jahreswechsel 2027, Paket D. Erlaubt der nativen App den geprüften Feiertagszusatz für 2027 im Ausweichkatalog und berücksichtigt ihn bei der Cache-Identität. Historische und externe Kataloge bleiben eigenständig."
+      "sha256": "d7c988bd2135c5f3026d7dc2a635cf5a75c6c35cd527e792bd6fd5555e573459",
+      "reason": "Jahreswechsel 2027, Paket D. Erlaubt der nativen App den geprüften Feiertagszusatz für 2027 im Ausweichkatalog und berücksichtigt ihn bei der Cache-Identität. Historische und externe Kataloge bleiben eigenständig. Teilt unveränderliche Katalogdaten und hält die Tariffortrechnung auf den Gehaltskontext begrenzt."
     },
     {
       "path": "modules/luna-engine/rust/src/rules/profile_holidays.rs",
@@ -5213,8 +5213,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/catalog.rs",
       "kind": "added",
-      "sha256": "add745ea662bece3262b34a0ad54a738e90f236094d5f6f3edfbfc3ef910b740",
-      "reason": "Jahreswechsel 2027, Paket D. Lädt ausschließlich das geprüfte regionale Feiertagspaket 2027 aus der vorhandenen eingebetteten Quelle für den lokalen Ausweichmodus."
+      "sha256": "30236be19b25509e3ff3d7e9a61431d303ae7bebcff72ada96ba56fe2365586b",
+      "reason": "Jahreswechsel 2027, Paket D. Lädt ausschließlich das geprüfte regionale Feiertagspaket 2027 aus der vorhandenen eingebetteten Quelle für den lokalen Ausweichmodus. Erlaubt einer validierten Katalogkopie die explizite Gehaltsfortrechnung, ohne den ursprünglichen Katalog zu verändern."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/catalog_artifact.rs",
@@ -5231,8 +5231,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/catalog_source/prepared.rs",
       "kind": "added",
-      "sha256": "e7dc848285fe85d438313678a4dd08ea7fb06c77040647e4c093cbccd775c26b",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "f9c3a575b3155db59364cd392ee7266d88a797c85d81e52e254c18608395ba59",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Trennt die ausdrücklich angeforderte Tariffortrechnung vom bisherigen Modus mit ausschließlich gültigen Tarifpaketen. Alle drei Katalogteile müssen denselben Modus anfordern."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/checks_source.rs",
@@ -6473,8 +6473,8 @@
     {
       "path": "modules/luna-engine/rust/tests/compliance_profile_reference.rs",
       "kind": "added",
-      "sha256": "c5af17173069a6313f4cea91f35ffa2aa52d6fefa3b18ac37ea15b534e6744b1",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "e4e067bf86598482c3199a21e19510d3733de80d263a5b7e39a0982cd3f8ee09",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Vergleicht die zwei TVöD-K-Januarfälle mit dem aktuellen TypeScript-Ergebnis ohne den überholten Geltungshinweis. Alle übrigen Meldungen und historischen Fälle bleiben vollständig geprüft."
     },
     {
       "path": "modules/luna-engine/rust/tests/compliance_rest_reference.rs",
@@ -6491,8 +6491,8 @@
     {
       "path": "modules/luna-engine/rust/tests/compliance_tariff_reference.rs",
       "kind": "added",
-      "sha256": "4b616009df88b09e4eac0f26c81545958e9c4d4769069a7b2f0af33506672af9",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "02cd7ff5df16784b73a264ac0893d73dc7f0544380cfb9bdecae910de9cc7bc4",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Vergleicht die neu geprüften Zeiträume mit den vollständigen Referenzergebnissen derselben Profile innerhalb der Prüfgrenze."
     },
     {
       "path": "modules/luna-engine/rust/tests/compliance_weekend_reference.rs",
@@ -6677,8 +6677,8 @@
     {
       "path": "modules/luna-engine/rust/tests/earned_services_reference.rs",
       "kind": "added",
-      "sha256": "afabc462d7bddb0a37eac663e091683d0ccbd258c74fcf10cdffb4d9d439eb08",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "681f7682dde615683cc006c4d47be814f1fe0d2ab5a5866fe108ae5912e9371a",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Prüft die auf April 2027 begrenzte Beispielsituation mit expliziter Fortrechnung zusätzlich zum vollständigen unveränderten Vertragsvergleich."
     },
     {
       "path": "modules/luna-engine/rust/tests/employment_reference.rs",
@@ -8771,8 +8771,8 @@
     {
       "path": "src/domain/tariff-time-policy.ts",
       "kind": "added",
-      "sha256": "164ab685e7e8f44c203c02772cd53b8eb66b3419e07857b8c46e471a6abc21ad",
-      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Use the verified official TV-H employer PDF for the existing narrowly scoped tariff policy. Authorized Preview OTA 2026-11-09: apply tested chronological duty lists, concise tariff details, and start-day weekly checks with assumed sixth-day operational reasons for all supported tariff policies. Preserve all other existing Preview sources. Device acceptance remains pending. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen."
+      "sha256": "05fb7238c053816515def3b3abc04ef8e12fe59f3ef8ff536e94df7447e7d2c5",
+      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Weekend implementation: Use the verified official TV-H employer PDF for the existing narrowly scoped tariff policy. Authorized Preview OTA 2026-11-09: apply tested chronological duty lists, concise tariff details, and start-day weekly checks with assumed sixth-day operational reasons for all supported tariff policies. Preserve all other existing Preview sources. Device acceptance remains pending. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Übernimmt die je Tariffamilie geprüften Arbeitszeitgrenzen aus der gemeinsamen Quelle."
     },
     {
       "path": "src/domain/types.ts",
@@ -8873,32 +8873,32 @@
     {
       "path": "src/engine/net-pay-calculation-basis.ts",
       "kind": "modified",
-      "sha256": "d981f8dc10bc6e0c042303932895991063c648857d20947ad9c835790e162b70",
-      "reason": "Jahreswechsel 2026/27. Kennzeichnet den vorläufigen Mix aus PAP 2026 und Sozialversicherung 2027."
+      "sha256": "64d5548355c52cf4f9bf8afb608473130372c2c3eb61580720529fbc1fb8478f",
+      "reason": "Jahreswechsel 2026/27. Kennzeichnet den vorläufigen Mix aus PAP 2026 und Sozialversicherung 2027. Ermittelt das zulässige Steuerregeljahr aus dem gemeinsamen Beitragskatalog."
     },
     {
       "path": "src/engine/net-pay-pension-rules-2026.ts",
       "kind": "modified",
-      "sha256": "9931359b349fa9f730771caa3f4eda414ca8a7446cf97caa50b5c75b03c90511",
-      "reason": "Jahreswechsel 2026/27. Ergänzt die Sätze für VBL Ost, KZVK Köln und KVBW I im separaten 2027er Katalog."
+      "sha256": "28d7a65847976a053581249a404e0077273b2f915aaf76a542cf394c03d99eb9",
+      "reason": "Jahreswechsel 2026/27. Ergänzt die Sätze für VBL Ost, KZVK Köln und KVBW I im separaten 2027er Katalog. Bewahrt historische Importe für die beiden getrennten Jahresstände aus dem gemeinsamen Katalog."
     },
     {
       "path": "src/engine/net-pay-pension.ts",
       "kind": "modified",
-      "sha256": "0daeffe9df6c86a2ac5b5669a24183469ae68b0bd0d54d72df643f7a97277ac0",
-      "reason": "Jahreswechsel 2026/27. Leitet die 4- und 8-Prozent-Grenzen aus der RV-Grenze des Abrechnungsjahrs ab."
+      "sha256": "91f170270d568ecf502ac1afbba35fa661546a85358b952f95574ec094ea3475",
+      "reason": "Jahreswechsel 2026/27. Leitet die 4- und 8-Prozent-Grenzen aus der RV-Grenze des Abrechnungsjahrs ab. Wählt Zusatzversorgungsgrenzen und Kassenparameter anhand des Abrechnungsjahrs."
     },
     {
       "path": "src/engine/net-pay-social-insurance.ts",
       "kind": "modified",
-      "sha256": "a85ae2b080aef68c5bccad635928c59195289a9f5ec95332fd9c21de3be58603",
-      "reason": "Jahreswechsel 2026/27. Trennt die Beitragsgrenzen und PV-Zuschläge beider Jahre."
+      "sha256": "1a9bf65a5fe3f13648d5d2020b607b460a6bd96f373094dca7d6dfd100380fbb",
+      "reason": "Jahreswechsel 2026/27. Trennt die Beitragsgrenzen und PV-Zuschläge beider Jahre. Bezieht Sätze und Grenzen aus demselben Jahresstand wie die native Berechnung."
     },
     {
       "path": "src/engine/net-pay.ts",
       "kind": "modified",
-      "sha256": "6f785eb88057e4755a3a5098d5f1d7b06418f12e93e319b250dd9e8770f5e5a2",
-      "reason": "Jahreswechsel 2026/27. Wählt für SV und Zusatzversorgung das Abrechnungsjahr und erhält PAP 2026."
+      "sha256": "986d99e1311490bc6940a91de790b298be038488bbbf6811569a2ad123c7845a",
+      "reason": "Jahreswechsel 2026/27. Wählt für SV und Zusatzversorgung das Abrechnungsjahr und erhält PAP 2026. Verwendet die gewählte Beitragsgrundlage auch bei Ausbildung und der ausgegebenen Versionsangabe."
     },
     {
       "path": "src/engine/pay-allowances.ts",
@@ -9047,8 +9047,8 @@
     {
       "path": "src/engine/special-duty-tariff.ts",
       "kind": "modified",
-      "sha256": "f95a4900b9a949d0137fb09b747205544092f747d0b0b0dd9d6fc1a3cf6300c5",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Ergänzt den geprüften TV-H-Zeitraum 2027 und sperrt umgekehrte Zeiträume."
+      "sha256": "db069c3a327c2422f952f6d190ed9a7c63aff9535754240731d05029239e29e3",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Ergänzt den geprüften TV-H-Zeitraum 2027 und sperrt umgekehrte Zeiträume. Nutzt die gemeinsame Quellen- und Zeitraumzuordnung für Sonderdienste."
     },
     {
       "path": "src/engine/special-duty-time-account.ts",
@@ -9059,8 +9059,8 @@
     {
       "path": "src/engine/standby-hourly-rate.ts",
       "kind": "modified",
-      "sha256": "1f80605596625d6f80cb7dd53d8d921028875a0e3a3f6dd59199987bcb169814",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Wählt die neuen KR-Bereitschaftssätze für West und Ost ab März sowie Hessen ab Oktober 2027. Jahreswechsel 2027, Bereitschaftshinweis. Tabellenende und Gruppenzuordnung für Satz und Hinweis gemeinsam prüfen."
+      "sha256": "ce3df31e61ebdf6be13ca297445f4d5457abf05d1740e6954e4a8a6701f108aa",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Wählt die neuen KR-Bereitschaftssätze für West und Ost ab März sowie Hessen ab Oktober 2027. Jahreswechsel 2027, Bereitschaftshinweis. Tabellenende und Gruppenzuordnung für Satz und Hinweis gemeinsam prüfen. Wählt datierte Tabellenspalten und die Obergrenze der TVöD-Tabelle aus der gemeinsamen Regeldatei."
     },
     {
       "path": "src/engine/standby-pay.ts",
@@ -9161,8 +9161,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "80b37aa0ca37ed3492cf980940ac717c2383e1165fc26374939eab7ba6f64337",
-      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt. Jahreswechsel 2027, Bereitschaftshinweis. Alte Auswertungshinweise aus dem Cache ausschließen."
+      "sha256": "e799e7f076dedea21fafadbea066058f2413d656b451825eadbe69d458478c1b",
+      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt. Jahreswechsel 2027, Bereitschaftshinweis. Alte Auswertungshinweise aus dem Cache ausschließen. Verwirft ältere Auswertungsergebnisse nach der Umstellung auf gemeinsame Regeln und neue Rechenwege."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9239,8 +9239,8 @@
     {
       "path": "src/features/analysis/analysis-salary.ts",
       "kind": "modified",
-      "sha256": "40746c4ab51627583757fa758d035b06c4425a9f0d772bace1602f25fcdb13f2",
-      "reason": "Preview salary preparation package5, 2026-11-16: Route active payout salary preparation through the supplied complete native calculator before any TS annual or payout math. Preserve the existing full salary cache and progress contract; default/reference path unchanged. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Bezieht Referenzdienste bei der Wiederverwendung berechneter Gehaltsmonate ein. Preview Build 57, U/K-Automatik: Verwendet die Kalenderprognose für Auszahlung und Netto auf Build 57. U/K-Preview: Verwendet die kalenderbasierte Berechnung für betroffene Gehaltsprognosen auf Preview 57. Preview Build 57: Includes the reference calendar in salary cache keys for the supported agreements."
+      "sha256": "817e5635d346aed7799e88b9af8764c8ce5d72c658cfb92fb834c6b2f6df84c2",
+      "reason": "Preview salary preparation package5, 2026-11-16: Route active payout salary preparation through the supplied complete native calculator before any TS annual or payout math. Preserve the existing full salary cache and progress contract; default/reference path unchanged. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Bezieht Referenzdienste bei der Wiederverwendung berechneter Gehaltsmonate ein. Preview Build 57, U/K-Automatik: Verwendet die Kalenderprognose für Auszahlung und Netto auf Build 57. U/K-Preview: Verwendet die kalenderbasierte Berechnung für betroffene Gehaltsprognosen auf Preview 57. Preview Build 57: Includes the reference calendar in salary cache keys for the supported agreements. Verwendet für die Gehaltsvorbereitung dieselbe Jahresprüfung wie die Netto- und Detailansichten."
     },
     {
       "path": "src/features/analysis/analysis-screen.tsx",
@@ -9257,8 +9257,8 @@
     {
       "path": "src/features/analysis/analysis-warmup-runtime.ts",
       "kind": "modified",
-      "sha256": "ba4088b69687cdf3e07593d1a4507056595eea250a81c01c6cd9f12739c6fa4e",
-      "reason": "Preview monthly checks package 4, 2026-11-16: Prepare monthly checks using the same native calculator and versioned key as visible consumers; retain the original background scheduling, cancellation and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Bereitet VKA-Monate mit derselben Berechnung wie die sichtbare Ansicht vor. U/K-Preview: Bereitet dieselbe kalenderbasierte Monatsberechnung wie die Auswertung vor. Plant die erste Gehaltsvorbereitung ohne Änderungswartezeit und bereitet ein abweichendes Arbeitszeitprofil nur für den ersten Monat separat vor."
+      "sha256": "7041fb26b10d2cee42249a3835df9afee82bc00bded26268e116743990baad88",
+      "reason": "Preview monthly checks package 4, 2026-11-16: Prepare monthly checks using the same native calculator and versioned key as visible consumers; retain the original background scheduling, cancellation and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Bereitet VKA-Monate mit derselben Berechnung wie die sichtbare Ansicht vor. U/K-Preview: Bereitet dieselbe kalenderbasierte Monatsberechnung wie die Auswertung vor. Plant die erste Gehaltsvorbereitung ohne Änderungswartezeit und bereitet ein abweichendes Arbeitszeitprofil nur für den ersten Monat separat vor. Bereitet Monate, Prüfungen und Detailprofile mit denselben Entscheidungen wie im Vordergrund vor."
     },
     {
       "path": "src/features/analysis/analysis-work-queue.ts",
@@ -9275,14 +9275,14 @@
     {
       "path": "src/features/analysis/annual-analysis-warmup.ts",
       "kind": "modified",
-      "sha256": "0f4d5856d9d29c7cf45c751c9fe204d6fc3460949bbc94a84bb0ca0c5c9c7bcf",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Use the same injected annual calculator and cache key in existing background annual preparation; no new scheduler or readiness architecture. iPhone package-3 acceptance remains pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required."
+      "sha256": "665f7050d4a2ce546dbd208f1104485d266feda6663d8368f7b58191c3a053ac",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Use the same injected annual calculator and cache key in existing background annual preparation; no new scheduler or readiness architecture. iPhone package-3 acceptance remains pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Legt den Rechenweg vor der Bildung des Jahresschlüssels auch für Hintergrundaufgaben fest."
     },
     {
       "path": "src/features/analysis/annual-analysis.ts",
       "kind": "modified",
-      "sha256": "a606fc967905dda06c8296c2faffe1e8f031511d905dda82ced6d03aaa8c7588",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Inject the optional native year calculation into the original shared/persistent annual task; use engine-bound keys and skip unused legacy monthly-part reads. iPhone package-3 acceptance remains pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Übernimmt automatische Aufschläge bei den monatlichen Bruttowerten im Jahresbericht. U/K-Preview: Hält in Jahresberichten die Berechnung der regionalen Tarifzulage konsistent."
+      "sha256": "6e47d78305899a3a38b5bce38ffe574f668a435081615ea8f23c5a2900b57b1f",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Inject the optional native year calculation into the original shared/persistent annual task; use engine-bound keys and skip unused legacy monthly-part reads. iPhone package-3 acceptance remains pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Übernimmt automatische Aufschläge bei den monatlichen Bruttowerten im Jahresbericht. U/K-Preview: Hält in Jahresberichten die Berechnung der regionalen Tarifzulage konsistent. Bewahrt die kalenderbasierte Jahresrechnung bei vorläufigen Tarifen und Auszahlungsjahren."
     },
     {
       "path": "src/features/analysis/annual-core-report.ts",
@@ -9311,8 +9311,8 @@
     {
       "path": "src/features/analysis/annual-net-pay-cache.ts",
       "kind": "added",
-      "sha256": "249636eb7a8c06ae5c4166342ceda24941649c18808598e2df6c2ca0903c1ab2",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Require and validate the original mathematical salary forecast for native annual snapshots while preserving legacy cache acceptance. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Alte und unvollständige Auszahlungsdaten für 2027 verwerfen."
+      "sha256": "dfe90fbd1ff170e93fe0f7063336525c238faa60890be51a2c4786dc70f0169f",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Require and validate the original mathematical salary forecast for native annual snapshots while preserving legacy cache acceptance. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Alte und unvollständige Auszahlungsdaten für 2027 verwerfen. Verlangt in allen Auszahlungsjahren die zugehörigen Monatswerte und die vollständige Gehaltsprognose."
     },
     {
       "path": "src/features/analysis/annual-net-pay-view.tsx",
@@ -9323,8 +9323,8 @@
     {
       "path": "src/features/analysis/annual-net-pay.ts",
       "kind": "added",
-      "sha256": "214acada1bbb890005652345fc5c846b31586003be457d3c213ebb903ef73072",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Add only optional engine cache identity and the original salary forecast DTO to annual net request/result types. Original TS computation remains unchanged when disabled. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Erhält die Sonderzahlungsprognose im Jahresnetto mit VKA-Abwesenheit. U/K-Preview: Verwendet dieselben Voraussetzungen für die Jahresprognose mit Arbeitgeber-Tarifregion. Jahreswechsel 2027, Paket F. Brutto und Netto 2027 aus derselben Auszahlungsprojektion vorbereiten, auch ohne Nettoeinrichtung."
+      "sha256": "8f410db29c1f9e56b6705bb289934ee9b15e0073636c56350d55969049adf6de",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Add only optional engine cache identity and the original salary forecast DTO to annual net request/result types. Original TS computation remains unchanged when disabled. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Erhält die Sonderzahlungsprognose im Jahresnetto mit VKA-Abwesenheit. U/K-Preview: Verwendet dieselben Voraussetzungen für die Jahresprognose mit Arbeitgeber-Tarifregion. Jahreswechsel 2027, Paket F. Brutto und Netto 2027 aus derselben Auszahlungsprojektion vorbereiten, auch ohne Nettoeinrichtung. Bereitet auch Folgejahre nach Auszahlungsmonat vor und bewahrt gespeicherte Sonderzahlungen bei vorläufigen Tarifen."
     },
     {
       "path": "src/features/analysis/annual-overview.tsx",
@@ -9335,8 +9335,8 @@
     {
       "path": "src/features/analysis/annual-payout.ts",
       "kind": "added",
-      "sha256": "918c71fab45f13ad7fb12c6b96bc39fd71baec14abb8a259ba651d2a825336ac",
-      "reason": "Jahreswechsel 2027, Paket F. Auszahlungen in Cent je Monat zusammenfassen und Sonderzahlungen einmal anrechnen."
+      "sha256": "45af6578cb7b715e07e5e7c533f3dc3b4cf9105594bc12e2d694444e1b57b790",
+      "reason": "Jahreswechsel 2027, Paket F. Auszahlungen in Cent je Monat zusammenfassen und Sonderzahlungen einmal anrechnen. Überträgt das Jahresbrutto nach Auszahlungsmonat auch für Folgejahre auf die Gehaltsansicht."
     },
     {
       "path": "src/features/analysis/annual-premium-report.tsx",
@@ -9581,8 +9581,8 @@
     {
       "path": "src/features/analysis/monthly-rust-bridge.ts",
       "kind": "added",
-      "sha256": "29cc762b486e1becb9b5a552b6eca67648130a5e5abb4883cdd397548c9cf07d",
-      "reason": "Preview Rust net package 2, 2026-11-15: Retain the exact month DTO and reuse the extracted serialized finance transport, so the accepted time/gross path shares native ownership safely with net. iPhone package-2 acceptance remains pending. TestFlight unchanged."
+      "sha256": "8adac4968fedf47332d368692a6e151cc1a6a119e41574fd74f129eda9c88a63",
+      "reason": "Preview Rust net package 2, 2026-11-15: Retain the exact month DTO and reuse the extracted serialized finance transport, so the accepted time/gross path shares native ownership safely with net. iPhone package-2 acceptance remains pending. TestFlight unchanged. Kennzeichnet den Monatsrechner mit der optionalen Version für Tariffortrechnung."
     },
     {
       "path": "src/features/analysis/monthly-rust-catalog.ts",
@@ -9599,8 +9599,8 @@
     {
       "path": "src/features/analysis/monthly-rust-checks.ts",
       "kind": "added",
-      "sha256": "8ab8fd32ec66b79ec4b8a97385f348cf94d063eaa24e1f70e051019d2abfc649",
-      "reason": "Preview monthly checks package 4, 2026-11-16: Read existing raw records through the accepted input reader; verify the captured youth preference; use native monthly checks and validate the original MonthlyComplianceResult. Keep the separate training overlay outside the existing simple check, isolate engine cache identity and await work through the existing queue protocol. Implementation only; iPhone acceptance pending. TestFlight unchanged. User-authorized scoped cleanup 2026-11-16: Keep MonthlyRustChecksRequest as an internal interface because all references are local. Emitted JavaScript and all native checks unchanged. UI/JSX, export, fallbacks, native files, stored data and TestFlight preserved. Local verification only; no Git or OTA release approved."
+      "sha256": "e2bcea20239753b852e406600b647ae977c995a9185148e3b5df4204cc4bddd0",
+      "reason": "Preview monthly checks package 4, 2026-11-16: Read existing raw records through the accepted input reader; verify the captured youth preference; use native monthly checks and validate the original MonthlyComplianceResult. Keep the separate training overlay outside the existing simple check, isolate engine cache identity and await work through the existing queue protocol. Implementation only; iPhone acceptance pending. TestFlight unchanged. User-authorized scoped cleanup 2026-11-16: Keep MonthlyRustChecksRequest as an internal interface because all references are local. Emitted JavaScript and all native checks unchanged. UI/JSX, export, fallbacks, native files, stored data and TestFlight preserved. Local verification only; no Git or OTA release approved. Reicht die Version der nativen Arbeitszeitprüfung an die Auswahl im Vorder- und Hintergrund weiter."
     },
     {
       "path": "src/features/analysis/monthly-rust-engine-version.ts",
@@ -9611,8 +9611,8 @@
     {
       "path": "src/features/analysis/monthly-rust-finance.ts",
       "kind": "added",
-      "sha256": "128a60a775d86c7767bf724f8858beb0ffdd4499a6bd1e33ef6053c4a6d5f9ac",
-      "reason": "Nutzt für Jahresbrutto einen nativen Rust-Auftrag bei unterstützten iOS-Builds und behält die zwölf Monatsantworten für vorhandene Builds."
+      "sha256": "895c5e9b99a9a218e3835b69852975e0a38b9315128a91b6ae1a730a80cacdfa",
+      "reason": "Nutzt für Jahresbrutto einen nativen Rust-Auftrag bei unterstützten iOS-Builds und behält die zwölf Monatsantworten für vorhandene Builds. Sendet den versionierten Fortrechnungsmodus ausschließlich für die Monatsauswertung mit nativer Unterstützung und mitgeliefertem Katalog."
     },
     {
       "path": "src/features/analysis/monthly-rust-native.fixture.json",
@@ -9629,8 +9629,8 @@
     {
       "path": "src/features/analysis/monthly-rust-net.ts",
       "kind": "added",
-      "sha256": "9caffce9c9d6571def29410f1c3243866ead772e851cd22f86a46753cbe6f1bb",
-      "reason": "Preview salary preparation package5, 2026-11-16: Provide an optional complete salary-preparation method and distinct engine cache identity behind EXPO_PUBLIC_RUST_SALARY_PREPARATION=1. Preserve the existing native earned-net path and default bundle behavior. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Verwendet die konsistente Netto-Prognose für VKA-Abwesenheiten in der Dienstmonatsansicht. U/K-Preview: Verwendet für regionale Abweichungen dieselbe Nettobasis wie die Auszahlung."
+      "sha256": "12665154f525a64f925eafa4ff8f915f234e9884915514c5ac78733038f9ea16",
+      "reason": "Preview salary preparation package5, 2026-11-16: Provide an optional complete salary-preparation method and distinct engine cache identity behind EXPO_PUBLIC_RUST_SALARY_PREPARATION=1. Preserve the existing native earned-net path and default bundle behavior. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Verwendet die konsistente Netto-Prognose für VKA-Abwesenheiten in der Dienstmonatsansicht. U/K-Preview: Verwendet für regionale Abweichungen dieselbe Nettobasis wie die Auszahlung. Verhindert bei nicht unterstützter Nettoermittlung einen nativen Schlüssel und einen abweichenden Steuerweg je Dienst."
     },
     {
       "path": "src/features/analysis/monthly-rust-salary-preparation.fixture.json",
@@ -9647,8 +9647,8 @@
     {
       "path": "src/features/analysis/monthly-rust-source.ts",
       "kind": "added",
-      "sha256": "8b977b90a1dd1036e2560021552fc6a4658a0cdaf83190c602a49f548c48ff18",
-      "reason": "Projiziert zeitgebundene Fortbildung nur im nativen Lesemodell als benutzerdefinierten Plan für die installierte Runtime."
+      "sha256": "02177008ea461791882f17b2766fd4d941900c66ca12226bc1ece489186cbef9",
+      "reason": "Projiziert zeitgebundene Fortbildung nur im nativen Lesemodell als benutzerdefinierten Plan für die installierte Runtime. Übernimmt die vom installierten Modul gemeldete Fähigkeit der datierten Monatsberechnung."
     },
     {
       "path": "src/features/analysis/monthly-rust-sql.ts",
@@ -9659,8 +9659,8 @@
     {
       "path": "src/features/analysis/monthly-rust-transport.native.ts",
       "kind": "added",
-      "sha256": "62d502f5ff305e6ea35078b698207ff9f5e9bc6d4089cb97b8b06457bb1df5bb",
-      "reason": "Erkennt die native Jahresbrutto-Fähigkeit und verwendet die vom nativen Modul gelieferte Engine-Version."
+      "sha256": "b105d63647a60d682fe6ad0d5fb6ec37722d708bdc5bcaa8f13aa9bcf476ff22",
+      "reason": "Erkennt die native Jahresbrutto-Fähigkeit und verwendet die vom nativen Modul gelieferte Engine-Version. Liest die getrennten Fähigkeiten nur bei gültiger Modulkennung und bekannter Version ein."
     },
     {
       "path": "src/features/analysis/monthly-rust-transport.ts",
@@ -9779,8 +9779,8 @@
     {
       "path": "src/features/analysis/use-annual-net-pay.ts",
       "kind": "added",
-      "sha256": "feba846ef89067859d040dd8d6a4243cc812dc6bd69f4d0477e1dbcecf283d10",
-      "reason": "Preview annual buffer fix, 2026-11-16: Preserve original test-month cache acceptance when no annual supplement is requested; normal native annual results continue to require the validated mathematical salary forecast. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Berechnet das Jahresnetto aus den Monatsprognosen und dem verfügbaren Arbeitsmodell. U/K-Preview: Hält den Jahresnettobericht mit den korrigierten Einzelmonaten konsistent."
+      "sha256": "13ee31e824378287c2e28b4856f81823f7ae9744f9fdebd6bdb3eef8c79617dc",
+      "reason": "Preview annual buffer fix, 2026-11-16: Preserve original test-month cache acceptance when no annual supplement is requested; normal native annual results continue to require the validated mathematical salary forecast. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Berechnet das Jahresnetto aus den Monatsprognosen und dem verfügbaren Arbeitsmodell. U/K-Preview: Hält den Jahresnettobericht mit den korrigierten Einzelmonaten konsistent. Wählt den Jahresrechner und verlangt passende Gehaltsprognosen auch bei kalenderbasierten Ausnahmen."
     },
     {
       "path": "src/features/analysis/use-annual-report.ts",
@@ -9797,14 +9797,14 @@
     {
       "path": "src/features/analysis/use-annual-salary-payments.ts",
       "kind": "modified",
-      "sha256": "cb36156cf11d068385c93064e2efe37ddd29ef072051e54f5717c2b011541a50",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Use Rust annual forecast data in the existing annual salary presentation contract. Preserve the old report supplementation helper and disabled hook; no rendered UI changes. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Für beide Laufzeitpfade die vorbereiteten Monatsauszahlungen 2027 verwenden."
+      "sha256": "714cb4b9debbba27a9b350947b5ae1c948fe8260c6733083df6c72f638b97da7",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Use Rust annual forecast data in the existing annual salary presentation contract. Preserve the old report supplementation helper and disabled hook; no rendered UI changes. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Für beide Laufzeitpfade die vorbereiteten Monatsauszahlungen 2027 verwenden. Wendet auf beide Jahresansichten die identische Zuordnung zum Auszahlungsjahr an."
     },
     {
       "path": "src/features/analysis/use-monthly-compliance.ts",
       "kind": "modified",
-      "sha256": "e2d8de643f653bbeddaf14b5e0be584c9720c97e75b9c25ebe3ec03e4f069acf",
-      "reason": "Preview monthly checks package 4, 2026-11-16: Connect the unchanged overview/details hook to the native checks calculator. Share versioned cache keys, reject stale engine/input answers and preserve existing errors, retries, priorities and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen."
+      "sha256": "b1b5547372d0a7d3cee9a381685926f3d5287357e1278cce0f8a2643327d1ae1",
+      "reason": "Preview monthly checks package 4, 2026-11-16: Connect the unchanged overview/details hook to the native checks calculator. Share versioned cache keys, reject stale engine/input answers and preserve existing errors, retries, priorities and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Nutzen der geprüften nativen Dienstplanregeln nur bei passendem Profil und ausreichender zeitlicher Abdeckung."
     },
     {
       "path": "src/features/analysis/use-monthly-rust-calculator.ts",
@@ -9833,14 +9833,14 @@
     {
       "path": "src/features/analysis/use-prepared-monthly-analysis.ts",
       "kind": "modified",
-      "sha256": "3c733d7b71fd6e95b08c531e32c8836253a25e53365ddddf5ca52c710822f0cc",
-      "reason": "Preview recovery package 1, 2026-11-15: Use the existing shared queue, cancellation and persistent cache with the Rust monthly calculator and its engine-bound request; retain the original hook/UI contract. Physical iPhone acceptance remains pending. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Identify preparation failures so the report page can recover and be retried. Preview Build 57, U/K-Automatik: Wählt die kalenderbasierte Bruttoberechnung für VKA-Abwesenheitsmonate. U/K-Preview: Wählt bei unterschiedlichen Regionen die korrigierten monatlichen Zulagen."
+      "sha256": "c5e81979d2948d786eb3101b7e07f842bcbfff70c0cc2bc39f9663141067ebd2",
+      "reason": "Preview recovery package 1, 2026-11-15: Use the existing shared queue, cancellation and persistent cache with the Rust monthly calculator and its engine-bound request; retain the original hook/UI contract. Physical iPhone acceptance remains pending. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Identify preparation failures so the report page can recover and be retried. Preview Build 57, U/K-Automatik: Wählt die kalenderbasierte Bruttoberechnung für VKA-Abwesenheitsmonate. U/K-Preview: Wählt bei unterschiedlichen Regionen die korrigierten monatlichen Zulagen. Wählt die Monatsberechnung nach Katalog, Eingaben und Fähigkeit des installierten Moduls."
     },
     {
       "path": "src/features/analysis/use-simple-annual-report.ts",
       "kind": "modified",
-      "sha256": "2362aa83140b11562ff0da80fb3a0d8d441bf18bf746805b129c6f361d0ff5e1",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Wire the original annual hook to the optional native calculation; preserve its result API, retry, cancellation, state, existing cache and every UI consumer. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen."
+      "sha256": "5a5eea4bace61c5b409d81ebf086026819f2b150ae3f3601c1cdfec9c9a4da3a",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Wire the original annual hook to the optional native calculation; preserve its result API, retry, cancellation, state, existing cache and every UI consumer. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Teilt die Auswahl des Jahresrechners mit der Hintergrundvorbereitung und ihren Cache-Schlüsseln."
     },
     {
       "path": "src/features/analysis/weekend-assessment-summary.tsx",
@@ -10187,8 +10187,8 @@
     {
       "path": "src/features/day-editor/special-duty-overview.tsx",
       "kind": "added",
-      "sha256": "351043da228bd146e45d02ece7c8746c2897b5d61a328e6cec4e8b5e029dc966",
-      "reason": "iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Preview-Kandidat für Build 64. Hinweise in der Sonderdienst-Übersicht nutzen die kontrastgeprüfte Warntextrolle. iPhone-Abnahme ausstehend. iOS Preview. Vereinheitlicht Hinweise auf offene Beträge und fehlende Abrechnungsgrundlagen."
+      "sha256": "55311e12cbe899b513de87d86b31cceb0c8f581e81762da79e4382cd14cd4a34",
+      "reason": "iOS Preview 64, Update d240156d: Bereitschaft und Rufbereitschaft im Dienstblatt aufschlüsseln und die fehlende Angabe direkt zur Bearbeitung öffnen. Preview-Kandidat für Build 64. Hinweise in der Sonderdienst-Übersicht nutzen die kontrastgeprüfte Warntextrolle. iPhone-Abnahme ausstehend. iOS Preview. Vereinheitlicht Hinweise auf offene Beträge und fehlende Abrechnungsgrundlagen. Übernimmt die Gehaltsfortrechnung für vereinbarte Stundensätze in die Vorschau. Die fehlende Bereitschaftstabelle bleibt sichtbar offen."
     },
     {
       "path": "src/features/day-editor/standby-agreement-fields.tsx",
@@ -10343,8 +10343,8 @@
     {
       "path": "src/features/report-export/report-view-data.ts",
       "kind": "modified",
-      "sha256": "9f6783f9fd33545926c9ae666534eb1758cc436839d83db5df3cebb04cd18c73",
-      "reason": "Jahreswechsel 2027, Paket E. PDF-Jahressumme und Monatsanzahl aus vollständigen Monatszeilen, einschließlich Ausfall- und Einspringzulagen in der monatlichen Aufschlüsselung. Jahreswechsel 2027, Paket F. Auszahlungsbasis und vorläufige Tarifmonate im PDF wie in Rust kennzeichnen."
+      "sha256": "d73830d5d12bc335c2ffb5e983505061f1332e12cefb03e7e0753ccc36202e51",
+      "reason": "Jahreswechsel 2027, Paket E. PDF-Jahressumme und Monatsanzahl aus vollständigen Monatszeilen, einschließlich Ausfall- und Einspringzulagen in der monatlichen Aufschlüsselung. Jahreswechsel 2027, Paket F. Auszahlungsbasis und vorläufige Tarifmonate im PDF wie in Rust kennzeichnen. Verwendet die gemeinsame Jahresgrenze für ausgewiesene Auszahlungsbeträge und Referenzmonate im PDF."
     },
     {
       "path": "src/features/salary/annual-salary-forecast.ts",
@@ -10367,8 +10367,8 @@
     {
       "path": "src/features/salary/annual-salary-proposal.ts",
       "kind": "modified",
-      "sha256": "c9cc2457dbaeddf74dc95bee5fb3dfee2d9538f01617acd45ebb36db7f52867f",
-      "reason": "User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Return precise availability reasons while retaining the existing rates, historical tariff-switch guard, reference-month calculations and retryable success-only cache. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen."
+      "sha256": "4e486fc8750029df47885530a0bae212f9fff3d19f4f0afb70a28a64d27ac829",
+      "reason": "User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Return precise availability reasons while retaining the existing rates, historical tariff-switch guard, reference-month calculations and retryable success-only cache. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Liest Referenzmonate und Prozentsätze aus dem mit Rust geteilten Katalog und schließt mehrdeutige Zuordnungen aus."
     },
     {
       "path": "src/features/salary/net-pay-amount-row.tsx",
@@ -11267,8 +11267,8 @@
     {
       "path": "src/features/day-editor/shift-edit-overview.tsx",
       "kind": "added",
-      "sha256": "a146ea0474745d82a900af0ad240bcb345cf8b07ef50411641355bbaa8a724d8",
-      "reason": "Kennzeichnet den Krankheitsausfall in der Tageskarte auch bei ganztägigen Einträgen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung."
+      "sha256": "dd857a4360fcb295298b77c4aa8d9407d4ee82127a2f402199ee69cde86787d8",
+      "reason": "Kennzeichnet den Krankheitsausfall in der Tageskarte auch bei ganztägigen Einträgen. Konkrete Mengen und Schritte in der Anzeige mit Ziffern. Keine Änderung der Eingaben oder Berechnung. Zeigt den zeitanteiligen Zuschlag des Dienstes mit vorläufigem Tarifstand auch beim Wechsel über Mitternacht."
     },
     {
       "path": "src/features/location/location-preview.tsx",
@@ -12475,6 +12475,72 @@
       "kind": "added",
       "sha256": "55fca5125285236fe9c18856faadd63d46dd10d751152debcf8becc7fe9fef3c",
       "reason": "Gemeinsame auswählbare Leiste mit elastischer Markierung, feststehenden Beschriftungen, Ziehgesten und reduzierter Bewegung. Die aktive Beschriftung bleibt beim Dehnen und Einrasten vertikal mittig auf der gesamten Bedienfläche. iPhone-Preview 67 vom 18.12.2026 für die Ausrichtung der Gehaltspillen bestätigt."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/compliance/tariff/review.json",
+      "kind": "added",
+      "sha256": "2ad093245d6d7d377cf3411fe236437e602d5b93a86fa2bb46c537da64350b25",
+      "reason": "Hält Prüfbeginn und Prüfende der Arbeitszeitregeln je Tariffamilie getrennt von Entgelttabellen fest."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/net/annual_rules.json",
+      "kind": "added",
+      "sha256": "f39c9c4acf22103b1d4883e8ab1d4202439693d984734c5535d36ad90d106515",
+      "reason": "Gemeinsame Jahresstände 2026 und 2027 für Sozialversicherung, Zusatzversorgung und zugelassene Steuergrundlagen ohne Änderung der Beträge."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/net/annual_rules.rs",
+      "kind": "added",
+      "sha256": "bee75249619e4ca710dd61942d86125da888baf92f9c47aaddda46a35e812522",
+      "reason": "Validiert eindeutige Beitragsjahre, Prognosestatus, Beitragsgrenzen und Kassen vor der nativen Verwendung."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/pay/duty_policy.json",
+      "kind": "added",
+      "sha256": "f583aa292acf867cf4f062f01f79789f94c683d68ac8d8fd90ea1ba0cfeba787",
+      "reason": "Bündelt die geprüften Sonderdienstzeiträume und Tabellenspalten mit dem separaten Ende der TVöD-Bereitschaftstabelle."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/report/financial/annual_salary_rules.json",
+      "kind": "added",
+      "sha256": "93bcfe2ab9cb1b1a4e8b26a509a8693cb7555eb5673754f82a8c931a900f694c",
+      "reason": "Enthält Referenzmonate und Sätze der Jahressonderzahlung für bestätigte Tariffamilien und Jahre."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/rules/payroll.rs",
+      "kind": "added",
+      "sha256": "2f221218a837bef75dd1f712f5656c887bd145b71c99505fa522601b2b299004",
+      "reason": "Bevorzugt gültige Pakete und erlaubt bei einer Lücke ausschließlich die eindeutige letzte TVöD-P-Grundlage mit Kennzeichnung."
+    },
+    {
+      "path": "modules/luna-engine/rust/tests/annual_salary_rules.rs",
+      "kind": "added",
+      "sha256": "bcc9ff37c92d65cbaa29acd1a0d5da1987990192602a37668b7316fab6daa88d",
+      "reason": "Prüft die Beträge bestätigter Sonderzahlungen und gesperrte Folgejahre im nativen Test."
+    },
+    {
+      "path": "modules/luna-engine/rust/tests/payroll_continuation.rs",
+      "kind": "added",
+      "sha256": "14f3c61b2609db369a94320fa1dd92008a8baec94079ee29241805054f22a7ab",
+      "reason": "Prüft TVöD-P-Fortrechnung, Monatsgrenzen, auslaufende Zulagen, individuelle Bereitschaft und offene Tabelle."
+    },
+    {
+      "path": "src/domain/annual-payment-period.ts",
+      "kind": "added",
+      "sha256": "e769c90933f4c660079e661e48c8692a7dd7506bc1163ffd29c7ae0fa1d592c3",
+      "reason": "Definiert die Auszahlungsbasis der Jahresansichten ab 2027 bei unveränderten historischen Jahren."
+    },
+    {
+      "path": "src/engine/net-pay-annual-rules.ts",
+      "kind": "added",
+      "sha256": "08fc543d646360d41f52c6f441eb51a206291fa0bdd5724c6f3aded81c60737b",
+      "reason": "Prüft jährliche Parameter und Kassen einschließlich Versions- und Statusangaben vor der Nettoermittlung."
+    },
+    {
+      "path": "src/features/analysis/analysis-calculator.ts",
+      "kind": "added",
+      "sha256": "ef217296cd3a3e7df0a56c70b49b7db1cc39905dc69331db32e2496683f2dfc4",
+      "reason": "Prüft vor dem Cachezugriff die Version der nativen Fähigkeiten, den Profilumfang und die Katalogabdeckung für jeden Rechenweg."
     }
   ]
 }

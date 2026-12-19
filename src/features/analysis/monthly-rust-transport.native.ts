@@ -5,6 +5,8 @@ import { MONTHLY_RUST_IOS_ENGINE_VERSION } from "./monthly-rust-engine-version";
 interface NativeMonthEngine {
   readonly transportAbiVersion: number;
   readonly annualGrossSummaryEngineVersion?: string;
+  readonly timeChecksVersion?: number;
+  readonly payrollContinuationVersion?: number;
   invoke(operation: string, json: string, lane: "finance" | "checks" | null): Promise<string>;
   invokeSource(header: string, body: string): Promise<string>;
   invokeCalendarRanks(header: string, body: string): Promise<string>;
@@ -31,6 +33,10 @@ export function getMonthlyRustTransport(): MonthlyRustTransport | null {
   singleton = {
     expectedEngineVersion: summaryVersion ?? MONTHLY_RUST_IOS_ENGINE_VERSION,
     supportsAnnualGrossSummary: summaryVersion !== undefined,
+    ...(native.timeChecksVersion === 1 && summaryVersion ? { timeChecksVersion: 1 } : {}),
+    ...(native.payrollContinuationVersion === 1 && summaryVersion
+      ? { payrollContinuationVersion: 1 }
+      : {}),
     invoke: (operation, json) =>
       native.invoke(
         operation,

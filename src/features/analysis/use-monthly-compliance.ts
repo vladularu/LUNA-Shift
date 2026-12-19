@@ -1,3 +1,4 @@
+import { selectChecksCalculator } from "./analysis-calculator";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { MonthlyComplianceResult, ShiftEntry, UserProfile } from "@/domain/types";
@@ -52,8 +53,7 @@ export function useDeferredMonthlyCompliance({
   readonly persistent?: PersistentAnalysisCache | null;
 }): DeferredMonthlyComplianceResult {
   const nativeCalculator = useMonthlyRustChecksCalculator();
-  const calculator =
-    month.startsWith("2027-") || profile?.workplaceHistory?.length ? null : nativeCalculator;
+  const calculator = selectChecksCalculator(nativeCalculator, month, profile, ruleResolver);
   const {
     youthEnabled = false,
     error: preferenceError,

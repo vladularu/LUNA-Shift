@@ -280,7 +280,7 @@ pub fn span_from_shift(shift: &Value, profile: &Value) -> Result<PremiumMinuteSp
     })
 }
 
-fn zoned_start(shift: &Value, profile: &Value) -> Result<Zoned, PremiumError> {
+pub(super) fn zoned_start(shift: &Value, profile: &Value) -> Result<Zoned, PremiumError> {
     let date = parse_date(string(shift, "date")?)?;
     let clock: Time = string(shift, "startTime")?
         .parse()
@@ -646,8 +646,19 @@ pub fn premium_minute_trace(
     rules: Option<&PremiumRules>,
     resolver: &RuleResolver,
 ) -> Result<PremiumMinuteTrace, PremiumError> {
+    premium_minute_trace_range(shift, profile, rules, resolver, None)
+}
+
+pub(super) fn premium_minute_trace_range(
+    shift: &Value,
+    profile: &Value,
+    rules: Option<&PremiumRules>,
+    resolver: &RuleResolver,
+    range: Option<(i64, i64)>,
+) -> Result<PremiumMinuteTrace, PremiumError> {
     let span = span_from_shift(shift, profile)?;
-    let interval = PremiumMinuteInterval::new(0, span.gross_minutes).with_capture();
+    let (from, until) = range.unwrap_or((0, span.gross_minutes));
+    let interval = PremiumMinuteInterval::new(from, until).with_capture();
     let tariff = profile.get("tariff").ok_or(PremiumError::InvalidInput)?;
     let active_rules =
         rules.filter(|_| super::pattern::is_pay_work_shift(shift) && !tariff.is_null());

@@ -1,5 +1,5 @@
 import { isTariffAbsence } from "@/domain/absence-pay";
-import { needsCalendarSalaryInYear } from "./calendar-salary-projection";
+import { supportsNativeYear } from "./analysis-calculator";
 import type { AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import type { MonthlyNetPaySettings } from "@/domain/net-pay-profile";
 import type { UserProfile } from "@/domain/types";
@@ -137,13 +137,13 @@ export function* prepareAnalysisSalarySteps(
   netCalculator?: MonthlyRustNetCalculator | null,
 ): Generator<AnalysisWorkYield, PreparedAnalysisSalary, void> {
   if (
-    request.month.startsWith("2027-") ||
-    (netCalculator &&
-      needsCalendarSalaryInYear(
-        Number(request.month.slice(0, 4)),
-        request.context.entries,
-        request.profile,
-      ))
+    netCalculator &&
+    !supportsNativeYear(
+      Number(request.month.slice(0, 4)),
+      request.context.entries,
+      request.profile,
+      request.context.resolver,
+    )
   )
     netCalculator = null;
   if (netCalculator?.prepare && request.payment?.perspective !== "EARNED") {

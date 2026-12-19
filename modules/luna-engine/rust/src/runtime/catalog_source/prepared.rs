@@ -123,14 +123,25 @@ pub fn prepare_catalog_set(
     {
         return Err(CatalogSourceError::MixedModes);
     }
-    if matches!(mode, "COMPILED_PREVIEW" | "COMPILED_LEGACY") {
+    // The original wire modes promise exact-only data. All three groups have
+    // to select the same versioned mode before an estimate may be calculated.
+    if matches!(
+        mode,
+        "COMPILED_PREVIEW"
+            | "COMPILED_LEGACY"
+            | "COMPILED_PREVIEW_PAYROLL_V1"
+            | "COMPILED_LEGACY_PAYROLL_V1"
+    ) {
         for (kind, part) in &parts {
             keys(part, &["mode"], *kind)?;
         }
-        let runtime = if mode == "COMPILED_PREVIEW" {
-            catalog::compiled_preview()?
-        } else {
-            catalog::compiled_legacy()?
+        let runtime = match mode {
+            "COMPILED_PREVIEW_PAYROLL_V1" => {
+                catalog::compiled_preview()?.with_payroll_continuation()
+            }
+            "COMPILED_LEGACY_PAYROLL_V1" => catalog::compiled_legacy()?.with_payroll_continuation(),
+            "COMPILED_PREVIEW" => catalog::compiled_preview()?,
+            _ => catalog::compiled_legacy()?,
         };
         return Ok(PreparedCatalogParts {
             kind: PreparedKind::Compiled(runtime),

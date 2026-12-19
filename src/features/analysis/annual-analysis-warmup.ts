@@ -1,3 +1,4 @@
+import { supportsNativeYear } from "./analysis-calculator";
 import { recordDiagnostic } from "@/infrastructure/diagnostics";
 import { measureAnalysisInput } from "@/application/analysis-input-performance";
 import { selectAnnualReportInputs } from "./annual-report-inputs";
@@ -18,7 +19,7 @@ export type AnnualPreparationInput = Omit<AnnualAnalysisRequest, "year" | "youth
 export function createAnnualAnalysisWarmupRuntime(
   persistent: PersistentAnalysisCache | null,
   editDelayMs = 120,
-  calculator: AnnualRustCalculator | null = null,
+  nativeCalculator: AnnualRustCalculator | null = null,
 ) {
   let generation = 0,
     started = false,
@@ -80,6 +81,11 @@ export function createAnnualAnalysisWarmupRuntime(
                     input.profile.tariff !== null,
                   ),
                 );
+                const calculator =
+                  nativeCalculator &&
+                  supportsNativeYear(year, selected.entries, input.profile, input.ruleResolver)
+                    ? nativeCalculator
+                    : null;
                 const request: AnnualAnalysisRequest = annualRustRequest(
                   {
                     year,
