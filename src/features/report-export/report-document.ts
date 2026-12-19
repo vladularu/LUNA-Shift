@@ -1,4 +1,5 @@
 import type { ReportCheckMonth } from "./report-checks";
+import type { reportView } from "./report-view-data";
 import type { MonthlyWorkingTimeTarget } from "@/domain/working-time-target";
 import { SHIFT_TYPE_LABELS, type ShiftType } from "@/domain/types";
 
@@ -15,6 +16,9 @@ export interface ReportRow {
   readonly unit: string;
 }
 export interface ReportDocument {
+  /** Fully prepared export. The legacy row renderer remains available to older builds. */
+  readonly nativePdfView?: Omit<ReturnType<typeof reportView>, "text" | "number">;
+  readonly nativeCsv?: string;
   readonly checkMonths?: readonly ReportCheckMonth[];
   readonly workingTimeTargets?: readonly MonthlyWorkingTimeTarget[];
   readonly period: string;

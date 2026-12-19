@@ -19,6 +19,7 @@ import type { AnalysisWorkYield } from "./analysis-work-queue";
 export interface AnnualRustCalculator {
   readonly cacheIdentity: string;
   readonly annualPayoutVersion?: number;
+  readonly absencePayrollVersion?: number;
   readonly externalPayrollGeneration?: number;
   report(request: AnnualAnalysisRequest): Promise<AnnualReport>;
   net(request: AnnualNetPayRequest): Promise<AnnualNetPay>;
@@ -122,13 +123,18 @@ export function createStoredAnnualRustCalculator(
   diagnosis: RuleCatalogRuntimeDiagnosis,
   entries: readonly CalendarEntry[],
 ): AnnualRustCalculator {
-  const read = createStoredMonthlyRustInputReader(db, diagnosis),
+  const read = createStoredMonthlyRustInputReader(
+      db,
+      diagnosis,
+      transport.absencePayrollVersion === 1 ? "ABSENCE_PAYROLL" : "FULL",
+    ),
     finance = createMonthlyRustFinanceBridge(transport);
   const externalPayrollGeneration =
     transport.externalPayrollVersion === 1 && diagnosis.source === "STORED"
       ? (diagnosis.selectedGeneration ?? undefined)
       : undefined;
   return {
+    absencePayrollVersion: transport.absencePayrollVersion,
     annualPayoutVersion: transport.annualPayoutVersion,
     externalPayrollGeneration,
     cacheIdentity:

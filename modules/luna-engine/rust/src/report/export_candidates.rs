@@ -7,6 +7,8 @@ use serde_json::{Value, json};
 struct Recorded {
     kind: RecordedKind,
     entries: Vec<Value>,
+    #[serde(default, rename = "includeTraining")]
+    include_training: bool,
 }
 #[derive(Deserialize)]
 enum RecordedKind {
@@ -24,7 +26,9 @@ pub fn execute(raw: &[u8]) -> Result<Value, &'static str> {
     }
     let candidates = report_comparison_candidates(&input.entries, 100_000, 32 * 1024 * 1024)
         .map_err(|_| "INVALID_EXPORT_INPUT")?;
-    Ok(
-        json!({"schemaVersion":1,"candidates":candidates.strings(),"readableEntryCount":candidates.readable_entry_count()}),
-    )
+    let mut result = json!({"schemaVersion":1,"candidates":candidates.strings(),"readableEntryCount":candidates.readable_entry_count()});
+    if input.include_training {
+        result["trainingCandidates"] = json!(crate::training::code_candidates());
+    }
+    Ok(result)
 }

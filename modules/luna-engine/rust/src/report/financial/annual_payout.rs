@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 /// Keep all source shifts, tax profiles and contribution rows off the wire.
 #[derive(Default, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub(super) struct AnnualPayout {
+pub(crate) struct AnnualPayout {
     gross_cents: i64,
     base_cents: i64,
     premium_cents: i64,
@@ -21,7 +21,7 @@ fn invalid() -> FinancialError {
     FinancialError::invalid("Ungültige Auszahlungsbeträge.")
 }
 
-pub(super) fn from_projection(
+pub(crate) fn from_projection(
     projection: &SalaryPaymentProjection,
 ) -> Result<Option<AnnualPayout>, FinancialError> {
     let pay = &projection.pay;
@@ -69,7 +69,7 @@ fn euros(cents: i64) -> f64 {
 
 /// The UI's monthly premium includes all variable components. Its yearly
 /// premium is time premiums alone, with the other groups shown separately.
-pub(super) fn totals(
+pub(crate) fn totals(
     months: &[AnnualNetPayMonth],
     payouts: &[Option<AnnualPayout>],
     payments: &Value,

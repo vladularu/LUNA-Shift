@@ -1,3 +1,4 @@
+import { useShiftPayPreview } from "./use-shift-pay-preview";
 import { useMemo } from "react";
 import { quantityText } from "@/ui/quantity-text";
 import { StyleSheet, View } from "react-native";
@@ -89,7 +90,19 @@ export function ShiftEditOverview({
   const { startTime, endTime, specialDuty } = shift;
   const type = outage ? "SICK" : shift.type;
   const bonusCents = shift.substitutionBonusCents ?? 0;
+  const native = useShiftPayPreview(
+    shift,
+    effectiveProfile,
+    !outage &&
+      (!specialDuty || specialDuty.kind === "SPLIT") &&
+      type !== "SICK" &&
+      type !== "VACATION" &&
+      !!effectiveProfile &&
+      !!employmentProfileAt(effectiveProfile, shift.date).tariff,
+  );
   const { timePremium, tariffCaption } = useMemo(() => {
+    if (native !== undefined)
+      return { timePremium: native?.total ?? null, tariffCaption: native?.tariffCaption };
     if (outage || (specialDuty && specialDuty.kind !== "SPLIT"))
       return { timePremium: null, tariffCaption: undefined };
     const continuation = payrollTariffContinuation(resolver, shift.date.slice(0, 7));
@@ -101,7 +114,7 @@ export function ShiftEditOverview({
           ? undefined
           : provisionalTariffCaption([...continuation.referenceMonths]),
     };
-  }, [effectiveProfile, outage, resolver, shift, specialDuty]);
+  }, [effectiveProfile, native, outage, resolver, shift, specialDuty]);
   const premiumDetail = [
     bonusCents > 0 ? `Einspringzulage ${formatEuro(bonusCents / 100)}` : undefined,
     tariffCaption,
@@ -168,7 +181,11 @@ export function ShiftEditOverview({
           duration={duration}
           durationLabel={specialDuty ? "Dauer" : "Arbeitszeit"}
           label="Zuschlag gesamt"
-          amount={formatEuro(bonusCents > 0 ? (timePremium ?? 0) + bonusCents / 100 : timePremium)}
+          amount={formatEuro(
+            native === undefined && bonusCents > 0
+              ? (timePremium ?? 0) + bonusCents / 100
+              : timePremium,
+          )}
           detail={premiumDetail}
         />
       )}

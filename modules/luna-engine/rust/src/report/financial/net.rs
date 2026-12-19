@@ -1,6 +1,6 @@
 //! Complete earned/cash net preparation and annual salary rows over native facts.
 #[path = "annual_payout.rs"]
-mod payout;
+pub(crate) mod payout;
 #[path = "net_reuse.rs"]
 pub mod reuse;
 use super::{FinancialError, annual_salary::annual_salary_forecast, source::FinancialContext};

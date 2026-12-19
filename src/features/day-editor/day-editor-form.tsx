@@ -1,10 +1,10 @@
 import { removeOrRestore, confirmEntryRemoval } from "./entry-removal";
 import { resolveSickAssignment } from "@/features/calendar/sick-assignment";
-import { standaloneSickMinutes } from "@/engine/daily-summary";
+import { useEditorTimePreview } from "./use-editor-time-preview";
 import { StandaloneSickFields } from "./standalone-sick-fields";
 import { supportsRosteredOvertime } from "@/domain/absence-pay";
 import { absencePayEditor } from "./absence-pay-fields";
-import { editorDutyDuration } from "./special-duty-editor-state";
+import { EditorPreviewContext } from "./use-editor-rust-preview";
 import { useStandbyBillingReview } from "./use-standby-billing-review";
 import { calculateTimedShiftMinutes } from "@/engine/working-time";
 import { TextInput } from "@/ui/text";
@@ -114,6 +114,18 @@ export function DayEditorForm({
   const [saving, setSaving] = useState(false);
   const shiftDraft = useShiftSaveDraft(savedShift, draftState, date, setError);
   const { hasChanges, shiftIsTimed, shiftIsAbsence, outagePay } = shiftDraft;
+  const effectiveProfile = calculationProfile ?? profile;
+  const shiftDate = initialShift?.date ?? date;
+  const { nativePreview, durationMinutes, standalone } = useEditorTimePreview({
+    mode,
+    date: mode === "SHIFT" ? shiftDate : date,
+    timeZone: profile?.timeZone ?? "Europe/Berlin",
+    profile: effectiveProfile,
+    ruleResolver,
+    draft: draftState,
+    shiftDraft,
+  });
+  const previewError = "Die Arbeitszeit konnte nicht geprüft werden. Bitte versuche es erneut.";
   const shiftTitleRef = useRef<TextInput>(null);
   const breakRef = useRef<TextInput>(null);
   const overtimeRef = useRef<TextInput>(null);
@@ -158,11 +170,30 @@ export function DayEditorForm({
       profile &&
       nextBreakError === null
     ) {
-      const netMinutes = calculateTimedShiftMinutes(
-        { date, startTime, endTime, breakMinutes: Number(breakMinutes) },
-        profile.timeZone,
-      );
-      if (Number(overtimeMinutes) > netMinutes) {
+      let exceeds = false;
+      if (nativePreview && Number(overtimeMinutes) > 0) {
+        savingRef.current = true;
+        setSaving(true);
+        try {
+          const checked = await nativePreview.checkOvertime();
+          if (checked === null) {
+            setError(previewError);
+            return false;
+          }
+          exceeds = checked;
+        } finally {
+          savingRef.current = false;
+          setSaving(false);
+        }
+      } else if (!nativePreview) {
+        exceeds =
+          Number(overtimeMinutes) >
+          calculateTimedShiftMinutes(
+            { date, startTime, endTime, breakMinutes: Number(breakMinutes) },
+            profile.timeZone,
+          );
+      }
+      if (exceeds) {
         nextOvertimeError = "Überstunden dürfen die Nettoarbeitszeit nicht überschreiten.";
       }
     }
@@ -288,29 +319,6 @@ export function DayEditorForm({
       />
     ) : null;
   if (mode === "SHIFT") {
-    const effectiveProfile = calculationProfile ?? profile;
-    const shiftDate = initialShift?.date ?? date;
-    const standalone = shiftType === "SICK" && !absencePay?.plannedShift;
-    const durationMinutes =
-      (standalone || outagePay?.sickRestore?.allDayPlan) && effectiveProfile
-        ? standaloneSickMinutes(
-            shiftDate,
-            effectiveProfile,
-            ruleResolver,
-            outagePay?.day ?? absencePay?.day ?? "AUTO",
-          )
-        : editorDutyDuration(
-            shiftIsTimed,
-            {
-              date: initialShift?.date ?? date,
-              startTime,
-              endTime,
-              breakMinutes: Number(breakMinutes) || 0,
-              allDay: false,
-              specialDuty,
-            },
-            profile?.timeZone ?? "Europe/Berlin",
-          );
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />
@@ -323,15 +331,13 @@ export function DayEditorForm({
           sickOutage={shiftDraft.sickOutage}
           specialDutyFields={
             outagePay ? (
-              absencePayEditor(
-                calculationProfile ?? profile,
-                initialShift?.date ?? date,
-                "SICK",
-                outagePay,
-                savedShift,
-              )
+              absencePayEditor(effectiveProfile, shiftDate, "SICK", outagePay, savedShift)
             ) : shiftIsTimed && shiftType !== "TRAINING" ? (
-              billingReview.fields
+              <EditorPreviewContext.Provider
+                value={nativePreview ? nativePreview.value : undefined}
+              >
+                {billingReview.fields}
+              </EditorPreviewContext.Provider>
             ) : (
               <>
                 {standalone && (
@@ -349,10 +355,10 @@ export function DayEditorForm({
           {...draftState.alarmProps}
           breakMinutes={breakMinutes}
           busy={saving}
-          date={initialShift?.date ?? date}
+          date={shiftDate}
           durationMinutes={durationMinutes}
           endTime={endTime}
-          error={error}
+          error={error ?? (nativePreview?.failed ? previewError : null)}
           location={shiftLocation}
           note={shiftNote}
           notification={shiftNotification}
@@ -372,7 +378,7 @@ export function DayEditorForm({
           onNotificationChange={setShiftNotification}
           onNotificationPress={() => setOptionSheet("NOTIFICATION")}
           rosteredOvertime={
-            supportsRosteredOvertime(calculationProfile ?? profile, initialShift?.date ?? date)
+            supportsRosteredOvertime(effectiveProfile, shiftDate)
               ? draftState.rosteredOvertime
               : undefined
           }
@@ -413,18 +419,6 @@ export function DayEditorForm({
       </>
     );
   }
-  const durationMinutes = allDay
-    ? null
-    : calculateTimedShiftMinutes(
-        {
-          date,
-          startTime: appointmentStart,
-          endTime: appointmentEnd,
-          breakMinutes: 0,
-          allDay: false,
-        },
-        profile?.timeZone ?? "Europe/Berlin",
-      );
   const isSeries = Boolean(initialAppointment?.recurrence);
   return (
     <>
@@ -439,7 +433,7 @@ export function DayEditorForm({
         date={date}
         durationMinutes={durationMinutes}
         endTime={appointmentEnd}
-        error={error}
+        error={error ?? (nativePreview?.failed ? previewError : null)}
         location={appointmentLocation}
         note={appointmentNote}
         notification={appointmentNotification}

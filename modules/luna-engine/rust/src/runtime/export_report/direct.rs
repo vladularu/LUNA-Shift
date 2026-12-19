@@ -4,11 +4,14 @@ use super::calculation_profile_from_facts;
 use crate::{
     contract::{
         ReportPeriod, SourceKind,
-        export_report::{ExportFormat, ExportIntent, ExportLayout, ExportProfileRole},
+        export_report::{CsvContent, ExportFormat, ExportIntent, ExportLayout, ExportProfileRole},
     },
     input::finance_rows::{RawNetPayTimeline, RawSalaryPaymentPreferences},
     report::{
-        export_document::{build::build_artifact_document, model::ReportInput},
+        export_document::{
+            build::{build_artifact_document, build_current_document},
+            model::ReportInput,
+        },
         export_pdf::model::{PdfLayout, PdfOptions},
     },
     runtime::{facts::SnapshotFacts, report::ReportIssue},
@@ -48,7 +51,8 @@ pub fn calculate(
     } else {
         None
     };
-    let preference = if with_salary && period.len() == 4 {
+    let current = intent.export_version == Some(1);
+    let preference = if with_salary && (current || period.len() == 4) {
         Some(
             RawSalaryPaymentPreferences::try_from_row(
                 intent.salary_preference_row().map(|v| Arc::new(v.clone())),
@@ -65,6 +69,10 @@ pub fn calculate(
         .to_zoned(zone);
     let created = now.to_string();
     let reference = now.date().to_string();
+    if intent.csv_content == Some(CsvContent::Checks) {
+        let checks = super::checks::months(facts, &period, intent, &reference)?;
+        return Ok(json!({"format":"CSV","period":period,"checkSources":checks}));
+    }
     let input = ReportInput {
         period: &period,
         entries: Arc::clone(intent.entries()),
@@ -83,11 +91,25 @@ pub fn calculate(
         salary_payment_preferences: preference.as_ref().map(|v| v.preferences().as_ref()),
         net_pay_profile: Some(provided),
     };
-    let document = build_artifact_document(&input).map_err(|_| unavailable())?;
+    let document = if current {
+        build_current_document(&input, with_salary)
+    } else {
+        build_artifact_document(&input)
+    }
+    .map_err(|_| unavailable())?;
     match intent.format {
         ExportFormat::Csv => Ok(
             json!({"format":"CSV","period":period,"text":document.to_csv(16*1024*1024).map_err(|_|unavailable())?}),
         ),
+        ExportFormat::Pdf if current => {
+            let view = document.view_facts().map_err(|_| unavailable())?;
+            let checks = super::checks::months(facts, &period, intent, &reference)?;
+            Ok(json!({
+                "format":"PDF","period":period,"createdAt":created,"view":view,
+                "entries":document.entries,"workingTimeTargets":document.working_time_targets,
+                "checkSources":checks
+            }))
+        }
         ExportFormat::Pdf => Ok(
             json!({"format":"PDF","period":period,"plan":document.pdf_plan(PdfOptions{layout:if intent.layout==ExportLayout::Standard{PdfLayout::Standard}else{PdfLayout::Compact},include_salary:intent.include_salary}).map_err(|_|unavailable())?}),
         ),

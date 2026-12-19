@@ -70,6 +70,40 @@ describe("calculator capabilities for a dated snapshot", () => {
     selected.externalPayrollGeneration = 9;
     expect(choose(selected)).toBeNull();
   });
+  it.each(["SICK", "VACATION"] as const)(
+    "selects only the compatible TVoeD reader for %s in the current and preceding claim year",
+    (type) => {
+      const reader = Object.assign(vi.fn<MonthlyRustCalculator>(), {
+        payrollContinuationVersion: 1,
+        monthlyNetVersion: 1,
+        annualPayoutVersion: 1,
+        absencePayrollVersion: 1,
+      });
+      const prior = forecastShift({
+        type,
+        date: "2026-12-17",
+        allDay: true,
+        startTime: null,
+        endTime: null,
+        breakMinutes: 0,
+      });
+      expect(selectMonthCalculator(reader, "2026-12", [prior], profile, resolver)).toBe(reader);
+      expect(selectMonthCalculator(native, "2026-12", [prior], profile, resolver)).toBeNull();
+      expect(supportsNativeYear(2027, [prior], profile, resolver, reader)).toBe(true);
+      expect(supportsNativePayrollMonth("2027-01", [prior], profile, resolver, reader)).toBe(true);
+      for (const version of [undefined, 0, 2]) {
+        const old = { ...reader, absencePayrollVersion: version };
+        expect(supportsNativeYear(2027, [prior], profile, resolver, old)).toBe(false);
+        expect(supportsNativePayrollMonth("2027-01", [prior], profile, resolver, old)).toBe(false);
+      }
+      expect(supportsNativeYear(2027, [prior], profile, { ...resolver }, reader)).toBe(false);
+      const bonus = forecastShift({ date: "2026-10-19", substitutionBonusCents: 1000 });
+      expect(supportsNativeYear(2027, [prior, bonus], profile, resolver, reader)).toBe(false);
+      expect(
+        selectMonthCalculator(reader, "2026-12", [prior, bonus], profile, resolver),
+      ).toBeNull();
+    },
+  );
   it("checks each financial capability and prior December before selecting a reader", () => {
     const monthly = { monthlyNetVersion: 1 };
     const yearly = { annualPayoutVersion: 1 };

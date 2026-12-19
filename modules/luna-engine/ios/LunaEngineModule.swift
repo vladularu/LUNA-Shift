@@ -28,6 +28,11 @@ public final class LunaEngineModule: Module {
     Constant("externalPayrollVersion") { 1 }
     Constant("monthlyNetVersion") { 1 }
     Constant("annualPayoutVersion") { 1 }
+    Constant("reportExportVersion") { 1 }
+    Constant("dayEditorPreviewVersion") { 1 }
+    Constant("dayEditorTemplateVersion") { 1 }
+    Constant("dayPreviewVersion") { 1 }
+    Constant("absencePayrollVersion") { 1 }
     Constant("exportFormatVersion") { 1 }
     AsyncFunction("invoke") { (operation: String, payload: String, lane: String?, promise: Promise) in
       do {

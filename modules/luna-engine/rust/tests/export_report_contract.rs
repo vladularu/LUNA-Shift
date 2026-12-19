@@ -34,6 +34,33 @@ fn exclusive_month_or_year_artifacts_roundtrip_and_share_their_raw_records_on_cl
     );
 }
 #[test]
+fn current_exports_require_explicit_supported_options_and_keep_legacy_defaults() {
+    let mut raw = request();
+    raw["exportReport"]["exportVersion"] = json!(1);
+    assert_eq!(json!(parse(raw.clone()).unwrap()), raw);
+    raw["exportReport"]["csvContent"] = json!("entries");
+    assert!(parse(raw.clone()).is_err());
+    raw["exportReport"]["format"] = json!("CSV");
+    for kind in ["entries", "checks"] {
+        raw["exportReport"]["csvContent"] = json!(kind);
+        assert_eq!(json!(parse(raw.clone()).unwrap()), raw);
+    }
+    for kind in [json!("unknown"), Value::Null] {
+        raw["exportReport"]["csvContent"] = kind;
+        assert!(parse(raw.clone()).is_err());
+    }
+    raw["exportReport"]["csvContent"] = json!("checks");
+    for version in [json!(2), json!(0), Value::Null] {
+        raw["exportReport"]["exportVersion"] = version;
+        assert!(parse(raw.clone()).is_err());
+    }
+    raw["exportReport"]
+        .as_object_mut()
+        .unwrap()
+        .remove("exportVersion");
+    assert!(parse(raw).is_err());
+}
+#[test]
 fn malformed_or_mixed_exports_never_start_unrequested_standard_work() {
     for mutation in 0..19 {
         let mut raw = request();

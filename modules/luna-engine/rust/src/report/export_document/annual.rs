@@ -25,6 +25,28 @@ impl std::fmt::Display for AnnualCompositionError {
     }
 }
 impl std::error::Error for AnnualCompositionError {}
+/// The current PDF gets its checks separately. Keep the earned-year basis
+/// through 2026 and use the exact payout rows from the monthly projections
+/// thereafter. Both include the annual salary payment once.
+pub(super) fn current_display(
+    year: i32,
+    time: &mut TimeReportContext,
+    paid: Option<&Value>,
+) -> Result<Value, AnnualCompositionError> {
+    let mut report = time.annual(year).map_err(AnnualCompositionError::Time)?;
+    if let Some(paid) = paid {
+        let count = required(paid, "availablePayMonthCount")?;
+        report["availablePayMonthCount"] = count.clone();
+        for field in ["estimatedGrossAmount", "premiumAmount", "overtimeAmount"] {
+            report[field] = if *count == 0 {
+                Value::Null
+            } else {
+                required(paid, field)?.clone()
+            };
+        }
+    }
+    Ok(report)
+}
 /// Full legacy AnnualAvailable result, before the source caller applies its
 /// check-visibility and annual salary-payment adapters. All parts are produced
 /// natively; none can be provided as a host-ready calculation result.

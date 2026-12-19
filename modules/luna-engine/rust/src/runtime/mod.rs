@@ -16,6 +16,7 @@ pub mod day_details_source;
 pub mod day_editor_controller;
 pub mod day_editor_review;
 pub mod day_editor_source;
+mod day_preview;
 pub mod dispatch;
 pub mod export_report;
 pub mod facts;
@@ -241,7 +242,8 @@ fn slots(request: &CalculationRequest, lane: JobLane) -> Result<Vec<Slot>, Regis
         && (request.financial_details().is_some()
             || request.payroll_page()
             || request.payroll_panel().is_some()
-            || request.export_report().is_some())
+            || request.export_report().is_some()
+            || request.day_preview().is_some())
     {
         return Err(RegistryError::InvalidLane);
     }

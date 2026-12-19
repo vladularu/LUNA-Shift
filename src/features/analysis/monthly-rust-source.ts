@@ -27,6 +27,7 @@ interface RawJson {
 export function createStoredMonthlyRustInputReader(
   db: SQLiteDatabase,
   diagnosis: RuleCatalogRuntimeDiagnosis,
+  scope: "FULL" | "DAY" | "ABSENCE_PAYROLL" = "FULL",
 ) {
   const catalogs = createNativeEngineCatalogReader(db);
   return async (
@@ -36,6 +37,11 @@ export function createStoredMonthlyRustInputReader(
       const result: Record<string, unknown> = {};
       let remaining = 32 * 1024 * 1024 - 262_144;
       for (const kind of Object.keys(NATIVE_ENGINE_SOURCE_SQL) as NativeEngineSqlSourceKind[]) {
+        if (
+          scope === "DAY" &&
+          (kind === "NET_PAY_SETTINGS_TIMELINE" || kind === "SALARY_PAYMENT_PREFERENCES")
+        )
+          continue;
         const row = await tx.getFirstAsync<RawJson>(nativeEngineSourceQuery(kind), remaining);
         if (
           !row ||
@@ -79,6 +85,7 @@ export function createStoredMonthlyRustInputReader(
       // but editor-only restore data must remain in SQLite and TypeScript.
       shiftRows: select(calendar.shiftRows, expectedShifts).map((row) => {
         if (
+          scope !== "FULL" ||
           !row.absence_pay_json ||
           (!row.absence_pay_json.includes('"sickRestore"') &&
             !row.absence_pay_json.includes('"rosteredOvertime"'))
@@ -130,11 +137,16 @@ export function createStoredMonthlyRustCalculator(
   diagnosis: RuleCatalogRuntimeDiagnosis,
 ): MonthlyRustCalculator {
   const calculate = createMonthlyRustBridge(transport);
-  const read = createStoredMonthlyRustInputReader(db, diagnosis);
+  const read = createStoredMonthlyRustInputReader(
+    db,
+    diagnosis,
+    transport.absencePayrollVersion === 1 ? "ABSENCE_PAYROLL" : "FULL",
+  );
   const stored: MonthlyRustCalculator = async (request) => calculate(request, await read(request));
   return Object.assign(stored, {
     cacheIdentity: transport.expectedEngineVersion,
     payrollContinuationVersion: transport.payrollContinuationVersion,
+    absencePayrollVersion: transport.absencePayrollVersion,
     ...(transport.externalPayrollVersion === 1 &&
     diagnosis.source === "STORED" &&
     diagnosis.selectedGeneration != null

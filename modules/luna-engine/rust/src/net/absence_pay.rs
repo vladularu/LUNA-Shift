@@ -4,8 +4,19 @@ use jiff::civil::Date;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub(crate) mod history;
+mod rate;
+#[path = "absence_restore.rs"]
+mod restore;
+
 pub(crate) fn absence(v: &Value) -> bool {
     matches!(v["type"].as_str(), Some("VACATION" | "SICK")) && v["deletedAt"].is_null()
+}
+pub(crate) fn eligible_for(profile: &Value, resolver: &crate::rules::RuleResolver) -> bool {
+    if !resolver.payroll_continuation_enabled() {
+        return eligible(profile);
+    }
+    history::selected_family(|key| &profile[key]).is_some()
 }
 pub(crate) fn eligible(profile: &Value) -> bool {
     (!profile["tariff"].is_null() || !profile["vkaETariff"].is_null())
@@ -22,6 +33,11 @@ pub(crate) fn eligible(profile: &Value) -> bool {
         .any(|key| !profile[key].is_null())
 }
 pub(crate) fn validate(facts: &Value, shift: &Value) -> Result<(), ()> {
+    if !absence(shift) {
+        return restore::overtime_answer(facts, shift)
+            .then_some(())
+            .ok_or(());
+    }
     let keys = [
         "day",
         "dailyRateCents",
@@ -29,18 +45,22 @@ pub(crate) fn validate(facts: &Value, shift: &Value) -> Result<(), ()> {
         "historyComplete",
         "eventStart",
     ];
-    if !absence(shift)
-        || !facts.as_object().is_some_and(|obj| {
-            obj.keys().all(|k| {
-                keys.contains(&k.as_str())
-                    || ["referenceCents", "referenceDays", "plannedShift"].contains(&k.as_str())
-            }) && keys.iter().all(|k| obj.contains_key(*k))
-        })
-        || !matches!(
-            facts["day"].as_str(),
-            Some("AUTO" | "FREE" | "PAID" | "UNPAID" | "EXCUSED_UNPAID")
-        )
-        || !facts["historyComplete"].is_boolean()
+    let restored = facts.get("sickRestore").is_some();
+    if !facts.as_object().is_some_and(|obj| {
+        obj.keys().all(|k| {
+            keys.contains(&k.as_str())
+                || [
+                    "referenceCents",
+                    "referenceDays",
+                    "plannedShift",
+                    "sickRestore",
+                ]
+                .contains(&k.as_str())
+        }) && keys.iter().all(|k| obj.contains_key(*k))
+    }) || !matches!(
+        facts["day"].as_str(),
+        Some("AUTO" | "FREE" | "PAID" | "UNPAID" | "EXCUSED_UNPAID")
+    ) || !facts["historyComplete"].is_boolean()
         || !(facts["referenceCents"].is_null()
             || facts["referenceCents"]
                 .as_f64()
@@ -49,7 +69,8 @@ pub(crate) fn validate(facts: &Value, shift: &Value) -> Result<(), ()> {
             || facts["referenceDays"]
                 .as_f64()
                 .is_some_and(|n| (1.0..=93.0).contains(&n)))
-        || !(facts["plannedShift"].is_null() || valid_plan(&facts["plannedShift"]))
+        || !(facts["plannedShift"].is_null() || valid_plan(&facts["plannedShift"], restored))
+        || (restored && !restore::valid(facts, shift))
         || !(facts["dailyRateCents"].is_null()
             || facts["dailyRateCents"]
                 .as_f64()
@@ -60,33 +81,35 @@ pub(crate) fn validate(facts: &Value, shift: &Value) -> Result<(), ()> {
                 .is_some_and(|x| (0.1..=7.0).contains(&x)))
         || !(facts["eventStart"].is_null()
             || facts["eventStart"].as_str().is_some_and(|s| {
-                s.len() == 10 && s.parse::<Date>().is_ok() && Some(s) <= shift["date"].as_str()
+                s.len() == 10
+                    && s.parse::<Date>().is_ok_and(|d| d.to_string() == s)
+                    && Some(s) <= shift["date"].as_str()
             }))
     {
         return Err(());
     }
     Ok(())
 }
-fn valid_plan(v: &Value) -> bool {
-    let time = |k: &str| {
-        v[k].as_str()
-            .is_some_and(|s| s.len() == 5 && s.parse::<jiff::civil::Time>().is_ok())
-    };
+fn valid_plan(v: &Value, restored: bool) -> bool {
     v.as_object().is_some_and(|p| p.len() == 4)
-        && matches!(
+        && (matches!(
             v["type"].as_str(),
             Some("EARLY" | "LATE" | "NIGHT" | "DAY" | "CUSTOM")
-        )
-        && time("startTime")
-        && time("endTime")
-        && v["startTime"] != v["endTime"]
+        ) || (restored && v["type"] == "TRAINING"))
+        && restore::times(v)
         && v["breakMinutes"]
-            .as_i64()
-            .is_some_and(|n| (0..=1440).contains(&n))
+            .as_f64()
+            .is_some_and(|n| n.fract() == 0.0 && (0.0..=1440.0).contains(&n))
 }
-pub(super) fn planned_assessment(shift: &Value) -> Option<Value> {
+pub(crate) fn planned_assessment(shift: &Value) -> Option<Value> {
     let plan = &shift["absencePay"]["plannedShift"];
-    if !absence(shift) || shift["absencePay"]["day"] != "PAID" || !valid_plan(plan) {
+    if !absence(shift)
+        || shift["absencePay"]["day"] != "PAID"
+        || !valid_plan(
+            plan,
+            shift["type"] == "SICK" && shift["absencePay"]["sickRestore"].is_object(),
+        )
+    {
         return None;
     }
     let mut planned = shift.clone();
@@ -96,7 +119,7 @@ pub(super) fn planned_assessment(shift: &Value) -> Option<Value> {
     planned["allDay"] = json!(false);
     Some(planned)
 }
-fn period<'a>(context: &'a Value, date: &str) -> Option<&'a Value> {
+pub(crate) fn period<'a>(context: &'a Value, date: &str) -> Option<&'a Value> {
     context["periods"].as_array()?.iter().find(|p| {
         p["validFrom"].as_str().is_some_and(|s| s <= date)
             && p["validTo"].as_str().is_none_or(|s| s >= date)

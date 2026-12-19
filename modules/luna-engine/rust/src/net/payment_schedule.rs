@@ -209,6 +209,24 @@ pub fn salary_component_payment_month(
         .transpose()
 }
 
+/// Absence supplements follow the saved premium rhythm of the claim month.
+/// A missing period or open premium delay keeps the two-month default.
+pub(crate) fn absence_payment_month(
+    preferences: &PaymentPreferences,
+    claim_month: &str,
+) -> Result<String, ScheduleError> {
+    let lag = resolve_salary_payment_period(preferences, claim_month)?
+        .and_then(|period| {
+            period
+                .delays
+                .get(&PaymentGroup::Premiums)
+                .copied()
+                .flatten()
+        })
+        .unwrap_or(2);
+    add_salary_payment_months(claim_month, i32::from(lag))
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PaymentSources {

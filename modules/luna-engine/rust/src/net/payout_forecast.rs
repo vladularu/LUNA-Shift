@@ -150,6 +150,36 @@ fn base_proof(
     result.classification["amounts"] = json!({"grossCents":gross,"taxableGrossCents":gross,"socialInsuranceGrossCents":gross,"regularMonthlySocialInsuranceGrossCents":proof.regular_gross_cents});
     Ok(result)
 }
+// U/K is taxable earnings. The existing proof of shift premiums and regular
+// earnings remains valid for the comparison without this single component.
+fn without_absence(
+    proof: &AutomaticSalaryProof,
+    cents: i64,
+) -> Outcome<std::borrow::Cow<'_, AutomaticSalaryProof>> {
+    if cents == 0 {
+        return Ok(std::borrow::Cow::Borrowed(proof));
+    }
+    let mut adjusted = proof.clone();
+    let amounts = &mut adjusted.classification["amounts"];
+    for field in [
+        "grossCents",
+        "taxableGrossCents",
+        "socialInsuranceGrossCents",
+    ] {
+        let full = integer(&amounts[field])?;
+        if !(0..=full).contains(&cents) {
+            return Err(Failure);
+        }
+        amounts[field] = json!(full - cents);
+    }
+    Ok(std::borrow::Cow::Owned(adjusted))
+}
+
+fn taxable_difference(full: &Value, base: &Value) -> Outcome<i64> {
+    Ok(integer(&full["amounts"]["taxableGrossCents"])?
+        - integer(&base["amounts"]["taxableGrossCents"])?)
+}
+
 fn add_difference(base: &Value, added: &Value, removed: &Value, signed: &[&str]) -> Outcome<Value> {
     let mut result = serde_json::Map::new();
     for (key, value) in base.as_object().ok_or(Failure)? {
@@ -283,9 +313,14 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
         let settings = self.input.settings;
         let projection = self.input.projection;
         let cross_year = source.month().get(..4) != month.get(..4);
-        let resolved = resolve_net_pay_settings(source.month(), self.input.source_settings)
-            .map_err(|_| Failure)?;
-        let source_settings = &resolved["settings"];
+        let resolved;
+        let source_settings = if source.month() == month {
+            settings
+        } else {
+            resolved = resolve_net_pay_settings(source.month(), self.input.source_settings)
+                .map_err(|_| Failure)?;
+            &resolved["settings"]
+        };
         if source_settings["version"] != 2 || source_settings["automation"].is_null() {
             let mut stop = self.stop(
                 &format!(
@@ -297,22 +332,27 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
             stop["recovery"] = json!({"kind":"net-settings","month":source.month()});
             return Ok(stop);
         }
-        let source_proof = match self.prepare(source, source_settings, false)? {
-            ProofPreparation::Available(proof) => proof,
-            ProofPreparation::Unavailable(mut forecast) => {
-                forecast["sourceMonth"] = settings["month"].clone();
-                if forecast["recovery"]["kind"] == "net-settings" {
-                    forecast["recovery"] = json!({"kind":"net-settings","month":source.month()});
+        let prepared_source;
+        let source_proof = if source.month() == month {
+            current_proof
+        } else {
+            prepared_source = match self.prepare(source, source_settings, false)? {
+                ProofPreparation::Available(proof) => proof,
+                ProofPreparation::Unavailable(mut forecast) => {
+                    forecast["sourceMonth"] = settings["month"].clone();
+                    if forecast["recovery"]["kind"] == "net-settings" {
+                        forecast["recovery"] =
+                            json!({"kind":"net-settings","month":source.month()});
+                    }
+                    return Ok(forecast);
                 }
-                return Ok(forecast);
-            }
+            };
+            prepared_source.as_ref()
         };
         let expected = add_salary_payment_months(month, lag).map_err(|_| Failure)?;
-        if projection
-            .outgoing_contributions
-            .iter()
-            .any(|line| line.payment_month.as_deref() != Some(expected.as_str()))
-        {
+        if projection.outgoing_contributions.iter().any(|line| {
+            line.group != "ABSENCE_PAY" && line.payment_month.as_deref() != Some(expected.as_str())
+        }) {
             return Ok(self.stop("Für uneinheitlich verschobene Zulagen ist diese Netto-Schätzung noch nicht verfügbar.","net-pay"));
         }
         let current_ordinary = ordinary_settings(settings, month)?;
@@ -325,10 +365,26 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
         let source_base = finalize_automatic_salary_net(
             source.month(),
             &source_ordinary,
-            &base_proof(&source_proof, source.pay(), source_settings, false)?,
+            &base_proof(source_proof, source.pay(), source_settings, false)?,
         );
-        let source_full =
-            finalize_automatic_salary_net(source.month(), &source_ordinary, &source_proof);
+        // A claim can move independently of the standard variable-pay bundle.
+        let excluded_absence = if self.resolver.payroll_continuation_enabled() {
+            group_amount(source.pay(), "ABSENCE_PAY")?
+                - selected
+                    .iter()
+                    .filter(|line| {
+                        line.group == "ABSENCE_PAY" && line.claim_month == source.month()
+                    })
+                    .map(|line| line.amount_cents)
+                    .sum::<i64>()
+        } else {
+            0
+        };
+        let source_full = finalize_automatic_salary_net(
+            source.month(),
+            &source_ordinary,
+            without_absence(source_proof, excluded_absence)?.as_ref(),
+        );
         if !available(&current_base) {
             return Ok(current_base);
         }
@@ -344,7 +400,13 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
         }
         let bundle_gross: i64 = selected
             .iter()
-            .filter(|line| line.claim_month == source.month())
+            .filter(|line| {
+                line.claim_month == source.month()
+                    && !matches!(
+                        line.group.as_str(),
+                        "BASE" | "CARE_ALLOWANCE" | "TARIFF_ALLOWANCE"
+                    )
+            })
             .map(|line| line.amount_cents)
             .sum();
         if integer(&source_full["result"]["pay"]["amounts"]["grossCents"])?
@@ -361,6 +423,80 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
             &source_full["result"]["pay"],
             &source_base["result"]["pay"],
         )?;
+        let mut prior = if cross_year {
+            taxable_difference(&source_full["result"]["pay"], &source_base["result"]["pay"])?
+        } else {
+            0
+        };
+        // The annual tax estimator uses only current-year taxable pay as its ordinary base.
+        let mut ordinary_taxable = if cross_year {
+            integer(&current_base["result"]["pay"]["amounts"]["taxableGrossCents"])?
+        } else {
+            integer(&pay["amounts"]["taxableGrossCents"])?
+        };
+        let mut timing_source = (lag != 0).then_some(source.month());
+        for line in selected.iter().filter(|line| {
+            line.group == "ABSENCE_PAY"
+                && line.claim_month != source.month()
+                && line.amount_cents > 0
+        }) {
+            let claim = projection
+                .sources
+                .iter()
+                .find(|item| item.month() == line.claim_month)
+                .ok_or(Failure)?;
+            timing_source.get_or_insert(claim.month());
+            let saved;
+            let claim_settings = if claim.month() == month {
+                settings
+            } else {
+                saved = resolve_net_pay_settings(claim.month(), self.input.source_settings)
+                    .map_err(|_| Failure)?;
+                &saved["settings"]
+            };
+            if claim_settings["automation"].is_null() {
+                let mut stop = self.stop(
+                    &format!(
+                        "Für den U/K-Anspruch aus {} fehlen die Netto-Angaben.",
+                        claim.month()
+                    ),
+                    "net-pay",
+                );
+                stop["recovery"] = json!({"kind":"net-settings","month":claim.month()});
+                return Ok(stop);
+            }
+            let prepared;
+            let proof = if claim.month() == month {
+                current_proof
+            } else {
+                prepared = match self.prepare(claim, claim_settings, false)? {
+                    ProofPreparation::Available(proof) => proof,
+                    ProofPreparation::Unavailable(forecast) => return Ok(forecast),
+                };
+                &prepared
+            };
+            let ordinary = ordinary_settings(claim_settings, claim.month())?;
+            let full = finalize_automatic_salary_net(claim.month(), &ordinary, proof);
+            if !available(&full) {
+                return Ok(full);
+            }
+            let without = finalize_automatic_salary_net(
+                claim.month(),
+                &ordinary,
+                without_absence(proof, line.amount_cents)?.as_ref(),
+            );
+            if !available(&without) {
+                return Ok(without);
+            }
+            let added = &full["result"]["pay"];
+            let removed = &without["result"]["pay"];
+            pay = add_payroll_difference(&pay, added, removed)?;
+            if claim.month().get(..4) != month.get(..4) {
+                prior += taxable_difference(added, removed)?;
+            } else {
+                ordinary_taxable += taxable_difference(added, removed)?;
+            }
+        }
         let gross = money(&projection.pay["estimatedGrossAmount"])?
             + integer(&settings["automation"]["additionalRecurringGrossCents"])?;
         let mut classification = source_proof.classification.clone();
@@ -395,7 +531,7 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
             annual_payment = with_annual.get("annualPayment").cloned();
         }
         let mut cross_year_estimate = None;
-        if cross_year {
+        if cross_year || prior > 0 {
             let regular = finalize_automatic_salary_net(
                 month,
                 &current_ordinary,
@@ -409,8 +545,6 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
             let mut tax_profile = settings["profile"].clone();
             tax_profile["worksInSaxony"] = json!(current_proof.profile["federalState"] == "SN");
             let profile = super::NetPayProfile::parse(&tax_profile).ok_or(Failure)?;
-            let prior = integer(&source_full["result"]["pay"]["amounts"]["taxableGrossCents"])?
-                - integer(&source_base["result"]["pay"]["amounts"]["taxableGrossCents"])?;
             let included = annual_payment
                 .as_ref()
                 .filter(|payment| payment["netIncluded"] == true)
@@ -423,9 +557,7 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
                     &current_base["result"]["pay"]["calculationBasis"]["rulesYear"],
                 )?)
                 .map_err(|_| Failure)?,
-                taxable_gross_cents: integer(
-                    &current_base["result"]["pay"]["amounts"]["taxableGrossCents"],
-                )?,
+                taxable_gross_cents: ordinary_taxable,
             };
             let payments = json!(setting_rows(&settings["automation"])?);
             let estimate = super::annual_payment::estimate_cross_year_arrears_tax_basis(
@@ -469,12 +601,14 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
             pay["netCents"] = json!(integer(&pay["netCents"])? - deduction);
             pay["additionalNetDeductionCents"] = json!(deduction);
         }
-        let mut timing =
-            json!({"method":"SOURCE_ADJUSTMENT","sourceMonth":source.month(),"lag":lag});
-        if let Some(estimate) = cross_year_estimate {
-            timing["crossYearTaxEstimate"] = estimate;
+        let mut forecast = json!({"sourceMonth":settings["month"],"basicHourlyPayCents":source_proof.basic_hourly_pay_cents,"regularGrossCents":current_proof.regular_gross_cents,"pensionOmitted":super::js_truthy(&current_base["pensionOmitted"])||super::js_truthy(&source_full["pensionOmitted"]),"result":{"status":"available","classification":classification,"pay":pay}});
+        if let Some(claim) = timing_source {
+            let mut timing = json!({"method":"SOURCE_ADJUSTMENT","sourceMonth":claim,"lag":year_month_difference(claim,month)?});
+            if let Some(estimate) = cross_year_estimate {
+                timing["crossYearTaxEstimate"] = estimate;
+            }
+            forecast["payrollTimingEstimate"] = timing;
         }
-        let mut forecast = json!({"sourceMonth":settings["month"],"basicHourlyPayCents":source_proof.basic_hourly_pay_cents,"regularGrossCents":current_proof.regular_gross_cents,"pensionOmitted":super::js_truthy(&current_base["pensionOmitted"])||super::js_truthy(&source_full["pensionOmitted"]),"payrollTimingEstimate":timing,"result":{"status":"available","classification":classification,"pay":pay}});
         if let Some(payment) = annual_payment {
             forecast["annualPayment"] = payment;
         }
@@ -675,8 +809,18 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
                     .any(|group| group.label() == line.group)
             })
             .collect();
-        if !selected.iter().any(|line| line.group == "ABSENCE_PAY")
-            && !outgoing.iter().any(|line| line.group == "ABSENCE_PAY")
+        let has_absence = selected
+            .iter()
+            .copied()
+            .chain(outgoing)
+            .any(|line| line.group == "ABSENCE_PAY" && line.amount_cents > 0);
+        let legacy_absence = !self.resolver.payroll_continuation_enabled()
+            && selected
+                .iter()
+                .copied()
+                .chain(outgoing)
+                .any(|line| line.group == "ABSENCE_PAY");
+        if !legacy_absence
             && variables.len() == PAYMENT_GROUPS.len()
             && variables
                 .iter()
@@ -696,7 +840,7 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
                 .find(|source| source.month() == variables[0].claim_month)
                 .ok_or(Failure)?;
             let lag = year_month_difference(source.month(), month)?;
-            if source.month() != month && (lag == 1 || lag == 2) {
+            if (1..=2).contains(&lag) || (lag == 0 && has_absence) {
                 return self.source_adjustment(current, &current_proof, source, lag, &selected);
             }
         }

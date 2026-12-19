@@ -45,6 +45,15 @@ fn stateless_original_export_candidates_use_existing_raw_channel_and_owner_fence
             case["id"].as_str().unwrap(),
         );
     }
+    header["guard"]["draftRevision"] = json!(19_999);
+    let response = invoke(
+        &header,
+        &json!({"kind":"RECORDED_ENTRIES","entries":[],"includeTraining":true}),
+    );
+    assert_eq!(
+        response["value"]["trainingCandidates"],
+        json!(luna_engine::training::code_candidates())
+    );
     header["guard"]["draftRevision"] = json!(20_000);
     let row = json!({"kind":"SHIFT","id":"long","title":"Dienst","date":"2026-07-01","type":"EARLY","startTime":"08:00","endTime":"16:00","breakMinutes":30,"allDay":false,"deletedAt":null,"note":"x".repeat(280_000)});
     let body = json!({"kind":"RECORDED_ENTRIES","entries":[row]});

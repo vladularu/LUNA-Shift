@@ -119,6 +119,18 @@ pub fn prepare<S: CalendarEntrySource>(
             Some(json!({"title":"Sollzeit noch offen","failure":failure})),
         ),
     };
+    let holiday = holiday_name(date, cache)?;
+    let count = window.projected_len();
+    Ok(DayDetailsProjection {
+        window,title:date_title(date)?,holiday,summary,notice,entries_caption:format!("{count} an diesem Tag"),
+        empty:(count==0).then(||json!({"title":"Noch nichts geplant","message":"Füge einen Dienst, Termin oder eine Abwesenheit hinzu."})),
+    })
+}
+
+pub(crate) fn holiday_name(
+    date: &str,
+    cache: &DailyCreditContextCache<'_>,
+) -> Result<Option<String>, MetricsError> {
     let profile = cache.profile();
     let overlay = employment_overlay_at(profile, date).map_err(DailyCreditError::Employment)?;
     let field = |key| {
@@ -144,11 +156,7 @@ pub fn prepare<S: CalendarEntrySource>(
     .iter()
     .find(|item| item.date == date)
     .map(|item| item.name.clone());
-    let count = window.projected_len();
-    Ok(DayDetailsProjection {
-        window,title:date_title(date)?,holiday,summary,notice,entries_caption:format!("{count} an diesem Tag"),
-        empty:(count==0).then(||json!({"title":"Noch nichts geplant","message":"Füge einen Dienst, Termin oder eine Abwesenheit hinzu."})),
-    })
+    Ok(holiday)
 }
 fn interpolate(value: Option<&Value>) -> Result<String, EngineError> {
     Ok(match value {

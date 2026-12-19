@@ -24,8 +24,9 @@ export async function shareReport(
       `LUNA-Shift-${format === "CSV" && options.csvContent === "checks" ? "Dienstplan-Check" : "Bericht"}-${report.period}-${randomUUID()}.${format.toLowerCase()}`,
     );
     if (format === "CSV") {
-      const nativeCsv = encodeReportCsvNative(report, options.csvContent);
-      const csv = nativeCsv ? await nativeCsv : null;
+      const nativeCsv =
+        report.nativeCsv === undefined ? encodeReportCsvNative(report, options.csvContent) : null;
+      const csv = report.nativeCsv ?? (nativeCsv ? await nativeCsv : null);
       file.create();
       file.write(
         csv ?? (options.csvContent === "checks" ? reportChecksToCsv(report) : reportToCsv(report)),

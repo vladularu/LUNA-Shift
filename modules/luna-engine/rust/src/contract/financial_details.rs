@@ -66,6 +66,9 @@ pub(crate) fn serialize_public_request<S: serde::Serializer>(
     serializer: S,
 ) -> Result<S::Ok, S::Error> {
     use serde::ser::SerializeMap;
+    if let Some(preview) = request.day_preview() {
+        return super::day_preview::receipt(request, preview, serializer);
+    }
     if request.checks_details.is_some() {
         return super::checks_details::serialize_public_request(request, serializer);
     }

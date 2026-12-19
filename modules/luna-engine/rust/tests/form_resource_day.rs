@@ -22,6 +22,92 @@ fn call(pool: &FormResourcePool, registry: &SnapshotRegistry, command: Value, ra
     serde_json::from_slice(&result.complete().unwrap()).unwrap()
 }
 #[test]
+fn undated_template_does_not_inherit_the_daylight_saving_transition() {
+    let registry = SnapshotRegistry::default();
+    registry
+        .reset_for_owner(&OwnerIdentity::new("day-resource", 1).unwrap())
+        .unwrap();
+    let pool = FormResourcePool::new();
+    let mut draft = json!({
+        "mode":"TEMPLATE", "startTime":"23:00", "endTime":"03:00", "breakMinutes":"15",
+        "specialDuty":{"kind":"SPLIT", "timeZone":"Europe/Berlin","endDay":1,
+        "parts":[{"start":1680,"end":1800,"breakMinutes":0}],"callouts":[]}
+    });
+    let read = |draft: &Value| {
+        call(
+            &pool,
+            &registry,
+            json!({"kind":"DAY_EDITOR_PREVIEW"}),
+            &serde_json::to_vec(draft).unwrap(),
+        )["value"]
+            .clone()
+    };
+    let template = read(&draft);
+    assert_eq!(template["durationMinutes"].as_f64(), Some(345.0));
+    assert_eq!(template["feedback"]["workMinutes"].as_f64(), Some(345.0));
+    assert_eq!(template["gapMinutes"][0].as_f64(), Some(60.0));
+    assert!(template["overtimeExceedsNet"].is_null());
+    draft.as_object_mut().unwrap().remove("mode");
+    draft["timeZone"] = json!("Europe/Berlin");
+    draft["date"] = json!("2027-03-27");
+    draft["overtimeMinutes"] = json!("0");
+    assert_eq!(read(&draft)["durationMinutes"].as_f64(), Some(285.0));
+    draft["date"] = json!("2027-10-30");
+    assert_eq!(read(&draft)["durationMinutes"].as_f64(), Some(405.0));
+}
+
+#[test]
+fn raw_day_preview_uses_the_editor_clock_and_does_not_replace_reports() {
+    let registry = SnapshotRegistry::default();
+    registry
+        .reset_for_owner(&OwnerIdentity::new("day-resource", 1).unwrap())
+        .unwrap();
+    let marker = registry.preparation_marker().unwrap();
+    let pool = FormResourcePool::new();
+    let preview = |raw: &Value| {
+        let reply = call(
+            &pool,
+            &registry,
+            json!({"kind":"DAY_EDITOR_PREVIEW"}),
+            &serde_json::to_vec(raw).unwrap(),
+        );
+        assert_eq!(reply["state"], "DAY_EDITOR_PREVIEW");
+        assert!(reply.get("planBody").is_none());
+        reply["value"].clone()
+    };
+    let mut raw = json!({"date":"2027-03-27", "timeZone":"Europe/Berlin",
+        "startTime":"21:00", "endTime":"07:00", "breakMinutes":"30",
+        "overtimeMinutes":"511", "specialDuty":null});
+    let spring = preview(&raw);
+    assert_eq!(spring["durationMinutes"].as_f64(), Some(510.0));
+    assert_eq!(spring["overtimeExceedsNet"], true);
+    raw["date"] = json!("2027-10-30");
+    let autumn = preview(&raw);
+    assert_eq!(autumn["durationMinutes"].as_f64(), Some(630.0));
+    assert_eq!(autumn["overtimeExceedsNet"], false);
+    raw["startTime"] = json!("06:00");
+    raw["endTime"] = json!("10:00");
+    raw["breakMinutes"] = json!("15");
+    raw["overtimeMinutes"] = json!("230");
+    raw["specialDuty"] = json!({"kind":"SPLIT", "timeZone":"Europe/Berlin","endDay":0,
+        "parts":[{"start":780,"end":960,"breakMinutes":0}], "callouts":[]});
+    let split = preview(&raw);
+    assert_eq!(split["durationMinutes"].as_f64(), Some(405.0));
+    assert_eq!(split["feedback"]["workMinutes"].as_f64(), Some(405.0));
+    assert_eq!(split["gapMinutes"][0].as_f64(), Some(180.0));
+    assert_eq!(split["overtimeExceedsNet"], true);
+    raw["specialDuty"]["parts"][0]["start"] = json!(590);
+    let invalid = preview(&raw);
+    assert!(invalid["feedback"]["partErrors"][0].is_string());
+    assert!(invalid["feedback"]["workMinutes"].is_null());
+    assert!(invalid["gapMinutes"][0].is_null());
+    raw["specialDuty"] = json!({"kind":"ON_CALL","timeZone":"Europe/Berlin","endDay":0,
+        "parts":[],"callouts":[{"departure":390,"start":400,"end":435,"returned":450,"breakMinutes":5}]});
+    assert_eq!(preview(&raw)["durationMinutes"].as_f64(), Some(55.0));
+    assert!(marker.is_current().unwrap());
+}
+
+#[test]
 fn genuine_day_source_uses_shared_pool_without_replacing_report_preparation() {
     let sources = value_pool::decode(include_str!(
         "../../reference/day-editor-source-golden.json"

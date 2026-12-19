@@ -9,6 +9,12 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { TemplateEditorScreen } from "@/features/templates/template-editor-screen";
 import type { SaveShiftTemplateInput, ShiftTemplate, ShiftType, UserProfile } from "@/domain/types";
 import { newSpecialDuty } from "@/domain/special-duty";
+import type { MonthlyRustTransport } from "@/features/analysis/monthly-rust-finance";
+
+let mockTransport: MonthlyRustTransport | null = null;
+jest.mock("@/features/analysis/monthly-rust-transport", () => ({
+  getMonthlyRustTransport: () => mockTransport,
+}));
 
 const mockUpsertShift = jest.fn<() => Promise<void>>();
 const mockUpsertTemplate = jest.fn<(input: SaveShiftTemplateInput) => Promise<ShiftTemplate>>();
@@ -67,6 +73,7 @@ describe("TemplateEditorScreen compact layout", () => {
     mockParams = {};
     mockTemplates = [];
     mockProfile = null;
+    mockTransport = null;
     jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({
       granted: true,
     } as Notifications.NotificationPermissionsStatus);
@@ -393,6 +400,88 @@ describe("TemplateEditorScreen compact layout", () => {
     expect(screen.queryByTestId("template-end-row")).toBeNull();
     expect(screen.queryByTestId("template-pause-menu")).toBeNull();
   });
+
+  it.each([true, false])(
+    "uses undated native split feedback without recalculating it on failure (success=%s)",
+    async (success) => {
+      const send = jest.fn<NonNullable<MonthlyRustTransport["invokeFormResource"]>>(
+        async (header) => {
+          if (!success) throw new Error("offline");
+          return {
+            metadataJson: JSON.stringify({
+              ...JSON.parse(header),
+              ok: true,
+              engineVersion: "test",
+              state: "DAY_EDITOR_PREVIEW",
+              value: {
+                durationMinutes: 187,
+                overtimeExceedsNet: null,
+                gapMinutes: [38],
+                feedback: {
+                  parentError: null,
+                  partErrors: [null],
+                  calloutErrors: [],
+                  workMinutes: 187,
+                  interruptionMinutes: 38,
+                },
+              },
+            }),
+            planBody: null,
+          };
+        },
+      );
+      mockTransport = {
+        dayEditorPreviewVersion: 1,
+        dayEditorTemplateVersion: 1,
+        expectedEngineVersion: "test",
+        invokeFormResource: send,
+        invoke: async () => '{"ok":true}',
+        source: async () => "",
+        calendarRanks: async () => "",
+        catalogFinalize: async () => "",
+      };
+      mockTemplates = [
+        {
+          id: "undated",
+          name: "Sonderdienst",
+          type: "CUSTOM",
+          allDay: false,
+          startTime: "08:00",
+          endTime: "10:00",
+          breakMinutes: 15,
+          specialDuty: {
+            ...newSpecialDuty("SPLIT", "08:00", "10:00", "Europe/Berlin"),
+            parts: [{ start: 1020, end: 1260, breakMinutes: 7 }],
+          },
+          color: "#7C4DCC",
+          symbol: "S",
+          notification: null,
+          location: null,
+          sortOrder: 10,
+          revision: 1,
+          createdAt: "2026-10-29T00:00:00.000Z",
+          updatedAt: "2026-10-29T00:00:00.000Z",
+          deletedAt: null,
+        },
+      ];
+      mockParams = { id: "undated" };
+      await renderEditor();
+      if (success) {
+        expect(await screen.findByText("3 Std. 7 Min.")).toBeTruthy();
+        expect(screen.getByText("38 Min. Unterbrechung")).toBeTruthy();
+      } else {
+        expect(
+          await screen.findByText("Die geplante Arbeitszeit konnte nicht geprüft werden."),
+        ).toBeTruthy();
+        expect(screen.queryByText("Geplante Arbeitszeit")).toBeNull();
+      }
+      expect(send).toHaveBeenCalledTimes(1);
+      const body = JSON.parse(send.mock.calls[0][1]);
+      expect(body.mode).toBe("TEMPLATE");
+      expect(body).not.toHaveProperty("date");
+      expect(screen.queryByText("7 Std. Unterbrechung")).toBeNull();
+    },
+  );
 
   it.each(["SPLIT", "ON_CALL", "STANDBY"] as const)(
     "opens, edits and saves the existing %s template without duplicate time or pause controls",

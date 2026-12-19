@@ -317,22 +317,33 @@ fn annual_display(mut report: Value, paid: &Value) -> Result<Value, DocumentBuil
     Ok(report)
 }
 pub fn build_report(input: &ReportInput<'_>) -> Result<ReportDocument, DocumentBuildError> {
-    build_with_rows(input, DocumentRows::default())
+    build_with_rows(input, DocumentRows::default(), None)
 }
 /// Same original calculations and failure order; retain only artifact reader
 /// fields instead of the full reference/debug document tree.
 pub fn build_artifact_document(
     input: &ReportInput<'_>,
 ) -> Result<ReportDocument, DocumentBuildError> {
-    build_with_rows(input, DocumentRows::artifact())
+    build_with_rows(input, DocumentRows::artifact(), None)
+}
+/// Layout stays in the app. No salary is prepared or emitted for a time-only
+/// export. The current checks source is shared by PDF and checks CSV.
+pub(crate) fn build_current_document(
+    input: &ReportInput<'_>,
+    include_salary: bool,
+) -> Result<ReportDocument, DocumentBuildError> {
+    build_with_rows(input, DocumentRows::payout_artifact(), Some(include_salary))
 }
 fn build_with_rows(
     input: &ReportInput<'_>,
     mut rows: DocumentRows,
+    current_salary: Option<bool>,
 ) -> Result<ReportDocument, DocumentBuildError> {
     let months = months(input.period)?;
     let year = input.period[..4].parse::<i32>().map_err(|_| invalid())?;
     let annual = months.len() == 12;
+    let current = current_salary.is_some();
+    let annual_payout = annual && current_salary == Some(true) && year >= 2027;
     let fin_input = FinancialSnapshotInput {
         profile: &input.profile,
         entries: &input.entries,
@@ -340,13 +351,20 @@ fn build_with_rows(
         work_pattern_settings: input.work_pattern_settings,
         test_months: input.test_months,
     };
-    let mut financial = FinancialContext::new(&fin_input, &input.resolver)?;
-    let saved_payments = collect_annual_salary_payments(input.net_pay_timeline)?;
-    let proposal = annual_salary_forecast(
-        year,
-        &mut financial,
-        saved_payments.as_array().ok_or_else(invalid)?,
-    )?;
+    let mut financial = current_salary
+        .unwrap_or(true)
+        .then(|| FinancialContext::new(&fin_input, &input.resolver))
+        .transpose()?;
+    let proposal = if let Some(context) = financial.as_mut() {
+        let saved_payments = collect_annual_salary_payments(input.net_pay_timeline)?;
+        annual_salary_forecast(
+            year,
+            context,
+            saved_payments.as_array().ok_or_else(invalid)?,
+        )?
+    } else {
+        json!({"payments":[]})
+    };
     let payments = validate_annual_salary_payments(&proposal["payments"])
         .map_err(|e| DocumentBuildError::new("NetPayProfileValidationError", e))?;
     let target = Arc::new(PreparedTargetSource::new(Arc::clone(&input.profile)));
@@ -358,7 +376,9 @@ fn build_with_rows(
         Arc::clone(&input.collation),
     )?;
     let mut credit = DailyCreditContextCache::with_source(&target, &input.resolver);
-    let entries = PreparedComplianceEntries::from_shared(Arc::clone(&input.entries))?;
+    let entries = (!current)
+        .then(|| PreparedComplianceEntries::from_shared(Arc::clone(&input.entries)))
+        .transpose()?;
     add(
         &mut rows,
         "Bericht",
@@ -400,7 +420,7 @@ fn build_with_rows(
             }
         }
     }
-    if annual {
+    if annual && !current {
         let checks = AnnualComplianceSource::from_shared_entries(
             Arc::clone(&input.entries),
             Arc::clone(&input.profile),
@@ -413,7 +433,7 @@ fn build_with_rows(
         let (report, gross) = annual::calculate_with_gross(
             year,
             &mut time,
-            &mut financial,
+            financial.as_mut().ok_or_else(invalid)?,
             &checks,
             &input.collation,
         )
@@ -446,6 +466,7 @@ fn build_with_rows(
     let mut targets = vec![];
     let mut readable = vec![];
     let mut annual_net = vec![];
+    let mut payouts = Vec::new();
     for month in months {
         if crate::net::js_truthy(&input.profile["workingTimeTarget"]) {
             targets.push(credit.base_monthly_target(&month, None)?.as_ref().clone());
@@ -473,176 +494,182 @@ fn build_with_rows(
         let mut stats = calculation.shift_type_analysis().clone();
         shape::shift_stats(&mut stats, false);
         add(&mut rows, "Schichtstatistik", &month, "Verteilung", stats)?;
-        let pay = if let Some(p) = &preferences {
-            financial
-                .salary_projection(&month, p, SalaryPerspective::Payout)
-                .map(|p| p.pay)
-        } else {
-            financial.salary_month(&month).map(|p| p.pay().clone())
-        };
-        let pay = match pay {
-            Ok(v) => Ok(v),
-            Err(e) if e.rule_failure_details().is_some() => Err(e),
-            Err(e) => return Err(e.into()),
-        };
-        let saved = resolve_net_pay_settings(&month, input.net_pay_timeline)?;
-        let annual_gross = payments
-            .iter()
-            .find(|p| p.payout_month == month)
-            .map_or(0, |p| p.gross_cents);
-        let mut gross = match &pay {
-            Ok(v) => gross_value(v, annual_gross),
-            Err(e) => unavailable(e),
-        };
-        // The source projection owns an undefined knownGrossAmount property.
-        // Its branch test runs before appendReportData renders it as null.
-        if preferences.is_some()
-            && pay
-                .as_ref()
-                .is_ok_and(|v| v.get("knownGrossAmount").is_none())
-        {
-            let object = gross.as_object_mut().ok_or_else(invalid)?;
-            let annual_payment = object.shift_remove("annualPaymentAmount");
-            let status = object.shift_remove("status");
-            object.insert("knownGrossAmount".into(), Value::Null);
-            if let Some(payment) = annual_payment {
-                object.insert("annualPaymentAmount".into(), payment);
-            }
-            if let Some(status) = status {
-                object.insert("status".into(), status);
-            }
-        }
-        add(
-            &mut rows,
-            "Gehaltsprognose",
-            &month,
-            "Bruttoschätzung",
-            gross,
-        )?;
-        if !saved.is_null() {
-            append_report_data(
-                &mut rows,
-                "Netto-Grundlagen",
-                &month,
-                "Gespeicherte Angaben",
-                &saved,
-            )?;
-        }
-        let mut forecast = None;
-        if !saved.is_null() {
-            let settings = &saved["settings"];
-            if annual || (preferences.is_some() && settings["version"] == 2) {
-                if settings["version"] == 2 && !input.test_months.contains(&month) {
-                    if net_context.is_none() {
-                        net_context = Some(FinancialContext::new(&net_input, &input.resolver)?);
-                    }
-                    let payment = PaymentNetPreparation {
-                        preferences: preferences.as_ref().unwrap_or(&default_preferences),
-                        perspective: SalaryPerspective::Payout,
-                        source_settings: input.net_pay_timeline,
-                        projection: None,
-                    };
-                    forecast = Some(net::prepare_automatic_net_pay(
-                        &month,
-                        settings,
-                        net_context.as_mut().ok_or_else(invalid)?,
-                        Some(&payment),
-                    ));
+        if let Some(financial) = financial.as_mut() {
+            let pay = if let Some(p) = &preferences {
+                let projection = financial.salary_projection(&month, p, SalaryPerspective::Payout);
+                if annual_payout {
+                    payouts.push(match &projection {
+                        Ok(projection) => net::payout::from_projection(projection)?,
+                        Err(_) => None,
+                    });
                 }
-            } else if pay.is_ok() {
-                let mut settings = settings.clone();
-                if crate::net::js_truthy(&settings["automation"]) {
-                    settings["automation"]["annualPayments"] = proposal["payments"].clone();
+                projection.map(|p| p.pay)
+            } else {
+                financial.salary_month(&month).map(|p| p.pay().clone())
+            };
+            let pay = match pay {
+                Ok(v) => Ok(v),
+                Err(e) if e.rule_failure_details().is_some() => Err(e),
+                Err(e) => return Err(e.into()),
+            };
+            let saved = resolve_net_pay_settings(&month, input.net_pay_timeline)?;
+            let annual_gross = payments
+                .iter()
+                .find(|p| p.payout_month == month)
+                .map_or(0, |p| p.gross_cents);
+            let mut gross = match &pay {
+                Ok(v) => gross_value(v, annual_gross),
+                Err(e) => unavailable(e),
+            };
+            // The source projection owns an undefined knownGrossAmount property.
+            // Its branch test runs before appendReportData renders it as null.
+            if preferences.is_some()
+                && pay
+                    .as_ref()
+                    .is_ok_and(|v| v.get("knownGrossAmount").is_none())
+            {
+                let object = gross.as_object_mut().ok_or_else(invalid)?;
+                let annual_payment = object.shift_remove("annualPaymentAmount");
+                let status = object.shift_remove("status");
+                object.insert("knownGrossAmount".into(), Value::Null);
+                if let Some(payment) = annual_payment {
+                    object.insert("annualPaymentAmount".into(), payment);
                 }
-                forecast = Some(net::prepare_automatic_net_pay(
-                    &month,
-                    &settings,
-                    &mut financial,
-                    None,
-                ));
+                if let Some(status) = status {
+                    object.insert("status".into(), status);
+                }
             }
-        }
-        if let Some(mut forecast) = forecast {
-            shape::forecast(&mut forecast);
-            if annual {
-                annual_net.push(net::annual_net_pay_month(&month, &forecast)?);
-            }
-            let unavailable = forecast["result"]["status"] != "available";
             add(
                 &mut rows,
-                "Netto-Prognose",
+                "Gehaltsprognose",
                 &month,
-                "Berechnung und Abzüge",
-                forecast,
+                "Bruttoschätzung",
+                gross,
             )?;
-            if unavailable {
+            if !saved.is_null() {
+                append_report_data(
+                    &mut rows,
+                    "Netto-Grundlagen",
+                    &month,
+                    "Gespeicherte Angaben",
+                    &saved,
+                )?;
+            }
+            let mut forecast = None;
+            if !saved.is_null() {
+                let settings = &saved["settings"];
+                if annual || (preferences.is_some() && settings["version"] == 2) {
+                    if settings["version"] == 2 && !input.test_months.contains(&month) {
+                        if net_context.is_none() {
+                            net_context = Some(FinancialContext::new(&net_input, &input.resolver)?);
+                        }
+                        let payment = PaymentNetPreparation {
+                            preferences: preferences.as_ref().unwrap_or(&default_preferences),
+                            perspective: SalaryPerspective::Payout,
+                            source_settings: input.net_pay_timeline,
+                            projection: None,
+                        };
+                        forecast = Some(net::prepare_automatic_net_pay(
+                            &month,
+                            settings,
+                            net_context.as_mut().ok_or_else(invalid)?,
+                            Some(&payment),
+                        ));
+                    }
+                } else if pay.is_ok() {
+                    let mut settings = settings.clone();
+                    if crate::net::js_truthy(&settings["automation"]) {
+                        settings["automation"]["annualPayments"] = proposal["payments"].clone();
+                    }
+                    forecast = Some(net::prepare_automatic_net_pay(
+                        &month, &settings, financial, None,
+                    ));
+                }
+            }
+            if let Some(mut forecast) = forecast {
+                shape::forecast(&mut forecast);
+                if annual {
+                    annual_net.push(net::annual_net_pay_month(&month, &forecast)?);
+                }
+                let unavailable = forecast["result"]["status"] != "available";
+                add(
+                    &mut rows,
+                    "Netto-Prognose",
+                    &month,
+                    "Berechnung und Abzüge",
+                    forecast,
+                )?;
+                if unavailable {
+                    add(
+                        &mut rows,
+                        "Netto-Prognose",
+                        &month,
+                        "Ergebnis",
+                        json!({"netCents":null}),
+                    )?;
+                }
+            } else {
+                let test = input.test_months.contains(&month);
+                if annual {
+                    annual_net.push(AnnualNetPayMonth {
+                        month: month.clone(),
+                        net_cents: None,
+                        status: Some(
+                            if test {
+                                "Im Testmonat gesperrt"
+                            } else {
+                                "Noch nicht eingerichtet"
+                            }
+                            .into(),
+                        ),
+                        notes: vec![],
+                        preliminary: false,
+                    });
+                }
                 add(
                     &mut rows,
                     "Netto-Prognose",
                     &month,
                     "Ergebnis",
-                    json!({"netCents":null}),
+                    json!({"status":"Nicht verfügbar","netCents":null,"reason":if annual&&test{"Im Testmonat gesperrt"}else if !saved.is_null()&&(!annual||saved["settings"]["version"]==2){"Die Brutto-Berechnungsgrundlagen sind nicht verfügbar."}else{"Für diesen Monat sind keine Netto-Angaben eingerichtet."}}),
                 )?;
-            }
-        } else {
-            let test = input.test_months.contains(&month);
-            if annual {
-                annual_net.push(AnnualNetPayMonth {
-                    month: month.clone(),
-                    net_cents: None,
-                    status: Some(
-                        if test {
-                            "Im Testmonat gesperrt"
-                        } else {
-                            "Noch nicht eingerichtet"
-                        }
-                        .into(),
-                    ),
-                    notes: vec![],
-                    preliminary: false,
-                });
             }
             add(
                 &mut rows,
-                "Netto-Prognose",
+                "Tarifbestätigung",
                 &month,
-                "Ergebnis",
-                json!({"status":"Nicht verfügbar","netCents":null,"reason":if annual&&test{"Im Testmonat gesperrt"}else if !saved.is_null()&&(!annual||saved["settings"]["version"]==2){"Die Brutto-Berechnungsgrundlagen sind nicht verfügbar."}else{"Für diesen Monat sind keine Netto-Angaben eingerichtet."}}),
+                "Zulagen",
+                input
+                    .tariff_decisions
+                    .iter()
+                    .find(|d| d["month"] == month)
+                    .cloned()
+                    .unwrap_or(Value::Null),
             )?;
         }
-        add(
-            &mut rows,
-            "Tarifbestätigung",
-            &month,
-            "Zulagen",
-            input
-                .tariff_decisions
-                .iter()
-                .find(|d| d["month"] == month)
-                .cloned()
-                .unwrap_or(Value::Null),
-        )?;
-        match compliance(input, &month, &entries) {
-            Ok(mut v) => {
-                if v.get("prerequisiteCount").is_none() {
-                    v["prerequisiteCount"] = json!(0);
+        if let Some(entries) = &entries {
+            match compliance(input, &month, entries) {
+                Ok(mut v) => {
+                    if v.get("prerequisiteCount").is_none() {
+                        v["prerequisiteCount"] = json!(0);
+                    }
+                    add(
+                        &mut rows,
+                        "Auswertung",
+                        &month,
+                        "Arbeitszeitrecht und Hinweise & Empfehlungen",
+                        v,
+                    )?;
                 }
-                add(
+                Err(e) if e.source_error_name() == "RuleResolutionError" => add(
                     &mut rows,
                     "Auswertung",
                     &month,
-                    "Arbeitszeitrecht und Hinweise & Empfehlungen",
-                    v,
-                )?;
+                    "Arbeitszeitprüfung",
+                    unavailable(e),
+                )?,
+                Err(e) => return Err(e.into()),
             }
-            Err(e) if e.source_error_name() == "RuleResolutionError" => add(
-                &mut rows,
-                "Auswertung",
-                &month,
-                "Arbeitszeitprüfung",
-                unavailable(e),
-            )?,
-            Err(e) => return Err(e.into()),
         }
         let mut month_entries = input
             .entries
@@ -704,7 +731,39 @@ fn build_with_rows(
             )?;
         }
     }
-    if annual {
+    if annual && current {
+        let paid = match financial.as_mut() {
+            None => None,
+            Some(_) if annual_payout => {
+                if payouts.len() != 12 || annual_net.len() != payouts.len() {
+                    return Err(invalid());
+                }
+                Some(net::payout::totals(
+                    &annual_net,
+                    &payouts,
+                    &proposal["payments"],
+                )?)
+            }
+            Some(context) => {
+                let gross = gross::annual_legacy_financial_report(year, context)?;
+                Some(value(&gross::with_annual_salary_payments(
+                    &gross,
+                    input.net_pay_timeline,
+                    Some(&payments),
+                )?)?)
+            }
+        };
+        let report = annual::current_display(year, &mut time, paid.as_ref())
+            .map_err(|e| DocumentBuildError::new("Error", e))?;
+        add(
+            &mut rows,
+            "Jahresauswertung",
+            input.period,
+            "Jahresübersicht",
+            report,
+        )?;
+    }
+    if annual && financial.is_some() {
         let summary = net::summarize_annual_net_pay(year, annual_net);
         add(
             &mut rows,

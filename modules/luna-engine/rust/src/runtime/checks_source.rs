@@ -59,7 +59,8 @@ impl TrainingState {
 /// No Deserialize or public constructor accepting calculated facts. The source
 /// keeps its immutable snapshot owner; dispatch separately guards publication.
 pub struct ChecksSnapshotSource {
-    snapshot: ImmutableSnapshot,
+    _snapshot: ImmutableSnapshot,
+    reference_date: String,
     profile: Arc<Value>,
     resolver: Arc<RuleResolver>,
     collation: Arc<CollationRanks>,
@@ -79,7 +80,7 @@ impl ChecksSnapshotSource {
                 .ok_or_else(|| ReportIssue::new("PROFILE_MISSING"))?,
         );
         let calendar = facts.calendar().map_err(ReportIssue::from)?;
-        let resolver = Arc::clone(facts.catalog().map_err(ReportIssue::from)?.resolver());
+
         let collation = Arc::clone(calendar.collation());
         // One immutable SHIFT source shared by adult/year/training preparation,
         // never a full profile/target clone for each date or reporting month.
@@ -90,18 +91,37 @@ impl ChecksSnapshotSource {
             .cloned()
             .collect::<Vec<_>>()
             .into();
+        Self::from_records(
+            facts,
+            profile,
+            shifts,
+            collation,
+            facts.snapshot().reference_date(),
+            youth_protection,
+        )
+    }
+    pub(super) fn from_records(
+        facts: &SnapshotFacts,
+        profile: Arc<Value>,
+        shifts: Arc<[Value]>,
+        collation: Arc<CollationRanks>,
+        reference_date: &str,
+        youth_protection: bool,
+    ) -> Result<Self, ReportIssue> {
+        let resolver = Arc::clone(facts.catalog().map_err(ReportIssue::from)?.resolver());
         let annual = AnnualComplianceSource::with_shared_collation(
             Arc::clone(&shifts),
             Arc::clone(&profile),
             Arc::clone(&resolver),
             Arc::clone(&collation),
-            facts.snapshot().reference_date().into(),
+            reference_date.into(),
             youth_protection,
         )
         .map_err(|_| ReportIssue::new("CHECKS_INPUT_INVALID"))?;
         let training = training_facts(facts, shifts, Arc::clone(&profile));
         Ok(Self {
-            snapshot: facts.snapshot().clone(),
+            _snapshot: facts.snapshot().clone(),
+            reference_date: reference_date.into(),
             profile,
             resolver,
             collation,
@@ -175,10 +195,7 @@ impl ChecksSnapshotSource {
                 Arc::clone(&self.collation),
             );
             let mut options = serde_json::Map::new();
-            options.insert(
-                "referenceDate".into(),
-                json!(self.snapshot.reference_date()),
-            );
+            options.insert("referenceDate".into(), json!(self.reference_date));
             options.insert("youthProtection".into(), json!(self.youth_protection));
             for key in [
                 "federalState",
@@ -200,7 +217,7 @@ impl ChecksSnapshotSource {
                 &source,
                 zone,
                 &Value::Object(options),
-                self.snapshot.reference_date(),
+                &self.reference_date,
                 &self.resolver,
                 ComplianceProfile::from_raw(&self.profile),
             )

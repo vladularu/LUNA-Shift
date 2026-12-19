@@ -4,6 +4,7 @@ pub mod calendar_only;
 pub mod calendar_window;
 mod canonical;
 pub mod checks_details;
+pub mod day_preview;
 mod snapshot_digest;
 pub(crate) use canonical::{Borrowed as CanonicalValueRef, HashWriter as CanonicalHashWriter};
 pub mod export_report;
@@ -585,6 +586,13 @@ pub struct CalculationRequest {
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
+        serialize_with = "day_preview::serialize",
+        deserialize_with = "day_preview::optional"
+    )]
+    day_preview: Option<Arc<day_preview::DayPreview>>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
         deserialize_with = "financial_details::optional"
     )]
     financial_details: Option<financial_details::FinancialDetailsIntent>,
@@ -635,6 +643,9 @@ impl CalculationRequest {
     }
     pub fn annual_gross_summary(&self) -> bool {
         self.annual_gross_summary
+    }
+    pub fn day_preview(&self) -> Option<&day_preview::DayPreview> {
+        self.day_preview.as_deref()
     }
     pub fn annual_net_summary(&self) -> bool {
         self.annual_net_summary
@@ -1028,6 +1039,9 @@ impl CalculationRequest {
                 || !matches!(self.periods.as_slice(), [ReportPeriod::Month { .. }]))
         {
             return Err(ContractError::InvalidRequest);
+        }
+        if let Some(preview) = self.day_preview() {
+            preview.validate(self)?;
         }
         if self.annual_gross_summary
             && (!self.sections.gross()

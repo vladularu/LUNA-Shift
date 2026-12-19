@@ -1,4 +1,6 @@
 //! Actual C admission/worker/buffer path, with independently frozen SQL outputs.
+#[path = "support/absence_payouts.rs"]
+mod absence_payouts;
 mod common;
 #[path = "support/snapshot.rs"]
 mod snapshot;
@@ -227,6 +229,7 @@ fn original_raw_sql_gross_and_net_cross_the_real_c_scheduler_and_owned_buffers()
         assert_eq!(take(luna_engine_run_next(0))["state"], "IDLE");
     }
     assert!(summaries > 0);
+    absence_payouts::check(&cases[12]["input"]);
     assert_eq!(take(luna_engine_reset())["ok"], true);
     assert_eq!(take(luna_engine_collect_retired())["ok"], true);
 }

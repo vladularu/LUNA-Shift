@@ -273,13 +273,12 @@ pub fn calculate_timed_daily_work_credit_borrowed_prepared<'a>(
 ) -> Result<BorrowedCreditResult<'a, TimedDailyWorkCredit>, EngineError> {
     timed_from_active(date, &entries.active(date), time_zone, collation, true)
 }
-fn timed_from_active<'a>(
-    date: &str,
+fn timed_groups<'a>(
     active: &[&'a Value],
     time_zone: &str,
     collation: &CollationRanks,
     capture_allocations: bool,
-) -> Result<BorrowedCreditResult<'a, TimedDailyWorkCredit>, EngineError> {
+) -> Result<(GroupCredit<'a>, GroupCredit<'a>), EngineError> {
     let mut work_entries = Vec::new();
     let mut training_entries = Vec::new();
     for entry in active {
@@ -303,6 +302,29 @@ fn timed_from_active<'a>(
         collation,
         capture_allocations,
     )?;
+    Ok((work, training))
+}
+
+/// A missed planned duty receives only the intervals left after real work and training.
+pub(crate) fn timed_with_outages(
+    active: &[&Value],
+    missed: &[&Value],
+    time_zone: &str,
+    collation: &CollationRanks,
+) -> Result<BigDecimal, EngineError> {
+    let (work, training) = timed_groups(active, time_zone, collation, false)?;
+    let outages = credit_timed_entries(missed, time_zone, &training.coverage, collation, false)?;
+    Ok(work.minutes + training.minutes + outages.minutes)
+}
+
+fn timed_from_active<'a>(
+    date: &str,
+    active: &[&'a Value],
+    time_zone: &str,
+    collation: &CollationRanks,
+    capture_allocations: bool,
+) -> Result<BorrowedCreditResult<'a, TimedDailyWorkCredit>, EngineError> {
+    let (work, training) = timed_groups(active, time_zone, collation, capture_allocations)?;
     let mut minutes_by_type = work.minutes_by_type;
     minutes_by_type.extend(training.minutes_by_type);
     let mut allocations = work.allocations;

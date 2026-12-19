@@ -221,6 +221,16 @@ impl FormResourcePool {
     ) -> Result<Value, FormResourceError> {
         use request::Command::*;
         match &r.command {
+            DayEditorPreview => {
+                if raw.len() > crate::contract::utility::MAX_UTILITY_INPUT_BYTES {
+                    return Err(FormResourceError::InputTooLarge);
+                }
+                let draft = crate::contract::bounded_json(raw)
+                    .map_err(|_| FormResourceError::InvalidSource)?;
+                let preview = crate::input::entry_editor_display::preview(draft)
+                    .map_err(|_| FormResourceError::InvalidSource)?;
+                Ok(json!({"state":"DAY_EDITOR_PREVIEW","value":preview}))
+            }
             BeginDayDetails { .. }
             | DayDetailsCatalog { .. }
             | PrepareDayDetails { .. }

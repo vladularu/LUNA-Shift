@@ -51,6 +51,24 @@ describe("iOS capability handoff", () => {
       expect(transport?.supportsAnnualGrossSummary).toBe(row.summary !== undefined);
     },
   );
+  it.each([undefined, 1, 2])(
+    "requires a complete payroll reader before advertising absence payouts %s",
+    async (versionNumber) => {
+      engine.mockReturnValue({
+        ...bridge,
+        annualGrossSummaryEngineVersion: version,
+        payrollContinuationVersion: 1,
+        timeChecksVersion: 1,
+        monthlyNetVersion: 1,
+        annualPayoutVersion: 1,
+        absencePayrollVersion: versionNumber,
+      });
+      const { getMonthlyRustTransport } = await import("./monthly-rust-transport.native");
+      expect(getMonthlyRustTransport()?.absencePayrollVersion).toBe(
+        versionNumber === 1 ? 1 : undefined,
+      );
+    },
+  );
   it("rejects a malformed native identity even when both features are advertised", async () => {
     engine.mockReturnValue({
       ...bridge,

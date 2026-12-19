@@ -118,7 +118,15 @@ pub fn calculate(work: &Work) -> Result<Option<ComputedCalculation>, JobError> {
             return Ok(None);
         }
         let gross = if finance_lane && requested.gross() {
-            if let ReportPeriod::Year { year } = period
+            if let Some(preview) = request.day_preview() {
+                SectionPresentation {
+                    output: SectionOutput::from_result(super::day_preview::calculate(
+                        lease.facts(),
+                        preview,
+                    )),
+                    ..not_requested()
+                }
+            } else if let ReportPeriod::Year { year } = period
                 && request.annual_gross_summary()
             {
                 SectionPresentation {

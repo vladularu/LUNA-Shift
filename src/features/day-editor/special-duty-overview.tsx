@@ -1,3 +1,4 @@
+import { useShiftPayPreview } from "./use-shift-pay-preview";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { SfnPremiumCategory } from "@/domain/net-pay-sfn";
@@ -69,16 +70,24 @@ export function SpecialDutyOverview({
 }) {
   const palette = usePalette();
   const [expanded, setExpanded] = useState(false);
+  const native = useShiftPayPreview(shift, profile, true);
   const { line, tariffCaption } = useMemo(() => {
+    if (native !== undefined)
+      return { line: native?.duty?.line, tariffCaption: native?.tariffCaption };
     if (!profile) return { line: undefined, tariffCaption: undefined };
     const month = shift.date.slice(0, 7);
     const continuation = payrollTariffContinuation(resolver, month);
     const [line] = calculateSpecialDutyPay(month, [shift], profile, continuation.resolver);
     return { line, tariffCaption: provisionalTariffCaption([...continuation.referenceMonths]) };
-  }, [profile, resolver, shift]);
+  }, [native, profile, resolver, shift]);
   const duty = shift.specialDuty;
   const timeOff = duty?.settlement === "TIME_OFF";
-  const amount = line ? knownSpecialDutyCashCents(line) : null;
+  const amount =
+    native !== undefined
+      ? (native?.duty?.amountCents ?? null)
+      : line
+        ? knownSpecialDutyCashCents(line)
+        : null;
   const available = !!line?.complete;
   const minutes = line?.standbyPay?.timeCreditMinutes ?? line?.calloutPay?.timeCreditMinutes ?? 0;
   const credit = minutes > 0 ? `${formatPreciseMinutes(minutes)} h` : null;
@@ -94,7 +103,18 @@ export function SpecialDutyOverview({
           ? "Rufbereitschaftsvergütung"
           : "Vergütung · brutto";
   const details =
-    available && line ? cashDetails(line, timeOff).filter(([, cents]) => (cents ?? 0) > 0) : [];
+    available && line
+      ? (native?.duty && line.calloutPay && !line.standbyPay
+          ? [
+              ["Rufbereitschaftspauschale", line.baseAmountCents] as const,
+              ["Einsatzvergütung", native.duty.calloutCents] as const,
+              ...native.duty.premiums.map(
+                ([category, cents]) => [premiumLabels[category], cents] as const,
+              ),
+            ]
+          : cashDetails(line, timeOff)
+        ).filter(([, cents]) => (cents ?? 0) > 0)
+      : [];
   const expandable =
     details.length > 1 ||
     (details.length > 0 && timeOff) ||

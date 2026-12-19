@@ -58,6 +58,31 @@ function harness(capabilities: Partial<MonthlyRustTransport>) {
 }
 const sections = { time: false, gross: false, checks: false, net: true };
 describe("native financial requests", () => {
+  it("isolates day drafts from monthly and export work and requires a compatible reader", async () => {
+    const dayPreview = { kind: "METRICS", date: "2027-03-07", entries: [] };
+    const request = {
+      month: "2027-03",
+      perspective: "EARNED",
+      dayPreview,
+      sections: { ...sections, net: false, gross: true },
+    } as const;
+    const { calc, input, requests, modes } = harness({ dayPreviewVersion: 1 });
+    await expect(harness({}).calc(request, input)).rejects.toThrow("RUST_DAY_PREVIEW_UNAVAILABLE");
+    await expect(calc({ ...request, sections }, input)).rejects.toThrow(
+      "RUST_DAY_PREVIEW_UNAVAILABLE",
+    );
+    await expect(calc({ ...request, exportReport: {} }, input)).rejects.toThrow(
+      "RUST_DAY_PREVIEW_UNAVAILABLE",
+    );
+    await calc(request, input);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      dayPreview,
+      sections: request.sections,
+      perspective: "EARNED",
+    });
+    expect(modes).toEqual(Array(3).fill("EXTERNAL_PAYROLL_V1"));
+  });
   it("requests a bounded payout year with one forecast and no December editor", async () => {
     const { calc, input, modes, requests } = harness({ annualPayoutVersion: 1 });
     const report = await calc({ year: 2027, sections, perspective: "PAYOUT" }, input);
@@ -94,4 +119,52 @@ describe("native financial requests", () => {
       );
     },
   );
+});
+
+describe("export report admission", () => {
+  const empty = { ...sections, net: false };
+  const exportReport = {
+    format: "PDF",
+    exportVersion: 1,
+    records: { kind: "RECORDED_ENTRIES", entries: [] },
+  };
+  it("requests one direct report instead of financial view sections", async () => {
+    const { calc, requests, input, modes } = harness({
+      reportExportVersion: 1,
+      exportCandidates: async (header, raw) => {
+        expect(JSON.parse(header)).toMatchObject({ command: { kind: "EXPORT_CANDIDATES" } });
+        expect(JSON.parse(raw)).toEqual(exportReport.records);
+        return JSON.stringify({
+          ok: true,
+          state: "CALENDAR_PRESENTED",
+          value: { schemaVersion: 1, candidates: ["b", "a"] },
+        });
+      },
+      annualPayoutVersion: 1,
+    });
+    await calc({ year: 2027, sections: empty, perspective: "PAYOUT", exportReport }, input);
+    await calc({ month: "2027-03", sections: empty, perspective: "PAYOUT", exportReport }, input);
+    expect(requests).toHaveLength(2);
+    expect(requests[0]).toMatchObject({
+      exportReport: { ...exportReport, ranks: { a: 0, b: 1 } },
+      perspective: "PAYOUT",
+      sections: empty,
+      periods: [{ kind: "YEAR", year: 2027 }],
+    });
+    expect(requests[1]).toMatchObject({
+      exportReport,
+      perspective: "PAYOUT",
+      sections: empty,
+      periods: [{ kind: "MONTH", month: "2027-03" }],
+    });
+    expect(modes).toEqual(Array(6).fill("EXTERNAL_PAYROLL_V1"));
+  });
+  it.each([undefined, 2])("rejects a mismatched report version %s", async (reportExportVersion) => {
+    const { calc, requests, input, modes } = harness({ reportExportVersion });
+    await expect(
+      calc({ year: 2027, sections: empty, perspective: "PAYOUT", exportReport }, input),
+    ).rejects.toThrow("RUST_EXPORT_CONTRACT_UNAVAILABLE");
+    expect(requests).toEqual([]);
+    expect(modes).toEqual([]);
+  });
 });
