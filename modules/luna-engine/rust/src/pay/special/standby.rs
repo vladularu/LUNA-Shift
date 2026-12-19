@@ -11,6 +11,9 @@ use crate::rules::RuleResolver;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub(crate) const TVOED_STANDBY_TABLE_MISSING: &str = "Für Bereitschaftsdienste ab April 2027 liegt LUNA noch keine TVöD-Tabelle vor. Die Vergütung bleibt offen.";
+pub(crate) const TVOED_STANDBY_BASIS_MISSING: &str = "Dein Stundensatz ist hinterlegt. Für die Berechnung fehlt LUNA noch die TVöD-Tarifgrundlage für diesen Zeitraum.";
+
 fn unknown(actual: f64, note: &str) -> Value {
     json!({"actualMinutes":actual,"weightedMinutes":null,"factorBasisPoints":null,"hourlyCents":null,"payGroup":null,"baseAmountCents":null,"overtimePremiumCents":null,"nightPremiumCents":null,"holidayPremiumCents":null,"sundayPremiumCents":null,"cashAmountCents":null,"timeCreditMinutes":null,"mandatoryRestMinutes":null,"notes":[note]})
 }
@@ -116,6 +119,21 @@ pub fn calculate_standby_pay(
             actual,
             if truthy(work.get("nursingTrainingTariff")) || truthy(work.get("tvalPflegeTariff")) {
                 "Für deine Ausbildung: Öffne Abrechnung, tippe auf Stundenentgelt und trage den bestätigten Grundstundensatz deines Arbeitgebers ohne Zuschläge ein."
+            } else if matches!(family, F::TvoedK | F::TvoedB)
+                && text(shift, "date")? > rates::TVOED_STANDBY_TABLE_END
+            {
+                let table = &rates::tables()?["vka"][text(agreement, "tariff")?];
+                match agreement["rateMode"].as_str() {
+                    Some("TABLE")
+                        if rates::tvoed_standby_key(&work, agreement, table).is_some() =>
+                    {
+                        TVOED_STANDBY_TABLE_MISSING
+                    }
+                    Some("AGREED") if agreement["hourlyCents"].is_i64() => {
+                        TVOED_STANDBY_BASIS_MISSING
+                    }
+                    _ => "Die Bereitschaftsgruppe oder das vereinbarte Stundenentgelt fehlt.",
+                }
             } else {
                 "Die Bereitschaftsgruppe oder das vereinbarte Stundenentgelt fehlt."
             },

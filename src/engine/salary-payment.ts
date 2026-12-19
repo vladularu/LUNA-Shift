@@ -1,3 +1,7 @@
+import {
+  TVOED_STANDBY_TABLE_MISSING,
+  TVOED_STANDBY_BASIS_MISSING,
+} from "@/domain/special-duty-review";
 import { formatMonthTitle } from "./calendar";
 import { substitutionBonusCents } from "./substitution-bonus";
 import {
@@ -39,6 +43,14 @@ export function salaryPaymentRequiredMonths(
           )),
     ]),
   ];
+}
+
+function standbyIssue(notes: readonly string[] | undefined, claim: string, month: string) {
+  const note = notes?.find(
+    (n) => n === TVOED_STANDBY_TABLE_MISSING || n === TVOED_STANDBY_BASIS_MISSING,
+  );
+  if (!note) return `Für Bereitschaften aus ${claim} fehlen noch Abrechnungsangaben.`;
+  return claim === month ? note : `Dienstmonat ${claim} · ${note}`;
 }
 
 function groupAmount(source: SalaryPaymentSource, group: SalaryPaymentGroup): number {
@@ -190,7 +202,7 @@ export function projectSalaryPayment(request: SalaryPaymentRequest): SalaryPayme
           group,
           message:
             source.pay.knownGrossAmount !== undefined
-              ? `Für Bereitschaften aus ${claimMonth} fehlen noch Abrechnungsangaben.`
+              ? standbyIssue(source.pay.specialDutyNotes, claimMonth, month)
               : `Ansprüche aus ${claimMonth} konnten nicht vollständig berechnet werden. Prüfe die Gehaltsangaben und Dienste dieses Monats.`,
         });
       if (

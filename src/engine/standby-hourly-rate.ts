@@ -25,6 +25,18 @@ export function standbyGroupOptions(
   return [];
 }
 
+export const TVOED_STANDBY_TABLE_END = "2027-03-31";
+
+export function tvoedStandbyKey(profile: UserProfile, agreement: StandbyAgreement) {
+  if (agreement.tariff !== "TVOED_K" && agreement.tariff !== "TVOED_B") return null;
+  const group = profile.tariff?.payGroup ?? profile.vkaETariff?.payGroup;
+  if (!group) return null;
+  // BT-B distinguishes Anlage G I from the former workers' Anlage G III.
+  const key = agreement.tariff === "TVOED_B" && profile.vkaETariff ? agreement.payGroup : group;
+  if (!key || (key !== group && key !== `WORKER_${group}`)) return null;
+  return Object.hasOwn(tables.vka[agreement.tariff], key) ? key : null;
+}
+
 /** Only the employer can confirm historical classifications and training pay bases. */
 export function standbyHourlyRate(
   date: string,
@@ -92,19 +104,13 @@ export function standbyHourlyRate(
   }
   // The local Anlage G amounts end with the 2026/27 round. Agreed and TV-UK rates above
   // use their own basis, independently of these fixed TVöD rows.
-  if (date > "2027-03-31") return null;
-  const group = profile.tariff?.payGroup ?? profile.vkaETariff?.payGroup;
-  if (!group) return null;
-  // BT-B distinguishes Anlage G I from the former workers' Anlage G III.
-  const key = agreement.tariff === "TVOED_B" && profile.vkaETariff ? agreement.payGroup : group;
-  if (!key || (key !== group && key !== `WORKER_${group}`)) return null;
+  if (date > TVOED_STANDBY_TABLE_END) return null;
+  const key = tvoedStandbyKey(profile, agreement);
+  if (!key) return null;
   const table = tables.vka[agreement.tariff] as Record<string, number[]>;
-  const row = Object.hasOwn(table, key) ? table[key] : null;
-  return row
-    ? {
-        cents: row[date < "2026-05-01" ? 0 : 1],
-        group: key,
-        source: `Anlage G TVöD ${agreement.tariff === "TVOED_K" ? "BT-K" : "BT-B"}, 01.04.2025 / 01.05.2026`,
-      }
-    : null;
+  return {
+    cents: table[key][date < "2026-05-01" ? 0 : 1],
+    group: key,
+    source: `Anlage G TVöD ${agreement.tariff === "TVOED_K" ? "BT-K" : "BT-B"}, 01.04.2025 / 01.05.2026`,
+  };
 }

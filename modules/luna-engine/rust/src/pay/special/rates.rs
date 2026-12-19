@@ -157,6 +157,25 @@ pub(crate) fn tables() -> Result<&'static Value, SpecialDutyError> {
         .map_err(|_| SpecialDutyError::InvalidInput)
 }
 
+pub(super) const TVOED_STANDBY_TABLE_END: &str = "2027-03-31";
+
+pub(super) fn tvoed_standby_key<'a>(
+    profile: &'a Value,
+    agreement: &'a Value,
+    table: &Value,
+) -> Option<&'a str> {
+    let group = profile["tariff"]["payGroup"]
+        .as_str()
+        .or_else(|| profile["vkaETariff"]["payGroup"].as_str())?;
+    let key = if agreement["tariff"] == "TVOED_B" && truthy(profile.get("vkaETariff")) {
+        agreement["payGroup"].as_str()?
+    } else {
+        group
+    };
+    ((key == group || key.strip_prefix("WORKER_") == Some(group)) && table[key].is_array())
+        .then_some(key)
+}
+
 pub fn standby_hourly_rate(
     date: &str,
     profile: &Value,
@@ -250,26 +269,12 @@ pub fn standby_hourly_rate(
                 .into(),
             }));
     }
-    if date > "2027-03-31" {
+    if date > TVOED_STANDBY_TABLE_END {
         return Ok(None);
     }
-    let group = profile["tariff"]["payGroup"]
-        .as_str()
-        .or_else(|| profile["vkaETariff"]["payGroup"].as_str());
-    let Some(group) = group else {
+    let Some(key) = tvoed_standby_key(profile, agreement, &tables["vka"][tariff]) else {
         return Ok(None);
     };
-    let key = if tariff == "TVOED_B" && truthy(profile.get("vkaETariff")) {
-        agreement["payGroup"].as_str()
-    } else {
-        Some(group)
-    };
-    let Some(key) = key else {
-        return Ok(None);
-    };
-    if key != group && key.strip_prefix("WORKER_") != Some(group) {
-        return Ok(None);
-    }
     Ok(
         tables["vka"][tariff][key][usize::from(date >= "2026-05-01")]
             .as_i64()

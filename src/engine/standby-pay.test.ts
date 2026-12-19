@@ -562,6 +562,67 @@ describe("dated standby remuneration", () => {
   });
 });
 
+describe("TVöD-Bereitschaftstabelle ab April 2027", () => {
+  const bP: UserProfile = { ...profiles.p, tariff: { ...profiles.p.tariff!, sector: "BT_B" } };
+  const bE: UserProfile = {
+    ...profiles.e,
+    vkaETariff: { ...profiles.e.vkaETariff, sector: "BT_B" },
+  };
+  const generic = "Die Bereitschaftsgruppe oder das vereinbarte Stundenentgelt fehlt.";
+  it.each([
+    [profiles.p, "TVOED_K"],
+    [profiles.e, "TVOED_K"],
+    [bP, "TVOED_B"],
+    [bE, "TVOED_B"],
+  ] as const)(
+    "distinguishes the missing table from an incomplete agreement for %o",
+    (profile, family) => {
+      const duty = shift(family, { payGroup: "E9b" });
+      expect(
+        calculateStandbyPay({ ...duty, date: "2027-03-31" }, profile, resolver).cashAmountCents,
+      ).toBeGreaterThan(0);
+      for (const date of ["2027-04-01", "2027-12-31"]) {
+        const [line] = calculateSpecialDutyPay(
+          date.slice(0, 7),
+          [{ ...duty, date }],
+          profile,
+          resolver,
+        );
+        expect(line).toMatchObject({
+          complete: false,
+          baseAmountCents: null,
+          notes: [
+            "Für Bereitschaftsdienste ab April 2027 liegt LUNA noch keine TVöD-Tabelle vor. Die Vergütung bleibt offen.",
+          ],
+        });
+      }
+    },
+  );
+
+  it.each([null, "E8"])(
+    "keeps the input hint for a missing or mismatched BT-B group %s",
+    (payGroup) => {
+      const duty = shift("TVOED_B", { payGroup }, { date: "2027-04-01" });
+      expect(calculateStandbyPay(duty, bE, resolver).notes).toEqual([generic]);
+    },
+  );
+
+  it("distinguishes a missing agreed rate, an existing rate and training", () => {
+    const missing = shift("TVOED_K", { rateMode: "AGREED" }, { date: "2027-04-01" });
+    const agreed = shift("TVOED_K", { hourlyCents: 2500 }, { date: "2027-04-01" });
+    expect(calculateStandbyPay(missing, profiles.p, resolver).notes).toEqual([generic]);
+    expect(calculateStandbyPay(agreed, profiles.p, resolver)).toMatchObject({
+      cashAmountCents: null,
+      notes: [
+        "Dein Stundensatz ist hinterlegt. Für die Berechnung fehlt LUNA noch die TVöD-Tarifgrundlage für diesen Zeitraum.",
+      ],
+    });
+    expect(calculateStandbyPay(missing, profiles.training, resolver).notes[0]).toContain(
+      "Für deine Ausbildung",
+    );
+  });
+});
+
 describe("Sonderdienste zum Jahreswechsel 2026/27", () => {
   function standby() {
     const entry = shift("TVOED_K", { timeOffMode: "WEIGHTED" });

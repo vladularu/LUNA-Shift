@@ -210,6 +210,21 @@ where
     project_with_absences(month, perspective, preferences, None, provider)
 }
 
+fn standby_issue(notes: &Value, claim: &str, month: &str) -> String {
+    use crate::pay::special::standby::{TVOED_STANDBY_BASIS_MISSING, TVOED_STANDBY_TABLE_MISSING};
+    let note = notes
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .find(|&n| matches!(n, TVOED_STANDBY_TABLE_MISSING | TVOED_STANDBY_BASIS_MISSING));
+    match note {
+        Some(n) if claim == month => n.into(),
+        Some(n) => format!("Dienstmonat {claim} · {n}"),
+        None => format!("Für Bereitschaften aus {claim} fehlen noch Abrechnungsangaben."),
+    }
+}
+
 pub(crate) fn project_with_absences<F>(
     month: &str,
     perspective: SalaryPerspective,
@@ -331,7 +346,16 @@ where
                             .as_array()
                             .is_some_and(|notes| !notes.is_empty())))
             {
-                issues.push(json!({"kind":"UNAVAILABLE","month":claim,"group":group,"message":if partial {format!("Für Bereitschaften aus {claim} fehlen noch Abrechnungsangaben.")} else {format!("Ansprüche aus {claim} konnten nicht vollständig berechnet werden. Prüfe die Gehaltsangaben und Dienste dieses Monats.")}}));
+                let message = if partial {
+                    standby_issue(&source.pay["specialDutyNotes"], &claim, month)
+                } else {
+                    format!(
+                        "Ansprüche aus {claim} konnten nicht vollständig berechnet werden. Prüfe die Gehaltsangaben und Dienste dieses Monats."
+                    )
+                };
+                issues.push(
+                    json!({"kind":"UNAVAILABLE","month":claim,"group":group,"message":message}),
+                );
             }
             if !same_month
                 && (claim.as_str() < month || group == PaymentGroup::MonthlyAllowance)
@@ -559,6 +583,20 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn standby_notice_retains_the_claim_month_for_delayed_payouts() {
+        let note = "Für Bereitschaftsdienste ab April 2027 liegt LUNA noch keine TVöD-Tabelle vor. Die Vergütung bleibt offen.";
+        assert_eq!(standby_issue(&json!([note]), "2027-04", "2027-04"), note);
+        assert_eq!(
+            standby_issue(&json!([note]), "2027-04", "2027-06"),
+            format!("Dienstmonat 2027-04 · {note}")
+        );
+        assert_eq!(
+            standby_issue(&json!(["Andere Angabe fehlt."]), "2027-04", "2027-06"),
+            "Für Bereitschaften aus 2027-04 fehlen noch Abrechnungsangaben."
+        );
+    }
 
     // JSON numeric representation (1 versus 1.0) is immaterial after JS parses
     // the native response; cent values and missing/null fields remain exact.

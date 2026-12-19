@@ -1,10 +1,14 @@
+import {
+  TVOED_STANDBY_TABLE_MISSING,
+  TVOED_STANDBY_BASIS_MISSING,
+} from "@/domain/special-duty-review";
 import { Temporal } from "@js-temporal/polyfill";
 import { clockMinute, dutyInstant } from "@/domain/special-duty";
 import { employmentProfileAt } from "@/domain/employment-history";
 import type { StandbyPay } from "@/domain/special-duty-pay";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
 import type { RuleResolver } from "@/rules/rule-resolver";
-import { standbyHourlyRate } from "./standby-hourly-rate";
+import { standbyHourlyRate, TVOED_STANDBY_TABLE_END, tvoedStandbyKey } from "./standby-hourly-rate";
 import { standbyNormalFactor, dutyTariffFamily, supportsDutyRules } from "./special-duty-tariff";
 import { specialDutyWorkMinutes } from "./special-duty";
 import { getPublicHolidays } from "./holidays";
@@ -94,12 +98,19 @@ export function calculateStandbyPay(
   const rate = standbyHourlyRate(shift.date, work, agreement, resolver);
   const lastWork = employmentProfileAt(profile, lastDate);
   const lastRate = standbyHourlyRate(lastDate, lastWork, agreement, resolver);
-  if (!rate || !lastRate)
-    return unknown(
-      work.nursingTrainingTariff || work.tvalPflegeTariff
-        ? "Für deine Ausbildung: Öffne Abrechnung, tippe auf Stundenentgelt und trage den bestätigten Grundstundensatz deines Arbeitgebers ohne Zuschläge ein."
-        : "Die Bereitschaftsgruppe oder das vereinbarte Stundenentgelt fehlt.",
-    );
+  if (!rate || !lastRate) {
+    if (work.nursingTrainingTariff || work.tvalPflegeTariff)
+      return unknown(
+        "Für deine Ausbildung: Öffne Abrechnung, tippe auf Stundenentgelt und trage den bestätigten Grundstundensatz deines Arbeitgebers ohne Zuschläge ein.",
+      );
+    if ((family === "TVOED_K" || family === "TVOED_B") && shift.date > TVOED_STANDBY_TABLE_END) {
+      if (agreement.rateMode === "TABLE" && tvoedStandbyKey(work, agreement))
+        return unknown(TVOED_STANDBY_TABLE_MISSING);
+      if (agreement.rateMode === "AGREED" && agreement.hourlyCents !== null)
+        return unknown(TVOED_STANDBY_BASIS_MISSING);
+    }
+    return unknown("Die Bereitschaftsgruppe oder das vereinbarte Stundenentgelt fehlt.");
+  }
   if (
     JSON.stringify(rate) !== JSON.stringify(lastRate) ||
     work.federalState !== lastWork.federalState ||
