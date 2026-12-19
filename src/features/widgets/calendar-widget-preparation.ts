@@ -1,10 +1,18 @@
-/** Yield to native/input work; this is preparation in the app, not the isolated widget renderer. */
-function pauseWidgetWork(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof requestIdleCallback === "function")
-      requestIdleCallback(() => resolve(), { timeout: 50 });
-    else setTimeout(resolve, 0);
-  });
+/** One wait per serialized publication. Backgrounding or cancellation wakes it immediately. */
+export function createWidgetWorkPause() {
+  let resume: (() => void) | undefined;
+  function pause(): Promise<void> {
+    return new Promise((resolve) => {
+      const finish = () => {
+        if (resume === finish) resume = undefined;
+        resolve();
+      };
+      resume = finish;
+      if (typeof requestIdleCallback === "function") requestIdleCallback(finish, { timeout: 50 });
+      else setTimeout(finish, 0);
+    });
+  }
+  return { pause, wake: () => resume?.() };
 }
 
 /** A step cannot be interrupted, so both elapsed time and a step count bound each turn. */
@@ -13,7 +21,7 @@ export async function prepareWidgetWork<T>(
   {
     isCurrent,
     foreground = () => true,
-    pause = pauseWidgetWork,
+    pause = createWidgetWorkPause().pause,
     clock = () => performance.now(),
     onSlice = (_duration: number) => {},
   }: {

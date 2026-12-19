@@ -8,6 +8,8 @@ import {
 
 import type { CalendarEntry, CalendarPreferencesData, ShiftEntry } from "@/domain/types";
 import { isSickOutage, restoreSickOutage } from "@/domain/sick-outage";
+import { orderedCalendarRows } from "@/features/calendar/combined-calendar-preview";
+import { shiftDisplayColor } from "@/theme/shift-colors";
 import { calendarShiftDetail } from "@/features/calendar/calendar-display";
 import {
   calendarSymbolColor,
@@ -59,6 +61,10 @@ export interface WidgetDay {
   readonly shortDate: string;
   readonly shifts: readonly WidgetShift[];
   // Optional additions keep stored timelines from older binaries readable.
+  // Keep the original own shifts (or single shared fallback) for older readers.
+  readonly companion?: WidgetShift;
+  readonly hiddenSharedCount?: number;
+  readonly hiddenSharedColors?: readonly string[];
   readonly appointments?: readonly WidgetAppointment[];
   readonly dayLabel?: string;
   readonly tint?: { readonly light: string; readonly dark: string };
@@ -293,28 +299,13 @@ export function* calendarWidgetTimelineSteps({
   readonly backgroundStrength?: CalendarImageStrength;
 }): Generator<void, readonly CalendarWidgetTimelineEntry[]> {
   const start = widgetToday(now, timeZone);
-  const byDate = new Map<string, ShiftEntry[]>();
-  const appointmentsByDate = new Map<string, WidgetAppointment[]>();
+  const byDate = new Map<string, CalendarEntry[]>();
   const shiftViews = new Map<ShiftEntry, WidgetShift>();
   for (const entry of [...entries].sort(compareCalendarEntries)) {
     if (entry.deletedAt !== null) continue;
-    if (entry.kind === "APPOINTMENT") {
-      if (display.showAppointments !== false) {
-        const appointments = appointmentsByDate.get(entry.date) ?? [];
-        const timed = !entry.allDay && entry.startTime !== null;
-        appointments.push({
-          id: entry.id,
-          title: entry.title,
-          start: timed ? entry.startTime! : "",
-          end: timed ? (entry.endTime ?? "") : "",
-          nextDay: timed && entry.endTime !== null && entry.endTime <= entry.startTime!,
-        });
-        appointmentsByDate.set(entry.date, appointments);
-      }
-      yield;
-      continue;
-    }
-    for (const date of dutyCalendarDates(entry)) {
+    const appointment = entry.kind === "APPOINTMENT";
+    if (appointment ? display.showAppointments === false : !display.showShifts) continue;
+    for (const date of appointment ? [entry.date] : dutyCalendarDates(entry)) {
       const bucket = byDate.get(date) ?? [];
       bucket.push(entry);
       byDate.set(date, bucket);
@@ -393,51 +384,83 @@ export function* calendarWidgetTimelineSteps({
         continue;
       }
       const own = byDate.get(iso) ?? [];
-      const ownViews: WidgetShift[] = [];
-      if (display.showShifts) {
-        for (const entry of own) {
-          let view = shiftViews.get(entry);
-          if (!view) {
-            view = shiftData(entry, display, timeZone, sickHeader);
-            shiftViews.set(entry, view);
-          }
-          ownViews.push(view);
-          yield;
-        }
-      }
-      const sharedRows = [...(shared.get(iso) ?? [])].sort(
-        (a, b) =>
-          Date.parse(a.entry.startsAt) - Date.parse(b.entry.startsAt) ||
-          a.calendarId.localeCompare(b.calendarId) ||
-          a.entry.id.localeCompare(b.entry.id),
+      const sharedRows = (shared.get(iso) ?? []).filter(({ entry }) =>
+        entry.kind === "APPOINTMENT" ? display.showAppointments !== false : display.showShifts,
       );
-      // Sharing fills empty days only; hidden own shifts must not be replaced by another person's shift.
-      const sharedFallback = own.length
-        ? []
-        : sharedRows.filter((row) => row.entry.kind !== "APPOINTMENT").slice(0, 1);
-      const ownAppointments = appointmentsByDate.get(iso) ?? [];
-      const appointments =
-        display.showAppointments === false
-          ? []
-          : [
-              ...ownAppointments,
-              ...sharedRows
-                .filter((row) => row.entry.kind === "APPOINTMENT")
-                .map((row): WidgetAppointment => {
-                  const entry = row.entry;
-                  const from = Temporal.Instant.from(entry.startsAt).toZonedDateTimeISO(timeZone);
-                  const to = Temporal.Instant.from(entry.endsAt).toZonedDateTimeISO(timeZone);
-                  return {
-                    id: `shared:${row.calendarId}:${entry.id}`,
-                    title: entry.title,
-                    start: entry.allDay ? "" : from.toPlainTime().toString().slice(0, 5),
-                    end: entry.allDay ? "" : to.toPlainTime().toString().slice(0, 5),
-                    nextDay: !from.toPlainDate().equals(to.toPlainDate()),
-                    ownerName: row.calendarName,
-                    ownerColor: row.calendarColor,
-                  };
-                }),
-            ];
+      const shifts: WidgetShift[] = [];
+      const appointments: WidgetAppointment[] = [];
+      let companion: WidgetShift | undefined;
+      let hiddenSharedCount = 0;
+      const hiddenSharedColors: string[] = [];
+      for (const item of orderedCalendarRows(own, sharedRows)) {
+        yield;
+        if (item.kind === "own") {
+          const entry = item.entry;
+          if (entry.kind === "APPOINTMENT") {
+            const timed = !entry.allDay && entry.startTime !== null;
+            appointments.push({
+              id: entry.id,
+              title: entry.title,
+              start: timed ? entry.startTime! : "",
+              end: timed ? (entry.endTime ?? "") : "",
+              nextDay: timed && entry.endTime !== null && entry.endTime <= entry.startTime!,
+            });
+          } else {
+            let view = shiftViews.get(entry);
+            if (!view) {
+              view = shiftData(entry, display, timeZone, sickHeader);
+              shiftViews.set(entry, view);
+            }
+            shifts.push(view);
+          }
+          continue;
+        }
+        const { row } = item;
+        if (row.entry.kind === "APPOINTMENT") {
+          const entry = row.entry;
+          const from = Temporal.Instant.from(entry.startsAt).toZonedDateTimeISO(timeZone);
+          const to = Temporal.Instant.from(entry.endsAt).toZonedDateTimeISO(timeZone);
+          appointments.push({
+            id: `shared:${row.calendarId}:${entry.id}`,
+            title: entry.title,
+            start: entry.allDay ? "" : from.toPlainTime().toString().slice(0, 5),
+            end: entry.allDay ? "" : to.toPlainTime().toString().slice(0, 5),
+            nextDay: !from.toPlainDate().equals(to.toPlainDate()),
+            ownerName: row.calendarName,
+            ownerColor: row.calendarColor,
+          });
+          continue;
+        }
+        if (shifts.length >= 2 || companion) {
+          // A hidden person's label and service details need not enter the App Group.
+          hiddenSharedCount++;
+          if (hiddenSharedColors.length < 5)
+            hiddenSharedColors.push(shiftDisplayColor(row.entry.color, display.pastelColors));
+          continue;
+        }
+        const entry = row.entry;
+        const from = Temporal.Instant.from(entry.startsAt).toZonedDateTimeISO(timeZone);
+        const to = Temporal.Instant.from(entry.endsAt).toZonedDateTimeISO(timeZone);
+        const startTime = entry.allDay ? "" : from.toPlainTime().toString().slice(0, 5);
+        const endTime = entry.allDay ? "" : to.toPlainTime().toString().slice(0, 5);
+        const view: WidgetShift = {
+          id: `shared:${row.calendarId}:${entry.id}`,
+          ...widgetShiftLabel(entry, display),
+          title: entry.title,
+          start: startTime,
+          end: endTime,
+          nextDay: !from.toPlainDate().equals(to.toPlainDate()),
+          color: entry.color,
+          textColor: readableTextColor(entry.color),
+          light: sharedCalendarChipPalette(entry.color, false, display.pastelColors),
+          dark: sharedCalendarChipPalette(entry.color, true, display.pastelColors),
+          detail: sharedShiftDetail(entry, startTime, display),
+          ownerName: row.calendarName,
+          ownerColor: row.calendarColor,
+        };
+        if (shifts.length) companion = view;
+        else shifts.push(view);
+      }
       const dayLabel = display.showHolidays === false ? undefined : dayLabels.get(iso);
       const tint = dayLabel
         ? { light: lightTints.specialDay, dark: darkTints.specialDay }
@@ -449,31 +472,9 @@ export function* calendarWidgetTimelineSteps({
         weekday: WEEKDAYS[day.dayOfWeek - 1],
         weekdayIndex: day.dayOfWeek,
         shortDate: `${String(day.day).padStart(2, "0")}.${String(day.month).padStart(2, "0")}.`,
-        shifts: [
-          ...ownViews,
-          ...sharedFallback.map((row): WidgetShift => {
-            const entry = row.entry;
-            const from = Temporal.Instant.from(entry.startsAt).toZonedDateTimeISO(timeZone);
-            const to = Temporal.Instant.from(entry.endsAt).toZonedDateTimeISO(timeZone);
-            const startTime = entry.allDay ? "" : from.toPlainTime().toString().slice(0, 5);
-            const endTime = entry.allDay ? "" : to.toPlainTime().toString().slice(0, 5);
-            return {
-              id: `shared:${row.calendarId}:${entry.id}`,
-              ...widgetShiftLabel(entry, display),
-              title: entry.title,
-              start: startTime,
-              end: endTime,
-              nextDay: !from.toPlainDate().equals(to.toPlainDate()),
-              color: entry.color,
-              textColor: readableTextColor(entry.color),
-              light: sharedCalendarChipPalette(entry.color, false, display.pastelColors),
-              dark: sharedCalendarChipPalette(entry.color, true, display.pastelColors),
-              detail: sharedShiftDetail(entry, startTime, display),
-              ownerName: row.calendarName,
-              ownerColor: row.calendarColor,
-            };
-          }),
-        ],
+        shifts,
+        ...(companion ? { companion } : {}),
+        ...(hiddenSharedCount ? { hiddenSharedCount, hiddenSharedColors } : {}),
         appointments,
         ...(dayLabel ? { dayLabel } : {}),
         ...(tint ? { tint } : {}),

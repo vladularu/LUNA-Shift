@@ -118,12 +118,35 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     for (const cell of ["serviceCell", "monthCell"]) {
       const body = source.split("private func " + cell + "(")[1]?.split("\n  }")[0];
       assert.ok(body, cell);
-      assert.match(body, /if symbolMode \{\s+shiftBadge\(shift,/);
-      assert.match(body, /shiftBadge\(outage,/);
+      assert.match(
+        body,
+        /if symbolMode(?: \|\| shift.sickOutage == true)? \{\s+shiftBadge\(shift,/,
+      );
+      assert.ok(body.includes("day.visibleShifts"));
+      assert.ok(body.includes("alignment: .center"));
+      assert.doesNotMatch(body, /dayNumber\(day[^\n]*alignment: .leading/);
+      if (cell === "monthCell") {
+        assert.ok(body.includes("day.visibleShifts.prefix(2)"));
+        assert.ok(body.includes("ForEach(shifts.indices"));
+        assert.ok(body.includes("shift.sickOutage == true"));
+        assert.ok(body.includes("day.overflow > 0"));
+      } else {
+        assert.ok(body.includes("overflowDots(day)"));
+        assert.ok(body.includes("ForEach(0..<2"));
+        assert.ok(body.includes("appointmentLabel("));
+      }
       assert.ok(body.includes("spokenLabel(day)"));
     }
     assert.ok(source.includes("LUNAShiftGlyph(symbolID: shift.symbolId"));
     assert.ok(source.includes("shift.symbolColor ??"));
+    assert.ok(source.includes("LUNAWeekLayout(days: row"));
+    assert.ok(source.includes("let companion: LUNAWidgetShift?"));
+    assert.ok(source.includes("[first, companion]"));
+    assert.ok(source.includes("shift.sickOutage == true"));
+    assert.ok(source.includes("shared ? (colors?.detail ?? shift.color)"));
+    assert.ok(source.includes("colors?.onDetail ?? shift.textColor"));
+    assert.ok(source.includes("min(2, diameter / 12)"));
+    assert.ok(source.includes("dash: tinted ? [2, 1] : []"));
     assert.ok(source.includes("geplant war \\(plannedTitle)"));
     assert.doesNotMatch(source, /WidgetsEntryView|AppContext|JSContext|evaluateLayout/);
     assert.doesNotMatch(source, /__LUNA_(DEFAULT_URL|DISPLAY_NAME|DESCRIPTION)__/);
@@ -132,7 +155,13 @@ for (const [scheme, bundle, group = "group." + bundle] of [
     const shiftRowBackgrounds = shiftChip.match(/\.background\([^\n]+/g) ?? [];
     assert.equal(shiftRowBackgrounds.length, 2, "check both the label and detail rows");
     for (const background of shiftRowBackgrounds)
-      assert.match(background, /^\.background\(tinted \? \.clear : Color\.lunaHex\(/);
+      assert.match(
+        background,
+        /^\.background\(tinted \? primary\.opacity\(.+\) : Color\.lunaHex\(/,
+      );
+    assert.ok(shiftRowBackgrounds[0].includes("shared ? 0.08 : 0.20"));
+    assert.ok(shiftRowBackgrounds[1].includes("primary.opacity(0.08)"));
+    assert.ok(shiftChip.includes("shape.strokeBorder"));
     assert.ok(generated.includes(destination), "the existing Sources entry remains valid");
     const info = plist.parse(await readFile(join(ios, "ExpoWidgetsTarget", "Info.plist"), "utf8"));
     assert.equal(info.ExpoWidgetsAppGroupIdentifier, group);

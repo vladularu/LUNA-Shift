@@ -176,14 +176,15 @@ describe("geteilte Dienste im Widget", () => {
 
 describe("widget priority across all calendar grids", () => {
   const grids = ["days", "weekDays", "monthDays"] as const;
-  it.each(grids)("keeps own shifts instead of shared shifts in %s", (grid) => {
+  it.each(grids)("keeps own shifts first and includes a shared companion in %s", (grid) => {
     const day = timeline([cache], { entries: [ownShift] })[0].props[grid].find(
       (day) => day.date === ownShift.date,
     )!;
     expect(day.shifts.map((shift) => shift.id)).toEqual(["own"]);
-    expect(JSON.stringify(day)).not.toMatch(/Loni|Nacht|PRIVATE/);
+    expect(day.companion).toMatchObject({ title: "Nacht", ownerName: "Loni" });
+    expect(JSON.stringify(day)).not.toContain("PRIVATE");
   });
-  it.each(grids)("uses one shared fallback when there is no own shift in %s", (grid) => {
+  it.each(grids)("shows two shared shifts in app calendar order in %s", (grid) => {
     const earlier = {
       ...cache.entries[0],
       id: "early",
@@ -202,30 +203,84 @@ describe("widget priority across all calendar grids", () => {
     ]) {
       const day = timeline(shared)[0].props[grid].find((day) => day.date === ownShift.date)!;
       expect(day.shifts).toHaveLength(1);
-      expect(day.shifts[0]).toMatchObject({
-        id: "shared:another:early",
-        title: "Früh",
-        ownerName: "Andere Person",
-      });
+      expect(day.shifts[0].ownerName).toBe(shared[0].calendar.name);
+      expect(day.companion?.ownerName).toBe(shared[1].calendar.name);
+      expect([day.shifts[0].title, day.companion?.title]).toEqual(
+        shared.map((c) => c.entries[0].title),
+      );
     }
   });
-  it("uses stable IDs to select between equally early shared shifts", () => {
+  it("uses stable IDs for both equally early shared shifts", () => {
     const second = { ...cache, calendar: { ...cache.calendar, id: "aaa" } };
     for (const shared of [
       [cache, second],
       [second, cache],
     ]) {
-      expect(
-        timeline(shared)[0].props.days.find((day) => day.date === ownShift.date)!.shifts[0].id,
-      ).toBe("shared:aaa:night");
+      const day = timeline(shared)[0].props.days.find((day) => day.date === ownShift.date)!;
+      expect([day.shifts[0].id, day.companion?.id]).toEqual(
+        shared.map((c) => "shared:" + c.calendar.id + ":night"),
+      );
     }
   });
+  it.each(["SYMBOL", "FULL", "SHORT"] as const)(
+    "limits %s shared payloads to visible shifts and overflow colors",
+    (labelMode) => {
+      const second = {
+        ...cache,
+        calendar: { ...cache.calendar, id: "other", name: "Hidden person" },
+        entries: [{ ...cache.entries[0], title: "Hidden service" }],
+      };
+      const entries = timeline([{ ...cache, localColor: "#B922A3" }, second], {
+        entries: [ownShift],
+        display: { labelMode, showShiftTimes: true, showShiftDuration: false, showShifts: true },
+      });
+      for (const grid of grids) {
+        const day = entries[0].props[grid].find((item) => item.date === ownShift.date)!;
+        expect(day.companion).toMatchObject({
+          ownerColor: "#B922A3",
+          displayLabel: labelMode === "SHORT" ? "N" : labelMode === "FULL" ? "Nacht" : "moon",
+          detail: "21:00",
+        });
+        expect(day.hiddenSharedCount).toBe(1);
+        expect(day.hiddenSharedColors).toEqual(["#CCAA33"]);
+        expect(JSON.stringify(day)).not.toMatch(/Hidden|PRIVATE/);
+        const expired = entries
+          .find((item) => item.date.toISOString() === "2026-11-01T11:00:00.000Z")!
+          .props[grid].find((item) => item.date === ownShift.date)!;
+        expect(expired.companion).toBeUndefined();
+        expect(expired.hiddenSharedCount).toBeUndefined();
+        expect(expired.shifts[0].id).toBe("own");
+      }
+    },
+  );
   it.each(grids)("allows shared fallback after an own shift is deleted in %s", (grid) => {
     const day = timeline([cache], { entries: [{ ...ownShift, deletedAt: "2026-10-31" }] })[0].props[
       grid
     ].find((day) => day.date === ownShift.date)!;
     expect(day.shifts).toHaveLength(1);
     expect(day.shifts[0].ownerName).toBe("Loni");
+  });
+  it("shows a companion before another own shift and removes it when sharing is hidden", () => {
+    const entries = [ownShift, { ...ownShift, id: "other", startTime: "15:00", endTime: "19:00" }];
+    const mixed = timeline([cache], { entries })[0].props;
+    const hidden = timeline([{ ...cache, visible: false }], { entries })[0].props;
+    for (const grid of grids) {
+      const day = mixed[grid].find((day) => day.date === ownShift.date)!;
+      expect(day.shifts.map((shift) => shift.id)).toEqual(["own", "other"]);
+      expect(day.companion?.ownerName).toBe("Loni");
+      expect(hidden[grid].find((day) => day.date === ownShift.date)?.companion).toBeUndefined();
+    }
+  });
+  it("hides shared-only days when services are off", () => {
+    const props = timeline([cache], {
+      display: {
+        labelMode: "SYMBOL",
+        showShiftTimes: false,
+        showShiftDuration: false,
+        showShifts: false,
+      },
+    })[0].props;
+    for (const grid of grids) expect(JSON.stringify(props[grid])).not.toMatch(/Nacht|Loni/);
   });
   it("does not mistake a hidden own shift for an empty day", () => {
     const props = timeline([cache], {
@@ -246,6 +301,7 @@ describe("widget priority across all calendar grids", () => {
       entries: [{ ...ownShift, type: "FREE", title: "Frei", startTime: null, endTime: null }],
     })[0].props.days.find((day) => day.date === ownShift.date)!;
     expect(day.shifts.map((shift) => shift.title)).toEqual(["Frei"]);
+    expect(day.companion?.ownerName).toBe("Loni");
   });
   it("keeps own entries at the exact shared cache expiry", () => {
     const result = timeline([cache], { entries: [ownShift] });

@@ -18,7 +18,6 @@ private enum LUNAWidgetLayout {
   static let dateGap: CGFloat = 4
   static let dayRadius: CGFloat = 7
   static let chipFont: Double = 11
-  static let lineHeight: Double = 13
 }
 
 struct LUNAShiftCalendar: Widget {
@@ -74,18 +73,17 @@ struct LUNAWidgetDay: Decodable, Identifiable, Sendable {
   let appointments: [LUNAWidgetAppointment]?
   let dayLabel: String?
   let tint: LUNAWidgetTint?
-  // Prefer own entries even when reading an older snapshot containing both sources.
+  // Earlier snapshots contain only the user's shifts or one shared fallback.
+  let companion: LUNAWidgetShift?
+  let hiddenSharedCount: Int?
+  let hiddenSharedColors: [String]?
+
   var visibleShifts: [LUNAWidgetShift] {
-    let own = shifts.filter { $0.ownerName == nil }
-    return own.isEmpty ? Array(shifts.prefix(1)) : own
+    guard let companion, let first = shifts.first else { return shifts }
+    return [first, companion] + Array(shifts.dropFirst())
   }
-  var primaryShift: LUNAWidgetShift? {
-    let visible = visibleShifts
-    return visible.first { $0.sickOutage != true } ?? visible.first
-  }
-  var additionalOutage: LUNAWidgetShift? {
-    guard primaryShift?.sickOutage != true else { return nil }
-    return visibleShifts.first { $0.sickOutage == true }
+  var overflow: Int {
+    max(0, visibleShifts.count + (appointments?.count ?? 0) - 2) + (hiddenSharedCount ?? 0)
   }
   var id: String { date }
   var dayNumber: String { Int(date.suffix(2)).map { String($0) } ?? shortDate }
@@ -261,6 +259,36 @@ private struct LUNAWidgetRow: Identifiable {
   var id: String { days.first?.date ?? "empty" }
 }
 
+// One pair of slots per week. Empty cells share the same date and service baselines.
+private struct LUNAWeekLayout {
+  let dateHeight, dateGap, spacing, first, second: CGFloat
+
+  init(days: [LUNAWidgetDay], height: CGFloat, symbols: Bool) {
+    var preferred: [CGFloat] = [0, 0]
+    for day in days {
+      let shifts = day.visibleShifts
+      for index in 0..<2 {
+        if index < shifts.count {
+          let shift = shifts[index]
+          let detailed = shift.displayLabel == nil || shift.detail?.isEmpty == false
+          let desired: CGFloat = symbols ? 24 : (detailed ? 26 : 17)
+          preferred[index] = max(preferred[index], desired)
+        } else if index - shifts.count < (day.appointments?.count ?? 0) {
+          preferred[index] = max(preferred[index], 13)
+        }
+      }
+    }
+    let dense = height < 73 && preferred[1] > 0
+    dateHeight = dense ? min(17, floor(height * 0.26)) : LUNAWidgetLayout.dayHeight
+    dateGap = days.contains { $0.overflow > 0 } ? 5 : (dense ? 2 : LUNAWidgetLayout.dateGap)
+    spacing = preferred[1] > 0 ? 2 : 0
+    let available = max(0, height - dateHeight - dateGap - spacing - 2)
+    let scale = min(1, available / max(1, preferred[0] + preferred[1]))
+    first = floor(preferred[0] * scale)
+    second = floor(preferred[1] * scale)
+  }
+}
+
 struct LUNACalendarContent: View {
   @Environment(\.widgetFamily) private var family
   let data: LUNAWidgetData
@@ -301,12 +329,14 @@ struct LUNACalendarContent: View {
           if columns == 7 { weekdayHeader }
           ForEach(rows.map { LUNAWidgetRow(days: $0) }) { item in
             let row = item.days
+            let layout = LUNAWeekLayout(days: row, height: height, symbols: symbolMode)
             HStack(alignment: .top, spacing: 2) {
               ForEach(row) { day in
                 if month { monthCell(day, width: columnWidth, height: height) }
                 else {
                   Link(destination: URL(string: day.url) ?? data.destination) {
-                    serviceCell(day, height: height)
+                    serviceCell(day, layout: layout)
+                      .frame(width: columnWidth, height: height)
                   }.buttonStyle(.plain)
                 }
               }
@@ -341,18 +371,16 @@ struct LUNACalendarContent: View {
     }.accessibilityHidden(true)
   }
 
-  private func dayNumber(_ day: LUNAWidgetDay, compactHeight: CGFloat? = nil, compactWidth: CGFloat = 14) -> some View {
+  private func dayNumber(_ day: LUNAWidgetDay, height: CGFloat) -> some View {
     let today = day.date == todayDate
     let outside = month && String(day.date.prefix(7)) != data.month
-    let height = compactHeight ?? LUNAWidgetLayout.dayHeight
-    let compact = month && (symbolMode || compactWidth < 14)
-    let fontSize = compact ? min(10, height) : min(LUNAWidgetLayout.dayFont, height - 3)
+    let fontSize = month ? min(10, height - 0.5) : min(LUNAWidgetLayout.dayFont, height - 3)
     return Text(day.dayNumber)
       .font(.system(size: fontSize, weight: today ? .bold : .medium))
       .monospacedDigit()
-      .lineLimit(1).minimumScaleFactor(compact ? 0.7 : 0.8)
+      .lineLimit(1).minimumScaleFactor(month ? 0.7 : 0.8)
       .foregroundStyle(today && !tinted ? Color.lunaHex(palette.onToday) : (outside || isWeekend(day)) && !today ? muted : primary)
-      .frame(minWidth: compactHeight == nil ? LUNAWidgetLayout.dayWidth : compactWidth, minHeight: height)
+      .frame(width: month ? 14 : LUNAWidgetLayout.dayWidth, height: height)
       .background(today ? (tinted ? Color.primary.opacity(0.15) : Color.lunaHex(palette.today)) : .clear)
       .clipShape(RoundedRectangle(cornerRadius: LUNAWidgetLayout.dayRadius, style: .continuous))
   }
@@ -365,136 +393,162 @@ struct LUNACalendarContent: View {
     }
     return isWeekend(day) ? weekendSurface : .clear
   }
-  private func serviceCell(_ day: LUNAWidgetDay, height: CGFloat) -> some View {
-    let lineHeight = min(data.chipStyle?.rowHeight ?? 17, LUNAWidgetLayout.lineHeight)
-    let appointment = day.appointments?.first
-    let overflow = max(0, day.visibleShifts.count - 1) + max(0, (day.appointments?.count ?? 0) - (appointment == nil ? 0 : 1))
-    let hasStatusRow = appointment != nil || overflow > 0
-    let detailHeight = LUNAWidgetLayout.dayHeight + LUNAWidgetLayout.dateGap + CGFloat(lineHeight) * (hasStatusRow ? 3 : 2) + 4
-    let roomForDetail = height >= detailHeight
-    let badgeHeight = height - LUNAWidgetLayout.dayHeight - LUNAWidgetLayout.dateGap - (hasStatusRow ? CGFloat(lineHeight) + 2 : 0)
-    return VStack(spacing: 2) {
-      dayNumber(day).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, LUNAWidgetLayout.dateGap - 2)
-      if let shift = day.primaryShift {
-        if symbolMode {
-          shiftBadge(shift, diameter: min(24, max(7, badgeHeight - 2)))
-            .frame(maxWidth: .infinity)
-        } else {
-          shiftChip(shift, lineHeight: lineHeight, showDetail: roomForDetail)
+  private func serviceCell(_ day: LUNAWidgetDay, layout: LUNAWeekLayout) -> some View {
+    let shifts = day.visibleShifts
+    let appointments = day.appointments ?? []
+    return VStack(spacing: 0) {
+      dayNumber(day, height: layout.dateHeight)
+      overflowDots(day).frame(height: layout.dateGap)
+      VStack(spacing: layout.spacing) {
+        ForEach(0..<2, id: \.self) { index in
+          let slot = index == 0 ? layout.first : layout.second
+          if slot > 0 {
+            VStack(spacing: 0) {
+              if index < shifts.count {
+                let shift = shifts[index]
+                if symbolMode {
+                  shiftBadge(shift, diameter: min(24, slot))
+                } else {
+                  shiftChip(shift, height: slot)
+                }
+              } else if index - shifts.count < appointments.count {
+                appointmentLabel(appointments[index - shifts.count], height: slot)
+              } else {
+                Color.clear
+              }
+            }.frame(maxWidth: .infinity).frame(height: slot, alignment: .top)
+          }
         }
       }
-      if hasStatusRow {
-        HStack(spacing: 2) {
-          if let appointment {
-            Text("•").foregroundStyle(tinted ? muted : Color.lunaHex(appointment.ownerColor ?? palette.muted))
-            Text(appointment.title).lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
-          }
-          if overflow > 0 {
-            HStack(spacing: 2) {
-              if let outage = day.additionalOutage {
-                shiftBadge(outage, diameter: min(11, CGFloat(lineHeight)))
-              }
-              Text("+\(overflow)").fixedSize()
-            }.layoutPriority(1)
-          }
-        }.font(.system(size: LUNAWidgetLayout.chipFont)).foregroundStyle(muted)
-          .frame(maxWidth: .infinity, minHeight: lineHeight, alignment: .leading)
-      }
-      Spacer(minLength: 0)
-    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
       .background(weekend(day)).clipShape(RoundedRectangle(cornerRadius: 2))
+      .contentShape(Rectangle())
       .accessibilityElement(children: .ignore).accessibilityLabel(spokenLabel(day))
   }
+
+  private func overflowDots(_ day: LUNAWidgetDay) -> some View {
+    let hidden = day.visibleShifts.dropFirst(2).map { $0.light?.main ?? $0.color }
+      + (day.hiddenSharedColors ?? [])
+    return HStack(spacing: 1.5) {
+      ForEach(0..<min(5, day.overflow), id: \.self) { index in
+        Circle().fill(index < hidden.count && !tinted ? Color.lunaHex(hidden[index]) : muted)
+          .frame(width: 3, height: 3)
+      }
+      if day.overflow > 5 {
+        Text("…").font(.system(size: 6)).foregroundStyle(muted)
+      }
+    }.accessibilityHidden(true)
+  }
+
+  private func appointmentLabel(_ item: LUNAWidgetAppointment, height: CGFloat) -> some View {
+    HStack(spacing: 1) {
+      if let owner = item.ownerColor {
+        Rectangle().fill(tinted ? primary : Color.lunaHex(owner)).frame(width: 3)
+      }
+      Circle().fill(muted).frame(width: 3, height: 3)
+      Text(item.title).font(.system(size: min(11, height - 1)))
+        .foregroundStyle(primary).lineLimit(1).truncationMode(.tail)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }.frame(height: min(height, 14))
+      .background(item.ownerColor == nil ? Color.clear : primary.opacity(0.08))
+      .clipShape(RoundedRectangle(cornerRadius: 2))
+  }
+
   private func monthCell(_ day: LUNAWidgetDay, width: CGFloat, height: CGFloat) -> some View {
     let outside = String(day.date.prefix(7)) != data.month
-    let shift = day.primaryShift
-    let outage = day.additionalOutage ?? (symbolMode || shift?.sickOutage != true ? nil : shift)
-    let hasAppointment = day.appointments?.isEmpty == false
-    let hasOverflow = day.visibleShifts.count > 1 || (day.appointments?.count ?? 0) > 1
-    // Reserve room for the date and status dots, including in six-week months.
-    let dateHeight = symbolMode ? min(11, max(7, floor(height * 0.46))) : min(LUNAWidgetLayout.dayHeight, max(10, height - 5))
-    let markerWidth = width - (hasAppointment ? 4 : 0) - (hasOverflow ? 3 : 0)
-    let markerHeight = symbolMode ? min(12, max(6, floor(min(markerWidth, height - dateHeight - 1)))) : 3
-    let outageDiameter = min(9, max(6, floor(width - 10)))
-    return VStack(alignment: .leading, spacing: symbolMode ? 1 : 2) {
-      HStack(spacing: 0) {
-        dayNumber(day, compactHeight: dateHeight, compactWidth: outage == nil ? 14 : 8)
-        if let outage {
-          Spacer(minLength: 0)
-          shiftBadge(outage, diameter: outageDiameter)
-        }
-      }
+    let shifts = Array(day.visibleShifts.prefix(2))
+    let dot = day.appointments?.isEmpty == false || day.overflow > 0
+    let dateHeight = min(symbolMode ? 11 : 15, floor(height * (symbolMode ? 0.48 : 0.60)))
+    let markerHeight = min(12, max(1, floor(height - dateHeight - 1)))
+    let count = CGFloat(max(1, shifts.count))
+    let perShift = (width - (dot ? 4 : 0) - (count - 1)) / count
+    let diameter = max(1, min(markerHeight, floor(perShift)))
+    return VStack(spacing: 1) {
+      dayNumber(day, height: dateHeight)
       HStack(spacing: 1) {
-        if let shift {
-          if symbolMode {
-            shiftBadge(shift, diameter: markerHeight)
+        ForEach(shifts.indices, id: \.self) { index in
+          let shift = shifts[index]
+          if symbolMode || shift.sickOutage == true {
+            shiftBadge(shift, diameter: diameter)
           } else {
+            let colors = dark ? shift.dark : shift.light
+            let fill = shift.ownerColor == nil ? colors?.main : colors?.detail
             RoundedRectangle(cornerRadius: 1.5)
-              .fill(tinted ? primary : Color.lunaHex((dark ? shift.dark : shift.light)?.main ?? shift.color))
+              .fill(tinted ? primary.opacity(shift.ownerColor == nil ? 1 : 0.35) : Color.lunaHex(fill ?? shift.color))
               .overlay(alignment: .leading) {
                 if let ownerColor = shift.ownerColor {
                   Rectangle().fill(tinted ? primary : Color.lunaHex(ownerColor)).frame(width: 2)
                 }
-              }.clipShape(RoundedRectangle(cornerRadius: 1.5)).frame(width: min(10, max(3, markerWidth)))
+              }.clipShape(RoundedRectangle(cornerRadius: 1.5))
+              .frame(width: min(10, max(1, perShift)), height: 3)
           }
         }
-        if hasAppointment { Circle().fill(muted).frame(width: 3, height: 3) }
-        if hasOverflow { Circle().fill(muted).frame(width: 2, height: 2) }
+        if dot { Circle().fill(muted).frame(width: 3, height: 3) }
       }.frame(height: markerHeight)
         .opacity(outside ? (symbolMode ? 0.65 : 0.3) : 1)
-    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }.frame(width: width, height: height, alignment: .center)
       .background(weekend(day)).clipShape(RoundedRectangle(cornerRadius: 2))
       .accessibilityElement(children: .ignore).accessibilityLabel(spokenLabel(day))
   }
+
   private func shiftBadge(_ shift: LUNAWidgetShift, diameter: CGFloat) -> some View {
     let colors = dark ? shift.dark : shift.light
-    let fill = shift.symbolColor ?? colors?.main ?? shift.color
+    let shared = shift.ownerColor != nil
+    let fill = shared ? (colors?.detail ?? shift.color) : (shift.symbolColor ?? colors?.main ?? shift.color)
     let label = shift.symbolText ?? (shift.symbolId == nil && shift.symbol == nil ? shift.label : nil)
     let background = tinted ? primary.opacity(0.16) : Color.lunaHex(fill)
-    let foreground = tinted ? primary : symbolMode ? .white : Color.lunaHex(colors?.onMain ?? shift.textColor)
-    let size = min(21, diameter - (diameter < 13 ? 1 : 4))
+    let ink = shared ? Color.lunaHex(colors?.onDetail ?? shift.textColor) : Color.white
+    let foreground = tinted ? primary : ink
+    let size = min(21, shared ? diameter * 2 / 3 : max(1, diameter - (diameter < 13 ? 1 : 4)))
+    let ringWidth = min(2, diameter / 12)
     return LUNAShiftGlyph(symbolID: shift.symbolId, label: label, systemName: shift.symbol, size: size)
       .foregroundStyle(foreground)
       .frame(width: diameter, height: diameter)
       .background(background, in: Circle())
       .overlay {
         if let ownerColor = shift.ownerColor {
-          Circle().inset(by: 0.4)
+          Circle().inset(by: ringWidth / 2)
             .stroke(tinted ? primary : Color.lunaHex(ownerColor),
-                    style: StrokeStyle(lineWidth: 0.8, dash: tinted ? [2, 1] : []))
+                    style: StrokeStyle(lineWidth: ringWidth, dash: tinted ? [2, 1] : []))
         }
       }
       .accessibilityHidden(true)
   }
-  private func shiftChip(_ shift: LUNAWidgetShift, lineHeight: Double, showDetail: Bool) -> some View {
+  private func shiftChip(_ shift: LUNAWidgetShift, height: CGFloat) -> some View {
     let colors = dark ? shift.dark : shift.light
     let detail = shift.displayLabel == nil ? (shift.start.isEmpty ? "GT" : shift.start) : shift.detail
-    let size = min(data.chipStyle?.fontSize ?? 12, LUNAWidgetLayout.chipFont)
+    let showDetail = detail?.isEmpty == false
+    let lineHeight = height / (showDetail ? 2 : 1)
+    let size = min(CGFloat(data.chipStyle?.fontSize ?? 12), CGFloat(LUNAWidgetLayout.chipFont), max(7, lineHeight - 1))
     let ownForeground = data.pastelColors == true ? (colors?.onMain ?? shift.textColor) : (data.chipStyle?.textColor ?? "#FFFFFF")
-    let titleForeground = shift.ownerColor == nil ? ownForeground : (colors?.onDetail ?? shift.textColor)
-    let titleBackground = shift.ownerColor == nil ? (colors?.main ?? shift.color) : (colors?.detail ?? shift.color)
+    let shared = shift.ownerColor != nil
+    let titleForeground = shared ? (colors?.onDetail ?? shift.textColor) : ownForeground
+    let titleBackground = shared ? (colors?.detail ?? shift.color) : (colors?.main ?? shift.color)
     let shape = RoundedRectangle(cornerRadius: data.chipStyle?.radius ?? 2, style: .continuous)
-    // WidgetKit recolors opaque fills and text alike in monochrome modes.
-    return VStack(spacing: 0) {
-      Group {
-        if data.symbolMode == nil, let symbol = shift.symbol { Image(systemName: symbol).font(.system(size: size, weight: .medium)) }
-        else { Text(shift.displayLabel ?? shift.title).font(.system(size: size, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7) }
-      }.foregroundStyle(tinted ? primary : Color.lunaHex(titleForeground))
-        .frame(maxWidth: .infinity, minHeight: lineHeight)
-        .background(tinted ? .clear : Color.lunaHex(titleBackground))
-      if showDetail, let detail, !detail.isEmpty {
-        Text(detail).font(.system(size: size, weight: .regular)).monospacedDigit()
-          .lineLimit(1).minimumScaleFactor(0.7)
-          .foregroundStyle(tinted ? primary : Color.lunaHex(colors?.onDetail ?? shift.textColor))
-          .frame(maxWidth: .infinity, minHeight: lineHeight)
-          .background(tinted ? .clear : Color.lunaHex(colors?.detail ?? shift.color))
-      }
-    }.overlay(alignment: .leading) {
+    return HStack(spacing: 0) {
       if let ownerColor = shift.ownerColor {
-        Rectangle().fill(tinted ? primary : Color.lunaHex(ownerColor)).frame(width: 3)
+        Rectangle().fill(tinted ? primary : Color.lunaHex(ownerColor)).frame(width: 4)
       }
-    }.clipShape(shape)
+      VStack(spacing: 0) {
+        Group {
+          if data.symbolMode == nil, let symbol = shift.symbol {
+            Image(systemName: symbol).font(.system(size: size, weight: .medium))
+          } else {
+            Text(shift.displayLabel ?? shift.title).font(.system(size: size, weight: .medium))
+              .lineLimit(1).minimumScaleFactor(0.7)
+          }
+        }.foregroundStyle(tinted ? primary : Color.lunaHex(titleForeground))
+          .frame(maxWidth: .infinity).frame(height: lineHeight)
+          .background(tinted ? primary.opacity(shared ? 0.08 : 0.20) : Color.lunaHex(titleBackground))
+        if showDetail, let detail {
+          Text(detail).font(.system(size: size)).monospacedDigit()
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .foregroundStyle(tinted ? primary : Color.lunaHex(colors?.onDetail ?? shift.textColor))
+            .frame(maxWidth: .infinity).frame(height: lineHeight)
+            .background(tinted ? primary.opacity(0.08) : Color.lunaHex(colors?.detail ?? shift.color))
+        }
+      }
+    }.frame(height: height).clipShape(shape)
       .overlay {
         if tinted {
           shape.strokeBorder(primary.opacity(0.35), lineWidth: 0.5).accessibilityHidden(true)
@@ -516,7 +570,8 @@ struct LUNACalendarContent: View {
     let appointments = (day.appointments ?? []).map { appointment in
       (appointment.ownerName.map { "\($0), nur ansehen, " } ?? "Termin, ") + appointment.title + (appointment.start.isEmpty ? ", ganztägig" : ", \(appointment.start)\(appointment.end.isEmpty ? "" : " bis \(appointment.end)")\(appointment.nextDay ? " am Folgetag" : "")")
     }
-    let entries = (shifts + appointments).joined(separator: "; ")
+    let more = day.overflow > 0 ? ["\(day.overflow) weitere Einträge"] : []
+    let entries = (Array((shifts + appointments).prefix(2)) + more).joined(separator: "; ")
     return "\(day.date == todayDate ? "Heute, " : "")\(day.weekday), \(day.shortDate), \(day.dayLabel.map { "\($0), " } ?? "")\(entries.isEmpty ? "kein Eintrag" : entries)"
   }
 }
