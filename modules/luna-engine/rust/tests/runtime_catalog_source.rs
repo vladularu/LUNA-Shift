@@ -122,6 +122,23 @@ fn external(whitespace: bool) -> Value {
     raw
 }
 #[test]
+fn external_estimates_require_all_original_parts_and_verified_bytes() {
+    let mut raw = external(true);
+    *payload(&mut raw, "tariff").get_mut("mode").unwrap() = json!("EXTERNAL_PAYROLL_V1");
+    assert_eq!(
+        catalog_source::from_snapshot(&parsed(raw.clone())).unwrap_err(),
+        CatalogSourceError::MixedModes
+    );
+    for kind in ["legal", "holiday"] {
+        payload(&mut raw, kind)["mode"] = json!("EXTERNAL_PAYROLL_V1");
+    }
+    let catalog = catalog_source::from_snapshot(&parsed(raw.clone())).unwrap();
+    assert_eq!(catalog.origin(), CatalogOrigin::External);
+    assert!(!catalog.resolver().is_bundled());
+    payload(&mut raw, "tariff")["packageJsonChunks"][0] = chunks("{}");
+    assert!(catalog_source::from_snapshot(&parsed(raw)).is_err());
+}
+#[test]
 fn compiled_catalogs_bind_actual_native_presets_and_reuse_their_storage() {
     let snapshot = parsed(compiled());
     let runtime = catalog_source::from_snapshot(&snapshot).unwrap();

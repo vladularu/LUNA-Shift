@@ -250,7 +250,11 @@ fn monthly_summary_with_refs(
 ) -> Result<Value, MetricsError> {
     let profile = cache.profile();
     let account = crate::pay::special::time_account::special_duty_time_account_with_pay_refs(
-        month, entries, profile, pay_lines,
+        month,
+        entries,
+        profile,
+        pay_lines,
+        cache.resolver(),
     )?;
     let projected = PreparedCreditEntries::from_refs(entries.to_vec())?;
     let mut work = Category::default();

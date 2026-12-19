@@ -315,10 +315,12 @@ function* sourceAdjustmentEstimateSteps(
   const currentBase = yield* finalizeAutomaticSalaryNetSteps(
     { month, settings: currentOrdinary },
     baseProof(currentProof, current.pay, settings),
+    resolver,
   );
   const sourceBase = yield* finalizeAutomaticSalaryNetSteps(
     { month: source.month, settings: sourceOrdinary },
     baseProof(sourceResult, source.pay, sourceSettings),
+    resolver,
   );
   const sourceFull = yield* finalizeAutomaticSalaryNetSteps(
     { month: source.month, settings: sourceOrdinary },
@@ -329,6 +331,7 @@ function* sourceAdjustmentEstimateSteps(
           .filter((line) => line.claimMonth === source.month && line.group === "ABSENCE_PAY")
           .reduce((sum, line) => sum + line.amountCents, 0),
     ),
+    resolver,
   );
   if (currentBase.result.status !== "available") return currentBase;
   if (sourceBase.result.status !== "available" || sourceFull.result.status !== "available") {
@@ -384,10 +387,11 @@ function* sourceAdjustmentEstimateSteps(
         : yield* prepareAutomaticSalaryProofSteps({ ...claim, settings: saved }, resolver);
     if (proof.status !== "available") return proof.forecast;
     const payroll = { month: claim.month, settings: ordinarySettings(saved, claim.month) };
-    const withUK = yield* finalizeAutomaticSalaryNetSteps(payroll, proof);
+    const withUK = yield* finalizeAutomaticSalaryNetSteps(payroll, proof, resolver);
     const withoutUK = yield* finalizeAutomaticSalaryNetSteps(
       payroll,
       withoutAbsence(proof, line.amountCents),
+      resolver,
     );
     if (withUK.result.status !== "available") return withUK;
     if (withoutUK.result.status !== "available") return withoutUK;
@@ -432,6 +436,7 @@ function* sourceAdjustmentEstimateSteps(
     const nominal = yield* finalizeAutomaticSalaryNetSteps(
       { month, settings: nominalSettings },
       { ...currentProof, classification },
+      resolver,
     );
     const withAnnual = yield* finalizeAutomaticSalaryNetSteps(
       {
@@ -442,6 +447,7 @@ function* sourceAdjustmentEstimateSteps(
         },
       },
       { ...currentProof, classification },
+      resolver,
     );
     if (nominal.result.status !== "available" || withAnnual.result.status !== "available")
       return stop(
@@ -457,6 +463,7 @@ function* sourceAdjustmentEstimateSteps(
     const regular = yield* finalizeAutomaticSalaryNetSteps(
       { month, settings: currentOrdinary },
       baseProof(currentProof, current.pay, settings, true),
+      resolver,
     );
     if (regular.result.status !== "available") return regular;
     const estimate = estimateCrossYearArrearsTax(
@@ -664,7 +671,7 @@ export function* calculateAutomaticPaymentNetPayForecastSteps(
       return stop(
         "Für beitragspflichtige verzögerte Bezüge fehlt die bestätigte Zuordnung der Sozialversicherung zum Auszahlungsmonat.",
       );
-    const currentBasis = resolveNetPayCalculationBasis(month, "FORECAST");
+    const currentBasis = resolveNetPayCalculationBasis(month, "FORECAST", resolver);
     const proofRows: AutomaticSalaryProof["classification"]["shifts"][number][] = [];
     for (const [sourceMonth, source] of sources) {
       const lines = selected.filter((line) => line.claimMonth === sourceMonth);
@@ -767,6 +774,7 @@ export function* calculateAutomaticPaymentNetPayForecastSteps(
           }),
         }),
       },
+      resolver,
     );
   } catch {
     return stop(

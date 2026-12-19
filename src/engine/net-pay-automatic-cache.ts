@@ -20,10 +20,10 @@ export function createAutomaticNetPayCache<T extends Input = Input>(
   additionalKey?: (input: T) => unknown,
 ) {
   const catalogs = new WeakMap<RuleResolver, Map<string, AutomaticNetPayForecast>>();
-  const keyFor = (input: T) =>
+  const keyFor = (input: T, resolver: RuleResolver) =>
     JSON.stringify([
       input.month,
-      resolveNetPayCalculationBasis(input.month, "FORECAST"),
+      resolveNetPayCalculationBasis(input.month, "FORECAST", resolver),
       input.profile,
       input.settings,
       input.shifts,
@@ -31,7 +31,7 @@ export function createAutomaticNetPayCache<T extends Input = Input>(
       additionalKey?.(input),
     ]);
   const read = (input: T, resolver: RuleResolver) => {
-    const key = keyFor(input);
+    const key = keyFor(input, resolver);
     const entries = catalogs.get(resolver);
     const cached = entries?.get(key);
     if (cached) {
@@ -44,7 +44,7 @@ export function createAutomaticNetPayCache<T extends Input = Input>(
   const write = (input: T, resolver: RuleResolver, forecast: AutomaticNetPayForecast) => {
     // Failed or incomplete calculations must be retried when underlying data becomes available.
     if (forecast.result.status !== "available") return forecast;
-    const key = keyFor(input);
+    const key = keyFor(input, resolver);
     const entries = catalogs.get(resolver) ?? new Map<string, AutomaticNetPayForecast>();
     const snapshot = freeze(forecast);
     entries.set(key, snapshot);

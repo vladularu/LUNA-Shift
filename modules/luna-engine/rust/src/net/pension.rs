@@ -26,9 +26,23 @@ pub fn calculate_pension(
     input: &Value,
     basis_field: &str,
 ) -> Result<Pension, &'static str> {
+    calculate_pension_for(
+        super::annual_rules::find(year),
+        pension_limit,
+        input,
+        basis_field,
+    )
+}
+
+pub(super) fn calculate_pension_for(
+    annual: Option<&super::annual_rules::AnnualRules>,
+    pension_limit: i64,
+    input: &Value,
+    basis_field: &str,
+) -> Result<Pension, &'static str> {
     let basis = integer_in_range(&input[basis_field], 0, 10_000_000)
         .ok_or("Die Zusatzversorgungsgrundlage ist ungültig.")?;
-    let annual = super::annual_rules::find(year).ok_or("Unbekanntes Beitragsjahr")?;
+    let annual = annual.ok_or("Unbekanntes Beitragsjahr")?;
     let scheme = input["scheme"].as_str().unwrap_or("");
     if scheme == "OTHER" {
         return Err("Für diese Zusatzversorgung fehlen die Beitrags- und Steuerregeln.");

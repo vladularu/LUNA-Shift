@@ -176,6 +176,10 @@ pub(super) fn calculate_monthly_core_with_profile(
             context.first.year(),
             options,
         )?;
+        let review = resolver
+            .payroll_policy()
+            .map(|policy| &policy.body()["review"])
+            .unwrap_or_else(|| tariff::policy::bundled_review());
         initial.extend(tariff::check_tariff_working_time_with_profile(
             month,
             source.shifts(),
@@ -183,6 +187,7 @@ pub(super) fn calculate_monthly_core_with_profile(
             options,
             &context.reference_date.to_string(),
             employment_profile,
+            review,
         )?);
         let employment_intervals = employment_evidence_intervals(&assessment, options)?;
         initial.extend(evidence::check_evidence_completeness(

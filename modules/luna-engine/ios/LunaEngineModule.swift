@@ -25,6 +25,7 @@ public final class LunaEngineModule: Module {
     Constant("timeChecksVersion") { 1 }
     // v1 covers dated TVöD P payroll. Other tariff families require separate parity checks.
     Constant("payrollContinuationVersion") { 1 }
+    Constant("externalPayrollVersion") { 1 }
     Constant("exportFormatVersion") { 1 }
     AsyncFunction("invoke") { (operation: String, payload: String, lane: String?, promise: Promise) in
       do {

@@ -53,7 +53,7 @@ export function specialDutyTimeAccount(
             : [];
         })();
   const lines: SpecialDutyTimeCredit[] = duties.map((original) => {
-    const { entry } = dutyMonth(month, original, profile as UserProfile);
+    const { entry } = dutyMonth(month, original, profile as UserProfile, resolver);
     const duty = entry.specialDuty!,
       money = pay.get(entry.id);
     const notes: string[] = [];

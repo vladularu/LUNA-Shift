@@ -2,7 +2,7 @@ use super::types::{round_integer, text, truthy};
 use super::{DutyOvertimeRates, SpecialDutyError, StandbyHourlyRate};
 use crate::pay::{
     conditions::{ConditionShift, RuleConditions, conditions_match},
-    duty_policy::{self, duty_tariff_family, supports_duty_rules},
+    duty_policy::duty_tariff_family,
     families::{self, Family},
     tariff::{self, TariffProfile},
 };
@@ -180,16 +180,32 @@ pub fn standby_hourly_rate(
     agreement: &Value,
     resolver: &RuleResolver,
 ) -> Result<Option<StandbyHourlyRate>, SpecialDutyError> {
+    hourly_rate_with_data(
+        date,
+        profile,
+        agreement,
+        resolver,
+        &super::DutyData::new(resolver)?,
+    )
+}
+
+pub(super) fn hourly_rate_with_data(
+    date: &str,
+    profile: &Value,
+    agreement: &Value,
+    resolver: &RuleResolver,
+    data: &super::DutyData<'_>,
+) -> Result<Option<StandbyHourlyRate>, SpecialDutyError> {
     let regular = hourly_cents(date, profile, resolver)?;
     let Some(family) = duty_tariff_family(profile) else {
         return Ok(None);
     };
-    let policy = duty_policy::policy().ok_or(SpecialDutyError::InvalidInput)?;
+    let policy = &data.policy;
     let tariff_value = serde_json::to_value(family).map_err(|_| SpecialDutyError::InvalidInput)?;
     if regular.is_none()
         || tariff_value != agreement["tariff"]
         || date < policy.hourly_from
-        || !supports_duty_rules(family, date, date)
+        || !policy.supports(family, date, date)
     {
         return Ok(None);
     }
@@ -207,13 +223,17 @@ pub fn standby_hourly_rate(
         return Ok(Some(StandbyHourlyRate {
             cents: regular.ok_or(SpecialDutyError::InvalidInput)?,
             group: text(&profile["tvUkNursingTariff"], "payGroup")?.into(),
-            source: duty_policy::rule_source(family).standby.into(),
+            source: policy
+                .source(family)
+                .ok_or(SpecialDutyError::InvalidInput)?
+                .standby
+                .into(),
         }));
     }
     if truthy(profile.get("nursingTrainingTariff")) || truthy(profile.get("tvalPflegeTariff")) {
         return Ok(None);
     }
-    let tables = tables()?;
+    let tables = data.tables;
     if tariff == "TVL_43" || tariff == "TVH_43" {
         let Some(key) = agreement["payGroup"].as_str() else {
             return Ok(None);

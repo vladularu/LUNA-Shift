@@ -4,6 +4,43 @@ import bmfReferences from "../../scripts/fixtures/net-pay/bmf-2026-reference.jso
 import type { NetPayInput, NetPayProfile, NetPayResult, NetPaySpecialCase } from "@/domain/net-pay";
 import { calculateMonthlyNetPay } from "@/engine/net-pay";
 
+import { payrollLegalCarrier } from "@/rules/payroll-catalog-test-fixtures";
+import {
+  EMBEDDED_REVIEWED_PACKAGE_IDS,
+  EMBEDDED_REVIEWED_RULE_CATALOG,
+} from "@/rules/embedded-reviewed-rules";
+import { createRuleResolver } from "@/rules/rule-resolver";
+
+it("keeps contributions and trainee limits tied to a single payroll snapshot", () => {
+  const carrier = payrollLegalCarrier();
+  const make = () =>
+    createRuleResolver(
+      { ...EMBEDDED_REVIEWED_RULE_CATALOG, legal: [carrier] },
+      EMBEDDED_REVIEWED_PACKAGE_IDS,
+    );
+  const before = make();
+  const rules = carrier.rules.payrollPolicy.annualNet[0].socialInsurance;
+  rules.pensionRateBps = 1900;
+  rules.apprenticeUpperCents = 40000;
+  const after = make();
+  const run = (resolver: typeof after) => calculateMonthlyNetPay(input(), "VERIFIED", resolver);
+  expect(run(after)).toMatchObject({
+    status: "available",
+    socialInsurance: { pensionCents: 47500 },
+  });
+  expect(run(before)).toEqual(available());
+  expect(run(before)).toMatchObject({ socialInsurance: { pensionCents: 46500 } });
+  expect(
+    calculateMonthlyNetPay(
+      { ...input({}, 35000), employmentKind: "APPRENTICE", specialCases: ["APPRENTICE"] },
+      "VERIFIED",
+      after,
+    ),
+  ).toMatchObject({
+    reason: "Dieses Ausbildungsentgelt benötigt eine gesonderte Beitragsberechnung.",
+  });
+});
+
 const profile: NetPayProfile = {
   birthDate: "1990-01-15",
   taxClass: 1,

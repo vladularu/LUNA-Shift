@@ -207,7 +207,7 @@ function* classifySteps(
   } catch {
     return fail("invalid-input", "Ungültiger Abrechnungsmonat.");
   }
-  const calculationBasis = resolveNetPayCalculationBasis(input.month, mode);
+  const calculationBasis = resolveNetPayCalculationBasis(input.month, mode, ruleResolver);
   if (!calculationBasis || calculationBasis.rulesYear !== 2026)
     return fail("unsupported", "Für dieses Jahr fehlen geprüfte SFN-Berechnungsgrundlagen.");
   if (mode === "FORECAST" && input.workEvidence !== "PLANNED")

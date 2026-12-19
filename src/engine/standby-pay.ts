@@ -1,5 +1,6 @@
 import {
   TVOED_STANDBY_TABLE_MISSING,
+  TVOED_STANDBY_PERIOD_MISSING,
   TVOED_STANDBY_BASIS_MISSING,
 } from "@/domain/special-duty-review";
 import { Temporal } from "@js-temporal/polyfill";
@@ -8,8 +9,13 @@ import { employmentProfileAt } from "@/domain/employment-history";
 import type { StandbyPay } from "@/domain/special-duty-pay";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
 import type { RuleResolver } from "@/rules/rule-resolver";
-import { standbyHourlyRate, TVOED_STANDBY_TABLE_END, tvoedStandbyKey } from "./standby-hourly-rate";
-import { standbyNormalFactor, dutyTariffFamily, supportsDutyRules } from "./special-duty-tariff";
+import { standbyHourlyRate, tvoedStandbyKey } from "./standby-hourly-rate";
+import {
+  standbyNormalFactor,
+  dutyPolicyFor,
+  dutyTariffFamily,
+  supportsDutyRules,
+} from "./special-duty-tariff";
 import { specialDutyWorkMinutes } from "./special-duty";
 import { getPublicHolidays } from "./holidays";
 import type { SfnTimeRange, SfnPremiumPayment } from "@/domain/net-pay-sfn";
@@ -71,7 +77,8 @@ export function calculateStandbyPay(
     actualMinutes > elapsedMinutes
   )
     return unknown("Prüfe die Dauer und Pausenangabe deines Bereitschaftsdienstes.");
-  if (!supportsDutyRules(family, shift.date, lastDate))
+  const policy = dutyPolicyFor(resolver);
+  if (!supportsDutyRules(family, shift.date, lastDate, policy))
     return unknown("Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln.");
   let factor: number | null;
   if (agreement.rule === "CARE") {
@@ -84,13 +91,16 @@ export function calculateStandbyPay(
             : 0.4
           : null;
   } else
-    factor = standbyNormalFactor({
-      family,
-      level: duty.standbyLevel,
-      ordinal: agreement.sequence,
-      normalCaseConfirmed: true,
-      date: shift.date,
-    });
+    factor = standbyNormalFactor(
+      {
+        family,
+        level: duty.standbyLevel,
+        ordinal: agreement.sequence,
+        normalCaseConfirmed: true,
+        date: shift.date,
+      },
+      policy,
+    );
   if (factor === null)
     return unknown(
       "Prüfe die Bereitschaftsstufe und gegebenenfalls die Nummer des Dienstes im Monat.",
@@ -103,9 +113,11 @@ export function calculateStandbyPay(
       return unknown(
         "Für deine Ausbildung: Öffne Abrechnung, tippe auf Stundenentgelt und trage den bestätigten Grundstundensatz deines Arbeitgebers ohne Zuschläge ein.",
       );
-    if ((family === "TVOED_K" || family === "TVOED_B") && shift.date > TVOED_STANDBY_TABLE_END) {
-      if (agreement.rateMode === "TABLE" && tvoedStandbyKey(work, agreement))
-        return unknown(TVOED_STANDBY_TABLE_MISSING);
+    if ((family === "TVOED_K" || family === "TVOED_B") && lastDate > policy.tvoedTableEnd) {
+      if (agreement.rateMode === "TABLE" && tvoedStandbyKey(work, agreement, resolver))
+        return unknown(
+          resolver.payrollPolicy ? TVOED_STANDBY_PERIOD_MISSING : TVOED_STANDBY_TABLE_MISSING,
+        );
       if (agreement.rateMode === "AGREED" && agreement.hourlyCents !== null)
         return unknown(TVOED_STANDBY_BASIS_MISSING);
     }

@@ -1,3 +1,4 @@
+import type { RuleResolver } from "@/rules/rule-resolver";
 import { z } from "zod";
 import {
   NET_PAY_PENSION_OPTIONS,
@@ -102,12 +103,25 @@ export const netPayRuleCatalog = z
   .readonly();
 
 const catalog = netPayRuleCatalog.safeParse(data);
-export function findNetPayRules(year: number) {
-  return catalog.data?.find(({ basis }) => basis.payrollYear === year);
+const snapshots = new WeakMap<
+  NonNullable<RuleResolver["payrollPolicy"]>,
+  z.infer<typeof netPayRuleCatalog>
+>();
+export function findNetPayRules(year: number, resolver?: RuleResolver) {
+  const policy = resolver?.payrollPolicy;
+  let years = catalog.data;
+  if (policy) {
+    years = snapshots.get(policy);
+    if (!years) {
+      years = netPayRuleCatalog.parse(policy.annualNet);
+      if (Object.isFrozen(policy)) snapshots.set(policy, years);
+    }
+  }
+  return years?.find(({ basis }) => basis.payrollYear === year);
 }
 
-export function requireNetPayRules(year: number) {
-  const rules = findNetPayRules(year);
+export function requireNetPayRules(year: number, resolver?: RuleResolver) {
+  const rules = findNetPayRules(year, resolver);
   if (!rules) throw new RangeError("Unbekanntes Beitragsjahr");
   return rules;
 }

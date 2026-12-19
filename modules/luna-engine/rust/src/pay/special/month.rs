@@ -1,7 +1,7 @@
 use super::SpecialDutyError;
 use super::types::{clock_minute, duty, duty_end_minute, integer, text};
 use crate::employment::employment_profile_at;
-use crate::pay::duty_policy::{DutyTariffFamily as F, duty_tariff_family, supports_duty_rules};
+use crate::pay::duty_policy::{DutyPolicy, DutyTariffFamily as F, duty_tariff_family};
 use serde_json::{Value, json};
 use std::borrow::Cow;
 
@@ -17,11 +17,12 @@ pub(super) fn project<'a>(
     month: &str,
     entry: &'a Value,
     profile: &Value,
+    policy: &DutyPolicy<'_>,
 ) -> Result<(Cow<'a, Value>, Option<DailyFlat>), SpecialDutyError> {
     let original = (Cow::Borrowed(entry), None);
     let d = duty(entry)?;
     let date = text(entry, "date")?;
-    if date < "2026-12-31"
+    if date < policy.hourly_from
         || !date.ends_with("-12-31")
         || d["endDay"] != 1
         || entry["endTime"] == "00:00"
@@ -40,7 +41,7 @@ pub(super) fn project<'a>(
     let Some(family) = duty_tariff_family(&work) else {
         return Ok(original);
     };
-    if !supports_duty_rules(family, date, &next) {
+    if !policy.supports(family, date, &next) {
         return Ok(original);
     }
     let after = employment_profile_at(profile, &next)?;

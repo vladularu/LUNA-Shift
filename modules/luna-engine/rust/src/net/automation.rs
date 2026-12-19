@@ -1,6 +1,6 @@
 //! Payroll finalization consumes a Rust-created proof, never a wire calculation.
-use super::annual_payment::{AnnualPaymentError, add_annual_salary_payment};
-use super::{CalculationMode, NetPayResult, calculate_monthly_net_pay};
+use super::annual_payment::{AnnualPaymentError, add_annual_salary_payment_for};
+use super::{AnnualNetRules, CalculationMode, NetPayResult, calculate_monthly_net_pay_for};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -8,6 +8,7 @@ use std::sync::Arc;
 /// shifts, premium traces and employment periods. Deliberately not Deserialize.
 #[derive(Debug, Clone)]
 pub struct AutomaticSalaryProof {
+    pub(crate) annual_net: AnnualNetRules,
     pub(crate) profile: Arc<Value>,
     pub(crate) classification: Value,
     pub(crate) basic_hourly_pay_cents: i64,
@@ -113,12 +114,21 @@ fn finalize(
         "EMPLOYEE"
     };
     let net_input = json!({"month":month,"profile":profile,"amounts":proof.classification["amounts"],"specialCases":special_cases,"employmentKind":employment,"pension":pension,"additionalNetDeductionCents":automation["additionalNetDeductionCents"]});
-    let result = calculate_monthly_net_pay(&net_input, CalculationMode::Forecast)?;
+    let result = calculate_monthly_net_pay_for(
+        &net_input,
+        CalculationMode::Forecast,
+        Some(&proof.annual_net),
+    )?;
     let mut forecast = json!({"sourceMonth":settings["month"],"basicHourlyPayCents":proof.basic_hourly_pay_cents,"regularGrossCents":proof.regular_gross_cents,"pensionOmitted":pension_omitted});
     forecast["result"] = match result {
         NetPayResult::Available(pay) => {
             let tax_profile = super::NetPayProfile::parse(&profile).ok_or_else(bad_proof)?;
-            let annual = add_annual_salary_payment(&pay, &tax_profile, &payments)?;
+            let annual = add_annual_salary_payment_for(
+                &pay,
+                &tax_profile,
+                &payments,
+                Some(&proof.annual_net),
+            )?;
             if let Some(payment) = annual.annual_payment {
                 forecast["annualPayment"] =
                     serde_json::to_value(payment).map_err(|_| bad_proof())?;
@@ -186,6 +196,7 @@ mod tests {
                     .expect("catalog coverage");
             assert_eq!(classification["status"], "available");
             let proof = AutomaticSalaryProof {
+                annual_net: AnnualNetRules::resolved(&resolver).unwrap().clone(),
                 profile: Arc::new(input["workProfile"].clone()),
                 regular_shift_ids: classification["shifts"]
                     .as_array()

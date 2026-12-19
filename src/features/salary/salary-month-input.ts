@@ -155,7 +155,13 @@ export function salaryEntryDependencies(
   context: SalaryMonthContext,
   month?: string,
 ) {
-  const months = new Set([7, 8, 9, 10, 11].map((m) => `${year}-${String(m).padStart(2, "0")}`));
+  const referenceMonths = new Set([7, 8, 9, 10, 11]);
+  for (const rule of context.resolver.payrollPolicy?.annualSalary ?? []) {
+    if (rule.firstYear <= year && year <= rule.lastYear) {
+      for (const referenceMonth of rule.months) referenceMonths.add(referenceMonth);
+    }
+  }
+  const months = new Set([...referenceMonths].map((m) => `${year}-${String(m).padStart(2, "0")}`));
   if (month) months.add(month);
   return [...months].map((value) =>
     selectSalaryMonthEntries(value, employmentProfileAt(profile, value + "-01"), context),

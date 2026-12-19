@@ -1,3 +1,4 @@
+import type { RuleResolver } from "@/rules/rule-resolver";
 import { Temporal } from "@js-temporal/polyfill";
 import type { AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import { validateAnnualSalaryPayments } from "@/domain/annual-salary-payment";
@@ -18,6 +19,7 @@ export function addAnnualSalaryPayment(
   pay: AvailablePay,
   profile: NetPayProfile,
   payments: readonly AnnualSalaryPayment[],
+  resolver?: RuleResolver,
 ): { readonly pay: AvailablePay; readonly annualPayment?: AnnualPaymentForecast } {
   const confirmed = validateAnnualSalaryPayments(payments);
   const payment = confirmed.find((p) => p.payoutMonth === pay.month);
@@ -36,7 +38,7 @@ export function addAnnualSalaryPayment(
   });
   if (!payment.netBasis) return excluded("Netto ohne Sonderzahlung · Jahresgrundlagen ergänzen.");
   const month = Number(pay.month.slice(5));
-  const rules = socialInsuranceRules(Number(pay.month.slice(0, 4)));
+  const rules = socialInsuranceRules(Number(pay.month.slice(0, 4)), resolver);
   let days: number;
   let annualTaxableGrossCents: number;
   let healthAssessed: number;

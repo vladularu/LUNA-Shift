@@ -22,12 +22,16 @@ export function calculateMonthlyNetPayWithSfn(
         "Beschäftigungsort Sachsen ist im Steuerprofil und in der SFN-Zuordnung widersprüchlich.",
     });
   }
-  const pay = calculateMonthlyNetPay({
-    month: input.payroll.month,
-    profile: input.profile,
-    specialCases: input.specialCases,
-    amounts: classification.amounts,
-  });
+  const pay = calculateMonthlyNetPay(
+    {
+      month: input.payroll.month,
+      profile: input.profile,
+      specialCases: input.specialCases,
+      amounts: classification.amounts,
+    },
+    "VERIFIED",
+    ruleResolver,
+  );
   if (pay.status !== "available")
     return Object.freeze({ status: "unavailable", stage: "net-pay", reason: pay.reason });
   return Object.freeze({ status: "available", classification, pay });

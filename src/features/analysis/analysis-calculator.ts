@@ -1,3 +1,4 @@
+import { storedGenerationOf } from "@/application/rule-catalog-runtime";
 import { Temporal } from "@js-temporal/polyfill";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
 import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
@@ -34,7 +35,8 @@ export function selectChecksCalculator(
   profile: UserProfile | null,
   resolver: RuleResolver,
 ) {
-  if (!native || !profile || profile.workplaceHistory?.length) return null;
+  if (!native || !profile || resolver.payrollPolicy || profile.workplaceHistory?.length)
+    return null;
   if (month <= LEGACY_LAST_MONTH) return native;
   if (native.timeChecksVersion !== 1 || profile.employmentTimeline?.length) return null;
   try {
@@ -54,12 +56,22 @@ export function selectMonthCalculator(
 ) {
   if (!native || needsCalendarSalaryInMonth(month, entries, profile)) return null;
   try {
+    if (
+      resolver.payrollPolicy &&
+      (native.externalPayrollGeneration === undefined ||
+        native.externalPayrollGeneration !== storedGenerationOf(resolver) ||
+        native.payrollContinuationVersion !== 1)
+    )
+      return null;
     if (month <= LEGACY_LAST_MONTH && !hasProvisionalPayrollTariff(month, profile, resolver))
       return native;
     if (
       native.payrollContinuationVersion !== 1 ||
       !profile.tariff ||
-      (resolver !== bundledRuleResolver && resolver !== embeddedReviewedRuleResolver) ||
+      (resolver !== bundledRuleResolver &&
+        resolver !== embeddedReviewedRuleResolver &&
+        (native.externalPayrollGeneration === undefined ||
+          native.externalPayrollGeneration !== storedGenerationOf(resolver))) ||
       profile.vkaETariff ||
       profile.tvhKrTariff ||
       profile.tvlKrTariff ||
@@ -71,7 +83,7 @@ export function selectMonthCalculator(
       !coveredMonth(month, resolver, false)
     )
       return null;
-    const context = tariffContextAt(profile, month + "-01");
+    const context = tariffContextAt(profile, month + "-01", resolver.payrollPolicy?.review);
     if (
       context?.unavailable ||
       !context?.policy ||
@@ -91,7 +103,12 @@ export function supportsNativeYear(
   profile: UserProfile,
   resolver: RuleResolver,
 ) {
-  if (usesAnnualPayouts(year) || needsCalendarSalaryInYear(year, entries, profile)) return false;
+  if (
+    resolver.payrollPolicy ||
+    usesAnnualPayouts(year) ||
+    needsCalendarSalaryInYear(year, entries, profile)
+  )
+    return false;
   try {
     for (let i = 1; i <= 12; i++) {
       const month = String(year) + "-" + String(i).padStart(2, "0");

@@ -11,6 +11,7 @@ import {
   type TariffTimeFamily,
   type TariffTimePolicy,
 } from "@/domain/tariff-time-policy";
+import type { RulePayrollReview } from "@/rules/contracts.generated";
 import type { UserProfile } from "@/domain/types";
 import type { TargetTariff, WorkingTimeTargetProfile } from "@/domain/working-time-target";
 
@@ -101,7 +102,11 @@ function fromProfile(p: UserProfile): Candidate | "NONE" | null {
 }
 
 /** A tariff candidate is not confirmation of individual legal applicability. */
-export function tariffContextAt(profile: UserProfile, date: string): TariffTimeContext | null {
+export function tariffContextAt(
+  profile: UserProfile,
+  date: string,
+  review?: RulePayrollReview,
+): TariffTimeContext | null {
   const p = employmentProfileAt(profile, date);
   const requirements: string[] = [];
   let candidate: Candidate | "NONE" | null;
@@ -201,7 +206,7 @@ export function tariffContextAt(profile: UserProfile, date: string): TariffTimeC
     ? (trainingFamily[candidate.family] ?? candidate.family)
     : candidate?.family;
   const policy = family ? TARIFF_TIME_POLICIES[family] : null;
-  const reviewed = family === undefined || hasReviewedTariffTimePolicy(family, date);
+  const reviewed = family === undefined || hasReviewedTariffTimePolicy(family, date, review);
   if (!reviewed)
     requirements.push(
       "Die Tarifregeln sind für diesen Zeitraum noch nicht in dieser Prüffassung geprüft.",

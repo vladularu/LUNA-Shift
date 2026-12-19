@@ -1,3 +1,4 @@
+import type { RuleResolver } from "@/rules/rule-resolver";
 import type { NetPayPension } from "@/domain/net-pay";
 import type { NetPayPensionScheme } from "@/domain/net-pay-automation";
 import { requireNetPayRules } from "./net-pay-annual-rules";
@@ -10,6 +11,7 @@ export function calculateNetPayPension(
   scheme: NetPayPensionScheme,
   contributionBasisCents: number,
   employeeRateBps?: number,
+  resolver?: RuleResolver,
 ): NetPayPension {
   if (
     !Number.isSafeInteger(contributionBasisCents) ||
@@ -17,7 +19,7 @@ export function calculateNetPayPension(
     contributionBasisCents > 10_000_000
   )
     throw new Error("Die Zusatzversorgungsgrundlage ist ungültig.");
-  const annual = requireNetPayRules(payrollYear);
+  const annual = requireNetPayRules(payrollYear, resolver);
   if (scheme === "OTHER")
     throw new Error("Für diese Zusatzversorgung fehlen die Beitrags- und Steuerregeln.");
   if (scheme === "NONE")

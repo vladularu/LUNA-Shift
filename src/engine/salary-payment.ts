@@ -1,5 +1,6 @@
 import {
   TVOED_STANDBY_TABLE_MISSING,
+  TVOED_STANDBY_PERIOD_MISSING,
   TVOED_STANDBY_BASIS_MISSING,
 } from "@/domain/special-duty-review";
 import { formatMonthTitle } from "./calendar";
@@ -47,7 +48,10 @@ export function salaryPaymentRequiredMonths(
 
 function standbyIssue(notes: readonly string[] | undefined, claim: string, month: string) {
   const note = notes?.find(
-    (n) => n === TVOED_STANDBY_TABLE_MISSING || n === TVOED_STANDBY_BASIS_MISSING,
+    (n) =>
+      n === TVOED_STANDBY_TABLE_MISSING ||
+      n === TVOED_STANDBY_PERIOD_MISSING ||
+      n === TVOED_STANDBY_BASIS_MISSING,
   );
   if (!note) return `Für Bereitschaften aus ${claim} fehlen noch Abrechnungsangaben.`;
   return claim === month ? note : `Dienstmonat ${claim} · ${note}`;

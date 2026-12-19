@@ -1,3 +1,4 @@
+import type { RuleResolver } from "@/rules/rule-resolver";
 import { Temporal } from "@js-temporal/polyfill";
 import { Big, RoundingMode } from "bigdecimal.js";
 
@@ -87,11 +88,12 @@ export function calculateTax2026(
 export function calculateMonthlyNetPay(
   input: NetPayInput,
   mode: NetPayCalculationMode = "VERIFIED",
+  resolver?: RuleResolver,
 ): NetPayResult {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.month)) {
     return { status: "invalid-input", reason: "Der Abrechnungsmonat ist ungültig." };
   }
-  const calculationBasis = resolveNetPayCalculationBasis(input.month, mode);
+  const calculationBasis = resolveNetPayCalculationBasis(input.month, mode, resolver);
   if (!calculationBasis || calculationBasis.rulesYear !== 2026) {
     return {
       status: "unsupported",
@@ -166,7 +168,10 @@ export function calculateMonthlyNetPay(
   if (!integerInRange(additionalNetDeductionCents, 0, 10_000_000))
     return { status: "invalid-input", reason: "Die weiteren Netto-Abzüge sind ungültig." };
   let pension;
-  const { socialInsurance: rules, ruleVersion } = requireNetPayRules(calculationBasis.payrollYear);
+  const { socialInsurance: rules, ruleVersion } = requireNetPayRules(
+    calculationBasis.payrollYear,
+    resolver,
+  );
   let regularPension;
   try {
     pension = input.pension
@@ -175,6 +180,7 @@ export function calculateMonthlyNetPay(
           input.pension.scheme,
           input.pension.contributionBasisCents,
           input.pension.employeeRateBps,
+          resolver,
         )
       : undefined;
     regularPension = input.pension
@@ -183,6 +189,7 @@ export function calculateMonthlyNetPay(
           input.pension.scheme,
           input.pension.regularContributionBasisCents,
           input.pension.employeeRateBps,
+          resolver,
         )
       : undefined;
   } catch (failure) {
@@ -219,7 +226,9 @@ export function calculateMonthlyNetPay(
     return {
       status: "unsupported",
       reason: apprentice
-        ? "Ausbildungsentgelte bis 325 Euro benötigen eine gesonderte Beitragsberechnung."
+        ? rules.apprenticeUpperCents === 32_500
+          ? "Ausbildungsentgelte bis 325 Euro benötigen eine gesonderte Beitragsberechnung."
+          : "Dieses Ausbildungsentgelt benötigt eine gesonderte Beitragsberechnung."
         : "Mini- und Midijobs benötigen eine eigene Berechnung.",
     };
   const socialInsurance = calculateNetPaySocialInsurance(

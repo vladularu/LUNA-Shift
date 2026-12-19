@@ -1,4 +1,5 @@
 import tariffReview from "../../modules/luna-engine/rust/src/compliance/tariff/review.json";
+import type { RulePayrollReview } from "@/rules/contracts.generated";
 import type { TariffComplianceEvidence } from "./tariff-compliance";
 
 type BaseFamily = "TVOED_K" | "TVOED_B" | "TVL_KR" | "TVL_GENERAL" | "TVH_KR" | "TVUK";
@@ -56,10 +57,12 @@ export const TARIFF_TIME_REVIEW = {
   version: "2026-11-19",
 } as const;
 
-const REVIEWED_UNTIL: Readonly<Record<TariffTimeFamily, string>> = tariffReview.until;
-
-export function hasReviewedTariffTimePolicy(family: TariffTimeFamily, date: string): boolean {
-  return date >= TARIFF_TIME_REVIEW.from && date <= REVIEWED_UNTIL[family];
+export function hasReviewedTariffTimePolicy(
+  family: TariffTimeFamily,
+  date: string,
+  review: RulePayrollReview = tariffReview,
+): boolean {
+  return date >= review.from && date <= review.until[family];
 }
 
 const basePolicies: Readonly<Record<BaseFamily, TariffTimePolicy>> = {

@@ -6,6 +6,13 @@ import { captureEmploymentProfile } from "@/domain/employment-history";
 import { newSpecialDuty } from "@/domain/special-duty";
 import { TARIFF_TIME_POLICIES, TARIFF_WEEKLY_CHECK_ASSUMPTION } from "@/domain/tariff-time-policy";
 import { createWorkingTimeCalculationProfile } from "./working-time-calculation-profile";
+import { calculateMonthlyCompliance } from "./compliance";
+import { payrollLegalCarrier } from "@/rules/payroll-catalog-test-fixtures";
+import { createRuleResolver } from "@/rules/rule-resolver";
+import {
+  EMBEDDED_REVIEWED_PACKAGE_IDS,
+  EMBEDDED_REVIEWED_RULE_CATALOG,
+} from "@/rules/embedded-reviewed-rules";
 import * as tariffContexts from "./tariff-compliance-context";
 
 const profile: UserProfile = {
@@ -69,6 +76,43 @@ function calculate(
 
 describe("tariff rules integrated as legal findings", () => {
   afterEach(() => vi.restoreAllMocks());
+
+  it("uses the active catalog family review in the full monthly calculation", () => {
+    const carrier = payrollLegalCarrier();
+    const resolver = () =>
+      createRuleResolver(
+        { ...EMBEDDED_REVIEWED_RULE_CATALOG, legal: [carrier] },
+        EMBEDDED_REVIEWED_PACKAGE_IDS,
+      );
+    const before = resolver();
+    carrier.rules.payrollPolicy.review.until.TVH_KR = "2027-01-10";
+    const after = resolver();
+    const shifts = days("2027-01-04", 8);
+    const employmentProfile: UserProfile = {
+      ...profile,
+      tariff: null,
+      tvhKrTariff: { payGroup: "KR8", payLevel: 4, fullTimeWeeklyMinutes: 2310 },
+    };
+    const findings = (ruleResolver: typeof before) =>
+      calculateMonthlyCompliance("2027-01", shifts, profile.timeZone, {
+        employmentProfile,
+        ruleResolver,
+        referenceDate: "2027-02-01",
+      }).issues.flatMap((issue) => (issue.tariff ? [issue.tariff] : []));
+    expect(findings(before)).toMatchObject([
+      { ruleId: "TARIFF_SCOPE", status: "UNAVAILABLE", recordedDates: shifts.map((s) => s.date) },
+    ]);
+    expect(findings(after)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ruleId: "TARIFF_SCOPE", recordedDates: ["2027-01-11"] }),
+        expect.objectContaining({
+          ruleId: "TARIFF_WEEK_DAYS",
+          status: "REVIEW",
+          period: { from: "2027-01-04", until: "2027-01-10" },
+        }),
+      ]),
+    );
+  });
 
   it("does not resolve any tariff calendar for an empty recorded-work window", () => {
     const lookup = vi.spyOn(tariffContexts, "tariffContextAt");

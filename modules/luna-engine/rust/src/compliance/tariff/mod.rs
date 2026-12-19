@@ -16,15 +16,16 @@ use std::{
     sync::Arc,
 };
 type Context = Option<Arc<TariffTimeContext>>;
-fn at(
+fn cached_context(
     profile: ComplianceProfile<'_>,
     date: &str,
+    review: &Value,
     cache: &mut BTreeMap<String, Context>,
 ) -> Result<Context, ComplianceError> {
     if let Some(c) = cache.get(date) {
         return Ok(c.clone());
     }
-    let c = tariff_context_for_basis(profile, date)?.map(Arc::new);
+    let c = tariff_context_for_basis(profile, date, review)?.map(Arc::new);
     cache.insert(date.into(), c.clone());
     Ok(c)
 }
@@ -123,6 +124,7 @@ pub fn check_tariff_working_time(
         options
             .get("employmentProfile")
             .map(ComplianceProfile::from_raw),
+        policy::bundled_review(),
     )
 }
 pub(crate) fn check_tariff_working_time_with_profile(
@@ -132,6 +134,7 @@ pub(crate) fn check_tariff_working_time_with_profile(
     options: &Value,
     clock_date: &str,
     employment_profile: Option<ComplianceProfile<'_>>,
+    review: &Value,
 ) -> Result<Vec<Value>, ComplianceError> {
     let Some(profile) = employment_profile.filter(|v| !v.is_null()) else {
         return Ok(vec![]);
@@ -186,6 +189,7 @@ pub(crate) fn check_tariff_working_time_with_profile(
         return Ok(vec![]);
     }
     let mut cache = BTreeMap::new();
+    let mut at = |date: &str| cached_context(profile, date, review, &mut cache);
     let in_display = |date: &str| {
         date.starts_with(&format!("{month}-"))
             && options
@@ -206,7 +210,7 @@ pub(crate) fn check_tariff_working_time_with_profile(
         if !date.starts_with(&format!("{month}-")) {
             continue;
         }
-        if let Some(c) = at(profile, date, &mut cache)?.filter(|c| c.unavailable) {
+        if let Some(c) = at(date)?.filter(|c| c.unavailable) {
             if let Some(index) = missing_indexes.get(&c.key) {
                 let index: usize = *index;
                 missing[index].1.push(date.clone());
@@ -240,10 +244,7 @@ pub(crate) fn check_tariff_working_time_with_profile(
         let sundays = vec![dates[6].clone(), dates[13].clone()];
         let until = &sundays[1];
         if in_display(until) && sundays.iter().all(|d| work.contains_key(d)) {
-            let contexts = dates
-                .iter()
-                .map(|d| at(profile, d, &mut cache))
-                .collect::<Result<Vec<_>, _>>()?;
+            let contexts = dates.iter().map(|d| at(d)).collect::<Result<Vec<_>, _>>()?;
             if let Some(c) = contexts[13]
                 .as_ref()
                 .or_else(|| contexts.iter().flatten().next())
@@ -255,9 +256,7 @@ pub(crate) fn check_tariff_working_time_with_profile(
             {
                 let mut forbidden = false;
                 for date in &sundays {
-                    if at(profile, date, &mut cache)?
-                        .is_some_and(|c| c.sunday_eligible == Some(Value::Bool(false)))
-                    {
+                    if at(date)?.is_some_and(|c| c.sunday_eligible == Some(Value::Bool(false))) {
                         forbidden = true;
                         break;
                     }
@@ -289,11 +288,8 @@ pub(crate) fn check_tariff_working_time_with_profile(
             .cloned()
             .collect::<Vec<_>>();
         if worked.len() > 6 && in_display(&worked[6]) {
-            let contexts = dates
-                .iter()
-                .map(|d| at(profile, d, &mut cache))
-                .collect::<Result<Vec<_>, _>>()?;
-            if let Some(c) = at(profile, &worked[6], &mut cache)?
+            let contexts = dates.iter().map(|d| at(d)).collect::<Result<Vec<_>, _>>()?;
+            if let Some(c) = at(&worked[6])?
                 .or_else(|| contexts.iter().flatten().next().cloned())
                 .filter(|c| !c.unavailable)
             {
@@ -352,10 +348,7 @@ pub(crate) fn check_tariff_working_time_with_profile(
             week = add_days(week, 7)?;
             continue;
         }
-        let contexts = dates
-            .iter()
-            .map(|d| at(profile, d, &mut cache))
-            .collect::<Result<Vec<_>, _>>()?;
+        let contexts = dates.iter().map(|d| at(d)).collect::<Result<Vec<_>, _>>()?;
         if let Some(c) = contexts[13]
             .as_ref()
             .or_else(|| contexts.iter().flatten().next())

@@ -7,7 +7,7 @@ import type { RuleResolver } from "@/rules/rule-resolver";
 import { dutyMonth } from "./special-duty-month";
 import { dutyCalendarDates } from "./special-duty";
 import {
-  DUTY_RULE_SOURCES,
+  dutyPolicyFor,
   dutyTariffFamily,
   onCallBaseHours,
   supportsDutyRules,
@@ -35,6 +35,7 @@ function calculateDutyBase(
   try {
     const work = employmentProfileAt(profile, shift.date);
     const family = dutyTariffFamily(work);
+    const policy = dutyPolicyFor(resolver);
     const start = dutyInstant(shift.date, clockMinute(shift.startTime!), duty.timeZone);
     const end = dutyInstant(
       shift.date,
@@ -49,11 +50,12 @@ function calculateDutyBase(
         family,
         shift.date,
         end.subtract({ milliseconds: 1 }).toPlainDate().toString(),
+        policy,
       )
     )
       notes.push("Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln.");
     else if (duty.kind === "STANDBY") {
-      source = DUTY_RULE_SOURCES[family].standby;
+      source = policy.sources[family].standby;
       standbyPay = calculateStandbyPay(shift, profile, resolver);
       baseAmountCents = standbyPay.cashAmountCents;
       hourlyCents = standbyPay.hourlyCents;
@@ -69,7 +71,7 @@ function calculateDutyBase(
         "Rufbereitschaft über eine Monatsgrenze: die Abrechnungszuordnung ist noch offen.",
       );
     } else {
-      source = DUTY_RULE_SOURCES[family].onCall;
+      source = policy.sources[family].onCall;
       const day = Temporal.PlainDate.from(shift.date);
       const endWork = employmentProfileAt(
         profile,
@@ -158,7 +160,7 @@ export function calculateSpecialDutyPay(
       return true;
     })
     .map((shift) => {
-      const part = dutyMonth(month, shift, profile);
+      const part = dutyMonth(month, shift, profile, resolver);
       return calculateDutyBase(part.entry, profile, resolver, part.dailyFlat);
     });
 }

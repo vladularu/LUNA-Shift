@@ -25,7 +25,7 @@ pub struct DutyRuleSource<'a> {
     pub on_call: &'a str,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct RatePeriod<'a> {
     pub from: &'a str,
@@ -34,7 +34,7 @@ pub(crate) struct RatePeriod<'a> {
     pub source: &'a str,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(crate) struct DutyPolicy<'a> {
     #[serde(borrow)]
@@ -50,6 +50,17 @@ pub(crate) struct DutyPolicy<'a> {
     pub vka: Vec<RatePeriod<'a>>,
 }
 
+impl<'a> DutyPolicy<'a> {
+    pub(crate) fn source(&self, family: DutyTariffFamily) -> Option<DutyRuleSource<'a>> {
+        self.sources.get(&family).copied()
+    }
+
+    pub(crate) fn supports(&self, family: DutyTariffFamily, from: &str, to: &str) -> bool {
+        self.source(family)
+            .is_some_and(|source| from >= source.version && from <= to && to <= self.reviewed_until)
+    }
+}
+
 pub(crate) fn policy() -> Option<&'static DutyPolicy<'static>> {
     static DATA: OnceLock<Option<DutyPolicy<'static>>> = OnceLock::new();
     DATA.get_or_init(|| serde_json::from_str(include_str!("duty_policy.json")).ok())
@@ -58,8 +69,7 @@ pub(crate) fn policy() -> Option<&'static DutyPolicy<'static>> {
 
 pub fn rule_source(family: DutyTariffFamily) -> DutyRuleSource<'static> {
     policy()
-        .and_then(|data| data.sources.get(&family))
-        .copied()
+        .and_then(|data| data.source(family))
         .unwrap_or_default()
 }
 
@@ -112,11 +122,7 @@ pub fn standby_levels(family: Option<DutyTariffFamily>) -> &'static [&'static st
     }
 }
 pub fn supports_duty_rules(family: DutyTariffFamily, from: &str, to: &str) -> bool {
-    policy().is_some_and(|data| {
-        data.sources
-            .get(&family)
-            .is_some_and(|source| from >= source.version && from <= to && to <= data.reviewed_until)
-    })
+    policy().is_some_and(|data| data.supports(family, from, to))
 }
 
 pub fn standby_normal_factor(
@@ -129,6 +135,15 @@ pub fn standby_normal_factor(
     if !confirmed || !supports_duty_rules(family, date, date) {
         return None;
     }
+    standby_factor(family, level, ordinal)
+}
+
+/// Applies the bundled algorithm after the selected policy has covered the shift.
+pub(crate) fn standby_factor(
+    family: DutyTariffFamily,
+    level: &str,
+    ordinal: Option<f64>,
+) -> Option<f64> {
     if family == DutyTariffFamily::Tvuk {
         return match level {
             "I" => Some(0.7),

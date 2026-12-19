@@ -2,7 +2,7 @@
 pub(crate) mod absence_pay;
 pub mod annual_payment;
 mod annual_rules;
-pub(crate) use annual_rules::validate_policy_years;
+pub(crate) use annual_rules::{AnnualNetRules, validate_policy_years};
 pub mod automation;
 pub mod gross_evidence;
 pub mod payment_projection;
@@ -18,7 +18,7 @@ pub mod social_insurance;
 use crate::calendar::parse_date;
 use crate::tax::{Decimal, Pap2026Input, PapError, calculate_pap_2026};
 use jiff::{ToSpan, civil::Date};
-use pension::{Pension, calculate_pension};
+use pension::{Pension, calculate_pension_for};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use social_insurance::{SocialInsurance, calculate_social_insurance, care_discount_count};
@@ -37,8 +37,8 @@ pub enum CalculationMode {
 pub struct CalculationBasis {
     pub payroll_year: i16,
     pub rules_year: i16,
-    pub status: &'static str,
-    pub revision: &'static str,
+    pub status: String,
+    pub revision: String,
 }
 
 fn valid_month(month: &str) -> bool {
@@ -55,10 +55,9 @@ fn valid_month(month: &str) -> bool {
 }
 
 pub fn resolve_calculation_basis(month: &str, mode: CalculationMode) -> Option<CalculationBasis> {
-    if !valid_month(month) {
-        return None;
-    }
-    annual_rules::find(month[..4].parse().ok()?)?.calculation_basis(mode)
+    AnnualNetRules::bundled()?
+        .for_month(month)?
+        .calculation_basis(mode)
 }
 
 /// JSON numbers can use exponent or decimal notation. Validate them as exact
@@ -237,7 +236,7 @@ pub fn calculate_tax_2026(
 #[serde(rename_all = "camelCase")]
 pub struct AvailableNetPay {
     pub month: String,
-    pub rule_version: &'static str,
+    pub rule_version: String,
     pub calculation_basis: CalculationBasis,
     pub amounts: BTreeMap<String, i64>,
     pub tax: Tax,
@@ -285,13 +284,24 @@ pub fn calculate_monthly_net_pay(
     input: &Value,
     mode: CalculationMode,
 ) -> Result<NetPayResult, PapError> {
+    calculate_monthly_net_pay_for(input, mode, AnnualNetRules::bundled())
+}
+
+fn calculate_monthly_net_pay_for(
+    input: &Value,
+    mode: CalculationMode,
+    years: Option<&AnnualNetRules>,
+) -> Result<NetPayResult, PapError> {
     use NetPayResult::{InvalidInput, MissingProfile, Unsupported};
     let Some(month) = input["month"].as_str().filter(|month| valid_month(month)) else {
         return Ok(InvalidInput {
             reason: "Der Abrechnungsmonat ist ungültig.",
         });
     };
-    let Some(calculation_basis) = resolve_calculation_basis(month, mode) else {
+    let Some((annual, calculation_basis)) = years
+        .and_then(|years| years.for_month(month))
+        .and_then(|year| Some((year, year.calculation_basis(mode)?)))
+    else {
         return Ok(Unsupported {
             reason: if mode == CalculationMode::Forecast {
                 "Für dieses Jahr fehlen Berechnungsgrundlagen für eine vorläufige Netto-Prognose."
@@ -390,12 +400,10 @@ pub fn calculate_monthly_net_pay(
             reason: "Die weiteren Netto-Abzüge sind ungültig.",
         });
     };
-    let annual =
-        annual_rules::find(calculation_basis.payroll_year).ok_or(PapError::InvalidDecimal)?;
     let limits = annual.social_insurance;
     let (pension, regular_pension) = if js_truthy(&input["pension"]) {
-        let pension = match calculate_pension(
-            calculation_basis.payroll_year,
+        let pension = match calculate_pension_for(
+            Some(annual),
             limits.pension_cents,
             &input["pension"],
             "contributionBasisCents",
@@ -403,8 +411,8 @@ pub fn calculate_monthly_net_pay(
             Ok(value) => value,
             Err(reason) => return Ok(Unsupported { reason }),
         };
-        let regular_pension = match calculate_pension(
-            calculation_basis.payroll_year,
+        let regular_pension = match calculate_pension_for(
+            Some(annual),
             limits.pension_cents,
             &input["pension"],
             "regularContributionBasisCents",
@@ -447,8 +455,10 @@ pub fn calculate_monthly_net_pay(
         }
     {
         return Ok(Unsupported {
-            reason: if apprentice {
+            reason: if apprentice && limits.apprentice_upper_cents == 32_500 {
                 "Ausbildungsentgelte bis 325 Euro benötigen eine gesonderte Beitragsberechnung."
+            } else if apprentice {
+                "Dieses Ausbildungsentgelt benötigt eine gesonderte Beitragsberechnung."
             } else {
                 "Mini- und Midijobs benötigen eine eigene Berechnung."
             },
@@ -469,7 +479,7 @@ pub fn calculate_monthly_net_pay(
     }
     Ok(NetPayResult::Available(Box::new(AvailableNetPay {
         month: month.into(),
-        rule_version: &annual.rule_version,
+        rule_version: annual.rule_version.clone(),
         calculation_basis,
         amounts: adjusted_amounts,
         tax,

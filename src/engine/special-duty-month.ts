@@ -1,7 +1,8 @@
 import { clockMinute } from "@/domain/special-duty";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
 import { employmentProfileAt } from "@/domain/employment-history";
-import { dutyTariffFamily, supportsDutyRules } from "./special-duty-tariff";
+import type { RuleResolver } from "@/rules/rule-resolver";
+import { dutyPolicyFor, dutyTariffFamily, supportsDutyRules } from "./special-duty-tariff";
 
 interface DutyMonth {
   entry: ShiftEntry;
@@ -10,13 +11,19 @@ interface DutyMonth {
 
 /** Only split reviewed New Year's Eve duties. The stored service, ordinal and ID stay intact.
  * Return the original for ambiguous allocations so the existing month guard keeps them open. */
-export function dutyMonth(month: string, entry: ShiftEntry, profile: UserProfile): DutyMonth {
+export function dutyMonth(
+  month: string,
+  entry: ShiftEntry,
+  profile: UserProfile,
+  resolver: RuleResolver,
+): DutyMonth {
   const duty = entry.specialDuty;
+  const policy = dutyPolicyFor(resolver);
   const original = { entry };
   if (
     !duty ||
     duty.endDay !== 1 ||
-    entry.date < "2026-12-31" ||
+    entry.date < policy.hourlyFrom ||
     !entry.date.endsWith("-12-31") ||
     !entry.startTime ||
     !entry.endTime ||
@@ -28,7 +35,7 @@ export function dutyMonth(month: string, entry: ShiftEntry, profile: UserProfile
   if (!first && !next.startsWith(month)) return original;
   const work = employmentProfileAt(profile, entry.date);
   const family = dutyTariffFamily(work);
-  if (!family || !supportsDutyRules(family, entry.date, next)) return original;
+  if (!family || !supportsDutyRules(family, entry.date, next, policy)) return original;
   const after = employmentProfileAt(profile, next);
   if (
     family !== dutyTariffFamily(after) ||

@@ -1,7 +1,7 @@
 //! Exact § 3b payroll attribution from recorded/planned minute facts.
 use super::{
-    CalculationMode, NetPayResult, calculate_monthly_net_pay, integer_in_range, js_truthy,
-    resolve_calculation_basis,
+    AnnualNetRules, CalculationMode, NetPayResult, calculate_monthly_net_pay_for, integer_in_range,
+    js_truthy,
 };
 use crate::calendar::parse_date;
 use crate::rules::{
@@ -274,7 +274,9 @@ fn classify(input: &Value, resolver: &RuleResolver, mode: CalculationMode) -> Sf
         None
     }
     .ok_or_else(|| invalid("Ungültiger Abrechnungsmonat."))?;
-    let basis = resolve_calculation_basis(month, mode)
+    let basis = AnnualNetRules::resolved(resolver)
+        .and_then(|years| years.for_month(month))
+        .and_then(|year| year.calculation_basis(mode))
         .ok_or_else(|| unsupported("Für dieses Jahr fehlen geprüfte SFN-Berechnungsgrundlagen."))?;
     if mode == CalculationMode::Forecast && input["workEvidence"] != "PLANNED" {
         return Err(unsupported(
@@ -703,7 +705,11 @@ pub fn calculate_monthly_net_pay_with_sfn(
         );
     }
     let pay_input = json!({"month":input["payroll"]["month"],"profile":input["profile"],"specialCases":input["specialCases"],"amounts":classification["amounts"]});
-    let pay = calculate_monthly_net_pay(&pay_input, CalculationMode::Verified)?;
+    let pay = calculate_monthly_net_pay_for(
+        &pay_input,
+        CalculationMode::Verified,
+        AnnualNetRules::resolved(resolver),
+    )?;
     match pay {
         NetPayResult::Available(pay) => Ok(
             json!({"status":"available","classification":classification,"pay":NetPayResult::Available(pay)}),
