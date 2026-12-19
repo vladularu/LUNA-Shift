@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) const TVOED_STANDBY_TABLE_MISSING: &str = "Für Bereitschaftsdienste ab April 2027 liegt LUNA noch keine TVöD-Tabelle vor. Die Vergütung bleibt offen.";
+pub(crate) const TVOED_STANDBY_PERIOD_MISSING: &str = "Für diesen Zeitraum liegt LUNA keine TVöD-Tabelle für Bereitschaftsdienste vor. Die Vergütung bleibt offen.";
 pub(crate) const TVOED_STANDBY_BASIS_MISSING: &str = "Dein Stundensatz ist hinterlegt. Für die Berechnung fehlt LUNA noch die TVöD-Tarifgrundlage für diesen Zeitraum.";
 
 fn unknown(actual: f64, note: &str) -> Value {
@@ -22,6 +23,15 @@ pub fn calculate_standby_pay(
     shift: &Value,
     profile: &Value,
     resolver: &RuleResolver,
+) -> Result<Value, SpecialDutyError> {
+    calculate_with_data(shift, profile, resolver, &super::DutyData::new(resolver)?)
+}
+
+pub(super) fn calculate_with_data(
+    shift: &Value,
+    profile: &Value,
+    resolver: &RuleResolver,
+    data: &super::DutyData<'_>,
 ) -> Result<Value, SpecialDutyError> {
     let actual = actual_minutes(shift)?;
     let Some(duty) = shift.get("specialDuty").filter(|value| value.is_object()) else {
@@ -86,7 +96,7 @@ pub fn calculate_standby_pay(
             "Prüfe die Dauer und Pausenangabe deines Bereitschaftsdienstes.",
         ));
     }
-    if !duty_policy::supports_duty_rules(family, text(shift, "date")?, &last) {
+    if !data.policy.supports(family, text(shift, "date")?, &last) {
         return Ok(unknown(
             actual,
             "Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln.",
@@ -103,7 +113,7 @@ pub fn calculate_standby_pay(
             None
         }
     } else {
-        duty_policy::standby_normal_factor(family, level, ordinal, true, text(shift, "date")?)
+        duty_policy::standby_factor(family, level, ordinal)
     };
     let Some(factor) = factor else {
         return Ok(unknown(
@@ -111,26 +121,28 @@ pub fn calculate_standby_pay(
             "Prüfe die Bereitschaftsstufe und gegebenenfalls die Nummer des Dienstes im Monat.",
         ));
     };
-    let rate = rates::standby_hourly_rate(text(shift, "date")?, &work, agreement, resolver)?;
+    let rate =
+        rates::hourly_rate_with_data(text(shift, "date")?, &work, agreement, resolver, data)?;
     let last_work = crate::employment::employment_profile_at(profile, &last)?;
-    let last_rate = rates::standby_hourly_rate(&last, &last_work, agreement, resolver)?;
+    let last_rate = rates::hourly_rate_with_data(&last, &last_work, agreement, resolver, data)?;
     let (Some(rate), Some(last_rate)) = (rate, last_rate) else {
         return Ok(unknown(
             actual,
             if truthy(work.get("nursingTrainingTariff")) || truthy(work.get("tvalPflegeTariff")) {
                 "Für deine Ausbildung: Öffne Abrechnung, tippe auf Stundenentgelt und trage den bestätigten Grundstundensatz deines Arbeitgebers ohne Zuschläge ein."
             } else if matches!(family, F::TvoedK | F::TvoedB)
-                && text(shift, "date")?
-                    > duty_policy::policy()
-                        .ok_or(SpecialDutyError::InvalidInput)?
-                        .tvoed_table_end
+                && last.as_str() > data.policy.tvoed_table_end
             {
-                let table = &rates::tables()?["vka"][text(agreement, "tariff")?];
+                let table = &data.tables["vka"][text(agreement, "tariff")?];
                 match agreement["rateMode"].as_str() {
                     Some("TABLE")
                         if rates::tvoed_standby_key(&work, agreement, table).is_some() =>
                     {
-                        TVOED_STANDBY_TABLE_MISSING
+                        if resolver.payroll_policy().is_some() {
+                            TVOED_STANDBY_PERIOD_MISSING
+                        } else {
+                            TVOED_STANDBY_TABLE_MISSING
+                        }
                     }
                     Some("AGREED") if agreement["hourlyCents"].is_i64() => {
                         TVOED_STANDBY_BASIS_MISSING

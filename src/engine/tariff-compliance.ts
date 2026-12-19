@@ -3,11 +3,13 @@ import { dutyInstant } from "@/domain/special-duty";
 import type { TariffComplianceEvidence } from "@/domain/tariff-compliance";
 import { TARIFF_SCOPE_SOURCE, TARIFF_WEEKLY_CHECK_ASSUMPTION } from "@/domain/tariff-time-policy";
 import type { ComplianceIssue, ShiftEntry, UserProfile } from "@/domain/types";
+import type { RulePayrollReview } from "@/rules/contracts.generated";
 import { dutyWorkParts } from "./special-duty";
 import { tariffContextAt, type TariffTimeContext } from "./tariff-compliance-context";
 
 export interface TariffComplianceOptions {
   readonly employmentProfile?: UserProfile;
+  readonly review?: RulePayrollReview;
   readonly referenceDate?: string;
   readonly youthProtection?: boolean;
   readonly employmentAssessmentPeriod?: { readonly from: string; readonly until: string | null };
@@ -202,7 +204,7 @@ export function* checkTariffWorkingTimeSteps(
   if (work.size === 0) return [];
   const cache = new Map<string, TariffTimeContext | null>();
   const contextAt = (date: string) => {
-    if (!cache.has(date)) cache.set(date, tariffContextAt(profile, date));
+    if (!cache.has(date)) cache.set(date, tariffContextAt(profile, date, options.review));
     return cache.get(date)!;
   };
   const result: ComplianceIssue[] = [];

@@ -584,6 +584,7 @@ function* calculateMonthlyComplianceCoreSteps(
   const issues: ComplianceIssue[] = [...dutyIssues, ...weekendPlanningIssues];
   issues.push(
     ...(yield* checkTariffWorkingTimeSteps(month, originalShifts, timeZone, {
+      review: ruleResolver.payrollPolicy?.review,
       employmentProfile: options.employmentProfile,
       employmentAssessmentPeriod: options.employmentAssessmentPeriod,
       referenceDate: referenceDate.toString(),

@@ -240,6 +240,15 @@ pub fn add_annual_salary_payment(
     profile: &NetPayProfile,
     raw_payments: &Value,
 ) -> Result<AddedAnnualPayment, AnnualPaymentError> {
+    add_annual_salary_payment_for(pay, profile, raw_payments, super::AnnualNetRules::bundled())
+}
+
+pub(super) fn add_annual_salary_payment_for(
+    pay: &AvailableNetPay,
+    profile: &NetPayProfile,
+    raw_payments: &Value,
+    years: Option<&super::AnnualNetRules>,
+) -> Result<AddedAnnualPayment, AnnualPaymentError> {
     let payments = validate_annual_salary_payments(raw_payments)?;
     let Some(payment) = payments
         .iter()
@@ -275,7 +284,10 @@ pub fn add_annual_salary_payment(
         .get(5..)
         .and_then(|month| month.parse::<i64>().ok())
         .ok_or(AnnualPaymentError::Invalid("Ungültiger Auszahlungsmonat."))?;
-    let monthly = SocialInsuranceLimits::monthly(pay.calculation_basis.payroll_year)?;
+    let monthly = years
+        .and_then(|years| years.find(pay.calculation_basis.payroll_year))
+        .ok_or(PapError::InvalidDecimal)?
+        .social_insurance;
     let (days, mut annual_taxable, mut health_assessed, mut pension_assessed) = match basis {
         AnnualPaymentBasis::Payroll {
             annual_taxable_gross_cents,

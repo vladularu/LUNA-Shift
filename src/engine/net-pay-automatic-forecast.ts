@@ -95,7 +95,7 @@ export function* calculateAutomaticNetPayForecastSteps(
 ): Generator<number, AutomaticNetPayForecast, void> {
   const proof = yield* prepareAutomaticSalaryProofSteps(input, resolver);
   if (proof.status !== "available") return proof.forecast;
-  return yield* finalizeAutomaticSalaryNetSteps(input, proof);
+  return yield* finalizeAutomaticSalaryNetSteps(input, proof, resolver);
 }
 
 /** Validate SFN evidence in its earned month before any cash-month projection. */
@@ -283,6 +283,7 @@ export function* prepareAutomaticSalaryProofSteps(
 export function* finalizeAutomaticSalaryNetSteps(
   input: Pick<AutomaticNetPayInput, "month" | "settings">,
   proof: AutomaticSalaryProof,
+  resolver: RuleResolver,
 ): Generator<number, AutomaticNetPayForecast, void> {
   const { month, settings } = input;
   const { profile, classification, basicHourlyPayCents, regularGrossCents } = proof;
@@ -323,6 +324,7 @@ export function* finalizeAutomaticSalaryNetSteps(
         additionalNetDeductionCents: automation.additionalNetDeductionCents,
       },
       "FORECAST",
+      resolver,
     );
     yield 0;
     const annual =
@@ -331,6 +333,7 @@ export function* finalizeAutomaticSalaryNetSteps(
             result,
             { ...settings.profile, worksInSaxony: profile.federalState === "SN" },
             automation.annualPayments ?? [],
+            resolver,
           )
         : null;
     return {

@@ -2,6 +2,8 @@ import type { MonthlyPayEstimate } from "./types";
 
 export const TVOED_STANDBY_TABLE_MISSING =
   "Für Bereitschaftsdienste ab April 2027 liegt LUNA noch keine TVöD-Tabelle vor. Die Vergütung bleibt offen.";
+export const TVOED_STANDBY_PERIOD_MISSING =
+  "Für diesen Zeitraum liegt LUNA keine TVöD-Tabelle für Bereitschaftsdienste vor. Die Vergütung bleibt offen.";
 export const TVOED_STANDBY_BASIS_MISSING =
   "Dein Stundensatz ist hinterlegt. Für die Berechnung fehlt LUNA noch die TVöD-Tarifgrundlage für diesen Zeitraum.";
 

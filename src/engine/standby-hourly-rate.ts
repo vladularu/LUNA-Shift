@@ -2,20 +2,19 @@ import type { StandbyAgreement } from "@/domain/standby-agreement";
 import type { UserProfile } from "@/domain/types";
 import type { RuleResolver } from "@/rules/rule-resolver";
 import { specialDutyHourlyCents } from "./special-duty-hourly-rate";
-import { dutyTariffFamily, supportsDutyRules } from "./special-duty-tariff";
-import policy from "../../modules/luna-engine/rust/src/pay/duty_policy.json";
-import tables from "./standby-tables.json";
+import { dutyPolicyFor, dutyTariffFamily, supportsDutyRules } from "./special-duty-tariff";
+import bundledStandbyTables from "./standby-tables.json";
 
 export function standbyGroupOptions(
   tariff: StandbyAgreement["tariff"],
 ): readonly { value: string; label: string }[] {
   if (tariff === "TVL_43" || tariff === "TVH_43")
-    return Object.keys(tables.tvl).map((value) => ({
+    return Object.keys(bundledStandbyTables.tvl).map((value) => ({
       value,
       label: `Kr. ${value.slice(3)} (Bereitschaftsgruppe)`,
     }));
   if (tariff === "TVOED_B")
-    return Object.keys(tables.vka.TVOED_B)
+    return Object.keys(bundledStandbyTables.vka.TVOED_B)
       .filter((value) => value.startsWith("E") || value.startsWith("WORKER_"))
       .map((value) => ({
         value,
@@ -26,9 +25,12 @@ export function standbyGroupOptions(
   return [];
 }
 
-export const TVOED_STANDBY_TABLE_END = policy.tvoedTableEnd;
-
-export function tvoedStandbyKey(profile: UserProfile, agreement: StandbyAgreement) {
+export function tvoedStandbyKey(
+  profile: UserProfile,
+  agreement: StandbyAgreement,
+  resolver: RuleResolver,
+) {
+  const tables = resolver.payrollPolicy?.standby ?? bundledStandbyTables;
   if (agreement.tariff !== "TVOED_K" && agreement.tariff !== "TVOED_B") return null;
   const group = profile.tariff?.payGroup ?? profile.vkaETariff?.payGroup;
   if (!group) return null;
@@ -45,12 +47,14 @@ export function standbyHourlyRate(
   agreement: StandbyAgreement,
   resolver: RuleResolver,
 ): { cents: number; group: string; source: string } | null {
+  const policy = dutyPolicyFor(resolver);
+  const tables = resolver.payrollPolicy?.standby ?? bundledStandbyTables;
   const regular = specialDutyHourlyCents(date, profile, resolver);
   if (
     regular === null ||
     dutyTariffFamily(profile) !== agreement.tariff ||
     date < policy.hourlyFrom ||
-    !supportsDutyRules(agreement.tariff, date)
+    !supportsDutyRules(agreement.tariff, date, date, policy)
   )
     return null;
   if (agreement.rateMode === "AGREED")
@@ -93,10 +97,8 @@ export function standbyHourlyRate(
           source: period.source,
         };
   }
-  // The local Anlage G amounts end with the 2026/27 round. Agreed and TV-UK rates above
-  // use their own basis, independently of these fixed TVöD rows.
-  if (date > TVOED_STANDBY_TABLE_END) return null;
-  const key = tvoedStandbyKey(profile, agreement);
+  if (date > policy.tvoedTableEnd) return null;
+  const key = tvoedStandbyKey(profile, agreement, resolver);
   const period = policy.vka.findLast(({ from }) => date >= from);
   if (!key || !period) return null;
   const table = tables.vka[agreement.tariff] as Record<string, number[]>;
@@ -106,6 +108,9 @@ export function standbyHourlyRate(
     : {
         cents,
         group: key,
-        source: period.source.replace("{part}", agreement.tariff === "TVOED_K" ? "BT-K" : "BT-B"),
+        source: period.source.replaceAll(
+          "{part}",
+          agreement.tariff === "TVOED_K" ? "BT-K" : "BT-B",
+        ),
       };
 }

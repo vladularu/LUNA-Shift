@@ -19,6 +19,7 @@ export interface MonthlyRustTransport {
   readonly supportsAnnualGrossSummary?: boolean;
   readonly timeChecksVersion?: number;
   readonly payrollContinuationVersion?: number;
+  readonly externalPayrollVersion?: number;
   invoke(operation: MonthlyRustOperation, json: string): Promise<string>;
   source(header: string, body: string): Promise<string>;
   calendarRanks(header: string, body: string): Promise<string>;
@@ -174,7 +175,9 @@ export function createMonthlyRustFinanceBridge(
         const value =
           useDatedPayroll &&
           record(rawCatalog) &&
-          (rawCatalog.mode === "COMPILED_PREVIEW" || rawCatalog.mode === "COMPILED_LEGACY")
+          (rawCatalog.mode === "COMPILED_PREVIEW" ||
+            rawCatalog.mode === "COMPILED_LEGACY" ||
+            (rawCatalog.mode === "EXTERNAL" && transport.externalPayrollVersion === 1))
             ? { ...rawCatalog, mode: rawCatalog.mode + "_PAYROLL_V1" }
             : rawCatalog;
         parsed(

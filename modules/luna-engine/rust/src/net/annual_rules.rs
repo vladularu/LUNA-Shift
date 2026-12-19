@@ -4,11 +4,12 @@ use super::automation::pension_max_own_rate;
 use super::settings::CONTRIBUTING_PENSION_SCHEMES;
 use super::social_insurance::SocialInsuranceLimits;
 use super::{CalculationBasis, CalculationMode};
+use crate::rules::RuleResolver;
 use serde::Deserialize;
 use std::collections::BTreeMap;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Basis {
     payroll_year: i16,
@@ -17,7 +18,7 @@ struct Basis {
     revision: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct PensionRules {
     pub employee_bps: i64,
@@ -44,7 +45,7 @@ impl PensionRules {
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub(super) struct AnnualRules {
     basis: Basis,
@@ -81,7 +82,7 @@ impl AnnualRules {
             })
     }
 
-    pub fn calculation_basis(&'static self, mode: CalculationMode) -> Option<CalculationBasis> {
+    pub fn calculation_basis(&self, mode: CalculationMode) -> Option<CalculationBasis> {
         let basis = &self.basis;
         if basis.status != "VERIFIED" && mode != CalculationMode::Forecast {
             return None;
@@ -89,8 +90,8 @@ impl AnnualRules {
         Some(CalculationBasis {
             payroll_year: basis.payroll_year,
             rules_year: basis.rules_year,
-            status: &basis.status,
-            revision: &basis.revision,
+            status: basis.status.clone(),
+            revision: basis.revision.clone(),
         })
     }
 }
@@ -117,10 +118,14 @@ fn validated(years: Vec<AnnualRules>) -> Option<Vec<AnnualRules>> {
 /// Catalog data may update parameters, but cannot select a new PAP algorithm
 /// or turn an estimate into a verified payroll year.
 pub(crate) fn validate_policy_years(value: serde_json::Value) -> bool {
+    policy_years(value).is_some()
+}
+
+fn policy_years(value: serde_json::Value) -> Option<Vec<AnnualRules>> {
     serde_json::from_value(value)
         .ok()
         .and_then(validated)
-        .is_some_and(|years| {
+        .filter(|years| {
             years.len() == 2
                 && years.iter().all(|year| {
                     matches!(
@@ -132,13 +137,51 @@ pub(crate) fn validate_policy_years(value: serde_json::Value) -> bool {
         })
 }
 
+/// An automatic salary proof retains the same immutable tables used for SFN,
+/// including when a later payment is calculated from several source months.
+#[derive(Clone, Debug)]
+pub(crate) struct AnnualNetRules(Arc<[AnnualRules]>);
+
+impl AnnualNetRules {
+    pub(super) fn bundled() -> Option<&'static Self> {
+        static YEARS: LazyLock<Option<AnnualNetRules>> = LazyLock::new(|| {
+            parse(include_str!("annual_rules.json")).map(|years| AnnualNetRules(years.into()))
+        });
+        YEARS.as_ref()
+    }
+
+    pub(super) fn resolved(resolver: &RuleResolver) -> Option<&Self> {
+        let Some(policy) = resolver.payroll_policy() else {
+            return Self::bundled();
+        };
+        // Only a legacy catalog can use bundled data. Never fill gaps in a
+        // supplied policy with values from another catalog or payroll year.
+        resolver
+            .annual_net
+            .get_or_init(|| {
+                let mut years = policy.body()["annualNet"].clone();
+                crate::input::raw_json::normalize_integral_numbers(&mut years);
+                policy_years(years).map(|years| Self(years.into()))
+            })
+            .as_ref()
+    }
+
+    pub(super) fn find(&self, payroll_year: i16) -> Option<&AnnualRules> {
+        self.0
+            .iter()
+            .find(|rules| rules.basis.payroll_year == payroll_year)
+    }
+
+    pub(super) fn for_month(&self, month: &str) -> Option<&AnnualRules> {
+        if !super::valid_month(month) {
+            return None;
+        }
+        self.find(month[..4].parse().ok()?)
+    }
+}
+
 pub(super) fn find(payroll_year: i16) -> Option<&'static AnnualRules> {
-    static YEARS: LazyLock<Option<Vec<AnnualRules>>> =
-        LazyLock::new(|| parse(include_str!("annual_rules.json")));
-    YEARS
-        .as_ref()?
-        .iter()
-        .find(|rules| rules.basis.payroll_year == payroll_year)
+    AnnualNetRules::bundled()?.find(payroll_year)
 }
 
 #[cfg(test)]

@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS } from "@/engine/simple-pay";
-import { bundledRuleResolver } from "@/rules/rule-resolver";
+import {
+  BUNDLED_RULE_CATALOG,
+  bundledRuleResolver,
+  createRuleResolver,
+} from "@/rules/rule-resolver";
+import { LEGACY_RULE_PACKAGE_IDS } from "@/rules/bundled-rules";
+import { payrollLegalCarrier } from "@/rules/payroll-catalog-test-fixtures";
+import { analysisSalaryKey } from "@/features/analysis/analysis-salary";
 import { unresolvedSalaryProfile } from "@/domain/salary-basis-conflict";
 import type { UserProfile } from "@/domain/types";
 import { annualSalaryProposal } from "./annual-salary-proposal";
@@ -76,6 +83,36 @@ describe("shared annual-payment reference calculation", () => {
     const changed = { ...input, entries: [{ ...input.entries[0], endTime: "05:00" }] };
     const second = annualSalaryProposal(2026, forecastProfile, changed);
     expect(second).not.toBeNull();
+    expect(second!.grossCents).not.toBe(first!.grossCents);
+  });
+
+  it("refreshes the November analysis and annual proposal after a catalog reference shift changes", () => {
+    const carrier = payrollLegalCarrier();
+    carrier.rules.payrollPolicy.annualSalary.find((rule) => rule.field === "tariff")!.months = [1];
+    const january = forecastShift({ date: "2026-01-11" });
+    const input = {
+      ...context(),
+      resolver: createRuleResolver(
+        { ...BUNDLED_RULE_CATALOG, legal: [carrier] },
+        { ...LEGACY_RULE_PACKAGE_IDS, legal: carrier.packageId },
+      ),
+      entries: [january],
+    };
+    const request = {
+      month: "2026-11",
+      profile: forecastProfile,
+      settings: null,
+      annualPayments: [],
+      context: input,
+    };
+    const first = annualSalaryProposal(2026, forecastProfile, input);
+    expect(first?.referenceMonths).toEqual(["2026-01"]);
+    const changed = { ...input, entries: [{ ...january, endTime: "05:00" }] };
+    expect(analysisSalaryKey({ ...request, context: changed })).not.toBe(
+      analysisSalaryKey(request),
+    );
+    const second = annualSalaryProposal(2026, forecastProfile, changed);
+    expect(second?.referenceMonths).toEqual(["2026-01"]);
     expect(second!.grossCents).not.toBe(first!.grossCents);
   });
 

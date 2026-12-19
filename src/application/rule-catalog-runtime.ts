@@ -67,10 +67,17 @@ export function legacyRuleCatalogRuntime(
   });
 }
 
+// A caller-supplied resolver clone must never select unrelated SQLite artifacts.
+const storedGenerations = new WeakMap<RuleResolver, number>();
+export function storedGenerationOf(resolver: RuleResolver): number | undefined {
+  return storedGenerations.get(resolver);
+}
 export function storedRuleCatalogRuntime(
   stored: StoredRuleCatalogSnapshot,
 ): RuleCatalogRuntimeSnapshot {
-  return freezeRuntime(createRuleResolverFromCatalog(stored.catalog, APP_HISTORICAL_RULE_CATALOG), {
+  const resolver = createRuleResolverFromCatalog(stored.catalog, APP_HISTORICAL_RULE_CATALOG);
+  storedGenerations.set(resolver, stored.generation);
+  return freezeRuntime(resolver, {
     source: "STORED",
     activeGeneration: stored.activeGeneration,
     selectedGeneration: stored.generation,

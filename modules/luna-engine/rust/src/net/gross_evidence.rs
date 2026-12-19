@@ -446,6 +446,9 @@ fn prepare(
     }
     Ok(ProofPreparation::Available(Box::new(
         AutomaticSalaryProof {
+            annual_net: super::AnnualNetRules::resolved(resolver)
+                .ok_or(GrossEvidenceError)?
+                .clone(),
             profile: Arc::clone(&evidence.effective_profile),
             classification,
             basic_hourly_pay_cents: basic_hourly,

@@ -1,4 +1,4 @@
-//! Pinned source policy text and review bounds, compiled with the native engine.
+//! Pinned source policy text and legacy review bounds.
 use serde_json::Value;
 use std::sync::OnceLock;
 pub(crate) fn data() -> &'static Value {
@@ -12,11 +12,13 @@ pub(super) fn family(family: &str) -> Option<&'static Value> {
     data()["policies"].get(family)
 }
 // Both engines use the same review bounds, independently of any salary table.
-pub(super) fn reviewed(family: &str, date: &str) -> bool {
+pub(crate) fn bundled_review() -> &'static Value {
     static REVIEW: OnceLock<Value> = OnceLock::new();
-    let review = REVIEW.get_or_init(|| {
+    REVIEW.get_or_init(|| {
         serde_json::from_str(include_str!("review.json")).expect("compiled tariff review periods")
-    });
+    })
+}
+pub(super) fn reviewed(review: &Value, family: &str, date: &str) -> bool {
     review["from"].as_str().is_some_and(|from| date >= from)
         && review["until"][family]
             .as_str()

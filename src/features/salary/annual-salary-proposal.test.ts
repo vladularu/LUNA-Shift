@@ -1,10 +1,15 @@
 import annualRules from "../../../modules/luna-engine/rust/src/report/financial/annual_salary_rules.json";
-import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
+import { payrollLegalCarrier } from "@/rules/payroll-catalog-test-fixtures";
+import { createRuleResolver, bundledRuleResolver } from "@/rules/rule-resolver";
+import {
+  EMBEDDED_REVIEWED_RULE_CATALOG,
+  EMBEDDED_REVIEWED_PACKAGE_IDS,
+  embeddedReviewedRuleResolver,
+} from "@/rules/embedded-reviewed-rules";
 import { describe, expect, it } from "vitest";
 import { annualSalaryProposal, annualSalaryProposalResultSteps } from "./annual-salary-proposal";
 import { forecastProfile } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS } from "@/engine/simple-pay";
-import { bundledRuleResolver } from "@/rules/rule-resolver";
 import type { UserProfile } from "@/domain/types";
 
 const context = {
@@ -86,6 +91,33 @@ describe("dated and reviewable tariff amount proposals", () => {
       done: true,
       value: { proposal: null, issue: { code: "SALARY_BASIS_CONFLICT" } },
     });
+  });
+  it("recalculates the same profile when a new catalog changes reference months and rates", () => {
+    const profile: UserProfile = {
+      ...ordinary,
+      tvUkNursingTariff: { payGroup: "PUK7", payLevel: 4 },
+    };
+    const carrier = payrollLegalCarrier();
+    const make = () => ({
+      ...context,
+      resolver: createRuleResolver(
+        { ...EMBEDDED_REVIEWED_RULE_CATALOG, legal: [carrier] },
+        EMBEDDED_REVIEWED_PACKAGE_IDS,
+      ),
+    });
+    const first = make();
+    const row = carrier.rules.payrollPolicy.annualSalary
+      .reverse()
+      .find((rule) => rule.field === "tvUkNursingTariff")!;
+    row.months = [8, 9];
+    row.bands[0].rateBps = 9100;
+    const second = make();
+    expect(annualSalaryProposal(2027, profile, first)?.grossCents).toBe(389400);
+    expect(annualSalaryProposal(2027, profile, second)).toMatchObject({
+      grossCents: 402675,
+      referenceMonths: ["2027-08", "2027-09"],
+    });
+    expect(annualSalaryProposal(2027, profile, first)?.grossCents).toBe(389400);
   });
   it("keeps the dated catalog unambiguous and every reference month valid", () => {
     for (const rule of annualRules) {

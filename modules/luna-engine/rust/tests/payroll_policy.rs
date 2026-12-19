@@ -8,22 +8,8 @@ fn data(raw: &str) -> Value {
     serde_json::from_str(raw).unwrap()
 }
 
-fn carrier() -> Value {
-    let mut package = data(include_str!(
-        "../../../../rules/packages/reviewed/de-arbzg-care/2026-01-youth-r2.json"
-    ));
-    package["engineContractVersion"] = json!(20);
-    package["rules"]["payrollPolicy"] = json!({
-        "version": 1,
-        "revision": "test-1",
-        "annualNet": data(include_str!("../src/net/annual_rules.json")),
-        "annualSalary": data(include_str!("../src/report/financial/annual_salary_rules.json")),
-        "duty": data(include_str!("../src/pay/duty_policy.json")),
-        "review": data(include_str!("../src/compliance/tariff/review.json")),
-        "standby": data(include_str!("../../../../src/engine/standby-tables.json")),
-    });
-    package
-}
+mod common_payroll;
+use common_payroll::carrier;
 
 fn ids() -> PackageIds {
     PackageIds {

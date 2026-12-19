@@ -211,13 +211,22 @@ where
 }
 
 fn standby_issue(notes: &Value, claim: &str, month: &str) -> String {
-    use crate::pay::special::standby::{TVOED_STANDBY_BASIS_MISSING, TVOED_STANDBY_TABLE_MISSING};
+    use crate::pay::special::standby::{
+        TVOED_STANDBY_BASIS_MISSING, TVOED_STANDBY_PERIOD_MISSING, TVOED_STANDBY_TABLE_MISSING,
+    };
     let note = notes
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(Value::as_str)
-        .find(|&n| matches!(n, TVOED_STANDBY_TABLE_MISSING | TVOED_STANDBY_BASIS_MISSING));
+        .find(|&n| {
+            matches!(
+                n,
+                TVOED_STANDBY_TABLE_MISSING
+                    | TVOED_STANDBY_PERIOD_MISSING
+                    | TVOED_STANDBY_BASIS_MISSING
+            )
+        });
     match note {
         Some(n) if claim == month => n.into(),
         Some(n) => format!("Dienstmonat {claim} · {n}"),

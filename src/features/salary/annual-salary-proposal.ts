@@ -52,7 +52,8 @@ export function* annualSalaryProposalResultSteps(
   const unavailable = (issue: AnnualSalaryIssue) => ({ proposal: null, issue });
   const inYear = (rule: (typeof annualRules)[number]) =>
     Number.isInteger(year) && year >= rule.firstYear && year <= rule.lastYear;
-  if (!annualRules.some(inYear)) return unavailable({ code: "UNSUPPORTED_YEAR" });
+  const rules = context.resolver.payrollPolicy?.annualSalary ?? annualRules;
+  if (!rules.some(inYear)) return unavailable({ code: "UNSUPPORTED_YEAR" });
   if (profile.salaryBasisConflict) return unavailable({ code: "SALARY_BASIS_CONFLICT" });
   if (context.testMonths?.length) return unavailable({ code: "TEST_DATA" });
   const contexts = [
@@ -79,7 +80,7 @@ export function* annualSalaryProposalResultSteps(
   const field = families[0].field;
   if (year !== 2026 && families.some((rule) => rule.field !== field))
     return unavailable({ code: "SALARY_BASIS_CONFLICT" });
-  const active = families.filter((rule) => rule.field === field && inYear(rule));
+  const active = rules.filter((rule) => rule.field === field && inYear(rule));
   if (!active.length) return unavailable({ code: "UNSUPPORTED_YEAR" });
   if (active.length !== 1) return unavailable({ code: "SALARY_BASIS_CONFLICT" });
   const family = active[0];
@@ -127,11 +128,16 @@ export function* annualSalaryProposalResultSteps(
     basisCents: Math.round(sum / months.length),
     rateBasisPoints: rate,
     referenceMonths,
-    note: profile.tvalPflegeTariff
-      ? "Prognose bei vollem Jahresanspruch aus dem November-Ausbildungsentgelt. Zulagen und Zeitzuschläge erhöhen diese Grundlage nicht. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
-      : profile.nursingTrainingTariff
-        ? "Prognose bei vollem Jahresanspruch aus dem durchschnittlichen Entgelt von August bis Oktober einschließlich berücksichtigungsfähiger Zulagen. Zusätzliche Überstundenvergütung bleibt ausgenommen. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
-        : "Vorschlag bei vollem Jahresanspruch und unveränderter gewählter Gehaltsbasis. Dienstplan und enthaltene Zulagen sind berücksichtigt, Überstunden ausgenommen. Beschäftigung am Stichtag, Fehlzeiten, Stufenwechsel und dienstplanmäßige Überstunden bitte prüfen; den Betrag gegebenenfalls anpassen.",
+    note:
+      profile.tvalPflegeTariff && months.join(",") !== "11"
+        ? "Prognose bei vollem Jahresanspruch aus dem Ausbildungsentgelt der angegebenen Referenzmonate. Zulagen und Zeitzuschläge erhöhen diese Grundlage nicht. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
+        : profile.nursingTrainingTariff && months.join(",") !== "8,9,10"
+          ? "Prognose bei vollem Jahresanspruch aus dem durchschnittlichen Entgelt der angegebenen Referenzmonate einschließlich berücksichtigungsfähiger Zulagen. Zusätzliche Überstundenvergütung bleibt ausgenommen. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
+          : profile.tvalPflegeTariff
+            ? "Prognose bei vollem Jahresanspruch aus dem November-Ausbildungsentgelt. Zulagen und Zeitzuschläge erhöhen diese Grundlage nicht. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
+            : profile.nursingTrainingTariff
+              ? "Prognose bei vollem Jahresanspruch aus dem durchschnittlichen Entgelt von August bis Oktober einschließlich berücksichtigungsfähiger Zulagen. Zusätzliche Überstundenvergütung bleibt ausgenommen. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
+              : "Vorschlag bei vollem Jahresanspruch und unveränderter gewählter Gehaltsbasis. Dienstplan und enthaltene Zulagen sind berücksichtigt, Überstunden ausgenommen. Beschäftigung am Stichtag, Fehlzeiten, Stufenwechsel und dienstplanmäßige Überstunden bitte prüfen; den Betrag gegebenenfalls anpassen.",
   });
   return { proposal, issue: null };
 }

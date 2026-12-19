@@ -59,15 +59,18 @@ describe("Rust month domain boundary", () => {
     [undefined, "COMPILED_PREVIEW", "COMPILED_PREVIEW"],
     [1, "COMPILED_PREVIEW", "COMPILED_PREVIEW_PAYROLL_V1"],
     [1, "COMPILED_LEGACY", "COMPILED_LEGACY_PAYROLL_V1"],
-    [1, "EXTERNAL", "EXTERNAL"],
+    [1, "EXTERNAL", "EXTERNAL", undefined],
+    [1, "EXTERNAL", "EXTERNAL_PAYROLL_V1", 1],
+    [1, "EXTERNAL", "EXTERNAL", 2],
   ] as const)(
     "negotiates version %s for %s without modifying source facts",
-    async (version, mode, expected) => {
+    async (version, mode, expected, externalVersion?: number) => {
       const seen: string[] = [];
       const ok = async () => JSON.stringify({ ok: true });
       const calculate = createMonthlyRustBridge({
         expectedEngineVersion: "test",
         payrollContinuationVersion: version,
+        externalPayrollVersion: externalVersion,
         invoke: async (operation) => {
           if (operation === "snapshotCalendarCandidates") throw Error("end of source intake");
           return JSON.stringify({ ok: true, engineVersion: "test", sourceKinds: [], builderId: 1 });

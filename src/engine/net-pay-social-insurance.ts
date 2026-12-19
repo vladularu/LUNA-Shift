@@ -1,10 +1,11 @@
+import type { RuleResolver } from "@/rules/rule-resolver";
 import { Big, RoundingMode } from "bigdecimal.js";
 
 import type { NetPayProfile, NetPaySocialInsurance } from "@/domain/net-pay";
 import { requireNetPayRules } from "./net-pay-annual-rules";
 
-export function socialInsuranceRules(payrollYear: number) {
-  return requireNetPayRules(payrollYear).socialInsurance;
+export function socialInsuranceRules(payrollYear: number, resolver?: RuleResolver) {
+  return requireNetPayRules(payrollYear, resolver).socialInsurance;
 }
 
 export const NET_PAY_RULES_2026 = socialInsuranceRules(2026);

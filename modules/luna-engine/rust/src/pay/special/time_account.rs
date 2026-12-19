@@ -77,12 +77,14 @@ pub fn special_duty_time_account_with_pay(
     entries: &[Value],
     profile: &Value,
     pay_lines: &[Value],
+    resolver: &RuleResolver,
 ) -> Result<SpecialDutyTimeAccount, SpecialDutyError> {
     special_duty_time_account_with_pay_refs(
         month,
         &entries.iter().collect::<Vec<_>>(),
         profile,
         pay_lines,
+        resolver,
     )
 }
 pub fn special_duty_time_account_with_pay_refs(
@@ -90,6 +92,7 @@ pub fn special_duty_time_account_with_pay_refs(
     entries: &[&Value],
     profile: &Value,
     pay_lines: &[Value],
+    resolver: &RuleResolver,
 ) -> Result<SpecialDutyTimeAccount, SpecialDutyError> {
     let selected = duties(month, entries)?;
     let pay: BTreeMap<&str, &Value> = pay_lines
@@ -98,8 +101,13 @@ pub fn special_duty_time_account_with_pay_refs(
         .collect::<Result<_, _>>()?;
     let mut lines = Vec::new();
     let mut ids = BTreeSet::new();
+    let mut selected_data = None;
     for original in selected {
-        let (part, _) = super::month::project(month, original, profile)?;
+        let data = match &selected_data {
+            Some(data) => data,
+            None => selected_data.insert(super::DutyData::new(resolver)?),
+        };
+        let (part, _) = super::month::project(month, original, profile, &data.policy)?;
         let entry = part.as_ref();
         let duty = duty(entry)?;
         let id = text(entry, "id")?;
@@ -220,5 +228,5 @@ pub fn special_duty_time_account(
     // Match the source's first validation/filter traversal before calculating pay.
     let _ = duties(month, &entries.iter().collect::<Vec<_>>())?;
     let pay = super::calculate_special_duty_pay(month, entries, profile, resolver)?;
-    special_duty_time_account_with_pay(month, entries, profile, &pay)
+    special_duty_time_account_with_pay(month, entries, profile, &pay, resolver)
 }

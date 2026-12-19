@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { UserProfile } from "@/domain/types";
 import { captureEmploymentProfile } from "@/domain/employment-history";
 import { createWorkingTimeCalculationProfile } from "./working-time-calculation-profile";
+import { payrollLegalCarrier } from "@/rules/payroll-catalog-test-fixtures";
 import { tariffContextAt } from "./tariff-compliance-context";
 import type { WorkingTimeTargetInput } from "@/domain/working-time-target";
 
@@ -51,6 +52,21 @@ describe("tariff context for the existing legal check", () => {
       expect(result?.sundayHolidayWorkEligible).toBe(answer);
     },
   );
+  it("uses the supplied review boundaries separately for each tariff family", () => {
+    const { review } = payrollLegalCarrier().rules.payrollPolicy;
+    review.until.TVOED_K = "2028-01-10";
+    expect(tariffContextAt(profile, "2028-01-10", review)?.unavailable).toBe(false);
+    expect(tariffContextAt(profile, "2028-01-11", review)?.unavailableReason).toBe("COVERAGE");
+    expect(tariffContextAt(profile, "2028-01-10")?.unavailableReason).toBe("COVERAGE");
+    const other = { ...profile, tariff: { ...profile.tariff!, sector: "BT_B" as const } };
+    expect(tariffContextAt(other, "2028-01-10", review)?.unavailableReason).toBe("COVERAGE");
+    expect(tariffContextAt(profile, "2025-12-31")?.unavailableReason).toBe("COVERAGE");
+    review.from = "2025-12-31";
+    expect(tariffContextAt(profile, "2025-12-30", review)?.unavailableReason).toBe("COVERAGE");
+    expect(tariffContextAt(profile, "2025-12-31", review)?.unavailable).toBe(false);
+    expect(tariffContextAt(profile, "2026-01-01", review)?.unavailable).toBe(false);
+  });
+
   it("does not treat a salary selection as confirmed legal scope", () => {
     const result = tariffContextAt(profile, "2026-08-01");
     expect(result?.policy?.family).toBe("TVOED_K");

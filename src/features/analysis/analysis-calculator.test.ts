@@ -3,7 +3,13 @@ import {
   forecastProfile as profile,
   forecastShift,
 } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
-import { embeddedReviewedRuleResolver as resolver } from "@/rules/embedded-reviewed-rules";
+import {
+  embeddedReviewedRuleResolver as resolver,
+  EMBEDDED_REVIEWED_RULE_CATALOG,
+} from "@/rules/embedded-reviewed-rules";
+import { payrollLegalCarrier } from "@/rules/payroll-catalog-test-fixtures";
+import { storedRuleCatalogRuntime } from "@/application/rule-catalog-runtime";
+import type { ValidatedRuleCatalog } from "@/rules/validation";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
 import type { MonthlyRustChecksCalculator } from "./monthly-rust-checks";
 import type { MonthlyRustCalculator } from "./monthly-rust-bridge";
@@ -19,6 +25,42 @@ const checks = Object.assign(vi.fn<MonthlyRustChecksCalculator>(), {
   cacheIdentity: "new",
 });
 describe("calculator capabilities for a dated snapshot", () => {
+  it("uses only the exact stored generation captured by the native reader", () => {
+    const source = EMBEDDED_REVIEWED_RULE_CATALOG;
+    const packages = [...source.tariff, payrollLegalCarrier(), ...source.holiday];
+    const catalog = {
+      packages,
+      manifest: {
+        tracks: [source.tariff[0], source.legal[0], source.holiday[0]].map(
+          ({ kind, packageId }) => ({ kind, packageId }),
+        ),
+        signing: { keyId: "isolated" },
+      },
+    } as unknown as ValidatedRuleCatalog;
+    const external = storedRuleCatalogRuntime({
+      activeGeneration: 9,
+      generation: 8,
+      recoveredFromGeneration: 9,
+      catalog,
+    }).resolver;
+    const selected = Object.assign(vi.fn<MonthlyRustCalculator>(), {
+      payrollContinuationVersion: 1,
+      externalPayrollGeneration: 8,
+    });
+    const choose = (calc: MonthlyRustCalculator, sourceResolver = external) =>
+      selectMonthCalculator(calc, "2027-04", [], profile, sourceResolver);
+    expect(choose(selected)).toBe(selected);
+    expect(external.payrollPolicy).toBeDefined();
+    expect(selectMonthCalculator(native, "2026-03", [], profile, external)).toBeNull();
+    expect(selectMonthCalculator(selected, "2026-03", [], profile, external)).toBe(selected);
+    expect(selectChecksCalculator(checks, "2026-03", profile, external)).toBeNull();
+    expect(selectChecksCalculator(checks, "2027-03", profile, external)).toBeNull();
+    expect(supportsNativeYear(2026, [], profile, external)).toBe(false);
+    expect(choose(native)).toBeNull();
+    expect(choose(selected, { ...external })).toBeNull();
+    selected.externalPayrollGeneration = 9;
+    expect(choose(selected)).toBeNull();
+  });
   it("preserves historical calculations without claiming unsupported annual payouts", () => {
     const old = vi.fn<MonthlyRustCalculator>();
     expect(selectMonthCalculator(old, "2026-07", [], profile, resolver)).toBe(old);

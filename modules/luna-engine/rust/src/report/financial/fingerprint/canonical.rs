@@ -125,7 +125,19 @@ pub(crate) fn resolver_digest(
 ) -> Result<[u8; 32], FinancialError> {
     let source = resolver.financial_cache_source();
     let mut h = CanonicalHash::new("luna:financial:resolver:v1");
-    h.array(7);
+    let policy = resolver.payroll_policy();
+    let estimates = resolver.payroll_continuation_enabled();
+    h.array(if estimates || policy.is_some() { 8 } else { 7 });
+    if estimates || policy.is_some() {
+        h.array(3);
+        h.string("luna:payroll-policy:v1");
+        h.boolean(estimates);
+        if let Some(view) = policy {
+            h.value(view.body(), false)?;
+        } else {
+            h.null();
+        }
+    }
     for packages in [source.tariff, source.holiday] {
         h.array(packages.len());
         for p in packages {

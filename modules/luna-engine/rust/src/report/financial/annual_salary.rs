@@ -139,7 +139,16 @@ pub fn annual_salary_proposal_result(
     context: &mut FinancialContext<'_>,
 ) -> Result<AnnualSalaryProposalResult, FinancialError> {
     let in_year = |rule: &AnnualRule| (rule.first_year..=rule.last_year).contains(&year);
-    if !context.resolver().supports_annual_proposal(year) || !annual_rules().iter().any(in_year) {
+    let snapshot = context
+        .resolver()
+        .payroll_policy()
+        .map(|policy| {
+            serde_json::from_value::<Vec<AnnualRule>>(policy.body()["annualSalary"].clone())
+        })
+        .transpose()
+        .map_err(|_| FinancialError::invalid("Ungültige Jahresregeln."))?;
+    let rules = snapshot.as_deref().unwrap_or(annual_rules());
+    if !context.resolver().supports_annual_proposal(year) || !rules.iter().any(in_year) {
         return Ok(unavailable("UNSUPPORTED_YEAR"));
     }
     let original = std::sync::Arc::clone(context.calculation_profile());
@@ -187,7 +196,7 @@ pub fn annual_salary_proposal_result(
     if year != 2026 && families.any(|rule| rule.field != first.field) {
         return Ok(unavailable("SALARY_BASIS_CONFLICT"));
     }
-    let Some(rule) = annual_rules()
+    let Some(rule) = rules
         .iter()
         .find(|rule| rule.field == first.field && in_year(rule))
     else {
@@ -262,7 +271,11 @@ pub fn annual_salary_proposal_result(
             _ => {}
         }
     }
-    let note = if yes("tvalPflegeTariff") {
+    let note = if yes("tvalPflegeTariff") && months.as_slice() != [11] {
+        "Prognose bei vollem Jahresanspruch aus dem Ausbildungsentgelt der angegebenen Referenzmonate. Zulagen und Zeitzuschläge erhöhen diese Grundlage nicht. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
+    } else if yes("nursingTrainingTariff") && months.as_slice() != [8, 9, 10] {
+        "Prognose bei vollem Jahresanspruch aus dem durchschnittlichen Entgelt der angegebenen Referenzmonate einschließlich berücksichtigungsfähiger Zulagen. Zusätzliche Überstundenvergütung bleibt ausgenommen. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
+    } else if yes("tvalPflegeTariff") {
         "Prognose bei vollem Jahresanspruch aus dem November-Ausbildungsentgelt. Zulagen und Zeitzuschläge erhöhen diese Grundlage nicht. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."
     } else if yes("nursingTrainingTariff") {
         "Prognose bei vollem Jahresanspruch aus dem durchschnittlichen Entgelt von August bis Oktober einschließlich berücksichtigungsfähiger Zulagen. Zusätzliche Überstundenvergütung bleibt ausgenommen. Anspruch am Stichtag und mögliche Kürzungen sind nicht bestätigt."

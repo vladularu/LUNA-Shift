@@ -152,11 +152,16 @@ pub fn tariff_context_at(
     profile: &Value,
     date: &str,
 ) -> Result<Option<TariffTimeContext>, ComplianceError> {
-    tariff_context_for_basis(ComplianceProfile::from_raw(profile), date)
+    tariff_context_for_basis(
+        ComplianceProfile::from_raw(profile),
+        date,
+        policy::bundled_review(),
+    )
 }
 pub(super) fn tariff_context_for_basis(
     profile: ComplianceProfile<'_>,
     date: &str,
+    review: &Value,
 ) -> Result<Option<TariffTimeContext>, ComplianceError> {
     let fields = profile.fields_at(date)?;
     let field = |key: &str| fields.get(key);
@@ -304,7 +309,7 @@ pub(super) fn tariff_context_for_basis(
         _ => (None, false, false),
     };
     let policy = family.and_then(policy::family);
-    let reviewed = family.is_none_or(|family| policy::reviewed(family, date));
+    let reviewed = family.is_none_or(|family| policy::reviewed(review, family, date));
     if !reviewed {
         requirements.push(
             "Die Tarifregeln sind für diesen Zeitraum noch nicht in dieser Prüffassung geprüft."

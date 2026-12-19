@@ -578,6 +578,7 @@ impl<'a> NativeGrossEvidenceProvider<'a> {
                 &self.scope.shifts,
                 self.profiles.base(),
                 lines,
+                resolver.as_ref(),
             )
             .map_err(|_| GrossEvidenceError)?,
         );

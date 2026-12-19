@@ -1,4 +1,5 @@
 //! Earned-month evidence is retained while one cash-month payroll is composed.
+use super::CalculationMode;
 use super::automation::{AutomaticSalaryProof, finalize_automatic_salary_net};
 use super::gross_evidence::{
     EvidenceNeed, GrossEvidenceProvider, ProofPreparation, forecast_cents,
@@ -9,7 +10,6 @@ use super::payment_projection::{
 };
 use super::payment_schedule::{PAYMENT_GROUPS, SalaryPerspective, add_salary_payment_months};
 use super::settings::resolve_net_pay_settings;
-use super::{CalculationMode, resolve_calculation_basis};
 use crate::rules::RuleResolver;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -714,7 +714,10 @@ impl<P: GrossEvidenceProvider + ?Sized> Context<'_, '_, P> {
         {
             return Ok(self.stop("Für beitragspflichtige verzögerte Bezüge fehlt die bestätigte Zuordnung der Sozialversicherung zum Auszahlungsmonat.","sfn"));
         }
-        let current_basis = resolve_calculation_basis(month, CalculationMode::Forecast);
+        let current_basis = current_proof
+            .annual_net
+            .for_month(month)
+            .and_then(|year| year.calculation_basis(CalculationMode::Forecast));
         let mut proof_rows = vec![];
         for source in sources {
             let lines: Vec<_> = selected

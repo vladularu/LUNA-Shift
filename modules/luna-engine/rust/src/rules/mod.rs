@@ -237,6 +237,7 @@ pub enum CatalogError {
 /// No mutable package access is exposed after construction.
 #[derive(Debug, Clone)]
 pub struct RuleResolver {
+    pub(crate) annual_net: std::sync::Arc<std::sync::OnceLock<Option<crate::net::AnnualNetRules>>>,
     catalog: std::sync::Arc<RuleResolverCatalog>,
     payroll: Option<std::sync::Arc<payroll::Continuation>>,
     payroll_continuation_enabled: bool,
@@ -463,6 +464,7 @@ impl RuleResolver {
             history[kind_index(kind)] = Some(selection);
         }
         Ok(Self {
+            annual_net: Default::default(),
             catalog: catalog.into(),
             payroll: None,
             payroll_continuation_enabled: false,

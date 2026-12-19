@@ -135,5 +135,10 @@ export function createStoredMonthlyRustCalculator(
   return Object.assign(stored, {
     cacheIdentity: transport.expectedEngineVersion,
     payrollContinuationVersion: transport.payrollContinuationVersion,
+    ...(transport.externalPayrollVersion === 1 &&
+    diagnosis.source === "STORED" &&
+    diagnosis.selectedGeneration != null
+      ? { externalPayrollGeneration: diagnosis.selectedGeneration }
+      : {}),
   });
 }

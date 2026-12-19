@@ -11,6 +11,7 @@ enum PreparedKind {
         packages: Vec<Value>,
         ids: crate::rules::PackageIds,
         historical: HistoricalPolicy,
+        estimates: bool,
     },
 }
 pub struct PreparedCatalogParts {
@@ -74,13 +75,17 @@ impl PreparedCatalogParts {
                 manifest,
                 packages,
                 historical,
+                estimates,
                 ..
-            } => Ok(catalog::external_owned(
-                manifest.value(),
-                packages,
-                historical,
-                ranks,
-            )?),
+            } => {
+                let verified =
+                    catalog::external_owned(manifest.value(), packages, historical, ranks)?;
+                Ok(if estimates {
+                    verified.with_payroll_continuation()
+                } else {
+                    verified
+                })
+            }
         }
     }
 }
@@ -148,7 +153,7 @@ pub fn prepare_catalog_set(
             candidates: OnceLock::new(),
         });
     }
-    if mode != "EXTERNAL" {
+    if !matches!(mode, "EXTERNAL" | "EXTERNAL_PAYROLL_V1") {
         return Err(CatalogSourceError::MalformedPart(RuleKind::Tariff));
     }
     let mut artifacts = Vec::new();
@@ -194,6 +199,7 @@ pub fn prepare_catalog_set(
             packages,
             ids,
             historical,
+            estimates: mode == "EXTERNAL_PAYROLL_V1",
         },
         candidates: OnceLock::new(),
     })

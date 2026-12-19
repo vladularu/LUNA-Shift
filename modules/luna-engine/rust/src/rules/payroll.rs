@@ -23,7 +23,11 @@ impl RuleResolver {
     // Only the validated application catalog supplies the complete dated
     // payroll inputs beyond the original 2026 annual proposal contract.
     pub(crate) fn supports_annual_proposal(&self, year: i32) -> bool {
-        self.payroll_continuation_enabled || year == 2026
+        self.payroll_continuation_enabled || self.payroll_policy().is_some() || year == 2026
+    }
+
+    pub(crate) fn payroll_continuation_enabled(&self) -> bool {
+        self.payroll_continuation_enabled
     }
 
     pub(crate) fn for_payroll(&self, month: &str) -> Self {

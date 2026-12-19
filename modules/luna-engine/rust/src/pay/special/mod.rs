@@ -7,18 +7,49 @@ pub mod standby;
 pub mod time_account;
 pub mod trace;
 mod types;
-use crate::pay::duty_policy::{self, DutyTariffFamily as F};
+use crate::pay::duty_policy::{self, DutyPolicy, DutyTariffFamily as F};
 use crate::rules::RuleResolver;
+use serde::Deserialize;
 use serde_json::Value;
 use serde_json::json;
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 pub use types::{DutyOvertimeRates, SpecialDutyError, SpecialDutyTimeAccount, StandbyHourlyRate};
 use types::{duty, integer, round_integer, text, truthy, zoned};
+
+/// Bind periods, source descriptions and rate columns to the same generation.
+/// Only resolvers without a policy use the compiled standby tables.
+struct DutyData<'a> {
+    policy: Cow<'a, DutyPolicy<'a>>,
+    tables: &'a Value,
+}
+
+impl<'a> DutyData<'a> {
+    fn new(resolver: &'a RuleResolver) -> Result<Self, SpecialDutyError> {
+        match resolver.payroll_policy() {
+            Some(snapshot) => {
+                let data = snapshot.body();
+                Ok(Self {
+                    policy: Cow::Owned(
+                        DutyPolicy::deserialize(&data["duty"])
+                            .map_err(|_| SpecialDutyError::InvalidInput)?,
+                    ),
+                    tables: &data["standby"],
+                })
+            }
+            None => Ok(Self {
+                policy: Cow::Borrowed(duty_policy::policy().ok_or(SpecialDutyError::InvalidInput)?),
+                tables: rates::tables()?,
+            }),
+        }
+    }
+}
 
 fn calculate_duty_base(
     shift: &Value,
     profile: &Value,
     resolver: &RuleResolver,
+    data: &DutyData<'_>,
     daily_flat: Option<DailyFlat>,
 ) -> Result<Value, SpecialDutyError> {
     let duty = duty(shift)?;
@@ -43,11 +74,14 @@ fn calculate_duty_base(
             );
             return Ok(());
         };
-        if !duty_policy::supports_duty_rules(family, text(shift, "date")?, &last_date) {
+        if !data
+            .policy
+            .supports(family, text(shift, "date")?, &last_date)
+        {
             notes.push("Für diesen Zeitraum fehlen geprüfte Bereitschaftsregeln.".into());
         } else if duty["kind"] == "STANDBY" {
-            source = Some(duty_policy::rule_source(family).standby);
-            let value = standby::calculate_standby_pay(shift, profile, resolver)?;
+            source = data.policy.source(family).map(|rule| rule.standby);
+            let value = standby::calculate_with_data(shift, profile, resolver, data)?;
             base = value["cashAmountCents"].as_i64();
             hourly = value["hourlyCents"].as_i64();
             paid_hours = value["weightedMinutes"]
@@ -70,7 +104,7 @@ fn calculate_duty_base(
                     .into(),
             );
         } else {
-            source = Some(duty_policy::rule_source(family).on_call);
+            source = data.policy.source(family).map(|rule| rule.on_call);
             let day = crate::calendar::parse_date(text(shift, "date")?)?;
             let last_work = crate::employment::employment_profile_at(profile, &last_date)?;
             hourly = rates::hourly_cents(text(shift, "date")?, &work, resolver)?;
@@ -189,6 +223,7 @@ pub fn calculate_special_duty_pay_refs(
 ) -> Result<Vec<Value>, SpecialDutyError> {
     let mut ids = BTreeSet::new();
     let mut result = Vec::new();
+    let mut selected = None;
     for shift in entries {
         if shift.get("deletedAt") != Some(&Value::Null)
             || !truthy(shift.get("specialDuty"))
@@ -207,8 +242,12 @@ pub fn calculate_special_duty_pay_refs(
             continue;
         }
         ids.insert(id.to_owned());
-        let (entry, flat) = month::project(month, shift, profile)?;
-        result.push(calculate_duty_base(&entry, profile, resolver, flat)?);
+        let data = match &selected {
+            Some(data) => data,
+            None => selected.insert(DutyData::new(resolver)?),
+        };
+        let (entry, flat) = month::project(month, shift, profile, &data.policy)?;
+        result.push(calculate_duty_base(&entry, profile, resolver, data, flat)?);
     }
     Ok(result)
 }

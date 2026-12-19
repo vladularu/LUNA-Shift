@@ -4,7 +4,13 @@ import { newStandbyAgreement, type StandbyAgreement } from "@/domain/standby-agr
 import type { ShiftEntry, UserProfile } from "@/domain/types";
 import { forecastProfile, forecastShift } from "./net-pay-tvoed-forecast-test-fixtures";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
-import { bundledRuleResolver as resolver } from "@/rules/rule-resolver";
+import { payrollLegalCarrier } from "@/rules/payroll-catalog-test-fixtures";
+import {
+  EMBEDDED_REVIEWED_PACKAGE_IDS,
+  EMBEDDED_REVIEWED_RULE_CATALOG,
+} from "@/rules/embedded-reviewed-rules";
+import { TVOED_STANDBY_PERIOD_MISSING } from "@/domain/special-duty-review";
+import { bundledRuleResolver as resolver, createRuleResolver } from "@/rules/rule-resolver";
 import { specialDutyTimeAccount } from "./special-duty-time-account";
 import { calculateSpecialDutyPay } from "./special-duty-pay";
 import { calculateStandbyPay } from "./standby-pay";
@@ -569,6 +575,54 @@ describe("TVöD-Bereitschaftstabelle ab April 2027", () => {
     vkaETariff: { ...profiles.e.vkaETariff, sector: "BT_B" },
   };
   const generic = "Die Bereitschaftsgruppe oder das vereinbarte Stundenentgelt fehlt.";
+  it("uses the active snapshot for dated columns, sources and the last payable day", () => {
+    const carrier = payrollLegalCarrier();
+    const make = () =>
+      createRuleResolver(
+        { ...EMBEDDED_REVIEWED_RULE_CATALOG, legal: [carrier] },
+        EMBEDDED_REVIEWED_PACKAGE_IDS,
+      );
+    const before = make();
+    const policy = carrier.rules.payrollPolicy;
+    policy.duty.vka[1].source = "Testanlage {part} / {part}";
+    policy.duty.vka.push({ from: "2027-04-01", column: 2, source: "Testanlage {part}" });
+    policy.duty.tvoedTableEnd = "2027-04-15";
+    policy.duty.sources.TVOED_K.standby = "Testanlage G";
+    for (const table of Object.values(policy.standby.vka)) {
+      for (const row of Object.values(table)) row.push(row[1] + 100);
+    }
+    const after = make();
+    expect(
+      standbyHourlyRate(
+        "2026-07-15",
+        profiles.p,
+        { ...newStandbyAgreement("TVOED_K"), rule: "STANDARD", payGroup: "KR_VI" },
+        after,
+      )?.source,
+    ).toBe("Testanlage BT-K / BT-K");
+    const monthly = (date: string, rules: typeof before) =>
+      calculateMonthlyPayEstimate(
+        date.slice(0, 7),
+        [shift("TVOED_K", {}, { date })],
+        profiles.p,
+        null,
+        undefined,
+        undefined,
+        rules,
+      );
+    const missing = { available: false, specialDutyNotes: [TVOED_STANDBY_PERIOD_MISSING] };
+    expect(monthly("2027-04-15", before)).toMatchObject(missing);
+    expect(monthly("2027-04-15", after)).toMatchObject({
+      available: true,
+      specialDutyBreakdowns: [
+        { complete: true, source: "Testanlage G", hourlyCents: 2429, baseAmountCents: 14574 },
+      ],
+    });
+    expect(monthly("2027-04-16", after)).toMatchObject(missing);
+    expect(monthly("2027-03-31", after).specialDutyBreakdowns?.[0].hourlyCents).toBe(2329);
+    expect(monthly("2027-04-15", before)).toMatchObject(missing);
+  });
+
   it.each([
     [profiles.p, "TVOED_K"],
     [profiles.e, "TVOED_K"],

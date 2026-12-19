@@ -1,6 +1,7 @@
 import type { SpecialDuty } from "@/domain/special-duty";
 import type { UserProfile } from "@/domain/types";
-import policy from "../../modules/luna-engine/rust/src/pay/duty_policy.json";
+import type { RuleResolver } from "@/rules/rule-resolver";
+import bundledDutyPolicy from "../../modules/luna-engine/rust/src/pay/duty_policy.json";
 
 export type DutyTariffFamily = "TVOED_K" | "TVOED_B" | "TVL_43" | "TVH_43" | "TVUK";
 
@@ -28,22 +29,36 @@ export function standbyLevels(
         : ["I", "II", "III", "A", "B", "C", "D"];
 }
 
-export const DUTY_RULE_SOURCES = Object.freeze(policy.sources);
+export function dutyPolicyFor(resolver: RuleResolver) {
+  return resolver.payrollPolicy?.duty ?? bundledDutyPolicy;
+}
 
 /** Source coverage of the calculation rules, independently of the dated hourly amounts. */
-export function supportsDutyRules(family: DutyTariffFamily, from: string, to = from): boolean {
-  return from >= DUTY_RULE_SOURCES[family].version && from <= to && to <= policy.reviewedUntil;
+export function supportsDutyRules(
+  family: DutyTariffFamily,
+  from: string,
+  to = from,
+  policy = bundledDutyPolicy,
+): boolean {
+  return from >= policy.sources[family].version && from <= to && to <= policy.reviewedUntil;
 }
 
 /** Normal case only. These are entgelt factors, NEVER the legal working-time factor. */
-export function standbyNormalFactor(input: {
-  readonly family: DutyTariffFamily;
-  readonly level: SpecialDuty["standbyLevel"];
-  readonly ordinal: number | null;
-  readonly normalCaseConfirmed: boolean;
-  readonly date: string;
-}): number | null {
-  if (!input.normalCaseConfirmed || !supportsDutyRules(input.family, input.date)) return null;
+export function standbyNormalFactor(
+  input: {
+    readonly family: DutyTariffFamily;
+    readonly level: SpecialDuty["standbyLevel"];
+    readonly ordinal: number | null;
+    readonly normalCaseConfirmed: boolean;
+    readonly date: string;
+  },
+  policy = bundledDutyPolicy,
+): number | null {
+  if (
+    !input.normalCaseConfirmed ||
+    !supportsDutyRules(input.family, input.date, input.date, policy)
+  )
+    return null;
   if (input.family === "TVUK") return input.level === "I" ? 0.7 : input.level === "II" ? 0.9 : null;
   if (input.family === "TVOED_K")
     return input.level === "I"
