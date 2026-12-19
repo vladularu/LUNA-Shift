@@ -88,6 +88,7 @@ fn rollover_pays_only_available_months_and_preserves_zero() {
     let facts = report_view(&report).unwrap().facts;
     assert_eq!(facts["gross"].as_f64(), Some(6320.83));
     assert_eq!(facts["payCount"].as_f64(), Some(3.0));
+    assert_eq!(facts["netBasisNote"], "Brutto nach Auszahlungsmonat");
 }
 
 #[test]
@@ -114,6 +115,34 @@ fn payout_allowances_include_absence_and_each_substitution_once_in_euros() {
         report_view(&report).unwrap().facts["allowances"].as_f64(),
         Some(239.64)
     );
+}
+
+#[test]
+fn tariff_notes_follow_payout_rows_even_without_net_settings() {
+    let rows = [
+        salary_row("2027-04", "provisionalTariffMonths.0", "2027-03"),
+        salary_row("2027-04", "provisionalTariffMonths.1", "2027-03"),
+        salary_row("2027-04", "provisionalTariffMonths.2", "2027-13"),
+        salary_row("2027-04", "provisionalTariffMonths.3", "2027-00"),
+        salary_row("2027-04", "nested.provisionalTariffMonths.0", "2027-02"),
+        salary_row("2027-11", "provisionalTariffMonths.0", "2027-09"),
+        salary_row("2026-12", "provisionalTariffMonths.0", "2026-08"),
+    ];
+    for (period, expected) in [
+        ("2027-04", "Vorläufiger Tarifstand März 2027"),
+        ("2027", "Vorläufiger Tarifstand März 2027 / September 2027"),
+        ("2027-01", ""),
+        ("2026-12", ""),
+    ] {
+        let doc = ReportDocumentRef {
+            period,
+            created_at: "2027-11-15T00:00:00Z",
+            rows: &rows,
+            entries: &[],
+            targets: &[],
+        };
+        assert_eq!(report_view(&doc).unwrap().facts["netBasisNote"], expected);
+    }
 }
 
 #[test]

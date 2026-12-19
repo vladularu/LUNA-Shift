@@ -7,7 +7,8 @@ import { annualSalaryForecast } from "@/features/salary/annual-salary-forecast";
 import { useAnnualNetPay } from "./use-annual-net-pay";
 import { useNetPayProfile } from "@/features/salary/use-net-pay-profile";
 import { buildAnnualCoreReport } from "./annual-core-report";
-import { useAnnualSalaryPayments } from "./use-annual-salary-payments";
+import { summarizeAnnualNetPay } from "./annual-net-pay";
+import { useAnnualSalaryPayments, useRustAnnualSalaryPayments } from "./use-annual-salary-payments";
 
 jest.mock("@/application/pflegeshift-provider", () => ({
   usePflegeShiftProfile: () => ({ profile: mockProfile }),
@@ -48,6 +49,70 @@ describe("annual financial preparation selection", () => {
     expect(annualSalaryForecast).toHaveBeenCalledTimes(salary ? 1 : 0);
     expect(useAnnualNetPay).toHaveBeenLastCalledWith(2026, expect.anything(), net, []);
   });
+  it.each([useAnnualSalaryPayments, useRustAnnualSalaryPayments])(
+    "%p prepares 2027 gross even when the net panel is closed",
+    async (usePayments) => {
+      const base = buildAnnualCoreReport(2027, [], mockProfile);
+      const prepared = summarizeAnnualNetPay(
+        2027,
+        base.months.map(({ month }, i) => ({
+          month,
+          netCents: null,
+          status: "Noch nicht eingerichtet",
+          notes: [],
+          preliminary: false,
+          payout:
+            i === 0
+              ? {
+                  grossCents: 10500,
+                  baseCents: 10000,
+                  premiumCents: 200,
+                  overtimeCents: 100,
+                  allowanceCents: 150,
+                  specialDutyCents: 50,
+                  tariffMonths: ["2027-01"],
+                }
+              : null,
+        })),
+      );
+      const mock = jest.mocked(useAnnualNetPay);
+      const initial = mock.getMockImplementation()!;
+      try {
+        mock.mockReturnValue({
+          report: {
+            ...prepared,
+            salaryForecast: { payments: [], proposal: null, automatic: false, issue: null },
+          },
+          loading: false,
+          error: null,
+        });
+        const { result, rerender } = await renderHook(() =>
+          usePayments(base, false, [], { salary: true, net: false }),
+        );
+        expect(mock).toHaveBeenLastCalledWith(2027, expect.anything(), true, []);
+        expect(result.current.net.report).toBeNull();
+        expect(result.current.report).toMatchObject({
+          paymentBasis: "PAYOUT",
+          availablePayMonthCount: 1,
+          estimatedGrossAmount: 105,
+          premiumAmount: 2,
+          allowanceAmount: 1.5,
+          overtimeAmount: 1,
+          specialDutyAmount: 0.5,
+        });
+        expect(result.current.report.months[1].estimatedGrossAmount).toBeNull();
+        expect(base.paymentBasis).toBeUndefined();
+        mock.mockReturnValue({ report: null, loading: true, error: null });
+        await rerender({});
+        expect(result.current).toMatchObject({ loading: true, error: null });
+        mock.mockReturnValue({ report: prepared, loading: false, error: null });
+        await rerender({});
+        expect(result.current.error).toBe("Auszahlungen noch nicht verfügbar.");
+      } finally {
+        mock.mockImplementation(initial);
+      }
+    },
+  );
   it("keeps all financial work disabled while the base report is pending", async () => {
     await renderHook(() => useAnnualSalaryPayments(report, true, []));
     expect(useNetPayProfile).toHaveBeenCalledWith("2026-12", false);

@@ -61,6 +61,8 @@ export interface AnnualMonthReport {
 }
 
 export interface AnnualReport {
+  readonly paymentBasis?: "PAYOUT";
+  readonly specialDutyAmount?: number;
   readonly scopeCount?: number;
   readonly targetStatus?: "FINAL" | "PROVISIONAL" | "UNAVAILABLE";
   readonly annualPaymentAmount?: number;

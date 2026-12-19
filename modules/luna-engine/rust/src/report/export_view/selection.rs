@@ -92,6 +92,41 @@ fn issue_title(field: &str) -> bool {
         .and_then(|v| v.strip_suffix(".title"))
         .is_some_and(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))
 }
+// Read only the original salary rows. The flattened annual summary may include
+// other service months than the payouts on the printed page.
+fn provisional_tariff_note(rows: &[ReportRow], periods: &[String]) -> Option<String> {
+    let months: std::collections::BTreeSet<_> = rows
+        .iter()
+        .filter(|row| {
+            row.section == "Gehaltsprognose"
+                && periods.contains(&row.period)
+                && row
+                    .field
+                    .strip_prefix("provisionalTariffMonths.")
+                    .is_some_and(|s| !s.is_empty() && s.bytes().all(|c| c.is_ascii_digit()))
+        })
+        .filter_map(|row| {
+            let (year, month) = row.value.split_once('-')?;
+            if year.len() != 4
+                || month.len() != 2
+                || !year
+                    .bytes()
+                    .chain(month.bytes())
+                    .all(|b| b.is_ascii_digit())
+            {
+                return None;
+            }
+            let name = MONTHS.get(month.parse::<usize>().ok()?.checked_sub(1)?)?;
+            Some((row.value.as_str(), format!("{name} {year}")))
+        })
+        .collect();
+    if months.is_empty() {
+        return None;
+    }
+    let labels: Vec<_> = months.into_iter().map(|(_, label)| label).collect();
+    Some(format!("Vorläufiger Tarifstand {}", labels.join(" / ")))
+}
+
 fn monthly_allowances(index: &Index<'_>, rows: &[ReportRow]) -> Option<f64> {
     let mut seen = HashSet::new();
     let bonuses = rows
@@ -314,6 +349,14 @@ pub(super) fn calculate<'a>(
                     .contains_key(&format!("Gehaltsprognose/{period}/{field}"))
             })
         });
+    if use_monthly_gross {
+        basis_notes.push("Brutto nach Auszahlungsmonat".to_owned());
+    }
+    if document.period >= "2027"
+        && let Some(note) = provisional_tariff_note(document.rows, &periods)
+    {
+        basis_notes.push(note);
+    }
     let (gross, pay_count) = if use_monthly_gross {
         let paid: Vec<_> = monthly
             .iter()

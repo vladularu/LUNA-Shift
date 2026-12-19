@@ -4571,8 +4571,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/export_view/selection.rs",
       "kind": "added",
-      "sha256": "16f5f192b02f513a343cb1e546ae5654aed26fdae19710b0f79d784c48e844e3",
-      "reason": "Jahreswechsel 2027, Paket E. Rust wertet die ausgewiesenen Monatsbruttowerte, Einspringzulagen und U/K-Aufschläge im PDF aus."
+      "sha256": "c49e157f5d73cad39f86b5e517ff75a247c12bf81d96ca2604ac422f7c7d913f",
+      "reason": "Jahreswechsel 2027, Paket E. Rust wertet die ausgewiesenen Monatsbruttowerte, Einspringzulagen und U/K-Aufschläge im PDF aus. Jahreswechsel 2027, Paket F. Rust ergänzt den Auszahlungsbezug und die vorläufigen Tarifmonate der ausgewählten PDF-Zeilen."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/annual_salary.rs",
@@ -6797,8 +6797,8 @@
     {
       "path": "modules/luna-engine/rust/tests/export_view_reference.rs",
       "kind": "added",
-      "sha256": "78734ed910148c2a50a8df7939e99448481554a4feb4f1a536d92af72f9d28ac",
-      "reason": "Jahreswechsel 2027, Paket E. Rust-Gegenproben für verfügbare Auszahlungen, Nullbeträge und getrennte Zulagen im PDF."
+      "sha256": "d6bfc403af1b80fa31b6fcfcb98669fa418e65ebdea38afc6c7f09b02bc31bc4",
+      "reason": "Jahreswechsel 2027, Paket E. Rust-Gegenproben für verfügbare Auszahlungen, Nullbeträge und getrennte Zulagen im PDF. Jahreswechsel 2027, Paket F. Rust-Regression für Monats- und Jahresberichte mit vorläufigen Tarifmonaten."
     },
     {
       "path": "modules/luna-engine/rust/tests/family_pay_reference.rs",
@@ -9161,8 +9161,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "bae8e104c55ef571ddd1d491e026ab107bb304a3c2febc6258ec55113072cc4b",
-      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt."
+      "sha256": "5d2723f839544dd0888e27f53913eb18c099ca73f7759faa37ce6848d827544b",
+      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9311,8 +9311,8 @@
     {
       "path": "src/features/analysis/annual-net-pay-cache.ts",
       "kind": "added",
-      "sha256": "182b952062cdd86c3dae49377ecb16123927d74992f8d81c0cdc5ac20bc28ab1",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Require and validate the original mathematical salary forecast for native annual snapshots while preserving legacy cache acceptance. iPhone package-3 acceptance remains pending. TestFlight unchanged."
+      "sha256": "249636eb7a8c06ae5c4166342ceda24941649c18808598e2df6c2ca0903c1ab2",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Require and validate the original mathematical salary forecast for native annual snapshots while preserving legacy cache acceptance. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Alte und unvollständige Auszahlungsdaten für 2027 verwerfen."
     },
     {
       "path": "src/features/analysis/annual-net-pay-view.tsx",
@@ -9323,14 +9323,20 @@
     {
       "path": "src/features/analysis/annual-net-pay.ts",
       "kind": "added",
-      "sha256": "c9d9a80a46a8806edb370e8383732194a2c1b957bc62d0df8afd6999ddde7b2a",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Add only optional engine cache identity and the original salary forecast DTO to annual net request/result types. Original TS computation remains unchanged when disabled. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Erhält die Sonderzahlungsprognose im Jahresnetto mit VKA-Abwesenheit. U/K-Preview: Verwendet dieselben Voraussetzungen für die Jahresprognose mit Arbeitgeber-Tarifregion."
+      "sha256": "214acada1bbb890005652345fc5c846b31586003be457d3c213ebb903ef73072",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Add only optional engine cache identity and the original salary forecast DTO to annual net request/result types. Original TS computation remains unchanged when disabled. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Erhält die Sonderzahlungsprognose im Jahresnetto mit VKA-Abwesenheit. U/K-Preview: Verwendet dieselben Voraussetzungen für die Jahresprognose mit Arbeitgeber-Tarifregion. Jahreswechsel 2027, Paket F. Brutto und Netto 2027 aus derselben Auszahlungsprojektion vorbereiten, auch ohne Nettoeinrichtung."
     },
     {
       "path": "src/features/analysis/annual-overview.tsx",
       "kind": "modified",
-      "sha256": "fc423ea119ed82d67adaa5519c257e7762ea75cf751bab2f4937755d0ef4563b",
-      "reason": "Paket 4C: add NET sibling to PAY in annual overview, honoring existing independent visibility/order preferences and selected year. Gross card unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Verwendet die bestehende Jahresnetto-Ansicht und die LUNA-Gehaltskarten auch für eigene Vergütung. iOS Preview Jahresauswertung. Verwendet die Monatskarten für die Jahresübersicht und öffnet die Jahresprüfung nach Bereich. Trennt die Zuschlagsansicht von der Gehaltssumme."
+      "sha256": "e867eb4d12d63036fcc6e3be70ac8e0efdbf4a7e13812d26f8f3e8d14a69f8d2",
+      "reason": "Paket 4C: add NET sibling to PAY in annual overview, honoring existing independent visibility/order preferences and selected year. Gross card unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Verwendet die bestehende Jahresnetto-Ansicht und die LUNA-Gehaltskarten auch für eigene Vergütung. iOS Preview Jahresauswertung. Verwendet die Monatskarten für die Jahresübersicht und öffnet die Jahresprüfung nach Bereich. Trennt die Zuschlagsansicht von der Gehaltssumme. Jahreswechsel 2027, Paket F. Erarbeitete Zuschläge und ausgezahltes Gehalt getrennt darstellen."
+    },
+    {
+      "path": "src/features/analysis/annual-payout.ts",
+      "kind": "added",
+      "sha256": "918c71fab45f13ad7fb12c6b96bc39fd71baec14abb8a259ba651d2a825336ac",
+      "reason": "Jahreswechsel 2027, Paket F. Auszahlungen in Cent je Monat zusammenfassen und Sonderzahlungen einmal anrechnen."
     },
     {
       "path": "src/features/analysis/annual-premium-report.tsx",
@@ -9353,14 +9359,14 @@
     {
       "path": "src/features/analysis/annual-report-view.tsx",
       "kind": "modified",
-      "sha256": "84ac34229c74dee843f4f4ee6e81d6de0ab05f0d3efe24a5ac60df858a269bf4",
-      "reason": "Paket 5: restructure annual gross detail into a compact year summary, existing additional gross components and twelve monthly destinations. Preserve all values, missing/month coverage, manual salary behavior and navigation; use existing Luftig-aware primitives. No calculation, net, export, native or global theme changes. Preview device acceptance pending. Package B: request salary preparation only for PAY details and net preparation only for NET details. WORK, CHECK, PREMIUM and SHIFTS do not request financial settings/calculations. Preserve accepted annual layout and Luftig. Device acceptance pending. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Dienstplan-Check local implementation: Consolidate prerequisite and scope disclosure into one expandable annual status, with bounded empty copy; retain original counts and month navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Allow the analysis overview to omit its inner annual header while retaining the existing standalone default and all report/payment calculations and content. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die persönlichen Hinweise beim bewussten Öffnen der Jahresprüfung. Place workplace findings after the annual check sections. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Jahresansicht in iOS Preview 56: Zeigt Soll, Ist und Saldo je Monat mit einer festen Sollmarke. Zeigt betriebliche Hinweise gebündelt in den Monatszeilen der Jahresprüfung. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Öffnet die gemeinsame Jahresnetto- und Gehaltsansicht für eigene Vergütung. iOS Preview 65. Jahresansicht vereinheitlicht Kartenabstände, runde Dienstmarker und die Darstellung der monatlichen Prüfhinweise. iOS Preview Jahresauswertung. Jahresdetails mit Monatsauswahl, Monatsfilter für Hinweise und direktem Einstieg in die vorhandenen Monatsziele. Behält Prüfgrenzen und Testmonate bei. Zeigt Stundenverlauf und Kategorien der Monatsprüfungen im Jahresdetail."
+      "sha256": "d34e257c6ea1cf3f14dcd125c8f76d55edd05669844f5bf601aa2ce82284b3a0",
+      "reason": "Paket 5: restructure annual gross detail into a compact year summary, existing additional gross components and twelve monthly destinations. Preserve all values, missing/month coverage, manual salary behavior and navigation; use existing Luftig-aware primitives. No calculation, net, export, native or global theme changes. Preview device acceptance pending. Package B: request salary preparation only for PAY details and net preparation only for NET details. WORK, CHECK, PREMIUM and SHIFTS do not request financial settings/calculations. Preserve accepted annual layout and Luftig. Device acceptance pending. Corrections B/C/D accepted by the user on 2026-11-07 in light/dark and after restart, Preview update 01a1b3c9-00f7-77f9-99bb-37fe6b70ea25. Git delivery authorized; preserve the separate Luftig Preview. Remove only the disabled-planning notice and its unused imports/string at user request, preserving live Luftig Preview, legal findings, prerequisites, loading/error messages, filters, calculations and stored preferences. iPhone acceptance pending. Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Dienstplan-Check local implementation: Consolidate prerequisite and scope disclosure into one expandable annual status, with bounded empty copy; retain original counts and month navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. User-requested fixed Supershift-style analysis header, 2026-11-17: Allow the analysis overview to omit its inner annual header while retaining the existing standalone default and all report/payment calculations and content. Local implementation and automated validation only. New Preview publication approval and physical iPhone acceptance remain pending; accepted TestFlight baseline and native configuration unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Zeigt die persönlichen Hinweise beim bewussten Öffnen der Jahresprüfung. Place workplace findings after the annual check sections. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Jahresansicht in iOS Preview 56: Zeigt Soll, Ist und Saldo je Monat mit einer festen Sollmarke. Zeigt betriebliche Hinweise gebündelt in den Monatszeilen der Jahresprüfung. iOS Preview 64, Update d240156d: Jahresansicht an die in Preview sichtbaren gesetzlichen und betrieblichen Prüfergebnisse anpassen. Öffnet die gemeinsame Jahresnetto- und Gehaltsansicht für eigene Vergütung. iOS Preview 65. Jahresansicht vereinheitlicht Kartenabstände, runde Dienstmarker und die Darstellung der monatlichen Prüfhinweise. iOS Preview Jahresauswertung. Jahresdetails mit Monatsauswahl, Monatsfilter für Hinweise und direktem Einstieg in die vorhandenen Monatsziele. Behält Prüfgrenzen und Testmonate bei. Zeigt Stundenverlauf und Kategorien der Monatsprüfungen im Jahresdetail. Jahreswechsel 2027, Paket F. Auszahlungsbasis und Vergütung für Sonderdienste im Jahresdetail ausweisen."
     },
     {
       "path": "src/features/analysis/annual-report.ts",
       "kind": "modified",
-      "sha256": "65ca29bb3484d4513dec335c2cd508073465ad3510649542e14df281133eb6db",
-      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Berücksichtigt den Kalendervorlauf für Aufschläge beim Erstellen und Wiederverwenden des Jahresberichts. Preview Build 57: Uses the same tariff-specific paid absence amounts in annual projection. Kennzeichnet eigene Gehaltsbestandteile im Jahresbericht. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. iOS Preview. Zählt Krankheitstage bei mehreren Ausfällen am selben Tag einmal in der Jahresauswertung."
+      "sha256": "2153e4bf39f3a5dda103c30bd546ec696657db7e4b6929818ce7210e5f883c62",
+      "reason": "Explicitly authorized Preview OTA: integrate tariff working-time checks, preserve separate optional recommendations and compact source details; all unrelated accepted Preview sources remain exact. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Berücksichtigt den Kalendervorlauf für Aufschläge beim Erstellen und Wiederverwenden des Jahresberichts. Preview Build 57: Uses the same tariff-specific paid absence amounts in annual projection. Kennzeichnet eigene Gehaltsbestandteile im Jahresbericht. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. iOS Preview. Zählt Krankheitstage bei mehreren Ausfällen am selben Tag einmal in der Jahresauswertung. Jahreswechsel 2027, Paket F. Optionale Auszahlungsbasis und Sonderdienstsumme im Jahresbericht."
     },
     {
       "path": "src/features/analysis/annual-rest-preparation.ts",
@@ -9533,8 +9539,8 @@
     {
       "path": "src/features/analysis/dashboard-cards.tsx",
       "kind": "modified",
-      "sha256": "f3a300a043e679530b52f4d3ee4a731f9d41285d87145feaf48f794943a7a213",
-      "reason": "Keep the overview neutral and use the approved Dienstfolgen & Erholung title. Display planning findings as Hinweis/Hinweise with a muted Info icon, preserving underlying counts, zero/loading states, legal warning labels/icons and navigation. iPhone visual acceptance of the Info-icon correction pending. Dienstplan-Check local implementation: Use Dienstplan-Check and Gesetz & Tarif labels while preserving the neutral overview, original counts, icons, layout and navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. Weekend implementation: Keep compact neutral month statistics visible independently of the recommendations switch. Compact-list implementation: Remove permanent monthly weekend statistics from the analysis card while retaining category counts and limited-check status. User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Display the specific missing annual-payment reason; confirmed amounts, including zero, keep priority. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Zeigt den Hinweis im bestehenden Kartenfuß der Gehalt- und Netto-Karten. iOS Preview 64, Update d240156d: Kartenhinweise zu offenen Angaben und verbundene Aktionen aus dem Preview integrieren. Lokale Korrektur für iOS Preview 65. Zeigt die ausgezahlte Einspringzulage auch bei manuell hinterlegtem Gehalt. iOS Preview 65. Die Jahresübersicht unterscheidet kritische Befunde und Warnungen durch dieselben kontrastreichen Symbole. Planungshinweise bleiben neutral. iOS Preview, dynamische Schrift. Verwendet für die Jahresübersicht die gemeinsame Priorität der Warnsymbole. iOS Preview. Begrenzt die Layoutskalierung der Übersichtskarten. Beträge in der Monatskarte Gehalt rechtsbündig und Summe abgesetzt."
+      "sha256": "dce3b339f8051633bcefc75fe183e2a0696e473c0140108cfb67ce03a4e426ce",
+      "reason": "Keep the overview neutral and use the approved Dienstfolgen & Erholung title. Display planning findings as Hinweis/Hinweise with a muted Info icon, preserving underlying counts, zero/loading states, legal warning labels/icons and navigation. iPhone visual acceptance of the Info-icon correction pending. Dienstplan-Check local implementation: Use Dienstplan-Check and Gesetz & Tarif labels while preserving the neutral overview, original counts, icons, layout and navigation. Local validation only; new iPhone acceptance and OTA approval remain separate. Weekend implementation: Keep compact neutral month statistics visible independently of the recommendations switch. Compact-list implementation: Remove permanent monthly weekend statistics from the analysis card while retaining category counts and limited-check status. User-authorized annual-payment correction and iOS Preview OTA on 2026-11-10: Display the specific missing annual-payment reason; confirmed amounts, including zero, keep priority. All other published Preview sources remain exact; device acceptance remains pending. User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. iPhone-Preview: ein Ausgleichsfeld und einheitliche Anzeige betrieblicher Auffälligkeiten in Auswertung und Dienstplan-Check. Zeigt den Hinweis im bestehenden Kartenfuß der Gehalt- und Netto-Karten. iOS Preview 64, Update d240156d: Kartenhinweise zu offenen Angaben und verbundene Aktionen aus dem Preview integrieren. Lokale Korrektur für iOS Preview 65. Zeigt die ausgezahlte Einspringzulage auch bei manuell hinterlegtem Gehalt. iOS Preview 65. Die Jahresübersicht unterscheidet kritische Befunde und Warnungen durch dieselben kontrastreichen Symbole. Planungshinweise bleiben neutral. iOS Preview, dynamische Schrift. Verwendet für die Jahresübersicht die gemeinsame Priorität der Warnsymbole. iOS Preview. Begrenzt die Layoutskalierung der Übersichtskarten. Beträge in der Monatskarte Gehalt rechtsbündig und Summe abgesetzt. Jahreswechsel 2027, Paket F. Bereitschaftsvergütung als eigene Zeile der Jahreskarte anzeigen."
     },
     {
       "path": "src/features/analysis/expandable-highlight-card.tsx",
@@ -9791,8 +9797,8 @@
     {
       "path": "src/features/analysis/use-annual-salary-payments.ts",
       "kind": "modified",
-      "sha256": "17a0e4d64f46777a502899f7f40485eadd6cb42c3172b07b67a6525104121fe7",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Use Rust annual forecast data in the existing annual salary presentation contract. Preserve the old report supplementation helper and disabled hook; no rendered UI changes. iPhone package-3 acceptance remains pending. TestFlight unchanged."
+      "sha256": "cb36156cf11d068385c93064e2efe37ddd29ef072051e54f5717c2b011541a50",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Use Rust annual forecast data in the existing annual salary presentation contract. Preserve the old report supplementation helper and disabled hook; no rendered UI changes. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Für beide Laufzeitpfade die vorbereiteten Monatsauszahlungen 2027 verwenden."
     },
     {
       "path": "src/features/analysis/use-monthly-compliance.ts",
@@ -10337,8 +10343,8 @@
     {
       "path": "src/features/report-export/report-view-data.ts",
       "kind": "modified",
-      "sha256": "ba3e0925e6917804ff670f2992b45e512a53bce9b79bddb2aecc83a8db772927",
-      "reason": "Jahreswechsel 2027, Paket E. PDF-Jahressumme und Monatsanzahl aus vollständigen Monatszeilen, einschließlich Ausfall- und Einspringzulagen in der monatlichen Aufschlüsselung."
+      "sha256": "9f6783f9fd33545926c9ae666534eb1758cc436839d83db5df3cebb04cd18c73",
+      "reason": "Jahreswechsel 2027, Paket E. PDF-Jahressumme und Monatsanzahl aus vollständigen Monatszeilen, einschließlich Ausfall- und Einspringzulagen in der monatlichen Aufschlüsselung. Jahreswechsel 2027, Paket F. Auszahlungsbasis und vorläufige Tarifmonate im PDF wie in Rust kennzeichnen."
     },
     {
       "path": "src/features/salary/annual-salary-forecast.ts",

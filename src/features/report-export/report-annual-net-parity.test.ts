@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
+import { buildAnnualAvailableReportSteps } from "@/features/analysis/annual-core-report";
+import { withAnnualPayouts } from "@/features/analysis/annual-payout";
+import { persistentAnnualNetPay } from "@/features/analysis/annual-net-pay-cache";
 import { automatedSettings } from "@/domain/net-pay-automation-test-fixtures";
 import { DEFAULT_SALARY_PAYMENT_PREFERENCES, setSalaryPaymentLag } from "@/domain/salary-payment";
 import type { SavedMonthlyNetPaySettings } from "@/domain/net-pay-profile";
@@ -47,6 +51,20 @@ function fixture(start = "2026-01", lag: 0 | 1 | 2 = 0, year = 2026): AnnualNetP
       testMonths: [],
     },
   };
+}
+function earnedReport(request: AnnualNetPayRequest) {
+  return finish(
+    buildAnnualAvailableReportSteps(
+      request.year,
+      request.context.entries,
+      request.profile,
+      request.context.tariffDecisions,
+      request.context.workPatternSettings,
+      `${request.year}-11-07`,
+      request.context.resolver,
+      { youthProtection: false },
+    ),
+  );
 }
 function check(request: AnnualNetPayRequest, calculationProfile?: ReportInput["profile"]) {
   const ui = finish(annualNetPaySteps(request));
@@ -174,6 +192,148 @@ describe("annual PDF uses the UI net-pay rules", () => {
     expect(pdf.gross).toBe(
       pdf.monthly.reduce((total, m) => total + Math.round(m.gross! * 100), 0) / 100,
     );
+  });
+  it.each([
+    [0, 51469.67],
+    [1, 51659.62],
+    [2, 51734.85],
+  ] as const)(
+    "aligns every salary and PDF payout at lag %i without changing earned premiums",
+    (lag, expected) => {
+      const input = fixture("2026-01", lag, 2027);
+      const entries = [
+        forecastShift({ id: "nov", date: "2026-11-18", substitutionBonusCents: 7523 }),
+        forecastShift({ id: "dec", date: "2026-12-31", substitutionBonusCents: 13456 }),
+        ...input.context.entries,
+      ];
+      const request = {
+        ...input,
+        context: { ...input.context, entries, resolver: embeddedReviewedRuleResolver },
+      };
+      const earned = earnedReport(request);
+      const { ui, pdf, report } = check(request);
+      expect(persistentAnnualNetPay(ui, 2027, true)).toBe(true);
+      const salary = withAnnualPayouts(earned, ui);
+      expect(earned.estimatedGrossAmount).toBe(51469.67);
+      expect(salary.paymentBasis).toBe("PAYOUT");
+      expect(salary.estimatedGrossAmount).toBe(expected);
+      expect(pdf.gross).toBe(expected);
+      expect(salary.months.map((m) => m.estimatedGrossAmount)).toEqual(
+        pdf.monthly.map((m) => m.gross),
+      );
+      expect(salary.premiumAmount).toBe(lag ? 616.26 : 560.87);
+      expect(earned.premiumAmount).toBe(560.87);
+      expect(ui.months.every((m) => m.netCents !== null)).toBe(true);
+      expect(salary.availablePayMonthCount).toBe(12);
+      expect(withAnnualPayouts(salary, ui)).toEqual(salary);
+      for (const layout of ["standard", "compact"] as const) {
+        const html = reportToHtml(report, { layout, includeSalary: true });
+        expect(html).toContain("Brutto nach Auszahlungsmonat");
+        expect(html).toContain("Vorläufiger Tarifstand März 2027");
+        expect(html).toContain("Lohnsteuer nach Stand 2026");
+        expect(reportToHtml(report, { layout, includeSalary: false })).not.toContain("Tarifstand");
+      }
+    },
+  );
+  it("keeps the payout schedule without net settings and counts a zero but no unavailable pay", () => {
+    const input = fixture("2026-01", 2, 2027);
+    const request = { ...input, timeline: [] };
+    const { ui, pdf } = check(request);
+    const earned = earnedReport(request);
+    expect(pdf.net).toBeNull();
+    expect(pdf.payCount).toBe(10);
+    const salary = withAnnualPayouts(earned, ui);
+    expect(salary.estimatedGrossAmount).toBe(pdf.gross);
+    expect(salary.availablePayMonthCount).toBe(pdf.payCount);
+    expect(salary.months.map((m) => m.estimatedGrossAmount)).toEqual(
+      pdf.monthly.map((m) => m.gross),
+    );
+    const zero = {
+      grossCents: 0,
+      baseCents: 0,
+      allowanceCents: 0,
+      premiumCents: 0,
+      overtimeCents: 0,
+      specialDutyCents: 0,
+      tariffMonths: [],
+    };
+    const months = ui.months.map((m, i) => ({ ...m, payout: i === 1 ? zero : null }));
+    const snapshot = { ...ui, months };
+    expect(persistentAnnualNetPay(snapshot, 2027, true)).toBe(true);
+    expect(persistentAnnualNetPay({ ...snapshot, salaryForecast: undefined }, 2027)).toBe(false);
+    expect(withAnnualPayouts(earned, snapshot)).toMatchObject({
+      availablePayMonthCount: 1,
+      estimatedGrossAmount: 0,
+    });
+    for (const bad of [
+      undefined,
+      { ...zero, grossCents: 1 },
+      { ...zero, tariffMonths: ["2027-13"] },
+    ]) {
+      expect(
+        persistentAnnualNetPay(
+          { ...ui, months: months.map((m, i) => (i === 1 ? { ...m, payout: bad } : m)) },
+          2027,
+          true,
+        ),
+      ).toBe(false);
+    }
+  });
+  it("adds a saved annual instalment once on top of confirmed cash gross", () => {
+    const input = fixture("2026-01", 0, 2027);
+    const saved = input.timeline[0];
+    const request = {
+      ...input,
+      timeline: [
+        {
+          ...saved,
+          settings: {
+            ...saved.settings,
+            automation: {
+              ...saved.settings.automation!,
+              annualPayments: [
+                { revision: 1 as const, payoutMonth: "2027-11", grossCents: 12345, netBasis: null },
+              ],
+            },
+          },
+        },
+      ],
+    };
+    const { ui, pdf } = check(request);
+    const earned = earnedReport(request);
+    const salary = withAnnualPayouts(earned, ui);
+    expect(salary.annualPaymentAmount).toBe(123.45);
+    expect(salary.estimatedGrossAmount).toBe(pdf.gross);
+    expect(salary.months[10].estimatedGrossAmount).toBe(pdf.monthly[10].gross);
+    expect(withAnnualPayouts(salary, ui)).toEqual(salary);
+  });
+  it("shows a provisional monthly tariff once without requiring a net forecast", () => {
+    const input = fixture("2026-01", 0, 2027);
+    for (const period of ["2027-01", "2027-04"]) {
+      const report = finish(
+        buildReportSteps({
+          period,
+          profile: input.profile,
+          entries: input.context.entries,
+          netPayTimeline: [],
+          salaryPaymentPreferences: input.preferences,
+          tariffDecisions: [],
+          workPatternSettings: input.context.workPatternSettings,
+          ruleResolver: embeddedReviewedRuleResolver,
+          referenceDate: period + "-07",
+          createdAt: period + "-07T12:00:00Z",
+          testMonths: [],
+          youthProtection: false,
+        }),
+      );
+      for (const layout of ["standard", "compact"] as const) {
+        const html = reportToHtml(report, { layout, includeSalary: true });
+        expect(html.split("Vorläufiger Tarifstand März 2027")).toHaveLength(
+          period === "2027-04" ? 2 : 1,
+        );
+        expect(html).not.toContain("Lohnsteuer nach Stand");
+      }
+    }
   });
   it("retains previous-year basis notices in the following year's PDF", () => {
     const { ui, report } = check(fixture("2027-01", 0, 2027));

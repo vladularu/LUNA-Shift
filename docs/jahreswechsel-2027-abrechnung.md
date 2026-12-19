@@ -28,4 +28,18 @@ Die Korrekturen betreffen `report-view-data.ts` und `export_view/selection.rs`. 
 
 Die Geldbeträge sind Kontrollwerte für die jeweiligen Testprofile. Die PDF-Anzeige rundet vorläufiges Netto weiterhin und weist den verwendeten Steuerstand aus. Verglichen wird vor dieser Anzeigerundung. Die lokalen Tests prüfen die PDF-Daten und das Druck-HTML. Beim späteren gemeinsamen iOS-Build bleiben die Sichtprüfung auf dem iPhone und der erzeugten PDF-Datei offen.
 
+## Paket F – Jahresgehalt nach Auszahlungsmonat
+
+Ausgehend von `c00d1e83` zeigt die Gehaltsansicht für 2027 das Brutto nach Auszahlungsmonat. Die Karte „Zuschläge erarbeitet“ bleibt beim Dienstmonat. Die Anzeige für 2026 bleibt unverändert. Fehlt die Nettoeinrichtung, kann LUNA verfügbare Bruttowerte trotzdem ausweisen. Ein echter Nullbetrag zählt als verfügbar. Sonderzahlungen fließen einmal im Auszahlungsmonat ein.
+
+`report-annual-net-parity.test.ts` vergleicht alle zwölf Monatswerte und die Jahressumme mit dem PDF. Das Testprofil enthält je einen Dienst am 5. jedes Monats sowie Einspringzulagen von 75,23 € im November und 134,56 € im Dezember 2026. Diese Gegenprobe nutzt den geprüften eingebetteten Tarifkatalog (`embeddedReviewedRuleResolver`). Die älteren Vergleichswerte aus Paket E beruhen auf `bundledRuleResolver`.
+
+| Auszahlungsversatz | Jahresbrutto 2027 in App und PDF | Zeitzuschläge ausgezahlt | Zeitzuschläge erarbeitet |
+| ------------------ | -------------------------------: | -----------------------: | -----------------------: |
+| Gleicher Monat     |                      51.469,67 € |                 560,87 € |                 560,87 € |
+| Ein Monat          |                      51.659,62 € |                 616,26 € |                 560,87 € |
+| Zwei Monate        |                      51.734,85 € |                 616,26 € |                 560,87 € |
+
+Beide App-Pfade verwenden für 2027 die bestehende TypeScript-Vorbereitung. TypeScript und Rust lesen die vorläufigen Tarifstände aus den ausgewählten Gehaltszeilen des Berichts. Standard- und Kompakt-PDF weisen diese Monate auch ohne Nettoprognose aus. Bei ausgeblendetem Gehalt entfallen die Hinweise. Auf dem iPhone sind später die Jahreskarte, die Monatsdetails und beide PDF-Layouts mit demselben Profil zu prüfen.
+
 Siehe [Netto](netto-jahreswechsel-2027.md), [Sonderdienste](sonderdienste-jahreswechsel-2027.md) und [Sollzeit](jahreswechsel-2027-sollzeit.md).

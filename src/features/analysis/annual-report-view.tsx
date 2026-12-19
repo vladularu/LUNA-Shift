@@ -106,6 +106,7 @@ export function AnnualReportScreen({
 
           <AnnualOverview
             report={report}
+            earnedReport={sourceReport}
             pending={pending}
             salaryPending={salaryData.loading}
             salaryError={salaryData.error}
@@ -600,7 +601,13 @@ function AnnualSalaryDetails({
     report.months.flatMap((month) => month.provisionalTariffMonths ?? []),
   );
   const rows = [
-    { label: "Zeitzuschläge", value: formatEuro(report.premiumAmount) },
+    {
+      label: report.paymentBasis === "PAYOUT" ? "Zeitzuschläge ausgezahlt" : "Zeitzuschläge",
+      value: formatEuro(report.premiumAmount),
+    },
+    ...(report.specialDutyAmount
+      ? [{ label: "Bereitschaftsvergütung", value: formatEuro(report.specialDutyAmount) }]
+      : []),
     { label: "Überstunden", value: formatEuro(report.overtimeAmount) },
     { label: "Zulagen", value: formatEuro(report.allowanceAmount) },
   ];
@@ -608,7 +615,14 @@ function AnnualSalaryDetails({
     <>
       <SurfaceCard>
         <View style={{ paddingHorizontal: SPACING.lg, paddingTop: SPACING.lg }}>
-          <AnnualHeading icon="wallet-outline" title={`Gehaltsprognose ${report.year}`} />
+          <AnnualHeading
+            icon="wallet-outline"
+            title={
+              report.paymentBasis === "PAYOUT"
+                ? `Brutto nach Auszahlungsmonat ${report.year}`
+                : `Gehaltsprognose ${report.year}`
+            }
+          />
         </View>
         <View style={{ padding: SPACING.lg, gap: SPACING.sm }}>
           <Text
@@ -669,7 +683,7 @@ function AnnualSalaryDetails({
               value={row.value}
               reserveDisclosure
               onPress={
-                row.label === "Zeitzuschläge"
+                index === 0 && report.paymentBasis !== "PAYOUT"
                   ? () => router.push(annualDetailsRoute(report.year, "PREMIUM"))
                   : undefined
               }
@@ -678,7 +692,7 @@ function AnnualSalaryDetails({
         </AnalysisListCard>
       ) : null}
       <AnalysisListCard
-        title="Nach Monaten"
+        title={report.paymentBasis === "PAYOUT" ? "Nach Auszahlungsmonat" : "Nach Monaten"}
         caption="Öffne einen Monat für seine Gehaltszusammensetzung."
       >
         {report.months
