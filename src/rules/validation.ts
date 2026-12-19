@@ -7,6 +7,7 @@ import type {
   Track,
 } from "./contracts.generated";
 import { annualPaymentRuleIssues } from "./annual-payment-rule-validation";
+import { isConsistentPayrollPolicy } from "./payroll-policy-validation";
 import { youthRuleIssues } from "./youth-rule-validation";
 import { tvlKrIssues } from "./tvl-kr-validation";
 import { tvalTrainingIssues } from "./tval-training-validation";
@@ -528,6 +529,15 @@ function validateLegalPackage(
   issues: ValidationIssue[],
 ): void {
   const { rules } = rulePackage;
+  if (rules.payrollPolicy && !isConsistentPayrollPolicy(rules.payrollPolicy, isRealIsoDate)) {
+    issues.push(
+      issue(
+        "INVALID_PAYROLL_POLICY",
+        "/rules/payrollPolicy",
+        "Payroll policy must be complete, consistent and supported.",
+      ),
+    );
+  }
   issues.push(...youthRuleIssues(rulePackage));
   const workerQualification = rules.nightWork.workerQualification;
   if (rulePackage.engineContractVersion >= 3 && workerQualification === undefined) {
@@ -1123,6 +1133,15 @@ export function validateRuleCatalog(
   }
   if (issues.length > 0) return { ok: false, issues };
 
+  if (packages.filter((pkg) => pkg.engineContractVersion === 20).length > 1) {
+    issues.push(
+      issue(
+        "AMBIGUOUS_PAYROLL_POLICY",
+        "/catalogPackages",
+        "Only one payroll policy may appear in a catalog.",
+      ),
+    );
+  }
   const packageByIdentity = new Map(
     packages.map((rulePackage) => [descriptorIdentity(rulePackage), rulePackage]),
   );

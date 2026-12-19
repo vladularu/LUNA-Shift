@@ -58,6 +58,7 @@ function previewConfig(): RuleCatalogChannelConfig {
 
 function catalog(channel: "PREVIEW" | "PRODUCTION", keyId: string): ValidatedRuleCatalog {
   return {
+    packages: [{ engineContractVersion: 1 }],
     manifest: {
       channel,
       signing: { keyId },
@@ -289,6 +290,19 @@ describe("createRuleCatalogRuntimePort", () => {
       null,
       Math.max(remoteConfig.checkIntervalMilliseconds, remoteConfig.failureRetryMilliseconds),
     );
+  });
+
+  it("rejects a future payroll snapshot on devices without the corresponding engine", () => {
+    const preview = createRuleCatalogChannelConfig("preview");
+    const stored = catalog("PREVIEW", "preview-2026");
+    stored.packages[0].engineContractVersion = 20;
+    expect(preview.acceptsStoredCatalog(stored)).toBe(false);
+    expect(preview.verificationPolicy?.supportedEngineContractVersions.has(20)).toBe(false);
+    expect(
+      createRuleCatalogChannelConfig(
+        "production",
+      ).verificationPolicy?.supportedEngineContractVersions.has(20),
+    ).toBe(false);
   });
 
   it("pins isolated Preview and Production trust while leaving Production networking disabled", () => {

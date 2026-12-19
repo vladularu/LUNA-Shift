@@ -3413,8 +3413,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/mod.rs",
       "kind": "added",
-      "sha256": "4e775b414ada1ea499cd748d8abdd38a841b461ddba9bd710c0235aca6f2682d",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Bindet die native Berechnung des Aufschlags im Nettomodul ein. Jahreswechsel 2026/27. Trennt die Jahresauswahl für Beiträge vom übergangsweise geltenden Steuerprogramm. Ermittelt den passenden Jahresstand und die Regelversion aus den validierten Daten. Für unbekannte Jahre bleibt die Nettoberechnung gesperrt."
+      "sha256": "2d78f5e39094586e9b25a2d43dfb98f8eda3284e278821967df194ac157be403",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Bindet die native Berechnung des Aufschlags im Nettomodul ein. Jahreswechsel 2026/27. Trennt die Jahresauswahl für Beiträge vom übergangsweise geltenden Steuerprogramm. Ermittelt den passenden Jahresstand und die Regelversion aus den validierten Daten. Für unbekannte Jahre bleibt die Nettoberechnung gesperrt. Expose the bounded payroll-year validator to the catalog validator."
     },
     {
       "path": "modules/luna-engine/rust/src/net/payment_projection.rs",
@@ -4865,8 +4865,8 @@
     {
       "path": "modules/luna-engine/rust/src/rules/mod.rs",
       "kind": "added",
-      "sha256": "d7c988bd2135c5f3026d7dc2a635cf5a75c6c35cd527e792bd6fd5555e573459",
-      "reason": "Jahreswechsel 2027, Paket D. Erlaubt der nativen App den geprüften Feiertagszusatz für 2027 im Ausweichkatalog und berücksichtigt ihn bei der Cache-Identität. Historische und externe Kataloge bleiben eigenständig. Teilt unveränderliche Katalogdaten und hält die Tariffortrechnung auf den Gehaltskontext begrenzt."
+      "sha256": "dcf95b0ab23de960765dedc1dcb4d32243dd33152edc5d072eea508c84ddfc27",
+      "reason": "Jahreswechsel 2027, Paket D. Erlaubt der nativen App den geprüften Feiertagszusatz für 2027 im Ausweichkatalog und berücksichtigt ihn bei der Cache-Identität. Historische und externe Kataloge bleiben eigenständig. Teilt unveränderliche Katalogdaten und hält die Tariffortrechnung auf den Gehaltskontext begrenzt. Bind one immutable payroll snapshot to the selected legal track and reject inconsistent carriers."
     },
     {
       "path": "modules/luna-engine/rust/src/rules/profile_holidays.rs",
@@ -4889,20 +4889,20 @@
     {
       "path": "modules/luna-engine/rust/src/rules/validation/legal.rs",
       "kind": "added",
-      "sha256": "e8a4a5d0be556fa007f94c6e7f7c0ac5f993fe8cdfc0a6663009ffd979125dfc",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "b695aa019ed8c4adb195fed61bb9eeb050cf21e1783f95790e3fff4cdbbde3f3",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Check v20 payroll data alongside existing labor rules."
     },
     {
       "path": "modules/luna-engine/rust/src/rules/validation/manifest.rs",
       "kind": "added",
-      "sha256": "5d2441b3066fb383e5729353b9543df8b8f13e511bb180759b832bf64b22cd3a",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "4ab7af24bab42f2b31b29df2955fc94b456e42948ab45769977ace8ab39af838",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Recognize the legal-only payroll contract in native manifest validation."
     },
     {
       "path": "modules/luna-engine/rust/src/rules/validation/mod.rs",
       "kind": "added",
-      "sha256": "171a9d0cacee8706689e4ec2cd40527db3638d426b90314d8b729d9bc7eb114d",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending."
+      "sha256": "650127452c5bb6a6cfcceb0be4cc0ae4227295b085bed98205f3e21f7ad42944",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Register native checks for the payroll data contract."
     },
     {
       "path": "modules/luna-engine/rust/src/rules/validation/schema.rs",
@@ -9161,8 +9161,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "e799e7f076dedea21fafadbea066058f2413d656b451825eadbe69d458478c1b",
-      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt. Jahreswechsel 2027, Bereitschaftshinweis. Alte Auswertungshinweise aus dem Cache ausschließen. Verwirft ältere Auswertungsergebnisse nach der Umstellung auf gemeinsame Regeln und neue Rechenwege."
+      "sha256": "a3c4656f228bb261efa6a24370be61b4c272520d0ed9f98540ef683dd9541a80",
+      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt. Jahreswechsel 2027, Bereitschaftshinweis. Alte Auswertungshinweise aus dem Cache ausschließen. Verwirft ältere Auswertungsergebnisse nach der Umstellung auf gemeinsame Regeln und neue Rechenwege. Invalidate results for the reviewed payroll contract changes. Track the portable payroll schema import in the analysis source digest. Include the formatted payroll source in the cache version."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -10997,8 +10997,8 @@
     {
       "path": "src/rules/rule-resolver.ts",
       "kind": "modified",
-      "sha256": "6affb6a6798e679e4aa81b224b488dd6311a412c87914416f7162ff0aa069aa3",
-      "reason": "Jahreswechsel 2027, Paket D. Aktiviert regionale Feiertage im integrierten Ausweichkatalog nur für 2027 und trennt dessen Cache von historischen Berechnungen."
+      "sha256": "275f955f2ea1bfe0f6d37bf9fb88c6e4e8a29691c5791ccaf50ba06b8c6567c4",
+      "reason": "Jahreswechsel 2027, Paket D. Aktiviert regionale Feiertage im integrierten Ausweichkatalog nur für 2027 und trennt dessen Cache von historischen Berechnungen. Snapshot verified payroll data and associated cache inputs per resolver."
     },
     {
       "path": "src/testing/reviewed-rule-catalog-fixtures.ts",
@@ -12491,8 +12491,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/annual_rules.rs",
       "kind": "added",
-      "sha256": "bee75249619e4ca710dd61942d86125da888baf92f9c47aaddda46a35e812522",
-      "reason": "Validiert eindeutige Beitragsjahre, Prognosestatus, Beitragsgrenzen und Kassen vor der nativen Verwendung."
+      "sha256": "a73d9d189f002440c05925287849f012cffc2bf291d64292a790fc4e69b1b82b",
+      "reason": "Validiert eindeutige Beitragsjahre, Prognosestatus, Beitragsgrenzen und Kassen vor der nativen Verwendung. Validate the supported contribution years in a catalog without changing the existing calculation."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/duty_policy.json",
@@ -12533,14 +12533,74 @@
     {
       "path": "src/engine/net-pay-annual-rules.ts",
       "kind": "added",
-      "sha256": "08fc543d646360d41f52c6f441eb51a206291fa0bdd5724c6f3aded81c60737b",
-      "reason": "Prüft jährliche Parameter und Kassen einschließlich Versions- und Statusangaben vor der Nettoermittlung."
+      "sha256": "cb35a5243d78b7008dc444f7860d0814c4599c05db3fa52eea1acdbd8ac8649c",
+      "reason": "Prüft jährliche Parameter und Kassen einschließlich Versions- und Statusangaben vor der Nettoermittlung. Use a relative pension schema import so validation also runs from the isolated publisher working directory. Format the standalone validator dependency import."
     },
     {
       "path": "src/features/analysis/analysis-calculator.ts",
       "kind": "added",
       "sha256": "ef217296cd3a3e7df0a56c70b49b7db1cc39905dc69331db32e2496683f2dfc4",
       "reason": "Prüft vor dem Cachezugriff die Version der nativen Fähigkeiten, den Profilumfang und die Katalogabdeckung für jeden Rechenweg."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/rules/validation/policy.rs",
+      "kind": "added",
+      "sha256": "f554e66428dedd877fd951b97879e5424e16e833db3311688644546b6934c22e",
+      "reason": "Check dated duty tables, contributions, salary bands and retained historical coverage."
+    },
+    {
+      "path": "modules/luna-engine/rust/tests/payroll_policy.rs",
+      "kind": "added",
+      "sha256": "d0c1ab14b26b713f876093ab067b0bd8a4db0a87aa0b41c01cdbd02a0f1d0a74",
+      "reason": "Exercise native validation and isolation of distinct payroll snapshots."
+    },
+    {
+      "path": "rules/schema/manifest.schema.json",
+      "kind": "modified",
+      "sha256": "76d25b94d30e6586a8175bf4f6e86cfba7c8eea26d73b29fcfc4283647ed9f81",
+      "reason": "Accept v20 descriptors only for legal packages."
+    },
+    {
+      "path": "rules/schema/rule-package.schema.json",
+      "kind": "modified",
+      "sha256": "e19aa6f9911758841b2578d0cf46ae13076adfbc010cef915192624a699a1310",
+      "reason": "Define the closed payroll data format for version 20 with historical compatibility."
+    },
+    {
+      "path": "src/composition/rule-catalog-channel-config.ts",
+      "kind": "modified",
+      "sha256": "db24c189f92a08029d29150a94bee6a8b4dd7ae0f0aa1d8c470207a0f7b1bed8",
+      "reason": "Reject unsupported contract versions from local storage as well as network sync."
+    },
+    {
+      "path": "src/rules/contracts.generated.ts",
+      "kind": "modified",
+      "sha256": "19d774fb97467f79ce61890041bdf7b3c6277e5aaf91cfb99919c9bbfa5c04cd",
+      "reason": "Regenerate shared types from the extended payroll schema."
+    },
+    {
+      "path": "src/rules/schema-validators.generated.js",
+      "kind": "modified",
+      "sha256": "73a9e061613125b7f73c0bce8b909b80f53f816350eba3cfe0c4a07fbb5e7e0d",
+      "reason": "Regenerate validators for the legal-only payroll contract."
+    },
+    {
+      "path": "src/rules/validation.ts",
+      "kind": "modified",
+      "sha256": "690d3d8da84abfc83ef8b38920f61a59de2d997e11bea5a1ca235005c3c415ef",
+      "reason": "Reject ambiguous carriers and unsupported payroll data in package and catalog validation."
+    },
+    {
+      "path": "src/rules/payroll-catalog-test-fixtures.ts",
+      "kind": "added",
+      "sha256": "56e5ef54088912203a79ad485d26b299085a3736b8929fcc8b9fb58df3b84d5e",
+      "reason": "Isolated signed offline fixtures for the upcoming contract using test-only keys."
+    },
+    {
+      "path": "src/rules/payroll-policy-validation.ts",
+      "kind": "added",
+      "sha256": "f5f78760de0c43e916fe413830bbb937ceb97c53f6365f51ff2fa9d0a4da88c0",
+      "reason": "Verify historical coverage and consistency of dated payroll tables before selection."
     }
   ]
 }

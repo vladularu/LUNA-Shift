@@ -1,9 +1,20 @@
-use super::{ValidationIssue, common::*, youth};
+use super::{ValidationIssue, common::*, policy, youth};
 use serde_json::Value;
 use std::collections::HashSet;
 pub(super) fn issues(package: &Value) -> Vec<ValidationIssue> {
-    let mut issues = youth::issues(package);
+    let mut issues = Vec::new();
     let rules = &package["rules"];
+    if let Some(snapshot) = rules.get("payrollPolicy")
+        && !policy::consistent(snapshot)
+    {
+        issue(
+            &mut issues,
+            "INVALID_PAYROLL_POLICY",
+            "/rules/payrollPolicy",
+            "Payroll policy must be complete, consistent and supported.",
+        );
+    }
+    issues.extend(youth::issues(package));
     let version = n(package, "engineContractVersion");
     let sources: HashSet<_> = a(&package["sources"]).iter().map(|v| s(v, "id")).collect();
     for (

@@ -44,7 +44,7 @@ export interface PackageDescriptor {
   versionId: VersionIdentifier;
   kind: Kind;
   engineContractVersion:
-    1 | 2 | 3 | 4 | 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
+    1 | 2 | 3 | 4 | 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
   validFrom: IsoDate;
   validTo: null | IsoDate;
   path: string;
@@ -128,10 +128,17 @@ export type RuleSourceIds = [RuleIdentifier, ...RuleIdentifier[]];
 export type RuleCapabilityStatus = "SUPPORTED" | "UNSUPPORTED" | "NOT_APPLICABLE";
 export type RuleNullableIdentifier = null | RuleIdentifier;
 export type RuleLegalPackage = RulePackageBase & {
-  engineContractVersion?: 1 | 3 | 4 | 5 | 6 | 9 | 10;
+  engineContractVersion?: 1 | 3 | 4 | 5 | 6 | 9 | 10 | 20;
   kind: "LEGAL";
   rules: RuleLegalRules;
 };
+export type RulePayrollBps = number;
+/**
+ * @minItems 1
+ * @maxItems 256
+ */
+export type RulePayrollStandbyRates = [RulePayrollCents, ...RulePayrollCents[]];
+export type RulePayrollCents = number;
 export type RuleHolidayPackage = RulePackageBase & {
   engineContractVersion?: 1 | 2 | 7;
   kind: "HOLIDAY";
@@ -141,7 +148,7 @@ export type RuleHolidayPackage = RulePackageBase & {
 export interface RulePackageBase {
   schemaVersion: 1;
   engineContractVersion:
-    1 | 2 | 3 | 4 | 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19;
+    1 | 2 | 3 | 4 | 5 | 6 | 7 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20;
   packageId: RuleIdentifier;
   versionId: RuleVersionIdentifier;
   kind: "TARIFF" | "LEGAL" | "HOLIDAY";
@@ -27731,6 +27738,7 @@ export interface RuleLegalRules {
   };
   youthProtection?: RuleYouthProtection;
   adultTraining?: RuleAdultTraining;
+  payrollPolicy?: RulePayrollPolicy;
 }
 export interface RuleBreakTier {
   overMinutes: number;
@@ -28234,6 +28242,313 @@ export interface RuleAdultTraining {
     preparationTimeRequired: boolean;
     sourceIds: RuleSourceIds;
   };
+}
+export interface RulePayrollPolicy {
+  version: 1;
+  revision: RuleVersionIdentifier;
+  /**
+   * @minItems 2
+   * @maxItems 256
+   */
+  annualNet: [RulePayrollNetYear, RulePayrollNetYear, ...RulePayrollNetYear[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  annualSalary: [RulePayrollAnnualSalary, ...RulePayrollAnnualSalary[]];
+  duty: RulePayrollDuty;
+  review: RulePayrollReview;
+  standby: RulePayrollStandby;
+}
+export interface RulePayrollNetYear {
+  basis: {
+    payrollYear: number;
+    rulesYear: 2026;
+    status: "VERIFIED" | "PREVIOUS_YEAR_ESTIMATE";
+    revision: RuleVersionIdentifier;
+  };
+  ruleVersion: "DE-2026-PAP1-SV2026-PROTOTYPE" | "DE-NET-2027-PAP2026-SV2027-v2";
+  socialInsurance: {
+    healthMonthlyLimitCents: number;
+    pensionMonthlyLimitCents: number;
+    transitionZoneUpperCents: number;
+    healthRateBps: number;
+    pensionRateBps: number;
+    unemploymentRateBps: number;
+    careEmployeeRateBps: number;
+    saxonyCareEmployeeRateBps: number;
+    careChildlessSurchargeBps: number;
+    careChildDiscountBps: number;
+    apprenticeUpperCents: number;
+  };
+  pensionBasisUpperCents: number;
+  pensions: {
+    VBL_WEST: RulePayrollPension;
+    VBL_EAST: RulePayrollPension;
+    KZVK: RulePayrollPension;
+    KZVK_DORTMUND: RulePayrollPension;
+    EZVK_DARMSTADT: RulePayrollPension;
+    EZVK_KARLSRUHE: RulePayrollPension;
+    BVK_I: RulePayrollPension;
+    BVK_II: RulePayrollPension;
+    KVBW_I: RulePayrollPension;
+    KVBW_II: RulePayrollPension;
+    RZVK: RulePayrollPension;
+    KVW_I: RulePayrollPension;
+    KVW_II: RulePayrollPension;
+    KVK_I: RulePayrollPension;
+    ZVK_DARMSTADT_I: RulePayrollPension;
+    ZVK_DARMSTADT_II: RulePayrollPension;
+    KVBBG: RulePayrollPension;
+    ZVK_SACHSEN: RulePayrollPension;
+    ZVK_THUERINGEN: RulePayrollPension;
+  };
+}
+export interface RulePayrollPension {
+  employeeBps: RulePayrollBps;
+  employeeCapitalBps: RulePayrollBps;
+  employerCapitalBps: RulePayrollBps;
+  employerUmlageBps: RulePayrollBps;
+  flatTaxAllowanceCents: number;
+  sharedCapitalBps?: RulePayrollBps;
+}
+export interface RulePayrollAnnualSalary {
+  field:
+    | "nursingTrainingTariff"
+    | "tvalPflegeTariff"
+    | "tariff"
+    | "vkaETariff"
+    | "tvUkNursingTariff"
+    | "tvhKrTariff"
+    | "tvlKrTariff";
+  firstYear: number;
+  lastYear: number;
+  /**
+   * @minItems 1
+   * @maxItems 12
+   */
+  months:
+    | [number]
+    | [number, number]
+    | [number, number, number]
+    | [number, number, number, number]
+    | [number, number, number, number, number]
+    | [number, number, number, number, number, number]
+    | [number, number, number, number, number, number, number]
+    | [number, number, number, number, number, number, number, number]
+    | [number, number, number, number, number, number, number, number, number]
+    | [number, number, number, number, number, number, number, number, number, number]
+    | [number, number, number, number, number, number, number, number, number, number, number]
+    | [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  bands: [
+    {
+      through: number | null;
+      rateBps: number;
+    },
+    ...{
+      through: number | null;
+      rateBps: number;
+    }[],
+  ];
+}
+export interface RulePayrollDuty {
+  sources: {
+    TVOED_K: RulePayrollDutySource;
+    TVOED_B: RulePayrollDutySource;
+    TVL_43: RulePayrollDutySource;
+    TVH_43: RulePayrollDutySource;
+    TVUK: RulePayrollDutySource;
+  };
+  reviewedUntil: RuleIsoDate;
+  hourlyFrom: RuleIsoDate;
+  tvoedTableEnd: RuleIsoDate;
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  vka: [RulePayrollDutyPeriod, ...RulePayrollDutyPeriod[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  tvh: [RulePayrollDutyPeriod, ...RulePayrollDutyPeriod[]];
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  tvl: [RulePayrollEasternDutyPeriod, ...RulePayrollEasternDutyPeriod[]];
+}
+export interface RulePayrollDutySource {
+  version: RuleIsoDate;
+  standby: string;
+  onCall: string;
+}
+export interface RulePayrollDutyPeriod {
+  from: RuleIsoDate;
+  column: number;
+  source: string;
+}
+export interface RulePayrollEasternDutyPeriod {
+  from: RuleIsoDate;
+  column: number;
+  source: string;
+  eastColumn: number;
+}
+export interface RulePayrollReview {
+  from: RuleIsoDate;
+  until: {
+    TVOED_K: RuleIsoDate;
+    TVOED_B: RuleIsoDate;
+    TVL_KR: RuleIsoDate;
+    TVL_GENERAL: RuleIsoDate;
+    TVH_KR: RuleIsoDate;
+    TVUK: RuleIsoDate;
+    TVAOED_K: RuleIsoDate;
+    TVAOED_B: RuleIsoDate;
+    TVAL_KR: RuleIsoDate;
+    TVAL_GENERAL: RuleIsoDate;
+  };
+}
+export interface RulePayrollStandby {
+  vka: {
+    TVOED_K: {
+      E15: RulePayrollStandbyRates;
+      E14: RulePayrollStandbyRates;
+      E13: RulePayrollStandbyRates;
+      E12: RulePayrollStandbyRates;
+      E11: RulePayrollStandbyRates;
+      E10: RulePayrollStandbyRates;
+      E9c: RulePayrollStandbyRates;
+      E9b: RulePayrollStandbyRates;
+      E9a: RulePayrollStandbyRates;
+      E8: RulePayrollStandbyRates;
+      E7: RulePayrollStandbyRates;
+      E6: RulePayrollStandbyRates;
+      E5: RulePayrollStandbyRates;
+      E4: RulePayrollStandbyRates;
+      E3: RulePayrollStandbyRates;
+      E2Ü: RulePayrollStandbyRates;
+      E2: RulePayrollStandbyRates;
+      E1: RulePayrollStandbyRates;
+      P16: RulePayrollStandbyRates;
+      P15: RulePayrollStandbyRates;
+      P14: RulePayrollStandbyRates;
+      P13: RulePayrollStandbyRates;
+      P12: RulePayrollStandbyRates;
+      P11: RulePayrollStandbyRates;
+      P10: RulePayrollStandbyRates;
+      P9: RulePayrollStandbyRates;
+      P8: RulePayrollStandbyRates;
+      P7: RulePayrollStandbyRates;
+      P6: RulePayrollStandbyRates;
+      P5: RulePayrollStandbyRates;
+    };
+    TVOED_B: {
+      E15: RulePayrollStandbyRates;
+      E14: RulePayrollStandbyRates;
+      E13: RulePayrollStandbyRates;
+      E12: RulePayrollStandbyRates;
+      E11: RulePayrollStandbyRates;
+      E10: RulePayrollStandbyRates;
+      E9c: RulePayrollStandbyRates;
+      E9b: RulePayrollStandbyRates;
+      E9a: RulePayrollStandbyRates;
+      E8: RulePayrollStandbyRates;
+      E7: RulePayrollStandbyRates;
+      E6: RulePayrollStandbyRates;
+      E5: RulePayrollStandbyRates;
+      E4: RulePayrollStandbyRates;
+      E3: RulePayrollStandbyRates;
+      E2: RulePayrollStandbyRates;
+      E1: RulePayrollStandbyRates;
+      P16: RulePayrollStandbyRates;
+      P15: RulePayrollStandbyRates;
+      P14: RulePayrollStandbyRates;
+      P13: RulePayrollStandbyRates;
+      P12: RulePayrollStandbyRates;
+      P11: RulePayrollStandbyRates;
+      P10: RulePayrollStandbyRates;
+      P9: RulePayrollStandbyRates;
+      P8: RulePayrollStandbyRates;
+      P7: RulePayrollStandbyRates;
+      P6: RulePayrollStandbyRates;
+      P5: RulePayrollStandbyRates;
+      WORKER_E9a: RulePayrollStandbyRates;
+      WORKER_E8: RulePayrollStandbyRates;
+      WORKER_E7: RulePayrollStandbyRates;
+      WORKER_E6: RulePayrollStandbyRates;
+      WORKER_E5: RulePayrollStandbyRates;
+      WORKER_E4: RulePayrollStandbyRates;
+      WORKER_E3: RulePayrollStandbyRates;
+      WORKER_E2Ü: RulePayrollStandbyRates;
+      WORKER_E2: RulePayrollStandbyRates;
+    };
+  };
+  tvl: {
+    KR_XIII: RulePayrollStandbyRates;
+    KR_XII: RulePayrollStandbyRates;
+    KR_XI: RulePayrollStandbyRates;
+    KR_X: RulePayrollStandbyRates;
+    KR_IX: RulePayrollStandbyRates;
+    KR_VIII: RulePayrollStandbyRates;
+    KR_VII: RulePayrollStandbyRates;
+    KR_VI: RulePayrollStandbyRates;
+    KR_Va: RulePayrollStandbyRates;
+    KR_V: RulePayrollStandbyRates;
+    KR_IV: RulePayrollStandbyRates;
+    KR_III: RulePayrollStandbyRates;
+    KR_II: RulePayrollStandbyRates;
+    KR_I: RulePayrollStandbyRates;
+  };
+  tvh: {
+    KR_XIII: RulePayrollStandbyRates;
+    KR_XII: RulePayrollStandbyRates;
+    KR_XI: RulePayrollStandbyRates;
+    KR_X: RulePayrollStandbyRates;
+    KR_IX: RulePayrollStandbyRates;
+    KR_VIII: RulePayrollStandbyRates;
+    KR_VII: RulePayrollStandbyRates;
+    KR_VI: RulePayrollStandbyRates;
+    KR_Va: RulePayrollStandbyRates;
+    KR_V: RulePayrollStandbyRates;
+    KR_IV: RulePayrollStandbyRates;
+    KR_III: RulePayrollStandbyRates;
+    KR_II: RulePayrollStandbyRates;
+    KR_I: RulePayrollStandbyRates;
+  };
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  _sources: [
+    {
+      url: string;
+      retrievedOn: RuleIsoDate;
+      sha256: string;
+    },
+    ...{
+      url: string;
+      retrievedOn: RuleIsoDate;
+      sha256: string;
+    }[],
+  ];
 }
 export interface RuleHolidayRules {
   /**

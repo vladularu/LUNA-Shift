@@ -266,7 +266,7 @@
           "const": 1
         },
         "engineContractVersion": {
-          "enum": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+          "enum": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
         },
         "packageId": {
           "$ref": "#/$defs/identifier"
@@ -1306,7 +1306,7 @@
           "maximum": 10000
         },
         "referenceMonths": {
-          "description": "Three reference months, or November only for TVA-L Pflege \u00c2\u00a716; semantic validation enforces the policy.",
+          "description": "Three reference months, or November only for TVA-L Pflege Â§16; semantic validation enforces the policy.",
           "type": "array",
           "minItems": 1,
           "maxItems": 3,
@@ -1970,6 +1970,9 @@
         },
         "adultTraining": {
           "$ref": "#/$defs/adultTraining"
+        },
+        "payrollPolicy": {
+          "$ref": "#/$defs/payrollPolicy"
         }
       }
     },
@@ -1983,13 +1986,54 @@
           "required": ["kind", "rules"],
           "properties": {
             "engineContractVersion": {
-              "enum": [1, 3, 4, 5, 6, 9, 10]
+              "enum": [1, 3, 4, 5, 6, 9, 10, 20]
             },
             "kind": {
               "const": "LEGAL"
             },
             "rules": {
               "$ref": "#/$defs/legalRules"
+            }
+          },
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "LEGAL"
+              },
+              "rules": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "if": {
+              "required": ["engineContractVersion"],
+              "properties": {
+                "engineContractVersion": {
+                  "const": 20
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "rules": {
+                  "type": "object",
+                  "properties": {
+                    "payrollPolicy": {}
+                  },
+                  "required": ["payrollPolicy"]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "rules": {
+                  "type": "object",
+                  "properties": {
+                    "payrollPolicy": false
+                  }
+                }
+              }
             }
           }
         }
@@ -2752,7 +2796,7 @@
       }
     },
     "caritasTimePremiumPolicy": {
-      "description": "Contract 14: published federal baseline for Anlage 31/32 \u00c2\u00a7 4(5), \u00c2\u00a7 6(1). Local increases, individual eligibility, time-off choice and cash payment are not inferred by this record.",
+      "description": "Contract 14: published federal baseline for Anlage 31/32 Â§ 4(5), Â§ 6(1). Local increases, individual eligibility, time-off choice and cash payment are not inferred by this record.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -3131,7 +3175,7 @@
       }
     },
     "avrddTimePremiumPolicy": {
-      "description": "Contract 15 DRAFT: AVR.DD \u00c2\u00a7 20a regular active-work time windows and premium competition. Printed Anlage 9 cents remain independent per group.",
+      "description": "Contract 15 DRAFT: AVR.DD Â§ 20a regular active-work time windows and premium competition. Printed Anlage 9 cents remain independent per group.",
       "type": "object",
       "additionalProperties": false,
       "required": ["nightWindow", "saturdayWindow", "competition", "nightStacks", "sourceIds"],
@@ -3154,7 +3198,7 @@
       }
     },
     "avrddOvertimePolicy": {
-      "description": "Contract 15 DRAFT: AVR.DD \u00c2\u00a7 9b(8), \u00c2\u00a7 9c(4), \u00c2\u00a7 20a(1)(a),(3). Monthly account classification and the personal hourly basis must be independently confirmed.",
+      "description": "Contract 15 DRAFT: AVR.DD Â§ 9b(8), Â§ 9c(4), Â§ 20a(1)(a),(3). Monthly account classification and the personal hourly basis must be independently confirmed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["fullTimePlusThresholdMinutes", "monthlyFactorThousandths", "sourceIds"],
@@ -3171,7 +3215,7 @@
       }
     },
     "avrddShiftAllowanceRate": {
-      "description": "Contract 15 DRAFT: AVR.DD \u00c2\u00a7 20 monthly employee rates. Qualification is never inferred from shifts alone.",
+      "description": "Contract 15 DRAFT: AVR.DD Â§ 20 monthly employee rates. Qualification is never inferred from shifts alone.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -3202,7 +3246,7 @@
       }
     },
     "avrddCareAllowanceRate": {
-      "description": "Contract 15 DRAFT: AVR.DD \u00c2\u00a7 14(2)(c), EG 3/4 care and support only; personal eligibility is independently confirmed.",
+      "description": "Contract 15 DRAFT: AVR.DD Â§ 14(2)(c), EG 3/4 care and support only; personal eligibility is independently confirmed.",
       "type": "object",
       "additionalProperties": false,
       "required": ["validFrom", "validTo", "monthlyCents", "sourceIds"],
@@ -3223,7 +3267,7 @@
       }
     },
     "avrddAdvancedAllowancePolicy": {
-      "description": "Contract 15 DRAFT: AVR.DD \u00c2\u00a7 14(2) practice instruction, palliative/wound, intensive care and specialist monthly allowance rules; personal eligibility and offsets remain external facts.",
+      "description": "Contract 15 DRAFT: AVR.DD Â§ 14(2) practice instruction, palliative/wound, intensive care and specialist monthly allowance rules; personal eligibility and offsets remain external facts.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -3278,7 +3322,7 @@
       }
     },
     "tvoedAnnexAOvertimePolicy": {
-      "description": "Contract 16 draft-only TV\u00c3\u00b6D-AT \u00c2\u00a7\u00c2\u00a7 7(7-8), 8(1)a overtime cash facts for VKA Anlage A. No plus-hour or payout-month inference.",
+      "description": "Contract 16 draft-only TVÃ¶D-AT Â§Â§ 7(7-8), 8(1)a overtime cash facts for VKA Anlage A. No plus-hour or payout-month inference.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -3350,7 +3394,7 @@
       }
     },
     "tvoedAnnexATimePremiumPolicy": {
-      "description": "Contract 16 draft-only TV\u00c3\u00b6D-AT \u00c2\u00a7 8(1) b-f baseline for VKA Anlage A, with BT-K \u00c2\u00a7 50(1) and BT-B \u00c2\u00a7 49a(1) Saturday exceptions. Overtime, local increases and time-credit arrangements are not inferred.",
+      "description": "Contract 16 draft-only TVÃ¶D-AT Â§ 8(1) b-f baseline for VKA Anlage A, with BT-K Â§ 50(1) and BT-B Â§ 49a(1) Saturday exceptions. Overtime, local increases and time-credit arrangements are not inferred.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -3909,6 +3953,1001 @@
           }
         }
       }
+    },
+    "payrollPension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "employeeBps",
+        "employeeCapitalBps",
+        "employerCapitalBps",
+        "employerUmlageBps",
+        "flatTaxAllowanceCents"
+      ],
+      "properties": {
+        "employeeBps": {
+          "$ref": "#/$defs/payrollBps"
+        },
+        "employeeCapitalBps": {
+          "$ref": "#/$defs/payrollBps"
+        },
+        "employerCapitalBps": {
+          "$ref": "#/$defs/payrollBps"
+        },
+        "employerUmlageBps": {
+          "$ref": "#/$defs/payrollBps"
+        },
+        "flatTaxAllowanceCents": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        },
+        "sharedCapitalBps": {
+          "$ref": "#/$defs/payrollBps"
+        }
+      }
+    },
+    "payrollNetYear": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "ruleVersion", "socialInsurance", "pensionBasisUpperCents", "pensions"],
+      "properties": {
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["payrollYear", "rulesYear", "status", "revision"],
+          "properties": {
+            "payrollYear": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 9999
+            },
+            "rulesYear": {
+              "const": 2026
+            },
+            "status": {
+              "enum": ["VERIFIED", "PREVIOUS_YEAR_ESTIMATE"]
+            },
+            "revision": {
+              "$ref": "#/$defs/versionIdentifier"
+            }
+          }
+        },
+        "ruleVersion": {
+          "enum": ["DE-2026-PAP1-SV2026-PROTOTYPE", "DE-NET-2027-PAP2026-SV2027-v2"]
+        },
+        "socialInsurance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "healthMonthlyLimitCents",
+            "pensionMonthlyLimitCents",
+            "transitionZoneUpperCents",
+            "healthRateBps",
+            "pensionRateBps",
+            "unemploymentRateBps",
+            "careEmployeeRateBps",
+            "saxonyCareEmployeeRateBps",
+            "careChildlessSurchargeBps",
+            "careChildDiscountBps",
+            "apprenticeUpperCents"
+          ],
+          "properties": {
+            "healthMonthlyLimitCents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "pensionMonthlyLimitCents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "transitionZoneUpperCents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            },
+            "healthRateBps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "pensionRateBps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "unemploymentRateBps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "careEmployeeRateBps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "saxonyCareEmployeeRateBps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "careChildlessSurchargeBps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "careChildDiscountBps": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "apprenticeUpperCents": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            }
+          }
+        },
+        "pensionBasisUpperCents": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "pensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "VBL_WEST",
+            "VBL_EAST",
+            "KZVK",
+            "KZVK_DORTMUND",
+            "EZVK_DARMSTADT",
+            "EZVK_KARLSRUHE",
+            "BVK_I",
+            "BVK_II",
+            "KVBW_I",
+            "KVBW_II",
+            "RZVK",
+            "KVW_I",
+            "KVW_II",
+            "KVK_I",
+            "ZVK_DARMSTADT_I",
+            "ZVK_DARMSTADT_II",
+            "KVBBG",
+            "ZVK_SACHSEN",
+            "ZVK_THUERINGEN"
+          ],
+          "properties": {
+            "VBL_WEST": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "VBL_EAST": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KZVK": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KZVK_DORTMUND": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "EZVK_DARMSTADT": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "EZVK_KARLSRUHE": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "BVK_I": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "BVK_II": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KVBW_I": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KVBW_II": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "RZVK": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KVW_I": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KVW_II": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KVK_I": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "ZVK_DARMSTADT_I": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "ZVK_DARMSTADT_II": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "KVBBG": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "ZVK_SACHSEN": {
+              "$ref": "#/$defs/payrollPension"
+            },
+            "ZVK_THUERINGEN": {
+              "$ref": "#/$defs/payrollPension"
+            }
+          }
+        }
+      }
+    },
+    "payrollAnnualSalary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "firstYear", "lastYear", "months", "bands"],
+      "properties": {
+        "field": {
+          "enum": [
+            "nursingTrainingTariff",
+            "tvalPflegeTariff",
+            "tariff",
+            "vkaETariff",
+            "tvUkNursingTariff",
+            "tvhKrTariff",
+            "tvlKrTariff"
+          ]
+        },
+        "firstYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 9999
+        },
+        "lastYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 9999
+        },
+        "months": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "uniqueItems": true
+        },
+        "bands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["through", "rateBps"],
+            "properties": {
+              "through": {
+                "oneOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rateBps": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            }
+          }
+        }
+      }
+    },
+    "payrollDutyPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "column", "source"],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "payrollEasternDutyPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "column", "source", "eastColumn"],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "\\S"
+        },
+        "eastColumn": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255
+        }
+      }
+    },
+    "payrollDuty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "reviewedUntil", "hourlyFrom", "tvoedTableEnd", "vka", "tvh", "tvl"],
+      "properties": {
+        "sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["TVOED_K", "TVOED_B", "TVL_43", "TVH_43", "TVUK"],
+          "properties": {
+            "TVOED_K": {
+              "$ref": "#/$defs/payrollDutySource"
+            },
+            "TVOED_B": {
+              "$ref": "#/$defs/payrollDutySource"
+            },
+            "TVL_43": {
+              "$ref": "#/$defs/payrollDutySource"
+            },
+            "TVH_43": {
+              "$ref": "#/$defs/payrollDutySource"
+            },
+            "TVUK": {
+              "$ref": "#/$defs/payrollDutySource"
+            }
+          }
+        },
+        "reviewedUntil": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "hourlyFrom": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "tvoedTableEnd": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "vka": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/payrollDutyPeriod"
+          }
+        },
+        "tvh": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/payrollDutyPeriod"
+          }
+        },
+        "tvl": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/payrollEasternDutyPeriod"
+          }
+        }
+      }
+    },
+    "payrollReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "until"],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "until": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "TVOED_K",
+            "TVOED_B",
+            "TVL_KR",
+            "TVL_GENERAL",
+            "TVH_KR",
+            "TVUK",
+            "TVAOED_K",
+            "TVAOED_B",
+            "TVAL_KR",
+            "TVAL_GENERAL"
+          ],
+          "properties": {
+            "TVOED_K": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVOED_B": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVL_KR": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVL_GENERAL": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVH_KR": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVUK": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVAOED_K": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVAOED_B": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVAL_KR": {
+              "$ref": "#/$defs/isoDate"
+            },
+            "TVAL_GENERAL": {
+              "$ref": "#/$defs/isoDate"
+            }
+          }
+        }
+      }
+    },
+    "payrollStandbyRates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/payrollCents"
+      }
+    },
+    "payrollStandby": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vka", "tvl", "tvh", "_sources"],
+      "properties": {
+        "vka": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["TVOED_K", "TVOED_B"],
+          "properties": {
+            "TVOED_K": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "E15",
+                "E14",
+                "E13",
+                "E12",
+                "E11",
+                "E10",
+                "E9c",
+                "E9b",
+                "E9a",
+                "E8",
+                "E7",
+                "E6",
+                "E5",
+                "E4",
+                "E3",
+                "E2Ü",
+                "E2",
+                "E1",
+                "P16",
+                "P15",
+                "P14",
+                "P13",
+                "P12",
+                "P11",
+                "P10",
+                "P9",
+                "P8",
+                "P7",
+                "P6",
+                "P5"
+              ],
+              "properties": {
+                "E15": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E14": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E13": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E12": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E11": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E10": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E9c": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E9b": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E9a": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E8": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E7": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E6": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E5": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E4": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E3": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E2Ü": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E2": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E1": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P16": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P15": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P14": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P13": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P12": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P11": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P10": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P9": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P8": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P7": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P6": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P5": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                }
+              }
+            },
+            "TVOED_B": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "E15",
+                "E14",
+                "E13",
+                "E12",
+                "E11",
+                "E10",
+                "E9c",
+                "E9b",
+                "E9a",
+                "E8",
+                "E7",
+                "E6",
+                "E5",
+                "E4",
+                "E3",
+                "E2",
+                "E1",
+                "P16",
+                "P15",
+                "P14",
+                "P13",
+                "P12",
+                "P11",
+                "P10",
+                "P9",
+                "P8",
+                "P7",
+                "P6",
+                "P5",
+                "WORKER_E9a",
+                "WORKER_E8",
+                "WORKER_E7",
+                "WORKER_E6",
+                "WORKER_E5",
+                "WORKER_E4",
+                "WORKER_E3",
+                "WORKER_E2Ü",
+                "WORKER_E2"
+              ],
+              "properties": {
+                "E15": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E14": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E13": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E12": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E11": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E10": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E9c": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E9b": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E9a": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E8": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E7": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E6": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E5": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E4": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E3": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E2": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "E1": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P16": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P15": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P14": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P13": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P12": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P11": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P10": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P9": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P8": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P7": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P6": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "P5": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E9a": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E8": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E7": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E6": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E5": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E4": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E3": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E2Ü": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                },
+                "WORKER_E2": {
+                  "$ref": "#/$defs/payrollStandbyRates"
+                }
+              }
+            }
+          }
+        },
+        "tvl": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "KR_XIII",
+            "KR_XII",
+            "KR_XI",
+            "KR_X",
+            "KR_IX",
+            "KR_VIII",
+            "KR_VII",
+            "KR_VI",
+            "KR_Va",
+            "KR_V",
+            "KR_IV",
+            "KR_III",
+            "KR_II",
+            "KR_I"
+          ],
+          "properties": {
+            "KR_XIII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_XII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_XI": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_X": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_IX": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_VIII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_VII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_VI": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_Va": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_V": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_IV": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_III": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_II": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_I": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            }
+          }
+        },
+        "tvh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "KR_XIII",
+            "KR_XII",
+            "KR_XI",
+            "KR_X",
+            "KR_IX",
+            "KR_VIII",
+            "KR_VII",
+            "KR_VI",
+            "KR_Va",
+            "KR_V",
+            "KR_IV",
+            "KR_III",
+            "KR_II",
+            "KR_I"
+          ],
+          "properties": {
+            "KR_XIII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_XII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_XI": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_X": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_IX": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_VIII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_VII": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_VI": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_Va": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_V": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_IV": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_III": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_II": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            },
+            "KR_I": {
+              "$ref": "#/$defs/payrollStandbyRates"
+            }
+          }
+        },
+        "_sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "retrievedOn", "sha256"],
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 9,
+                "maxLength": 2048,
+                "pattern": "^https://[^\\s/]+/\\S+$"
+              },
+              "retrievedOn": {
+                "$ref": "#/$defs/isoDate"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "payrollPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "revision", "annualNet", "annualSalary", "duty", "review", "standby"],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "revision": {
+          "$ref": "#/$defs/versionIdentifier"
+        },
+        "annualNet": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/payrollNetYear"
+          }
+        },
+        "annualSalary": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/payrollAnnualSalary"
+          }
+        },
+        "duty": {
+          "$ref": "#/$defs/payrollDuty"
+        },
+        "review": {
+          "$ref": "#/$defs/payrollReview"
+        },
+        "standby": {
+          "$ref": "#/$defs/payrollStandby"
+        }
+      }
+    },
+    "payrollDutySource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "standby", "onCall"],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/isoDate"
+        },
+        "standby": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "\\S"
+        },
+        "onCall": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "payrollCents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000000
+    },
+    "payrollBps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
     }
   }
 }

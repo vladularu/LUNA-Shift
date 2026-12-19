@@ -86,7 +86,7 @@ const schema31 = {
         versionId: { $ref: "#/$defs/versionIdentifier" },
         kind: { $ref: "#/$defs/kind" },
         engineContractVersion: {
-          enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+          enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
         },
         validFrom: { $ref: "#/$defs/isoDate" },
         validTo: { oneOf: [{ type: "null" }, { $ref: "#/$defs/isoDate" }] },
@@ -99,6 +99,11 @@ const schema31 = {
         sha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
         sizeBytes: { type: "integer", minimum: 1, maximum: 524288 },
       },
+      if: {
+        required: ["engineContractVersion"],
+        properties: { engineContractVersion: { const: 20 } },
+      },
+      then: { properties: { kind: { const: "LEGAL" } } },
     },
     signing: {
       type: "object",
@@ -540,7 +545,7 @@ const schema39 = {
     versionId: { $ref: "#/$defs/versionIdentifier" },
     kind: { $ref: "#/$defs/kind" },
     engineContractVersion: {
-      enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+      enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     },
     validFrom: { $ref: "#/$defs/isoDate" },
     validTo: { oneOf: [{ type: "null" }, { $ref: "#/$defs/isoDate" }] },
@@ -553,6 +558,8 @@ const schema39 = {
     sha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
     sizeBytes: { type: "integer", minimum: 1, maximum: 524288 },
   },
+  if: { required: ["engineContractVersion"], properties: { engineContractVersion: { const: 20 } } },
+  then: { properties: { kind: { const: "LEGAL" } } },
 };
 const schema41 = {
   type: "string",
@@ -576,74 +583,94 @@ function validate23(
   if (evaluated0.dynamicItems) {
     evaluated0.items = undefined;
   }
+  const _errs1 = errors;
+  let valid0 = true;
+  const _errs2 = errors;
   if (data && typeof data == "object" && !Array.isArray(data)) {
-    if (data.packageId === undefined) {
-      const err0 = {
-        instancePath,
-        schemaPath: "#/required",
-        keyword: "required",
-        params: { missingProperty: "packageId" },
-        message: "must have required property '" + "packageId" + "'",
-      };
+    let missing0;
+    if (data.engineContractVersion === undefined && (missing0 = "engineContractVersion")) {
+      const err0 = {};
       if (vErrors === null) {
         vErrors = [err0];
       } else {
         vErrors.push(err0);
       }
       errors++;
-    }
-    if (data.versionId === undefined) {
-      const err1 = {
-        instancePath,
-        schemaPath: "#/required",
-        keyword: "required",
-        params: { missingProperty: "versionId" },
-        message: "must have required property '" + "versionId" + "'",
-      };
-      if (vErrors === null) {
-        vErrors = [err1];
-      } else {
-        vErrors.push(err1);
+    } else {
+      if (data.engineContractVersion !== undefined) {
+        if (20 !== data.engineContractVersion) {
+          const err1 = {};
+          if (vErrors === null) {
+            vErrors = [err1];
+          } else {
+            vErrors.push(err1);
+          }
+          errors++;
+        }
       }
-      errors++;
     }
-    if (data.kind === undefined) {
-      const err2 = {
-        instancePath,
-        schemaPath: "#/required",
-        keyword: "required",
-        params: { missingProperty: "kind" },
-        message: "must have required property '" + "kind" + "'",
-      };
-      if (vErrors === null) {
-        vErrors = [err2];
-      } else {
-        vErrors.push(err2);
+  }
+  var _valid0 = _errs2 === errors;
+  errors = _errs1;
+  if (vErrors !== null) {
+    if (_errs1) {
+      vErrors.length = _errs1;
+    } else {
+      vErrors = null;
+    }
+  }
+  if (_valid0) {
+    const _errs4 = errors;
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      if (data.kind !== undefined) {
+        if ("LEGAL" !== data.kind) {
+          const err2 = {
+            instancePath: instancePath + "/kind",
+            schemaPath: "#/then/properties/kind/const",
+            keyword: "const",
+            params: { allowedValue: "LEGAL" },
+            message: "must be equal to constant",
+          };
+          if (vErrors === null) {
+            vErrors = [err2];
+          } else {
+            vErrors.push(err2);
+          }
+          errors++;
+        }
       }
-      errors++;
     }
-    if (data.engineContractVersion === undefined) {
-      const err3 = {
-        instancePath,
-        schemaPath: "#/required",
-        keyword: "required",
-        params: { missingProperty: "engineContractVersion" },
-        message: "must have required property '" + "engineContractVersion" + "'",
-      };
-      if (vErrors === null) {
-        vErrors = [err3];
-      } else {
-        vErrors.push(err3);
-      }
-      errors++;
+    var _valid0 = _errs4 === errors;
+    valid0 = _valid0;
+    if (valid0) {
+      var props0 = {};
+      props0.kind = true;
+      props0.engineContractVersion = true;
     }
-    if (data.validFrom === undefined) {
+  }
+  if (!valid0) {
+    const err3 = {
+      instancePath,
+      schemaPath: "#/if",
+      keyword: "if",
+      params: { failingKeyword: "then" },
+      message: 'must match "then" schema',
+    };
+    if (vErrors === null) {
+      vErrors = [err3];
+    } else {
+      vErrors.push(err3);
+    }
+    errors++;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.packageId === undefined) {
       const err4 = {
         instancePath,
         schemaPath: "#/required",
         keyword: "required",
-        params: { missingProperty: "validFrom" },
-        message: "must have required property '" + "validFrom" + "'",
+        params: { missingProperty: "packageId" },
+        message: "must have required property '" + "packageId" + "'",
       };
       if (vErrors === null) {
         vErrors = [err4];
@@ -652,13 +679,13 @@ function validate23(
       }
       errors++;
     }
-    if (data.validTo === undefined) {
+    if (data.versionId === undefined) {
       const err5 = {
         instancePath,
         schemaPath: "#/required",
         keyword: "required",
-        params: { missingProperty: "validTo" },
-        message: "must have required property '" + "validTo" + "'",
+        params: { missingProperty: "versionId" },
+        message: "must have required property '" + "versionId" + "'",
       };
       if (vErrors === null) {
         vErrors = [err5];
@@ -667,13 +694,13 @@ function validate23(
       }
       errors++;
     }
-    if (data.path === undefined) {
+    if (data.kind === undefined) {
       const err6 = {
         instancePath,
         schemaPath: "#/required",
         keyword: "required",
-        params: { missingProperty: "path" },
-        message: "must have required property '" + "path" + "'",
+        params: { missingProperty: "kind" },
+        message: "must have required property '" + "kind" + "'",
       };
       if (vErrors === null) {
         vErrors = [err6];
@@ -682,13 +709,13 @@ function validate23(
       }
       errors++;
     }
-    if (data.sha256 === undefined) {
+    if (data.engineContractVersion === undefined) {
       const err7 = {
         instancePath,
         schemaPath: "#/required",
         keyword: "required",
-        params: { missingProperty: "sha256" },
-        message: "must have required property '" + "sha256" + "'",
+        params: { missingProperty: "engineContractVersion" },
+        message: "must have required property '" + "engineContractVersion" + "'",
       };
       if (vErrors === null) {
         vErrors = [err7];
@@ -697,13 +724,13 @@ function validate23(
       }
       errors++;
     }
-    if (data.sizeBytes === undefined) {
+    if (data.validFrom === undefined) {
       const err8 = {
         instancePath,
         schemaPath: "#/required",
         keyword: "required",
-        params: { missingProperty: "sizeBytes" },
-        message: "must have required property '" + "sizeBytes" + "'",
+        params: { missingProperty: "validFrom" },
+        message: "must have required property '" + "validFrom" + "'",
       };
       if (vErrors === null) {
         vErrors = [err8];
@@ -712,78 +739,74 @@ function validate23(
       }
       errors++;
     }
+    if (data.validTo === undefined) {
+      const err9 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "validTo" },
+        message: "must have required property '" + "validTo" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err9];
+      } else {
+        vErrors.push(err9);
+      }
+      errors++;
+    }
+    if (data.path === undefined) {
+      const err10 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "path" },
+        message: "must have required property '" + "path" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err10];
+      } else {
+        vErrors.push(err10);
+      }
+      errors++;
+    }
+    if (data.sha256 === undefined) {
+      const err11 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "sha256" },
+        message: "must have required property '" + "sha256" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err11];
+      } else {
+        vErrors.push(err11);
+      }
+      errors++;
+    }
+    if (data.sizeBytes === undefined) {
+      const err12 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "sizeBytes" },
+        message: "must have required property '" + "sizeBytes" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err12];
+      } else {
+        vErrors.push(err12);
+      }
+      errors++;
+    }
     for (const key0 in data) {
       if (!func3.call(schema39.properties, key0)) {
-        const err9 = {
+        const err13 = {
           instancePath,
           schemaPath: "#/additionalProperties",
           keyword: "additionalProperties",
           params: { additionalProperty: key0 },
           message: "must NOT have additional properties",
-        };
-        if (vErrors === null) {
-          vErrors = [err9];
-        } else {
-          vErrors.push(err9);
-        }
-        errors++;
-      }
-    }
-    if (data.packageId !== undefined) {
-      let data0 = data.packageId;
-      if (typeof data0 === "string") {
-        if (func1(data0) > 100) {
-          const err10 = {
-            instancePath: instancePath + "/packageId",
-            schemaPath: "#/$defs/identifier/maxLength",
-            keyword: "maxLength",
-            params: { limit: 100 },
-            message: "must NOT have more than 100 characters",
-          };
-          if (vErrors === null) {
-            vErrors = [err10];
-          } else {
-            vErrors.push(err10);
-          }
-          errors++;
-        }
-        if (func1(data0) < 1) {
-          const err11 = {
-            instancePath: instancePath + "/packageId",
-            schemaPath: "#/$defs/identifier/minLength",
-            keyword: "minLength",
-            params: { limit: 1 },
-            message: "must NOT have fewer than 1 characters",
-          };
-          if (vErrors === null) {
-            vErrors = [err11];
-          } else {
-            vErrors.push(err11);
-          }
-          errors++;
-        }
-        if (!pattern4.test(data0)) {
-          const err12 = {
-            instancePath: instancePath + "/packageId",
-            schemaPath: "#/$defs/identifier/pattern",
-            keyword: "pattern",
-            params: { pattern: "^[a-z0-9]+(?:[.-][a-z0-9]+)*$" },
-            message: 'must match pattern "' + "^[a-z0-9]+(?:[.-][a-z0-9]+)*$" + '"',
-          };
-          if (vErrors === null) {
-            vErrors = [err12];
-          } else {
-            vErrors.push(err12);
-          }
-          errors++;
-        }
-      } else {
-        const err13 = {
-          instancePath: instancePath + "/packageId",
-          schemaPath: "#/$defs/identifier/type",
-          keyword: "type",
-          params: { type: "string" },
-          message: "must be string",
         };
         if (vErrors === null) {
           vErrors = [err13];
@@ -793,16 +816,16 @@ function validate23(
         errors++;
       }
     }
-    if (data.versionId !== undefined) {
-      let data1 = data.versionId;
-      if (typeof data1 === "string") {
-        if (func1(data1) > 40) {
+    if (data.packageId !== undefined) {
+      let data2 = data.packageId;
+      if (typeof data2 === "string") {
+        if (func1(data2) > 100) {
           const err14 = {
-            instancePath: instancePath + "/versionId",
-            schemaPath: "#/$defs/versionIdentifier/maxLength",
+            instancePath: instancePath + "/packageId",
+            schemaPath: "#/$defs/identifier/maxLength",
             keyword: "maxLength",
-            params: { limit: 40 },
-            message: "must NOT have more than 40 characters",
+            params: { limit: 100 },
+            message: "must NOT have more than 100 characters",
           };
           if (vErrors === null) {
             vErrors = [err14];
@@ -811,10 +834,10 @@ function validate23(
           }
           errors++;
         }
-        if (func1(data1) < 1) {
+        if (func1(data2) < 1) {
           const err15 = {
-            instancePath: instancePath + "/versionId",
-            schemaPath: "#/$defs/versionIdentifier/minLength",
+            instancePath: instancePath + "/packageId",
+            schemaPath: "#/$defs/identifier/minLength",
             keyword: "minLength",
             params: { limit: 1 },
             message: "must NOT have fewer than 1 characters",
@@ -826,13 +849,13 @@ function validate23(
           }
           errors++;
         }
-        if (!pattern10.test(data1)) {
+        if (!pattern4.test(data2)) {
           const err16 = {
-            instancePath: instancePath + "/versionId",
-            schemaPath: "#/$defs/versionIdentifier/pattern",
+            instancePath: instancePath + "/packageId",
+            schemaPath: "#/$defs/identifier/pattern",
             keyword: "pattern",
-            params: { pattern: "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" },
-            message: 'must match pattern "' + "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" + '"',
+            params: { pattern: "^[a-z0-9]+(?:[.-][a-z0-9]+)*$" },
+            message: 'must match pattern "' + "^[a-z0-9]+(?:[.-][a-z0-9]+)*$" + '"',
           };
           if (vErrors === null) {
             vErrors = [err16];
@@ -843,8 +866,8 @@ function validate23(
         }
       } else {
         const err17 = {
-          instancePath: instancePath + "/versionId",
-          schemaPath: "#/$defs/versionIdentifier/type",
+          instancePath: instancePath + "/packageId",
+          schemaPath: "#/$defs/identifier/type",
           keyword: "type",
           params: { type: "string" },
           message: "must be string",
@@ -857,71 +880,46 @@ function validate23(
         errors++;
       }
     }
-    if (data.kind !== undefined) {
-      let data2 = data.kind;
-      if (!(data2 === "TARIFF" || data2 === "LEGAL" || data2 === "HOLIDAY")) {
-        const err18 = {
-          instancePath: instancePath + "/kind",
-          schemaPath: "#/$defs/kind/enum",
-          keyword: "enum",
-          params: { allowedValues: schema36.enum },
-          message: "must be equal to one of the allowed values",
-        };
-        if (vErrors === null) {
-          vErrors = [err18];
-        } else {
-          vErrors.push(err18);
+    if (data.versionId !== undefined) {
+      let data3 = data.versionId;
+      if (typeof data3 === "string") {
+        if (func1(data3) > 40) {
+          const err18 = {
+            instancePath: instancePath + "/versionId",
+            schemaPath: "#/$defs/versionIdentifier/maxLength",
+            keyword: "maxLength",
+            params: { limit: 40 },
+            message: "must NOT have more than 40 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err18];
+          } else {
+            vErrors.push(err18);
+          }
+          errors++;
         }
-        errors++;
-      }
-    }
-    if (data.engineContractVersion !== undefined) {
-      let data3 = data.engineContractVersion;
-      if (!(
-        data3 === 1 ||
-        data3 === 2 ||
-        data3 === 3 ||
-        data3 === 4 ||
-        data3 === 5 ||
-        data3 === 6 ||
-        data3 === 7 ||
-        data3 === 9 ||
-        data3 === 10 ||
-        data3 === 11 ||
-        data3 === 12 ||
-        data3 === 13 ||
-        data3 === 14 ||
-        data3 === 15 ||
-        data3 === 16 ||
-        data3 === 17 ||
-        data3 === 18 ||
-        data3 === 19
-      )) {
-        const err19 = {
-          instancePath: instancePath + "/engineContractVersion",
-          schemaPath: "#/properties/engineContractVersion/enum",
-          keyword: "enum",
-          params: { allowedValues: schema39.properties.engineContractVersion.enum },
-          message: "must be equal to one of the allowed values",
-        };
-        if (vErrors === null) {
-          vErrors = [err19];
-        } else {
-          vErrors.push(err19);
+        if (func1(data3) < 1) {
+          const err19 = {
+            instancePath: instancePath + "/versionId",
+            schemaPath: "#/$defs/versionIdentifier/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err19];
+          } else {
+            vErrors.push(err19);
+          }
+          errors++;
         }
-        errors++;
-      }
-    }
-    if (data.validFrom !== undefined) {
-      let data4 = data.validFrom;
-      if (typeof data4 === "string") {
-        if (!pattern7.test(data4)) {
+        if (!pattern10.test(data3)) {
           const err20 = {
-            instancePath: instancePath + "/validFrom",
-            schemaPath: "#/$defs/isoDate/pattern",
+            instancePath: instancePath + "/versionId",
+            schemaPath: "#/$defs/versionIdentifier/pattern",
             keyword: "pattern",
-            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
-            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+            params: { pattern: "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" },
+            message: 'must match pattern "' + "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" + '"',
           };
           if (vErrors === null) {
             vErrors = [err20];
@@ -932,8 +930,8 @@ function validate23(
         }
       } else {
         const err21 = {
-          instancePath: instancePath + "/validFrom",
-          schemaPath: "#/$defs/isoDate/type",
+          instancePath: instancePath + "/versionId",
+          schemaPath: "#/$defs/versionIdentifier/type",
           keyword: "type",
           params: { type: "string" },
           message: "must be string",
@@ -946,19 +944,15 @@ function validate23(
         errors++;
       }
     }
-    if (data.validTo !== undefined) {
-      let data5 = data.validTo;
-      const _errs15 = errors;
-      let valid5 = false;
-      let passing0 = null;
-      const _errs16 = errors;
-      if (data5 !== null) {
+    if (data.kind !== undefined) {
+      let data4 = data.kind;
+      if (!(data4 === "TARIFF" || data4 === "LEGAL" || data4 === "HOLIDAY")) {
         const err22 = {
-          instancePath: instancePath + "/validTo",
-          schemaPath: "#/properties/validTo/oneOf/0/type",
-          keyword: "type",
-          params: { type: "null" },
-          message: "must be null",
+          instancePath: instancePath + "/kind",
+          schemaPath: "#/$defs/kind/enum",
+          keyword: "enum",
+          params: { allowedValues: schema36.enum },
+          message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
           vErrors = [err22];
@@ -967,60 +961,70 @@ function validate23(
         }
         errors++;
       }
-      var _valid0 = _errs16 === errors;
-      if (_valid0) {
-        valid5 = true;
-        passing0 = 0;
+    }
+    if (data.engineContractVersion !== undefined) {
+      let data5 = data.engineContractVersion;
+      if (!(
+        data5 === 1 ||
+        data5 === 2 ||
+        data5 === 3 ||
+        data5 === 4 ||
+        data5 === 5 ||
+        data5 === 6 ||
+        data5 === 7 ||
+        data5 === 9 ||
+        data5 === 10 ||
+        data5 === 11 ||
+        data5 === 12 ||
+        data5 === 13 ||
+        data5 === 14 ||
+        data5 === 15 ||
+        data5 === 16 ||
+        data5 === 17 ||
+        data5 === 18 ||
+        data5 === 19 ||
+        data5 === 20
+      )) {
+        const err23 = {
+          instancePath: instancePath + "/engineContractVersion",
+          schemaPath: "#/properties/engineContractVersion/enum",
+          keyword: "enum",
+          params: { allowedValues: schema39.properties.engineContractVersion.enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err23];
+        } else {
+          vErrors.push(err23);
+        }
+        errors++;
       }
-      const _errs18 = errors;
-      if (typeof data5 === "string") {
-        if (!pattern7.test(data5)) {
-          const err23 = {
-            instancePath: instancePath + "/validTo",
+    }
+    if (data.validFrom !== undefined) {
+      let data6 = data.validFrom;
+      if (typeof data6 === "string") {
+        if (!pattern7.test(data6)) {
+          const err24 = {
+            instancePath: instancePath + "/validFrom",
             schemaPath: "#/$defs/isoDate/pattern",
             keyword: "pattern",
             params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
             message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
           };
           if (vErrors === null) {
-            vErrors = [err23];
+            vErrors = [err24];
           } else {
-            vErrors.push(err23);
+            vErrors.push(err24);
           }
           errors++;
         }
       } else {
-        const err24 = {
-          instancePath: instancePath + "/validTo",
+        const err25 = {
+          instancePath: instancePath + "/validFrom",
           schemaPath: "#/$defs/isoDate/type",
           keyword: "type",
           params: { type: "string" },
           message: "must be string",
-        };
-        if (vErrors === null) {
-          vErrors = [err24];
-        } else {
-          vErrors.push(err24);
-        }
-        errors++;
-      }
-      var _valid0 = _errs18 === errors;
-      if (_valid0 && valid5) {
-        valid5 = false;
-        passing0 = [passing0, 1];
-      } else {
-        if (_valid0) {
-          valid5 = true;
-          passing0 = 1;
-        }
-      }
-      if (!valid5) {
-        const err25 = {
-          instancePath: instancePath + "/validTo",
-          schemaPath: "#/properties/validTo/oneOf",
-          keyword: "oneOf",
-          params: { passingSchemas: passing0 },
-          message: "must match exactly one schema in oneOf",
         };
         if (vErrors === null) {
           vErrors = [err25];
@@ -1028,42 +1032,43 @@ function validate23(
           vErrors.push(err25);
         }
         errors++;
-      } else {
-        errors = _errs15;
-        if (vErrors !== null) {
-          if (_errs15) {
-            vErrors.length = _errs15;
-          } else {
-            vErrors = null;
-          }
-        }
       }
     }
-    if (data.path !== undefined) {
-      let data6 = data.path;
-      if (typeof data6 === "string") {
-        if (func1(data6) > 240) {
-          const err26 = {
-            instancePath: instancePath + "/path",
-            schemaPath: "#/properties/path/maxLength",
-            keyword: "maxLength",
-            params: { limit: 240 },
-            message: "must NOT have more than 240 characters",
-          };
-          if (vErrors === null) {
-            vErrors = [err26];
-          } else {
-            vErrors.push(err26);
-          }
-          errors++;
+    if (data.validTo !== undefined) {
+      let data7 = data.validTo;
+      const _errs20 = errors;
+      let valid8 = false;
+      let passing0 = null;
+      const _errs21 = errors;
+      if (data7 !== null) {
+        const err26 = {
+          instancePath: instancePath + "/validTo",
+          schemaPath: "#/properties/validTo/oneOf/0/type",
+          keyword: "type",
+          params: { type: "null" },
+          message: "must be null",
+        };
+        if (vErrors === null) {
+          vErrors = [err26];
+        } else {
+          vErrors.push(err26);
         }
-        if (func1(data6) < 1) {
+        errors++;
+      }
+      var _valid1 = _errs21 === errors;
+      if (_valid1) {
+        valid8 = true;
+        passing0 = 0;
+      }
+      const _errs23 = errors;
+      if (typeof data7 === "string") {
+        if (!pattern7.test(data7)) {
           const err27 = {
-            instancePath: instancePath + "/path",
-            schemaPath: "#/properties/path/minLength",
-            keyword: "minLength",
-            params: { limit: 1 },
-            message: "must NOT have fewer than 1 characters",
+            instancePath: instancePath + "/validTo",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
           };
           if (vErrors === null) {
             vErrors = [err27];
@@ -1072,28 +1077,38 @@ function validate23(
           }
           errors++;
         }
-        if (!pattern13.test(data6)) {
-          const err28 = {
-            instancePath: instancePath + "/path",
-            schemaPath: "#/properties/path/pattern",
-            keyword: "pattern",
-            params: { pattern: "^packages/[a-z0-9.-]+/[0-9A-Za-z._-]+\\.json$" },
-            message: 'must match pattern "' + "^packages/[a-z0-9.-]+/[0-9A-Za-z._-]+\\.json$" + '"',
-          };
-          if (vErrors === null) {
-            vErrors = [err28];
-          } else {
-            vErrors.push(err28);
-          }
-          errors++;
-        }
       } else {
-        const err29 = {
-          instancePath: instancePath + "/path",
-          schemaPath: "#/properties/path/type",
+        const err28 = {
+          instancePath: instancePath + "/validTo",
+          schemaPath: "#/$defs/isoDate/type",
           keyword: "type",
           params: { type: "string" },
           message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err28];
+        } else {
+          vErrors.push(err28);
+        }
+        errors++;
+      }
+      var _valid1 = _errs23 === errors;
+      if (_valid1 && valid8) {
+        valid8 = false;
+        passing0 = [passing0, 1];
+      } else {
+        if (_valid1) {
+          valid8 = true;
+          passing0 = 1;
+        }
+      }
+      if (!valid8) {
+        const err29 = {
+          instancePath: instancePath + "/validTo",
+          schemaPath: "#/properties/validTo/oneOf",
+          keyword: "oneOf",
+          params: { passingSchemas: passing0 },
+          message: "must match exactly one schema in oneOf",
         };
         if (vErrors === null) {
           vErrors = [err29];
@@ -1101,18 +1116,27 @@ function validate23(
           vErrors.push(err29);
         }
         errors++;
+      } else {
+        errors = _errs20;
+        if (vErrors !== null) {
+          if (_errs20) {
+            vErrors.length = _errs20;
+          } else {
+            vErrors = null;
+          }
+        }
       }
     }
-    if (data.sha256 !== undefined) {
-      let data7 = data.sha256;
-      if (typeof data7 === "string") {
-        if (!pattern14.test(data7)) {
+    if (data.path !== undefined) {
+      let data8 = data.path;
+      if (typeof data8 === "string") {
+        if (func1(data8) > 240) {
           const err30 = {
-            instancePath: instancePath + "/sha256",
-            schemaPath: "#/properties/sha256/pattern",
-            keyword: "pattern",
-            params: { pattern: "^[a-f0-9]{64}$" },
-            message: 'must match pattern "' + "^[a-f0-9]{64}$" + '"',
+            instancePath: instancePath + "/path",
+            schemaPath: "#/properties/path/maxLength",
+            keyword: "maxLength",
+            params: { limit: 240 },
+            message: "must NOT have more than 240 characters",
           };
           if (vErrors === null) {
             vErrors = [err30];
@@ -1121,62 +1145,62 @@ function validate23(
           }
           errors++;
         }
+        if (func1(data8) < 1) {
+          const err31 = {
+            instancePath: instancePath + "/path",
+            schemaPath: "#/properties/path/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err31];
+          } else {
+            vErrors.push(err31);
+          }
+          errors++;
+        }
+        if (!pattern13.test(data8)) {
+          const err32 = {
+            instancePath: instancePath + "/path",
+            schemaPath: "#/properties/path/pattern",
+            keyword: "pattern",
+            params: { pattern: "^packages/[a-z0-9.-]+/[0-9A-Za-z._-]+\\.json$" },
+            message: 'must match pattern "' + "^packages/[a-z0-9.-]+/[0-9A-Za-z._-]+\\.json$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err32];
+          } else {
+            vErrors.push(err32);
+          }
+          errors++;
+        }
       } else {
-        const err31 = {
-          instancePath: instancePath + "/sha256",
-          schemaPath: "#/properties/sha256/type",
+        const err33 = {
+          instancePath: instancePath + "/path",
+          schemaPath: "#/properties/path/type",
           keyword: "type",
           params: { type: "string" },
           message: "must be string",
         };
         if (vErrors === null) {
-          vErrors = [err31];
+          vErrors = [err33];
         } else {
-          vErrors.push(err31);
+          vErrors.push(err33);
         }
         errors++;
       }
     }
-    if (data.sizeBytes !== undefined) {
-      let data8 = data.sizeBytes;
-      if (!(typeof data8 == "number" && !(data8 % 1) && !isNaN(data8) && isFinite(data8))) {
-        const err32 = {
-          instancePath: instancePath + "/sizeBytes",
-          schemaPath: "#/properties/sizeBytes/type",
-          keyword: "type",
-          params: { type: "integer" },
-          message: "must be integer",
-        };
-        if (vErrors === null) {
-          vErrors = [err32];
-        } else {
-          vErrors.push(err32);
-        }
-        errors++;
-      }
-      if (typeof data8 == "number" && isFinite(data8)) {
-        if (data8 > 524288 || isNaN(data8)) {
-          const err33 = {
-            instancePath: instancePath + "/sizeBytes",
-            schemaPath: "#/properties/sizeBytes/maximum",
-            keyword: "maximum",
-            params: { comparison: "<=", limit: 524288 },
-            message: "must be <= 524288",
-          };
-          if (vErrors === null) {
-            vErrors = [err33];
-          } else {
-            vErrors.push(err33);
-          }
-          errors++;
-        }
-        if (data8 < 1 || isNaN(data8)) {
+    if (data.sha256 !== undefined) {
+      let data9 = data.sha256;
+      if (typeof data9 === "string") {
+        if (!pattern14.test(data9)) {
           const err34 = {
-            instancePath: instancePath + "/sizeBytes",
-            schemaPath: "#/properties/sizeBytes/minimum",
-            keyword: "minimum",
-            params: { comparison: ">=", limit: 1 },
-            message: "must be >= 1",
+            instancePath: instancePath + "/sha256",
+            schemaPath: "#/properties/sha256/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[a-f0-9]{64}$" },
+            message: 'must match pattern "' + "^[a-f0-9]{64}$" + '"',
           };
           if (vErrors === null) {
             vErrors = [err34];
@@ -1185,10 +1209,74 @@ function validate23(
           }
           errors++;
         }
+      } else {
+        const err35 = {
+          instancePath: instancePath + "/sha256",
+          schemaPath: "#/properties/sha256/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err35];
+        } else {
+          vErrors.push(err35);
+        }
+        errors++;
+      }
+    }
+    if (data.sizeBytes !== undefined) {
+      let data10 = data.sizeBytes;
+      if (!(typeof data10 == "number" && !(data10 % 1) && !isNaN(data10) && isFinite(data10))) {
+        const err36 = {
+          instancePath: instancePath + "/sizeBytes",
+          schemaPath: "#/properties/sizeBytes/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err36];
+        } else {
+          vErrors.push(err36);
+        }
+        errors++;
+      }
+      if (typeof data10 == "number" && isFinite(data10)) {
+        if (data10 > 524288 || isNaN(data10)) {
+          const err37 = {
+            instancePath: instancePath + "/sizeBytes",
+            schemaPath: "#/properties/sizeBytes/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 524288 },
+            message: "must be <= 524288",
+          };
+          if (vErrors === null) {
+            vErrors = [err37];
+          } else {
+            vErrors.push(err37);
+          }
+          errors++;
+        }
+        if (data10 < 1 || isNaN(data10)) {
+          const err38 = {
+            instancePath: instancePath + "/sizeBytes",
+            schemaPath: "#/properties/sizeBytes/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 1 },
+            message: "must be >= 1",
+          };
+          if (vErrors === null) {
+            vErrors = [err38];
+          } else {
+            vErrors.push(err38);
+          }
+          errors++;
+        }
       }
     }
   } else {
-    const err35 = {
+    const err39 = {
       instancePath,
       schemaPath: "#/type",
       keyword: "type",
@@ -1196,9 +1284,9 @@ function validate23(
       message: "must be object",
     };
     if (vErrors === null) {
-      vErrors = [err35];
+      vErrors = [err39];
     } else {
-      vErrors.push(err35);
+      vErrors.push(err39);
     }
     errors++;
   }
@@ -2380,7 +2468,7 @@ const schema48 = {
       properties: {
         schemaVersion: { const: 1 },
         engineContractVersion: {
-          enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+          enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
         },
         packageId: { $ref: "#/$defs/identifier" },
         versionId: { $ref: "#/$defs/versionIdentifier" },
@@ -3347,6 +3435,7 @@ const schema48 = {
         },
         youthProtection: { $ref: "#/$defs/youthProtection" },
         adultTraining: { $ref: "#/$defs/adultTraining" },
+        payrollPolicy: { $ref: "#/$defs/payrollPolicy" },
       },
     },
     legalPackage: {
@@ -3356,9 +3445,28 @@ const schema48 = {
           type: "object",
           required: ["kind", "rules"],
           properties: {
-            engineContractVersion: { enum: [1, 3, 4, 5, 6, 9, 10] },
+            engineContractVersion: { enum: [1, 3, 4, 5, 6, 9, 10, 20] },
             kind: { const: "LEGAL" },
             rules: { $ref: "#/$defs/legalRules" },
+          },
+          if: { properties: { kind: { const: "LEGAL" }, rules: { type: "object" } } },
+          then: {
+            if: {
+              required: ["engineContractVersion"],
+              properties: { engineContractVersion: { const: 20 } },
+            },
+            then: {
+              properties: {
+                rules: {
+                  type: "object",
+                  properties: { payrollPolicy: {} },
+                  required: ["payrollPolicy"],
+                },
+              },
+            },
+            else: {
+              properties: { rules: { type: "object", properties: { payrollPolicy: false } } },
+            },
           },
         },
       ],
@@ -4477,6 +4585,559 @@ const schema48 = {
         },
       },
     },
+    payrollPension: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "employeeBps",
+        "employeeCapitalBps",
+        "employerCapitalBps",
+        "employerUmlageBps",
+        "flatTaxAllowanceCents",
+      ],
+      properties: {
+        employeeBps: { $ref: "#/$defs/payrollBps" },
+        employeeCapitalBps: { $ref: "#/$defs/payrollBps" },
+        employerCapitalBps: { $ref: "#/$defs/payrollBps" },
+        employerUmlageBps: { $ref: "#/$defs/payrollBps" },
+        flatTaxAllowanceCents: { type: "integer", minimum: 0, maximum: 10000000 },
+        sharedCapitalBps: { $ref: "#/$defs/payrollBps" },
+      },
+    },
+    payrollNetYear: {
+      type: "object",
+      additionalProperties: false,
+      required: ["basis", "ruleVersion", "socialInsurance", "pensionBasisUpperCents", "pensions"],
+      properties: {
+        basis: {
+          type: "object",
+          additionalProperties: false,
+          required: ["payrollYear", "rulesYear", "status", "revision"],
+          properties: {
+            payrollYear: { type: "integer", minimum: 1900, maximum: 9999 },
+            rulesYear: { const: 2026 },
+            status: { enum: ["VERIFIED", "PREVIOUS_YEAR_ESTIMATE"] },
+            revision: { $ref: "#/$defs/versionIdentifier" },
+          },
+        },
+        ruleVersion: { enum: ["DE-2026-PAP1-SV2026-PROTOTYPE", "DE-NET-2027-PAP2026-SV2027-v2"] },
+        socialInsurance: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "healthMonthlyLimitCents",
+            "pensionMonthlyLimitCents",
+            "transitionZoneUpperCents",
+            "healthRateBps",
+            "pensionRateBps",
+            "unemploymentRateBps",
+            "careEmployeeRateBps",
+            "saxonyCareEmployeeRateBps",
+            "careChildlessSurchargeBps",
+            "careChildDiscountBps",
+            "apprenticeUpperCents",
+          ],
+          properties: {
+            healthMonthlyLimitCents: { type: "integer", minimum: 1, maximum: 10000000 },
+            pensionMonthlyLimitCents: { type: "integer", minimum: 1, maximum: 10000000 },
+            transitionZoneUpperCents: { type: "integer", minimum: 1, maximum: 10000000 },
+            healthRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+            pensionRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+            unemploymentRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+            careEmployeeRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+            saxonyCareEmployeeRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+            careChildlessSurchargeBps: { type: "integer", minimum: 0, maximum: 10000 },
+            careChildDiscountBps: { type: "integer", minimum: 0, maximum: 10000 },
+            apprenticeUpperCents: { type: "integer", minimum: 1, maximum: 10000000 },
+          },
+        },
+        pensionBasisUpperCents: { type: "integer", minimum: 1, maximum: 10000000 },
+        pensions: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "VBL_WEST",
+            "VBL_EAST",
+            "KZVK",
+            "KZVK_DORTMUND",
+            "EZVK_DARMSTADT",
+            "EZVK_KARLSRUHE",
+            "BVK_I",
+            "BVK_II",
+            "KVBW_I",
+            "KVBW_II",
+            "RZVK",
+            "KVW_I",
+            "KVW_II",
+            "KVK_I",
+            "ZVK_DARMSTADT_I",
+            "ZVK_DARMSTADT_II",
+            "KVBBG",
+            "ZVK_SACHSEN",
+            "ZVK_THUERINGEN",
+          ],
+          properties: {
+            VBL_WEST: { $ref: "#/$defs/payrollPension" },
+            VBL_EAST: { $ref: "#/$defs/payrollPension" },
+            KZVK: { $ref: "#/$defs/payrollPension" },
+            KZVK_DORTMUND: { $ref: "#/$defs/payrollPension" },
+            EZVK_DARMSTADT: { $ref: "#/$defs/payrollPension" },
+            EZVK_KARLSRUHE: { $ref: "#/$defs/payrollPension" },
+            BVK_I: { $ref: "#/$defs/payrollPension" },
+            BVK_II: { $ref: "#/$defs/payrollPension" },
+            KVBW_I: { $ref: "#/$defs/payrollPension" },
+            KVBW_II: { $ref: "#/$defs/payrollPension" },
+            RZVK: { $ref: "#/$defs/payrollPension" },
+            KVW_I: { $ref: "#/$defs/payrollPension" },
+            KVW_II: { $ref: "#/$defs/payrollPension" },
+            KVK_I: { $ref: "#/$defs/payrollPension" },
+            ZVK_DARMSTADT_I: { $ref: "#/$defs/payrollPension" },
+            ZVK_DARMSTADT_II: { $ref: "#/$defs/payrollPension" },
+            KVBBG: { $ref: "#/$defs/payrollPension" },
+            ZVK_SACHSEN: { $ref: "#/$defs/payrollPension" },
+            ZVK_THUERINGEN: { $ref: "#/$defs/payrollPension" },
+          },
+        },
+      },
+    },
+    payrollAnnualSalary: {
+      type: "object",
+      additionalProperties: false,
+      required: ["field", "firstYear", "lastYear", "months", "bands"],
+      properties: {
+        field: {
+          enum: [
+            "nursingTrainingTariff",
+            "tvalPflegeTariff",
+            "tariff",
+            "vkaETariff",
+            "tvUkNursingTariff",
+            "tvhKrTariff",
+            "tvlKrTariff",
+          ],
+        },
+        firstYear: { type: "integer", minimum: 1900, maximum: 9999 },
+        lastYear: { type: "integer", minimum: 1900, maximum: 9999 },
+        months: {
+          type: "array",
+          minItems: 1,
+          maxItems: 12,
+          items: { type: "integer", minimum: 1, maximum: 12 },
+          uniqueItems: true,
+        },
+        bands: {
+          type: "array",
+          minItems: 1,
+          maxItems: 256,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["through", "rateBps"],
+            properties: {
+              through: { oneOf: [{ type: "integer", minimum: 1, maximum: 100 }, { type: "null" }] },
+              rateBps: { type: "integer", minimum: 0, maximum: 10000 },
+            },
+          },
+        },
+      },
+    },
+    payrollDutyPeriod: {
+      type: "object",
+      additionalProperties: false,
+      required: ["from", "column", "source"],
+      properties: {
+        from: { $ref: "#/$defs/isoDate" },
+        column: { type: "integer", minimum: 0, maximum: 255 },
+        source: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+      },
+    },
+    payrollEasternDutyPeriod: {
+      type: "object",
+      additionalProperties: false,
+      required: ["from", "column", "source", "eastColumn"],
+      properties: {
+        from: { $ref: "#/$defs/isoDate" },
+        column: { type: "integer", minimum: 0, maximum: 255 },
+        source: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+        eastColumn: { type: "integer", minimum: 0, maximum: 255 },
+      },
+    },
+    payrollDuty: {
+      type: "object",
+      additionalProperties: false,
+      required: ["sources", "reviewedUntil", "hourlyFrom", "tvoedTableEnd", "vka", "tvh", "tvl"],
+      properties: {
+        sources: {
+          type: "object",
+          additionalProperties: false,
+          required: ["TVOED_K", "TVOED_B", "TVL_43", "TVH_43", "TVUK"],
+          properties: {
+            TVOED_K: { $ref: "#/$defs/payrollDutySource" },
+            TVOED_B: { $ref: "#/$defs/payrollDutySource" },
+            TVL_43: { $ref: "#/$defs/payrollDutySource" },
+            TVH_43: { $ref: "#/$defs/payrollDutySource" },
+            TVUK: { $ref: "#/$defs/payrollDutySource" },
+          },
+        },
+        reviewedUntil: { $ref: "#/$defs/isoDate" },
+        hourlyFrom: { $ref: "#/$defs/isoDate" },
+        tvoedTableEnd: { $ref: "#/$defs/isoDate" },
+        vka: {
+          type: "array",
+          minItems: 1,
+          maxItems: 256,
+          items: { $ref: "#/$defs/payrollDutyPeriod" },
+        },
+        tvh: {
+          type: "array",
+          minItems: 1,
+          maxItems: 256,
+          items: { $ref: "#/$defs/payrollDutyPeriod" },
+        },
+        tvl: {
+          type: "array",
+          minItems: 1,
+          maxItems: 256,
+          items: { $ref: "#/$defs/payrollEasternDutyPeriod" },
+        },
+      },
+    },
+    payrollReview: {
+      type: "object",
+      additionalProperties: false,
+      required: ["from", "until"],
+      properties: {
+        from: { $ref: "#/$defs/isoDate" },
+        until: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "TVOED_K",
+            "TVOED_B",
+            "TVL_KR",
+            "TVL_GENERAL",
+            "TVH_KR",
+            "TVUK",
+            "TVAOED_K",
+            "TVAOED_B",
+            "TVAL_KR",
+            "TVAL_GENERAL",
+          ],
+          properties: {
+            TVOED_K: { $ref: "#/$defs/isoDate" },
+            TVOED_B: { $ref: "#/$defs/isoDate" },
+            TVL_KR: { $ref: "#/$defs/isoDate" },
+            TVL_GENERAL: { $ref: "#/$defs/isoDate" },
+            TVH_KR: { $ref: "#/$defs/isoDate" },
+            TVUK: { $ref: "#/$defs/isoDate" },
+            TVAOED_K: { $ref: "#/$defs/isoDate" },
+            TVAOED_B: { $ref: "#/$defs/isoDate" },
+            TVAL_KR: { $ref: "#/$defs/isoDate" },
+            TVAL_GENERAL: { $ref: "#/$defs/isoDate" },
+          },
+        },
+      },
+    },
+    payrollStandbyRates: {
+      type: "array",
+      minItems: 1,
+      maxItems: 256,
+      items: { $ref: "#/$defs/payrollCents" },
+    },
+    payrollStandby: {
+      type: "object",
+      additionalProperties: false,
+      required: ["vka", "tvl", "tvh", "_sources"],
+      properties: {
+        vka: {
+          type: "object",
+          additionalProperties: false,
+          required: ["TVOED_K", "TVOED_B"],
+          properties: {
+            TVOED_K: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "E15",
+                "E14",
+                "E13",
+                "E12",
+                "E11",
+                "E10",
+                "E9c",
+                "E9b",
+                "E9a",
+                "E8",
+                "E7",
+                "E6",
+                "E5",
+                "E4",
+                "E3",
+                "E2Ü",
+                "E2",
+                "E1",
+                "P16",
+                "P15",
+                "P14",
+                "P13",
+                "P12",
+                "P11",
+                "P10",
+                "P9",
+                "P8",
+                "P7",
+                "P6",
+                "P5",
+              ],
+              properties: {
+                E15: { $ref: "#/$defs/payrollStandbyRates" },
+                E14: { $ref: "#/$defs/payrollStandbyRates" },
+                E13: { $ref: "#/$defs/payrollStandbyRates" },
+                E12: { $ref: "#/$defs/payrollStandbyRates" },
+                E11: { $ref: "#/$defs/payrollStandbyRates" },
+                E10: { $ref: "#/$defs/payrollStandbyRates" },
+                E9c: { $ref: "#/$defs/payrollStandbyRates" },
+                E9b: { $ref: "#/$defs/payrollStandbyRates" },
+                E9a: { $ref: "#/$defs/payrollStandbyRates" },
+                E8: { $ref: "#/$defs/payrollStandbyRates" },
+                E7: { $ref: "#/$defs/payrollStandbyRates" },
+                E6: { $ref: "#/$defs/payrollStandbyRates" },
+                E5: { $ref: "#/$defs/payrollStandbyRates" },
+                E4: { $ref: "#/$defs/payrollStandbyRates" },
+                E3: { $ref: "#/$defs/payrollStandbyRates" },
+                E2Ü: { $ref: "#/$defs/payrollStandbyRates" },
+                E2: { $ref: "#/$defs/payrollStandbyRates" },
+                E1: { $ref: "#/$defs/payrollStandbyRates" },
+                P16: { $ref: "#/$defs/payrollStandbyRates" },
+                P15: { $ref: "#/$defs/payrollStandbyRates" },
+                P14: { $ref: "#/$defs/payrollStandbyRates" },
+                P13: { $ref: "#/$defs/payrollStandbyRates" },
+                P12: { $ref: "#/$defs/payrollStandbyRates" },
+                P11: { $ref: "#/$defs/payrollStandbyRates" },
+                P10: { $ref: "#/$defs/payrollStandbyRates" },
+                P9: { $ref: "#/$defs/payrollStandbyRates" },
+                P8: { $ref: "#/$defs/payrollStandbyRates" },
+                P7: { $ref: "#/$defs/payrollStandbyRates" },
+                P6: { $ref: "#/$defs/payrollStandbyRates" },
+                P5: { $ref: "#/$defs/payrollStandbyRates" },
+              },
+            },
+            TVOED_B: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "E15",
+                "E14",
+                "E13",
+                "E12",
+                "E11",
+                "E10",
+                "E9c",
+                "E9b",
+                "E9a",
+                "E8",
+                "E7",
+                "E6",
+                "E5",
+                "E4",
+                "E3",
+                "E2",
+                "E1",
+                "P16",
+                "P15",
+                "P14",
+                "P13",
+                "P12",
+                "P11",
+                "P10",
+                "P9",
+                "P8",
+                "P7",
+                "P6",
+                "P5",
+                "WORKER_E9a",
+                "WORKER_E8",
+                "WORKER_E7",
+                "WORKER_E6",
+                "WORKER_E5",
+                "WORKER_E4",
+                "WORKER_E3",
+                "WORKER_E2Ü",
+                "WORKER_E2",
+              ],
+              properties: {
+                E15: { $ref: "#/$defs/payrollStandbyRates" },
+                E14: { $ref: "#/$defs/payrollStandbyRates" },
+                E13: { $ref: "#/$defs/payrollStandbyRates" },
+                E12: { $ref: "#/$defs/payrollStandbyRates" },
+                E11: { $ref: "#/$defs/payrollStandbyRates" },
+                E10: { $ref: "#/$defs/payrollStandbyRates" },
+                E9c: { $ref: "#/$defs/payrollStandbyRates" },
+                E9b: { $ref: "#/$defs/payrollStandbyRates" },
+                E9a: { $ref: "#/$defs/payrollStandbyRates" },
+                E8: { $ref: "#/$defs/payrollStandbyRates" },
+                E7: { $ref: "#/$defs/payrollStandbyRates" },
+                E6: { $ref: "#/$defs/payrollStandbyRates" },
+                E5: { $ref: "#/$defs/payrollStandbyRates" },
+                E4: { $ref: "#/$defs/payrollStandbyRates" },
+                E3: { $ref: "#/$defs/payrollStandbyRates" },
+                E2: { $ref: "#/$defs/payrollStandbyRates" },
+                E1: { $ref: "#/$defs/payrollStandbyRates" },
+                P16: { $ref: "#/$defs/payrollStandbyRates" },
+                P15: { $ref: "#/$defs/payrollStandbyRates" },
+                P14: { $ref: "#/$defs/payrollStandbyRates" },
+                P13: { $ref: "#/$defs/payrollStandbyRates" },
+                P12: { $ref: "#/$defs/payrollStandbyRates" },
+                P11: { $ref: "#/$defs/payrollStandbyRates" },
+                P10: { $ref: "#/$defs/payrollStandbyRates" },
+                P9: { $ref: "#/$defs/payrollStandbyRates" },
+                P8: { $ref: "#/$defs/payrollStandbyRates" },
+                P7: { $ref: "#/$defs/payrollStandbyRates" },
+                P6: { $ref: "#/$defs/payrollStandbyRates" },
+                P5: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E9a: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E8: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E7: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E6: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E5: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E4: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E3: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E2Ü: { $ref: "#/$defs/payrollStandbyRates" },
+                WORKER_E2: { $ref: "#/$defs/payrollStandbyRates" },
+              },
+            },
+          },
+        },
+        tvl: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "KR_XIII",
+            "KR_XII",
+            "KR_XI",
+            "KR_X",
+            "KR_IX",
+            "KR_VIII",
+            "KR_VII",
+            "KR_VI",
+            "KR_Va",
+            "KR_V",
+            "KR_IV",
+            "KR_III",
+            "KR_II",
+            "KR_I",
+          ],
+          properties: {
+            KR_XIII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_XII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_XI: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_X: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_IX: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_VIII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_VII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_VI: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_Va: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_V: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_IV: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_III: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_II: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_I: { $ref: "#/$defs/payrollStandbyRates" },
+          },
+        },
+        tvh: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "KR_XIII",
+            "KR_XII",
+            "KR_XI",
+            "KR_X",
+            "KR_IX",
+            "KR_VIII",
+            "KR_VII",
+            "KR_VI",
+            "KR_Va",
+            "KR_V",
+            "KR_IV",
+            "KR_III",
+            "KR_II",
+            "KR_I",
+          ],
+          properties: {
+            KR_XIII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_XII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_XI: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_X: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_IX: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_VIII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_VII: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_VI: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_Va: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_V: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_IV: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_III: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_II: { $ref: "#/$defs/payrollStandbyRates" },
+            KR_I: { $ref: "#/$defs/payrollStandbyRates" },
+          },
+        },
+        _sources: {
+          type: "array",
+          minItems: 1,
+          maxItems: 256,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["url", "retrievedOn", "sha256"],
+            properties: {
+              url: {
+                type: "string",
+                minLength: 9,
+                maxLength: 2048,
+                pattern: "^https://[^\\s/]+/\\S+$",
+              },
+              retrievedOn: { $ref: "#/$defs/isoDate" },
+              sha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
+            },
+          },
+        },
+      },
+    },
+    payrollPolicy: {
+      type: "object",
+      additionalProperties: false,
+      required: ["version", "revision", "annualNet", "annualSalary", "duty", "review", "standby"],
+      properties: {
+        version: { const: 1 },
+        revision: { $ref: "#/$defs/versionIdentifier" },
+        annualNet: {
+          type: "array",
+          minItems: 2,
+          maxItems: 256,
+          items: { $ref: "#/$defs/payrollNetYear" },
+        },
+        annualSalary: {
+          type: "array",
+          minItems: 1,
+          maxItems: 256,
+          items: { $ref: "#/$defs/payrollAnnualSalary" },
+        },
+        duty: { $ref: "#/$defs/payrollDuty" },
+        review: { $ref: "#/$defs/payrollReview" },
+        standby: { $ref: "#/$defs/payrollStandby" },
+      },
+    },
+    payrollDutySource: {
+      type: "object",
+      additionalProperties: false,
+      required: ["version", "standby", "onCall"],
+      properties: {
+        version: { $ref: "#/$defs/isoDate" },
+        standby: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+        onCall: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+      },
+    },
+    payrollCents: { type: "integer", minimum: 1, maximum: 10000000 },
+    payrollBps: { type: "integer", minimum: 0, maximum: 10000 },
   },
 };
 const schema49 = {
@@ -4515,7 +5176,7 @@ const schema50 = {
   properties: {
     schemaVersion: { const: 1 },
     engineContractVersion: {
-      enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
+      enum: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     },
     packageId: { $ref: "#/$defs/identifier" },
     versionId: { $ref: "#/$defs/versionIdentifier" },
@@ -6424,7 +7085,8 @@ function validate29(
         data1 === 16 ||
         data1 === 17 ||
         data1 === 18 ||
-        data1 === 19
+        data1 === 19 ||
+        data1 === 20
       )) {
         const err16 = {
           instancePath: instancePath + "/engineContractVersion",
@@ -38594,9 +39256,26 @@ const schema218 = {
       type: "object",
       required: ["kind", "rules"],
       properties: {
-        engineContractVersion: { enum: [1, 3, 4, 5, 6, 9, 10] },
+        engineContractVersion: { enum: [1, 3, 4, 5, 6, 9, 10, 20] },
         kind: { const: "LEGAL" },
         rules: { $ref: "#/$defs/legalRules" },
+      },
+      if: { properties: { kind: { const: "LEGAL" }, rules: { type: "object" } } },
+      then: {
+        if: {
+          required: ["engineContractVersion"],
+          properties: { engineContractVersion: { const: 20 } },
+        },
+        then: {
+          properties: {
+            rules: {
+              type: "object",
+              properties: { payrollPolicy: {} },
+              required: ["payrollPolicy"],
+            },
+          },
+        },
+        else: { properties: { rules: { type: "object", properties: { payrollPolicy: false } } } },
       },
     },
   ],
@@ -38714,6 +39393,7 @@ const schema219 = {
     },
     youthProtection: { $ref: "#/$defs/youthProtection" },
     adultTraining: { $ref: "#/$defs/adultTraining" },
+    payrollPolicy: { $ref: "#/$defs/payrollPolicy" },
   },
 };
 const schema220 = {
@@ -43950,6 +44630,9535 @@ function validate199(
   return errors === 0;
 }
 validate199.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+const schema231 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["version", "revision", "annualNet", "annualSalary", "duty", "review", "standby"],
+  properties: {
+    version: { const: 1 },
+    revision: { $ref: "#/$defs/versionIdentifier" },
+    annualNet: {
+      type: "array",
+      minItems: 2,
+      maxItems: 256,
+      items: { $ref: "#/$defs/payrollNetYear" },
+    },
+    annualSalary: {
+      type: "array",
+      minItems: 1,
+      maxItems: 256,
+      items: { $ref: "#/$defs/payrollAnnualSalary" },
+    },
+    duty: { $ref: "#/$defs/payrollDuty" },
+    review: { $ref: "#/$defs/payrollReview" },
+    standby: { $ref: "#/$defs/payrollStandby" },
+  },
+};
+const schema241 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["field", "firstYear", "lastYear", "months", "bands"],
+  properties: {
+    field: {
+      enum: [
+        "nursingTrainingTariff",
+        "tvalPflegeTariff",
+        "tariff",
+        "vkaETariff",
+        "tvUkNursingTariff",
+        "tvhKrTariff",
+        "tvlKrTariff",
+      ],
+    },
+    firstYear: { type: "integer", minimum: 1900, maximum: 9999 },
+    lastYear: { type: "integer", minimum: 1900, maximum: 9999 },
+    months: {
+      type: "array",
+      minItems: 1,
+      maxItems: 12,
+      items: { type: "integer", minimum: 1, maximum: 12 },
+      uniqueItems: true,
+    },
+    bands: {
+      type: "array",
+      minItems: 1,
+      maxItems: 256,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["through", "rateBps"],
+        properties: {
+          through: { oneOf: [{ type: "integer", minimum: 1, maximum: 100 }, { type: "null" }] },
+          rateBps: { type: "integer", minimum: 0, maximum: 10000 },
+        },
+      },
+    },
+  },
+};
+const schema233 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["basis", "ruleVersion", "socialInsurance", "pensionBasisUpperCents", "pensions"],
+  properties: {
+    basis: {
+      type: "object",
+      additionalProperties: false,
+      required: ["payrollYear", "rulesYear", "status", "revision"],
+      properties: {
+        payrollYear: { type: "integer", minimum: 1900, maximum: 9999 },
+        rulesYear: { const: 2026 },
+        status: { enum: ["VERIFIED", "PREVIOUS_YEAR_ESTIMATE"] },
+        revision: { $ref: "#/$defs/versionIdentifier" },
+      },
+    },
+    ruleVersion: { enum: ["DE-2026-PAP1-SV2026-PROTOTYPE", "DE-NET-2027-PAP2026-SV2027-v2"] },
+    socialInsurance: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "healthMonthlyLimitCents",
+        "pensionMonthlyLimitCents",
+        "transitionZoneUpperCents",
+        "healthRateBps",
+        "pensionRateBps",
+        "unemploymentRateBps",
+        "careEmployeeRateBps",
+        "saxonyCareEmployeeRateBps",
+        "careChildlessSurchargeBps",
+        "careChildDiscountBps",
+        "apprenticeUpperCents",
+      ],
+      properties: {
+        healthMonthlyLimitCents: { type: "integer", minimum: 1, maximum: 10000000 },
+        pensionMonthlyLimitCents: { type: "integer", minimum: 1, maximum: 10000000 },
+        transitionZoneUpperCents: { type: "integer", minimum: 1, maximum: 10000000 },
+        healthRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+        pensionRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+        unemploymentRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+        careEmployeeRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+        saxonyCareEmployeeRateBps: { type: "integer", minimum: 0, maximum: 10000 },
+        careChildlessSurchargeBps: { type: "integer", minimum: 0, maximum: 10000 },
+        careChildDiscountBps: { type: "integer", minimum: 0, maximum: 10000 },
+        apprenticeUpperCents: { type: "integer", minimum: 1, maximum: 10000000 },
+      },
+    },
+    pensionBasisUpperCents: { type: "integer", minimum: 1, maximum: 10000000 },
+    pensions: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "VBL_WEST",
+        "VBL_EAST",
+        "KZVK",
+        "KZVK_DORTMUND",
+        "EZVK_DARMSTADT",
+        "EZVK_KARLSRUHE",
+        "BVK_I",
+        "BVK_II",
+        "KVBW_I",
+        "KVBW_II",
+        "RZVK",
+        "KVW_I",
+        "KVW_II",
+        "KVK_I",
+        "ZVK_DARMSTADT_I",
+        "ZVK_DARMSTADT_II",
+        "KVBBG",
+        "ZVK_SACHSEN",
+        "ZVK_THUERINGEN",
+      ],
+      properties: {
+        VBL_WEST: { $ref: "#/$defs/payrollPension" },
+        VBL_EAST: { $ref: "#/$defs/payrollPension" },
+        KZVK: { $ref: "#/$defs/payrollPension" },
+        KZVK_DORTMUND: { $ref: "#/$defs/payrollPension" },
+        EZVK_DARMSTADT: { $ref: "#/$defs/payrollPension" },
+        EZVK_KARLSRUHE: { $ref: "#/$defs/payrollPension" },
+        BVK_I: { $ref: "#/$defs/payrollPension" },
+        BVK_II: { $ref: "#/$defs/payrollPension" },
+        KVBW_I: { $ref: "#/$defs/payrollPension" },
+        KVBW_II: { $ref: "#/$defs/payrollPension" },
+        RZVK: { $ref: "#/$defs/payrollPension" },
+        KVW_I: { $ref: "#/$defs/payrollPension" },
+        KVW_II: { $ref: "#/$defs/payrollPension" },
+        KVK_I: { $ref: "#/$defs/payrollPension" },
+        ZVK_DARMSTADT_I: { $ref: "#/$defs/payrollPension" },
+        ZVK_DARMSTADT_II: { $ref: "#/$defs/payrollPension" },
+        KVBBG: { $ref: "#/$defs/payrollPension" },
+        ZVK_SACHSEN: { $ref: "#/$defs/payrollPension" },
+        ZVK_THUERINGEN: { $ref: "#/$defs/payrollPension" },
+      },
+    },
+  },
+};
+const schema235 = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "employeeBps",
+    "employeeCapitalBps",
+    "employerCapitalBps",
+    "employerUmlageBps",
+    "flatTaxAllowanceCents",
+  ],
+  properties: {
+    employeeBps: { $ref: "#/$defs/payrollBps" },
+    employeeCapitalBps: { $ref: "#/$defs/payrollBps" },
+    employerCapitalBps: { $ref: "#/$defs/payrollBps" },
+    employerUmlageBps: { $ref: "#/$defs/payrollBps" },
+    flatTaxAllowanceCents: { type: "integer", minimum: 0, maximum: 10000000 },
+    sharedCapitalBps: { $ref: "#/$defs/payrollBps" },
+  },
+};
+const schema236 = { type: "integer", minimum: 0, maximum: 10000 };
+function validate208(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate208.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.employeeBps === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "employeeBps" },
+        message: "must have required property '" + "employeeBps" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.employeeCapitalBps === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "employeeCapitalBps" },
+        message: "must have required property '" + "employeeCapitalBps" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.employerCapitalBps === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "employerCapitalBps" },
+        message: "must have required property '" + "employerCapitalBps" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data.employerUmlageBps === undefined) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "employerUmlageBps" },
+        message: "must have required property '" + "employerUmlageBps" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    if (data.flatTaxAllowanceCents === undefined) {
+      const err4 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "flatTaxAllowanceCents" },
+        message: "must have required property '" + "flatTaxAllowanceCents" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err4];
+      } else {
+        vErrors.push(err4);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(
+        key0 === "employeeBps" ||
+        key0 === "employeeCapitalBps" ||
+        key0 === "employerCapitalBps" ||
+        key0 === "employerUmlageBps" ||
+        key0 === "flatTaxAllowanceCents" ||
+        key0 === "sharedCapitalBps"
+      )) {
+        const err5 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+    }
+    if (data.employeeBps !== undefined) {
+      let data0 = data.employeeBps;
+      if (!(typeof data0 == "number" && !(data0 % 1) && !isNaN(data0) && isFinite(data0))) {
+        const err6 = {
+          instancePath: instancePath + "/employeeBps",
+          schemaPath: "#/$defs/payrollBps/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+      if (typeof data0 == "number" && isFinite(data0)) {
+        if (data0 > 10000 || isNaN(data0)) {
+          const err7 = {
+            instancePath: instancePath + "/employeeBps",
+            schemaPath: "#/$defs/payrollBps/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000 },
+            message: "must be <= 10000",
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+        if (data0 < 0 || isNaN(data0)) {
+          const err8 = {
+            instancePath: instancePath + "/employeeBps",
+            schemaPath: "#/$defs/payrollBps/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.employeeCapitalBps !== undefined) {
+      let data1 = data.employeeCapitalBps;
+      if (!(typeof data1 == "number" && !(data1 % 1) && !isNaN(data1) && isFinite(data1))) {
+        const err9 = {
+          instancePath: instancePath + "/employeeCapitalBps",
+          schemaPath: "#/$defs/payrollBps/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err9];
+        } else {
+          vErrors.push(err9);
+        }
+        errors++;
+      }
+      if (typeof data1 == "number" && isFinite(data1)) {
+        if (data1 > 10000 || isNaN(data1)) {
+          const err10 = {
+            instancePath: instancePath + "/employeeCapitalBps",
+            schemaPath: "#/$defs/payrollBps/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000 },
+            message: "must be <= 10000",
+          };
+          if (vErrors === null) {
+            vErrors = [err10];
+          } else {
+            vErrors.push(err10);
+          }
+          errors++;
+        }
+        if (data1 < 0 || isNaN(data1)) {
+          const err11 = {
+            instancePath: instancePath + "/employeeCapitalBps",
+            schemaPath: "#/$defs/payrollBps/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err11];
+          } else {
+            vErrors.push(err11);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.employerCapitalBps !== undefined) {
+      let data2 = data.employerCapitalBps;
+      if (!(typeof data2 == "number" && !(data2 % 1) && !isNaN(data2) && isFinite(data2))) {
+        const err12 = {
+          instancePath: instancePath + "/employerCapitalBps",
+          schemaPath: "#/$defs/payrollBps/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err12];
+        } else {
+          vErrors.push(err12);
+        }
+        errors++;
+      }
+      if (typeof data2 == "number" && isFinite(data2)) {
+        if (data2 > 10000 || isNaN(data2)) {
+          const err13 = {
+            instancePath: instancePath + "/employerCapitalBps",
+            schemaPath: "#/$defs/payrollBps/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000 },
+            message: "must be <= 10000",
+          };
+          if (vErrors === null) {
+            vErrors = [err13];
+          } else {
+            vErrors.push(err13);
+          }
+          errors++;
+        }
+        if (data2 < 0 || isNaN(data2)) {
+          const err14 = {
+            instancePath: instancePath + "/employerCapitalBps",
+            schemaPath: "#/$defs/payrollBps/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err14];
+          } else {
+            vErrors.push(err14);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.employerUmlageBps !== undefined) {
+      let data3 = data.employerUmlageBps;
+      if (!(typeof data3 == "number" && !(data3 % 1) && !isNaN(data3) && isFinite(data3))) {
+        const err15 = {
+          instancePath: instancePath + "/employerUmlageBps",
+          schemaPath: "#/$defs/payrollBps/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err15];
+        } else {
+          vErrors.push(err15);
+        }
+        errors++;
+      }
+      if (typeof data3 == "number" && isFinite(data3)) {
+        if (data3 > 10000 || isNaN(data3)) {
+          const err16 = {
+            instancePath: instancePath + "/employerUmlageBps",
+            schemaPath: "#/$defs/payrollBps/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000 },
+            message: "must be <= 10000",
+          };
+          if (vErrors === null) {
+            vErrors = [err16];
+          } else {
+            vErrors.push(err16);
+          }
+          errors++;
+        }
+        if (data3 < 0 || isNaN(data3)) {
+          const err17 = {
+            instancePath: instancePath + "/employerUmlageBps",
+            schemaPath: "#/$defs/payrollBps/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err17];
+          } else {
+            vErrors.push(err17);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.flatTaxAllowanceCents !== undefined) {
+      let data4 = data.flatTaxAllowanceCents;
+      if (!(typeof data4 == "number" && !(data4 % 1) && !isNaN(data4) && isFinite(data4))) {
+        const err18 = {
+          instancePath: instancePath + "/flatTaxAllowanceCents",
+          schemaPath: "#/properties/flatTaxAllowanceCents/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err18];
+        } else {
+          vErrors.push(err18);
+        }
+        errors++;
+      }
+      if (typeof data4 == "number" && isFinite(data4)) {
+        if (data4 > 10000000 || isNaN(data4)) {
+          const err19 = {
+            instancePath: instancePath + "/flatTaxAllowanceCents",
+            schemaPath: "#/properties/flatTaxAllowanceCents/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000000 },
+            message: "must be <= 10000000",
+          };
+          if (vErrors === null) {
+            vErrors = [err19];
+          } else {
+            vErrors.push(err19);
+          }
+          errors++;
+        }
+        if (data4 < 0 || isNaN(data4)) {
+          const err20 = {
+            instancePath: instancePath + "/flatTaxAllowanceCents",
+            schemaPath: "#/properties/flatTaxAllowanceCents/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err20];
+          } else {
+            vErrors.push(err20);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.sharedCapitalBps !== undefined) {
+      let data5 = data.sharedCapitalBps;
+      if (!(typeof data5 == "number" && !(data5 % 1) && !isNaN(data5) && isFinite(data5))) {
+        const err21 = {
+          instancePath: instancePath + "/sharedCapitalBps",
+          schemaPath: "#/$defs/payrollBps/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err21];
+        } else {
+          vErrors.push(err21);
+        }
+        errors++;
+      }
+      if (typeof data5 == "number" && isFinite(data5)) {
+        if (data5 > 10000 || isNaN(data5)) {
+          const err22 = {
+            instancePath: instancePath + "/sharedCapitalBps",
+            schemaPath: "#/$defs/payrollBps/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000 },
+            message: "must be <= 10000",
+          };
+          if (vErrors === null) {
+            vErrors = [err22];
+          } else {
+            vErrors.push(err22);
+          }
+          errors++;
+        }
+        if (data5 < 0 || isNaN(data5)) {
+          const err23 = {
+            instancePath: instancePath + "/sharedCapitalBps",
+            schemaPath: "#/$defs/payrollBps/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err23];
+          } else {
+            vErrors.push(err23);
+          }
+          errors++;
+        }
+      }
+    }
+  } else {
+    const err24 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err24];
+    } else {
+      vErrors.push(err24);
+    }
+    errors++;
+  }
+  validate208.errors = vErrors;
+  return errors === 0;
+}
+validate208.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate207(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate207.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.basis === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "basis" },
+        message: "must have required property '" + "basis" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.ruleVersion === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "ruleVersion" },
+        message: "must have required property '" + "ruleVersion" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.socialInsurance === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "socialInsurance" },
+        message: "must have required property '" + "socialInsurance" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data.pensionBasisUpperCents === undefined) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "pensionBasisUpperCents" },
+        message: "must have required property '" + "pensionBasisUpperCents" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    if (data.pensions === undefined) {
+      const err4 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "pensions" },
+        message: "must have required property '" + "pensions" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err4];
+      } else {
+        vErrors.push(err4);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(
+        key0 === "basis" ||
+        key0 === "ruleVersion" ||
+        key0 === "socialInsurance" ||
+        key0 === "pensionBasisUpperCents" ||
+        key0 === "pensions"
+      )) {
+        const err5 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+    }
+    if (data.basis !== undefined) {
+      let data0 = data.basis;
+      if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+        if (data0.payrollYear === undefined) {
+          const err6 = {
+            instancePath: instancePath + "/basis",
+            schemaPath: "#/properties/basis/required",
+            keyword: "required",
+            params: { missingProperty: "payrollYear" },
+            message: "must have required property '" + "payrollYear" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err6];
+          } else {
+            vErrors.push(err6);
+          }
+          errors++;
+        }
+        if (data0.rulesYear === undefined) {
+          const err7 = {
+            instancePath: instancePath + "/basis",
+            schemaPath: "#/properties/basis/required",
+            keyword: "required",
+            params: { missingProperty: "rulesYear" },
+            message: "must have required property '" + "rulesYear" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+        if (data0.status === undefined) {
+          const err8 = {
+            instancePath: instancePath + "/basis",
+            schemaPath: "#/properties/basis/required",
+            keyword: "required",
+            params: { missingProperty: "status" },
+            message: "must have required property '" + "status" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+        if (data0.revision === undefined) {
+          const err9 = {
+            instancePath: instancePath + "/basis",
+            schemaPath: "#/properties/basis/required",
+            keyword: "required",
+            params: { missingProperty: "revision" },
+            message: "must have required property '" + "revision" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+        for (const key1 in data0) {
+          if (!(
+            key1 === "payrollYear" ||
+            key1 === "rulesYear" ||
+            key1 === "status" ||
+            key1 === "revision"
+          )) {
+            const err10 = {
+              instancePath: instancePath + "/basis",
+              schemaPath: "#/properties/basis/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key1 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err10];
+            } else {
+              vErrors.push(err10);
+            }
+            errors++;
+          }
+        }
+        if (data0.payrollYear !== undefined) {
+          let data1 = data0.payrollYear;
+          if (!(typeof data1 == "number" && !(data1 % 1) && !isNaN(data1) && isFinite(data1))) {
+            const err11 = {
+              instancePath: instancePath + "/basis/payrollYear",
+              schemaPath: "#/properties/basis/properties/payrollYear/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err11];
+            } else {
+              vErrors.push(err11);
+            }
+            errors++;
+          }
+          if (typeof data1 == "number" && isFinite(data1)) {
+            if (data1 > 9999 || isNaN(data1)) {
+              const err12 = {
+                instancePath: instancePath + "/basis/payrollYear",
+                schemaPath: "#/properties/basis/properties/payrollYear/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 9999 },
+                message: "must be <= 9999",
+              };
+              if (vErrors === null) {
+                vErrors = [err12];
+              } else {
+                vErrors.push(err12);
+              }
+              errors++;
+            }
+            if (data1 < 1900 || isNaN(data1)) {
+              const err13 = {
+                instancePath: instancePath + "/basis/payrollYear",
+                schemaPath: "#/properties/basis/properties/payrollYear/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 1900 },
+                message: "must be >= 1900",
+              };
+              if (vErrors === null) {
+                vErrors = [err13];
+              } else {
+                vErrors.push(err13);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data0.rulesYear !== undefined) {
+          if (2026 !== data0.rulesYear) {
+            const err14 = {
+              instancePath: instancePath + "/basis/rulesYear",
+              schemaPath: "#/properties/basis/properties/rulesYear/const",
+              keyword: "const",
+              params: { allowedValue: 2026 },
+              message: "must be equal to constant",
+            };
+            if (vErrors === null) {
+              vErrors = [err14];
+            } else {
+              vErrors.push(err14);
+            }
+            errors++;
+          }
+        }
+        if (data0.status !== undefined) {
+          let data3 = data0.status;
+          if (!(data3 === "VERIFIED" || data3 === "PREVIOUS_YEAR_ESTIMATE")) {
+            const err15 = {
+              instancePath: instancePath + "/basis/status",
+              schemaPath: "#/properties/basis/properties/status/enum",
+              keyword: "enum",
+              params: { allowedValues: schema233.properties.basis.properties.status.enum },
+              message: "must be equal to one of the allowed values",
+            };
+            if (vErrors === null) {
+              vErrors = [err15];
+            } else {
+              vErrors.push(err15);
+            }
+            errors++;
+          }
+        }
+        if (data0.revision !== undefined) {
+          let data4 = data0.revision;
+          if (typeof data4 === "string") {
+            if (func1(data4) > 40) {
+              const err16 = {
+                instancePath: instancePath + "/basis/revision",
+                schemaPath: "#/$defs/versionIdentifier/maxLength",
+                keyword: "maxLength",
+                params: { limit: 40 },
+                message: "must NOT have more than 40 characters",
+              };
+              if (vErrors === null) {
+                vErrors = [err16];
+              } else {
+                vErrors.push(err16);
+              }
+              errors++;
+            }
+            if (func1(data4) < 1) {
+              const err17 = {
+                instancePath: instancePath + "/basis/revision",
+                schemaPath: "#/$defs/versionIdentifier/minLength",
+                keyword: "minLength",
+                params: { limit: 1 },
+                message: "must NOT have fewer than 1 characters",
+              };
+              if (vErrors === null) {
+                vErrors = [err17];
+              } else {
+                vErrors.push(err17);
+              }
+              errors++;
+            }
+            if (!pattern10.test(data4)) {
+              const err18 = {
+                instancePath: instancePath + "/basis/revision",
+                schemaPath: "#/$defs/versionIdentifier/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" },
+                message: 'must match pattern "' + "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err18];
+              } else {
+                vErrors.push(err18);
+              }
+              errors++;
+            }
+          } else {
+            const err19 = {
+              instancePath: instancePath + "/basis/revision",
+              schemaPath: "#/$defs/versionIdentifier/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err19];
+            } else {
+              vErrors.push(err19);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err20 = {
+          instancePath: instancePath + "/basis",
+          schemaPath: "#/properties/basis/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err20];
+        } else {
+          vErrors.push(err20);
+        }
+        errors++;
+      }
+    }
+    if (data.ruleVersion !== undefined) {
+      let data5 = data.ruleVersion;
+      if (!(
+        data5 === "DE-2026-PAP1-SV2026-PROTOTYPE" || data5 === "DE-NET-2027-PAP2026-SV2027-v2"
+      )) {
+        const err21 = {
+          instancePath: instancePath + "/ruleVersion",
+          schemaPath: "#/properties/ruleVersion/enum",
+          keyword: "enum",
+          params: { allowedValues: schema233.properties.ruleVersion.enum },
+          message: "must be equal to one of the allowed values",
+        };
+        if (vErrors === null) {
+          vErrors = [err21];
+        } else {
+          vErrors.push(err21);
+        }
+        errors++;
+      }
+    }
+    if (data.socialInsurance !== undefined) {
+      let data6 = data.socialInsurance;
+      if (data6 && typeof data6 == "object" && !Array.isArray(data6)) {
+        if (data6.healthMonthlyLimitCents === undefined) {
+          const err22 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "healthMonthlyLimitCents" },
+            message: "must have required property '" + "healthMonthlyLimitCents" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err22];
+          } else {
+            vErrors.push(err22);
+          }
+          errors++;
+        }
+        if (data6.pensionMonthlyLimitCents === undefined) {
+          const err23 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "pensionMonthlyLimitCents" },
+            message: "must have required property '" + "pensionMonthlyLimitCents" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err23];
+          } else {
+            vErrors.push(err23);
+          }
+          errors++;
+        }
+        if (data6.transitionZoneUpperCents === undefined) {
+          const err24 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "transitionZoneUpperCents" },
+            message: "must have required property '" + "transitionZoneUpperCents" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err24];
+          } else {
+            vErrors.push(err24);
+          }
+          errors++;
+        }
+        if (data6.healthRateBps === undefined) {
+          const err25 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "healthRateBps" },
+            message: "must have required property '" + "healthRateBps" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err25];
+          } else {
+            vErrors.push(err25);
+          }
+          errors++;
+        }
+        if (data6.pensionRateBps === undefined) {
+          const err26 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "pensionRateBps" },
+            message: "must have required property '" + "pensionRateBps" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err26];
+          } else {
+            vErrors.push(err26);
+          }
+          errors++;
+        }
+        if (data6.unemploymentRateBps === undefined) {
+          const err27 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "unemploymentRateBps" },
+            message: "must have required property '" + "unemploymentRateBps" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err27];
+          } else {
+            vErrors.push(err27);
+          }
+          errors++;
+        }
+        if (data6.careEmployeeRateBps === undefined) {
+          const err28 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "careEmployeeRateBps" },
+            message: "must have required property '" + "careEmployeeRateBps" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err28];
+          } else {
+            vErrors.push(err28);
+          }
+          errors++;
+        }
+        if (data6.saxonyCareEmployeeRateBps === undefined) {
+          const err29 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "saxonyCareEmployeeRateBps" },
+            message: "must have required property '" + "saxonyCareEmployeeRateBps" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err29];
+          } else {
+            vErrors.push(err29);
+          }
+          errors++;
+        }
+        if (data6.careChildlessSurchargeBps === undefined) {
+          const err30 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "careChildlessSurchargeBps" },
+            message: "must have required property '" + "careChildlessSurchargeBps" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err30];
+          } else {
+            vErrors.push(err30);
+          }
+          errors++;
+        }
+        if (data6.careChildDiscountBps === undefined) {
+          const err31 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "careChildDiscountBps" },
+            message: "must have required property '" + "careChildDiscountBps" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err31];
+          } else {
+            vErrors.push(err31);
+          }
+          errors++;
+        }
+        if (data6.apprenticeUpperCents === undefined) {
+          const err32 = {
+            instancePath: instancePath + "/socialInsurance",
+            schemaPath: "#/properties/socialInsurance/required",
+            keyword: "required",
+            params: { missingProperty: "apprenticeUpperCents" },
+            message: "must have required property '" + "apprenticeUpperCents" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err32];
+          } else {
+            vErrors.push(err32);
+          }
+          errors++;
+        }
+        for (const key2 in data6) {
+          if (!func3.call(schema233.properties.socialInsurance.properties, key2)) {
+            const err33 = {
+              instancePath: instancePath + "/socialInsurance",
+              schemaPath: "#/properties/socialInsurance/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key2 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err33];
+            } else {
+              vErrors.push(err33);
+            }
+            errors++;
+          }
+        }
+        if (data6.healthMonthlyLimitCents !== undefined) {
+          let data7 = data6.healthMonthlyLimitCents;
+          if (!(typeof data7 == "number" && !(data7 % 1) && !isNaN(data7) && isFinite(data7))) {
+            const err34 = {
+              instancePath: instancePath + "/socialInsurance/healthMonthlyLimitCents",
+              schemaPath: "#/properties/socialInsurance/properties/healthMonthlyLimitCents/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err34];
+            } else {
+              vErrors.push(err34);
+            }
+            errors++;
+          }
+          if (typeof data7 == "number" && isFinite(data7)) {
+            if (data7 > 10000000 || isNaN(data7)) {
+              const err35 = {
+                instancePath: instancePath + "/socialInsurance/healthMonthlyLimitCents",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/healthMonthlyLimitCents/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000000 },
+                message: "must be <= 10000000",
+              };
+              if (vErrors === null) {
+                vErrors = [err35];
+              } else {
+                vErrors.push(err35);
+              }
+              errors++;
+            }
+            if (data7 < 1 || isNaN(data7)) {
+              const err36 = {
+                instancePath: instancePath + "/socialInsurance/healthMonthlyLimitCents",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/healthMonthlyLimitCents/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 1 },
+                message: "must be >= 1",
+              };
+              if (vErrors === null) {
+                vErrors = [err36];
+              } else {
+                vErrors.push(err36);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.pensionMonthlyLimitCents !== undefined) {
+          let data8 = data6.pensionMonthlyLimitCents;
+          if (!(typeof data8 == "number" && !(data8 % 1) && !isNaN(data8) && isFinite(data8))) {
+            const err37 = {
+              instancePath: instancePath + "/socialInsurance/pensionMonthlyLimitCents",
+              schemaPath: "#/properties/socialInsurance/properties/pensionMonthlyLimitCents/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err37];
+            } else {
+              vErrors.push(err37);
+            }
+            errors++;
+          }
+          if (typeof data8 == "number" && isFinite(data8)) {
+            if (data8 > 10000000 || isNaN(data8)) {
+              const err38 = {
+                instancePath: instancePath + "/socialInsurance/pensionMonthlyLimitCents",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/pensionMonthlyLimitCents/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000000 },
+                message: "must be <= 10000000",
+              };
+              if (vErrors === null) {
+                vErrors = [err38];
+              } else {
+                vErrors.push(err38);
+              }
+              errors++;
+            }
+            if (data8 < 1 || isNaN(data8)) {
+              const err39 = {
+                instancePath: instancePath + "/socialInsurance/pensionMonthlyLimitCents",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/pensionMonthlyLimitCents/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 1 },
+                message: "must be >= 1",
+              };
+              if (vErrors === null) {
+                vErrors = [err39];
+              } else {
+                vErrors.push(err39);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.transitionZoneUpperCents !== undefined) {
+          let data9 = data6.transitionZoneUpperCents;
+          if (!(typeof data9 == "number" && !(data9 % 1) && !isNaN(data9) && isFinite(data9))) {
+            const err40 = {
+              instancePath: instancePath + "/socialInsurance/transitionZoneUpperCents",
+              schemaPath: "#/properties/socialInsurance/properties/transitionZoneUpperCents/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err40];
+            } else {
+              vErrors.push(err40);
+            }
+            errors++;
+          }
+          if (typeof data9 == "number" && isFinite(data9)) {
+            if (data9 > 10000000 || isNaN(data9)) {
+              const err41 = {
+                instancePath: instancePath + "/socialInsurance/transitionZoneUpperCents",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/transitionZoneUpperCents/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000000 },
+                message: "must be <= 10000000",
+              };
+              if (vErrors === null) {
+                vErrors = [err41];
+              } else {
+                vErrors.push(err41);
+              }
+              errors++;
+            }
+            if (data9 < 1 || isNaN(data9)) {
+              const err42 = {
+                instancePath: instancePath + "/socialInsurance/transitionZoneUpperCents",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/transitionZoneUpperCents/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 1 },
+                message: "must be >= 1",
+              };
+              if (vErrors === null) {
+                vErrors = [err42];
+              } else {
+                vErrors.push(err42);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.healthRateBps !== undefined) {
+          let data10 = data6.healthRateBps;
+          if (!(typeof data10 == "number" && !(data10 % 1) && !isNaN(data10) && isFinite(data10))) {
+            const err43 = {
+              instancePath: instancePath + "/socialInsurance/healthRateBps",
+              schemaPath: "#/properties/socialInsurance/properties/healthRateBps/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err43];
+            } else {
+              vErrors.push(err43);
+            }
+            errors++;
+          }
+          if (typeof data10 == "number" && isFinite(data10)) {
+            if (data10 > 10000 || isNaN(data10)) {
+              const err44 = {
+                instancePath: instancePath + "/socialInsurance/healthRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/healthRateBps/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000 },
+                message: "must be <= 10000",
+              };
+              if (vErrors === null) {
+                vErrors = [err44];
+              } else {
+                vErrors.push(err44);
+              }
+              errors++;
+            }
+            if (data10 < 0 || isNaN(data10)) {
+              const err45 = {
+                instancePath: instancePath + "/socialInsurance/healthRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/healthRateBps/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err45];
+              } else {
+                vErrors.push(err45);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.pensionRateBps !== undefined) {
+          let data11 = data6.pensionRateBps;
+          if (!(typeof data11 == "number" && !(data11 % 1) && !isNaN(data11) && isFinite(data11))) {
+            const err46 = {
+              instancePath: instancePath + "/socialInsurance/pensionRateBps",
+              schemaPath: "#/properties/socialInsurance/properties/pensionRateBps/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err46];
+            } else {
+              vErrors.push(err46);
+            }
+            errors++;
+          }
+          if (typeof data11 == "number" && isFinite(data11)) {
+            if (data11 > 10000 || isNaN(data11)) {
+              const err47 = {
+                instancePath: instancePath + "/socialInsurance/pensionRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/pensionRateBps/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000 },
+                message: "must be <= 10000",
+              };
+              if (vErrors === null) {
+                vErrors = [err47];
+              } else {
+                vErrors.push(err47);
+              }
+              errors++;
+            }
+            if (data11 < 0 || isNaN(data11)) {
+              const err48 = {
+                instancePath: instancePath + "/socialInsurance/pensionRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/pensionRateBps/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err48];
+              } else {
+                vErrors.push(err48);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.unemploymentRateBps !== undefined) {
+          let data12 = data6.unemploymentRateBps;
+          if (!(typeof data12 == "number" && !(data12 % 1) && !isNaN(data12) && isFinite(data12))) {
+            const err49 = {
+              instancePath: instancePath + "/socialInsurance/unemploymentRateBps",
+              schemaPath: "#/properties/socialInsurance/properties/unemploymentRateBps/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err49];
+            } else {
+              vErrors.push(err49);
+            }
+            errors++;
+          }
+          if (typeof data12 == "number" && isFinite(data12)) {
+            if (data12 > 10000 || isNaN(data12)) {
+              const err50 = {
+                instancePath: instancePath + "/socialInsurance/unemploymentRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/unemploymentRateBps/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000 },
+                message: "must be <= 10000",
+              };
+              if (vErrors === null) {
+                vErrors = [err50];
+              } else {
+                vErrors.push(err50);
+              }
+              errors++;
+            }
+            if (data12 < 0 || isNaN(data12)) {
+              const err51 = {
+                instancePath: instancePath + "/socialInsurance/unemploymentRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/unemploymentRateBps/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err51];
+              } else {
+                vErrors.push(err51);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.careEmployeeRateBps !== undefined) {
+          let data13 = data6.careEmployeeRateBps;
+          if (!(typeof data13 == "number" && !(data13 % 1) && !isNaN(data13) && isFinite(data13))) {
+            const err52 = {
+              instancePath: instancePath + "/socialInsurance/careEmployeeRateBps",
+              schemaPath: "#/properties/socialInsurance/properties/careEmployeeRateBps/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err52];
+            } else {
+              vErrors.push(err52);
+            }
+            errors++;
+          }
+          if (typeof data13 == "number" && isFinite(data13)) {
+            if (data13 > 10000 || isNaN(data13)) {
+              const err53 = {
+                instancePath: instancePath + "/socialInsurance/careEmployeeRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/careEmployeeRateBps/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000 },
+                message: "must be <= 10000",
+              };
+              if (vErrors === null) {
+                vErrors = [err53];
+              } else {
+                vErrors.push(err53);
+              }
+              errors++;
+            }
+            if (data13 < 0 || isNaN(data13)) {
+              const err54 = {
+                instancePath: instancePath + "/socialInsurance/careEmployeeRateBps",
+                schemaPath: "#/properties/socialInsurance/properties/careEmployeeRateBps/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err54];
+              } else {
+                vErrors.push(err54);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.saxonyCareEmployeeRateBps !== undefined) {
+          let data14 = data6.saxonyCareEmployeeRateBps;
+          if (!(typeof data14 == "number" && !(data14 % 1) && !isNaN(data14) && isFinite(data14))) {
+            const err55 = {
+              instancePath: instancePath + "/socialInsurance/saxonyCareEmployeeRateBps",
+              schemaPath: "#/properties/socialInsurance/properties/saxonyCareEmployeeRateBps/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err55];
+            } else {
+              vErrors.push(err55);
+            }
+            errors++;
+          }
+          if (typeof data14 == "number" && isFinite(data14)) {
+            if (data14 > 10000 || isNaN(data14)) {
+              const err56 = {
+                instancePath: instancePath + "/socialInsurance/saxonyCareEmployeeRateBps",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/saxonyCareEmployeeRateBps/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000 },
+                message: "must be <= 10000",
+              };
+              if (vErrors === null) {
+                vErrors = [err56];
+              } else {
+                vErrors.push(err56);
+              }
+              errors++;
+            }
+            if (data14 < 0 || isNaN(data14)) {
+              const err57 = {
+                instancePath: instancePath + "/socialInsurance/saxonyCareEmployeeRateBps",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/saxonyCareEmployeeRateBps/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err57];
+              } else {
+                vErrors.push(err57);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.careChildlessSurchargeBps !== undefined) {
+          let data15 = data6.careChildlessSurchargeBps;
+          if (!(typeof data15 == "number" && !(data15 % 1) && !isNaN(data15) && isFinite(data15))) {
+            const err58 = {
+              instancePath: instancePath + "/socialInsurance/careChildlessSurchargeBps",
+              schemaPath: "#/properties/socialInsurance/properties/careChildlessSurchargeBps/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err58];
+            } else {
+              vErrors.push(err58);
+            }
+            errors++;
+          }
+          if (typeof data15 == "number" && isFinite(data15)) {
+            if (data15 > 10000 || isNaN(data15)) {
+              const err59 = {
+                instancePath: instancePath + "/socialInsurance/careChildlessSurchargeBps",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/careChildlessSurchargeBps/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000 },
+                message: "must be <= 10000",
+              };
+              if (vErrors === null) {
+                vErrors = [err59];
+              } else {
+                vErrors.push(err59);
+              }
+              errors++;
+            }
+            if (data15 < 0 || isNaN(data15)) {
+              const err60 = {
+                instancePath: instancePath + "/socialInsurance/careChildlessSurchargeBps",
+                schemaPath:
+                  "#/properties/socialInsurance/properties/careChildlessSurchargeBps/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err60];
+              } else {
+                vErrors.push(err60);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.careChildDiscountBps !== undefined) {
+          let data16 = data6.careChildDiscountBps;
+          if (!(typeof data16 == "number" && !(data16 % 1) && !isNaN(data16) && isFinite(data16))) {
+            const err61 = {
+              instancePath: instancePath + "/socialInsurance/careChildDiscountBps",
+              schemaPath: "#/properties/socialInsurance/properties/careChildDiscountBps/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err61];
+            } else {
+              vErrors.push(err61);
+            }
+            errors++;
+          }
+          if (typeof data16 == "number" && isFinite(data16)) {
+            if (data16 > 10000 || isNaN(data16)) {
+              const err62 = {
+                instancePath: instancePath + "/socialInsurance/careChildDiscountBps",
+                schemaPath: "#/properties/socialInsurance/properties/careChildDiscountBps/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000 },
+                message: "must be <= 10000",
+              };
+              if (vErrors === null) {
+                vErrors = [err62];
+              } else {
+                vErrors.push(err62);
+              }
+              errors++;
+            }
+            if (data16 < 0 || isNaN(data16)) {
+              const err63 = {
+                instancePath: instancePath + "/socialInsurance/careChildDiscountBps",
+                schemaPath: "#/properties/socialInsurance/properties/careChildDiscountBps/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 0 },
+                message: "must be >= 0",
+              };
+              if (vErrors === null) {
+                vErrors = [err63];
+              } else {
+                vErrors.push(err63);
+              }
+              errors++;
+            }
+          }
+        }
+        if (data6.apprenticeUpperCents !== undefined) {
+          let data17 = data6.apprenticeUpperCents;
+          if (!(typeof data17 == "number" && !(data17 % 1) && !isNaN(data17) && isFinite(data17))) {
+            const err64 = {
+              instancePath: instancePath + "/socialInsurance/apprenticeUpperCents",
+              schemaPath: "#/properties/socialInsurance/properties/apprenticeUpperCents/type",
+              keyword: "type",
+              params: { type: "integer" },
+              message: "must be integer",
+            };
+            if (vErrors === null) {
+              vErrors = [err64];
+            } else {
+              vErrors.push(err64);
+            }
+            errors++;
+          }
+          if (typeof data17 == "number" && isFinite(data17)) {
+            if (data17 > 10000000 || isNaN(data17)) {
+              const err65 = {
+                instancePath: instancePath + "/socialInsurance/apprenticeUpperCents",
+                schemaPath: "#/properties/socialInsurance/properties/apprenticeUpperCents/maximum",
+                keyword: "maximum",
+                params: { comparison: "<=", limit: 10000000 },
+                message: "must be <= 10000000",
+              };
+              if (vErrors === null) {
+                vErrors = [err65];
+              } else {
+                vErrors.push(err65);
+              }
+              errors++;
+            }
+            if (data17 < 1 || isNaN(data17)) {
+              const err66 = {
+                instancePath: instancePath + "/socialInsurance/apprenticeUpperCents",
+                schemaPath: "#/properties/socialInsurance/properties/apprenticeUpperCents/minimum",
+                keyword: "minimum",
+                params: { comparison: ">=", limit: 1 },
+                message: "must be >= 1",
+              };
+              if (vErrors === null) {
+                vErrors = [err66];
+              } else {
+                vErrors.push(err66);
+              }
+              errors++;
+            }
+          }
+        }
+      } else {
+        const err67 = {
+          instancePath: instancePath + "/socialInsurance",
+          schemaPath: "#/properties/socialInsurance/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err67];
+        } else {
+          vErrors.push(err67);
+        }
+        errors++;
+      }
+    }
+    if (data.pensionBasisUpperCents !== undefined) {
+      let data18 = data.pensionBasisUpperCents;
+      if (!(typeof data18 == "number" && !(data18 % 1) && !isNaN(data18) && isFinite(data18))) {
+        const err68 = {
+          instancePath: instancePath + "/pensionBasisUpperCents",
+          schemaPath: "#/properties/pensionBasisUpperCents/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err68];
+        } else {
+          vErrors.push(err68);
+        }
+        errors++;
+      }
+      if (typeof data18 == "number" && isFinite(data18)) {
+        if (data18 > 10000000 || isNaN(data18)) {
+          const err69 = {
+            instancePath: instancePath + "/pensionBasisUpperCents",
+            schemaPath: "#/properties/pensionBasisUpperCents/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000000 },
+            message: "must be <= 10000000",
+          };
+          if (vErrors === null) {
+            vErrors = [err69];
+          } else {
+            vErrors.push(err69);
+          }
+          errors++;
+        }
+        if (data18 < 1 || isNaN(data18)) {
+          const err70 = {
+            instancePath: instancePath + "/pensionBasisUpperCents",
+            schemaPath: "#/properties/pensionBasisUpperCents/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 1 },
+            message: "must be >= 1",
+          };
+          if (vErrors === null) {
+            vErrors = [err70];
+          } else {
+            vErrors.push(err70);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.pensions !== undefined) {
+      let data19 = data.pensions;
+      if (data19 && typeof data19 == "object" && !Array.isArray(data19)) {
+        if (data19.VBL_WEST === undefined) {
+          const err71 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "VBL_WEST" },
+            message: "must have required property '" + "VBL_WEST" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err71];
+          } else {
+            vErrors.push(err71);
+          }
+          errors++;
+        }
+        if (data19.VBL_EAST === undefined) {
+          const err72 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "VBL_EAST" },
+            message: "must have required property '" + "VBL_EAST" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err72];
+          } else {
+            vErrors.push(err72);
+          }
+          errors++;
+        }
+        if (data19.KZVK === undefined) {
+          const err73 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KZVK" },
+            message: "must have required property '" + "KZVK" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err73];
+          } else {
+            vErrors.push(err73);
+          }
+          errors++;
+        }
+        if (data19.KZVK_DORTMUND === undefined) {
+          const err74 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KZVK_DORTMUND" },
+            message: "must have required property '" + "KZVK_DORTMUND" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err74];
+          } else {
+            vErrors.push(err74);
+          }
+          errors++;
+        }
+        if (data19.EZVK_DARMSTADT === undefined) {
+          const err75 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "EZVK_DARMSTADT" },
+            message: "must have required property '" + "EZVK_DARMSTADT" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err75];
+          } else {
+            vErrors.push(err75);
+          }
+          errors++;
+        }
+        if (data19.EZVK_KARLSRUHE === undefined) {
+          const err76 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "EZVK_KARLSRUHE" },
+            message: "must have required property '" + "EZVK_KARLSRUHE" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err76];
+          } else {
+            vErrors.push(err76);
+          }
+          errors++;
+        }
+        if (data19.BVK_I === undefined) {
+          const err77 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "BVK_I" },
+            message: "must have required property '" + "BVK_I" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err77];
+          } else {
+            vErrors.push(err77);
+          }
+          errors++;
+        }
+        if (data19.BVK_II === undefined) {
+          const err78 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "BVK_II" },
+            message: "must have required property '" + "BVK_II" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err78];
+          } else {
+            vErrors.push(err78);
+          }
+          errors++;
+        }
+        if (data19.KVBW_I === undefined) {
+          const err79 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KVBW_I" },
+            message: "must have required property '" + "KVBW_I" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err79];
+          } else {
+            vErrors.push(err79);
+          }
+          errors++;
+        }
+        if (data19.KVBW_II === undefined) {
+          const err80 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KVBW_II" },
+            message: "must have required property '" + "KVBW_II" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err80];
+          } else {
+            vErrors.push(err80);
+          }
+          errors++;
+        }
+        if (data19.RZVK === undefined) {
+          const err81 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "RZVK" },
+            message: "must have required property '" + "RZVK" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err81];
+          } else {
+            vErrors.push(err81);
+          }
+          errors++;
+        }
+        if (data19.KVW_I === undefined) {
+          const err82 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KVW_I" },
+            message: "must have required property '" + "KVW_I" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err82];
+          } else {
+            vErrors.push(err82);
+          }
+          errors++;
+        }
+        if (data19.KVW_II === undefined) {
+          const err83 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KVW_II" },
+            message: "must have required property '" + "KVW_II" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err83];
+          } else {
+            vErrors.push(err83);
+          }
+          errors++;
+        }
+        if (data19.KVK_I === undefined) {
+          const err84 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KVK_I" },
+            message: "must have required property '" + "KVK_I" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err84];
+          } else {
+            vErrors.push(err84);
+          }
+          errors++;
+        }
+        if (data19.ZVK_DARMSTADT_I === undefined) {
+          const err85 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "ZVK_DARMSTADT_I" },
+            message: "must have required property '" + "ZVK_DARMSTADT_I" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err85];
+          } else {
+            vErrors.push(err85);
+          }
+          errors++;
+        }
+        if (data19.ZVK_DARMSTADT_II === undefined) {
+          const err86 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "ZVK_DARMSTADT_II" },
+            message: "must have required property '" + "ZVK_DARMSTADT_II" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err86];
+          } else {
+            vErrors.push(err86);
+          }
+          errors++;
+        }
+        if (data19.KVBBG === undefined) {
+          const err87 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "KVBBG" },
+            message: "must have required property '" + "KVBBG" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err87];
+          } else {
+            vErrors.push(err87);
+          }
+          errors++;
+        }
+        if (data19.ZVK_SACHSEN === undefined) {
+          const err88 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "ZVK_SACHSEN" },
+            message: "must have required property '" + "ZVK_SACHSEN" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err88];
+          } else {
+            vErrors.push(err88);
+          }
+          errors++;
+        }
+        if (data19.ZVK_THUERINGEN === undefined) {
+          const err89 = {
+            instancePath: instancePath + "/pensions",
+            schemaPath: "#/properties/pensions/required",
+            keyword: "required",
+            params: { missingProperty: "ZVK_THUERINGEN" },
+            message: "must have required property '" + "ZVK_THUERINGEN" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err89];
+          } else {
+            vErrors.push(err89);
+          }
+          errors++;
+        }
+        for (const key3 in data19) {
+          if (!func3.call(schema233.properties.pensions.properties, key3)) {
+            const err90 = {
+              instancePath: instancePath + "/pensions",
+              schemaPath: "#/properties/pensions/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key3 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err90];
+            } else {
+              vErrors.push(err90);
+            }
+            errors++;
+          }
+        }
+        if (data19.VBL_WEST !== undefined) {
+          if (
+            !validate208(data19.VBL_WEST, {
+              instancePath: instancePath + "/pensions/VBL_WEST",
+              parentData: data19,
+              parentDataProperty: "VBL_WEST",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.VBL_EAST !== undefined) {
+          if (
+            !validate208(data19.VBL_EAST, {
+              instancePath: instancePath + "/pensions/VBL_EAST",
+              parentData: data19,
+              parentDataProperty: "VBL_EAST",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KZVK !== undefined) {
+          if (
+            !validate208(data19.KZVK, {
+              instancePath: instancePath + "/pensions/KZVK",
+              parentData: data19,
+              parentDataProperty: "KZVK",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KZVK_DORTMUND !== undefined) {
+          if (
+            !validate208(data19.KZVK_DORTMUND, {
+              instancePath: instancePath + "/pensions/KZVK_DORTMUND",
+              parentData: data19,
+              parentDataProperty: "KZVK_DORTMUND",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.EZVK_DARMSTADT !== undefined) {
+          if (
+            !validate208(data19.EZVK_DARMSTADT, {
+              instancePath: instancePath + "/pensions/EZVK_DARMSTADT",
+              parentData: data19,
+              parentDataProperty: "EZVK_DARMSTADT",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.EZVK_KARLSRUHE !== undefined) {
+          if (
+            !validate208(data19.EZVK_KARLSRUHE, {
+              instancePath: instancePath + "/pensions/EZVK_KARLSRUHE",
+              parentData: data19,
+              parentDataProperty: "EZVK_KARLSRUHE",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.BVK_I !== undefined) {
+          if (
+            !validate208(data19.BVK_I, {
+              instancePath: instancePath + "/pensions/BVK_I",
+              parentData: data19,
+              parentDataProperty: "BVK_I",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.BVK_II !== undefined) {
+          if (
+            !validate208(data19.BVK_II, {
+              instancePath: instancePath + "/pensions/BVK_II",
+              parentData: data19,
+              parentDataProperty: "BVK_II",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KVBW_I !== undefined) {
+          if (
+            !validate208(data19.KVBW_I, {
+              instancePath: instancePath + "/pensions/KVBW_I",
+              parentData: data19,
+              parentDataProperty: "KVBW_I",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KVBW_II !== undefined) {
+          if (
+            !validate208(data19.KVBW_II, {
+              instancePath: instancePath + "/pensions/KVBW_II",
+              parentData: data19,
+              parentDataProperty: "KVBW_II",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.RZVK !== undefined) {
+          if (
+            !validate208(data19.RZVK, {
+              instancePath: instancePath + "/pensions/RZVK",
+              parentData: data19,
+              parentDataProperty: "RZVK",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KVW_I !== undefined) {
+          if (
+            !validate208(data19.KVW_I, {
+              instancePath: instancePath + "/pensions/KVW_I",
+              parentData: data19,
+              parentDataProperty: "KVW_I",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KVW_II !== undefined) {
+          if (
+            !validate208(data19.KVW_II, {
+              instancePath: instancePath + "/pensions/KVW_II",
+              parentData: data19,
+              parentDataProperty: "KVW_II",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KVK_I !== undefined) {
+          if (
+            !validate208(data19.KVK_I, {
+              instancePath: instancePath + "/pensions/KVK_I",
+              parentData: data19,
+              parentDataProperty: "KVK_I",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.ZVK_DARMSTADT_I !== undefined) {
+          if (
+            !validate208(data19.ZVK_DARMSTADT_I, {
+              instancePath: instancePath + "/pensions/ZVK_DARMSTADT_I",
+              parentData: data19,
+              parentDataProperty: "ZVK_DARMSTADT_I",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.ZVK_DARMSTADT_II !== undefined) {
+          if (
+            !validate208(data19.ZVK_DARMSTADT_II, {
+              instancePath: instancePath + "/pensions/ZVK_DARMSTADT_II",
+              parentData: data19,
+              parentDataProperty: "ZVK_DARMSTADT_II",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.KVBBG !== undefined) {
+          if (
+            !validate208(data19.KVBBG, {
+              instancePath: instancePath + "/pensions/KVBBG",
+              parentData: data19,
+              parentDataProperty: "KVBBG",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.ZVK_SACHSEN !== undefined) {
+          if (
+            !validate208(data19.ZVK_SACHSEN, {
+              instancePath: instancePath + "/pensions/ZVK_SACHSEN",
+              parentData: data19,
+              parentDataProperty: "ZVK_SACHSEN",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data19.ZVK_THUERINGEN !== undefined) {
+          if (
+            !validate208(data19.ZVK_THUERINGEN, {
+              instancePath: instancePath + "/pensions/ZVK_THUERINGEN",
+              parentData: data19,
+              parentDataProperty: "ZVK_THUERINGEN",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err91 = {
+          instancePath: instancePath + "/pensions",
+          schemaPath: "#/properties/pensions/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err91];
+        } else {
+          vErrors.push(err91);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err92 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err92];
+    } else {
+      vErrors.push(err92);
+    }
+    errors++;
+  }
+  validate207.errors = vErrors;
+  return errors === 0;
+}
+validate207.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+const schema242 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["sources", "reviewedUntil", "hourlyFrom", "tvoedTableEnd", "vka", "tvh", "tvl"],
+  properties: {
+    sources: {
+      type: "object",
+      additionalProperties: false,
+      required: ["TVOED_K", "TVOED_B", "TVL_43", "TVH_43", "TVUK"],
+      properties: {
+        TVOED_K: { $ref: "#/$defs/payrollDutySource" },
+        TVOED_B: { $ref: "#/$defs/payrollDutySource" },
+        TVL_43: { $ref: "#/$defs/payrollDutySource" },
+        TVH_43: { $ref: "#/$defs/payrollDutySource" },
+        TVUK: { $ref: "#/$defs/payrollDutySource" },
+      },
+    },
+    reviewedUntil: { $ref: "#/$defs/isoDate" },
+    hourlyFrom: { $ref: "#/$defs/isoDate" },
+    tvoedTableEnd: { $ref: "#/$defs/isoDate" },
+    vka: {
+      type: "array",
+      minItems: 1,
+      maxItems: 256,
+      items: { $ref: "#/$defs/payrollDutyPeriod" },
+    },
+    tvh: {
+      type: "array",
+      minItems: 1,
+      maxItems: 256,
+      items: { $ref: "#/$defs/payrollDutyPeriod" },
+    },
+    tvl: {
+      type: "array",
+      minItems: 1,
+      maxItems: 256,
+      items: { $ref: "#/$defs/payrollEasternDutyPeriod" },
+    },
+  },
+};
+const schema243 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["version", "standby", "onCall"],
+  properties: {
+    version: { $ref: "#/$defs/isoDate" },
+    standby: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+    onCall: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+  },
+};
+const pattern128 = new RegExp("\\S", "u");
+function validate230(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate230.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.version === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "version" },
+        message: "must have required property '" + "version" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.standby === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "standby" },
+        message: "must have required property '" + "standby" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.onCall === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "onCall" },
+        message: "must have required property '" + "onCall" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "version" || key0 === "standby" || key0 === "onCall")) {
+        const err3 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+    if (data.version !== undefined) {
+      let data0 = data.version;
+      if (typeof data0 === "string") {
+        if (!pattern7.test(data0)) {
+          const err4 = {
+            instancePath: instancePath + "/version",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err4];
+          } else {
+            vErrors.push(err4);
+          }
+          errors++;
+        }
+      } else {
+        const err5 = {
+          instancePath: instancePath + "/version",
+          schemaPath: "#/$defs/isoDate/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+    }
+    if (data.standby !== undefined) {
+      let data1 = data.standby;
+      if (typeof data1 === "string") {
+        if (func1(data1) > 512) {
+          const err6 = {
+            instancePath: instancePath + "/standby",
+            schemaPath: "#/properties/standby/maxLength",
+            keyword: "maxLength",
+            params: { limit: 512 },
+            message: "must NOT have more than 512 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err6];
+          } else {
+            vErrors.push(err6);
+          }
+          errors++;
+        }
+        if (func1(data1) < 1) {
+          const err7 = {
+            instancePath: instancePath + "/standby",
+            schemaPath: "#/properties/standby/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+        if (!pattern128.test(data1)) {
+          const err8 = {
+            instancePath: instancePath + "/standby",
+            schemaPath: "#/properties/standby/pattern",
+            keyword: "pattern",
+            params: { pattern: "\\S" },
+            message: 'must match pattern "' + "\\S" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+      } else {
+        const err9 = {
+          instancePath: instancePath + "/standby",
+          schemaPath: "#/properties/standby/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err9];
+        } else {
+          vErrors.push(err9);
+        }
+        errors++;
+      }
+    }
+    if (data.onCall !== undefined) {
+      let data2 = data.onCall;
+      if (typeof data2 === "string") {
+        if (func1(data2) > 512) {
+          const err10 = {
+            instancePath: instancePath + "/onCall",
+            schemaPath: "#/properties/onCall/maxLength",
+            keyword: "maxLength",
+            params: { limit: 512 },
+            message: "must NOT have more than 512 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err10];
+          } else {
+            vErrors.push(err10);
+          }
+          errors++;
+        }
+        if (func1(data2) < 1) {
+          const err11 = {
+            instancePath: instancePath + "/onCall",
+            schemaPath: "#/properties/onCall/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err11];
+          } else {
+            vErrors.push(err11);
+          }
+          errors++;
+        }
+        if (!pattern128.test(data2)) {
+          const err12 = {
+            instancePath: instancePath + "/onCall",
+            schemaPath: "#/properties/onCall/pattern",
+            keyword: "pattern",
+            params: { pattern: "\\S" },
+            message: 'must match pattern "' + "\\S" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+      } else {
+        const err13 = {
+          instancePath: instancePath + "/onCall",
+          schemaPath: "#/properties/onCall/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err13];
+        } else {
+          vErrors.push(err13);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err14 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err14];
+    } else {
+      vErrors.push(err14);
+    }
+    errors++;
+  }
+  validate230.errors = vErrors;
+  return errors === 0;
+}
+validate230.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+const schema248 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["from", "column", "source"],
+  properties: {
+    from: { $ref: "#/$defs/isoDate" },
+    column: { type: "integer", minimum: 0, maximum: 255 },
+    source: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+  },
+};
+function validate236(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate236.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.from === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "from" },
+        message: "must have required property '" + "from" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.column === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "column" },
+        message: "must have required property '" + "column" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.source === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "source" },
+        message: "must have required property '" + "source" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "from" || key0 === "column" || key0 === "source")) {
+        const err3 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err3];
+        } else {
+          vErrors.push(err3);
+        }
+        errors++;
+      }
+    }
+    if (data.from !== undefined) {
+      let data0 = data.from;
+      if (typeof data0 === "string") {
+        if (!pattern7.test(data0)) {
+          const err4 = {
+            instancePath: instancePath + "/from",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err4];
+          } else {
+            vErrors.push(err4);
+          }
+          errors++;
+        }
+      } else {
+        const err5 = {
+          instancePath: instancePath + "/from",
+          schemaPath: "#/$defs/isoDate/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err5];
+        } else {
+          vErrors.push(err5);
+        }
+        errors++;
+      }
+    }
+    if (data.column !== undefined) {
+      let data1 = data.column;
+      if (!(typeof data1 == "number" && !(data1 % 1) && !isNaN(data1) && isFinite(data1))) {
+        const err6 = {
+          instancePath: instancePath + "/column",
+          schemaPath: "#/properties/column/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+      if (typeof data1 == "number" && isFinite(data1)) {
+        if (data1 > 255 || isNaN(data1)) {
+          const err7 = {
+            instancePath: instancePath + "/column",
+            schemaPath: "#/properties/column/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 255 },
+            message: "must be <= 255",
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+        if (data1 < 0 || isNaN(data1)) {
+          const err8 = {
+            instancePath: instancePath + "/column",
+            schemaPath: "#/properties/column/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.source !== undefined) {
+      let data2 = data.source;
+      if (typeof data2 === "string") {
+        if (func1(data2) > 512) {
+          const err9 = {
+            instancePath: instancePath + "/source",
+            schemaPath: "#/properties/source/maxLength",
+            keyword: "maxLength",
+            params: { limit: 512 },
+            message: "must NOT have more than 512 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+        if (func1(data2) < 1) {
+          const err10 = {
+            instancePath: instancePath + "/source",
+            schemaPath: "#/properties/source/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err10];
+          } else {
+            vErrors.push(err10);
+          }
+          errors++;
+        }
+        if (!pattern128.test(data2)) {
+          const err11 = {
+            instancePath: instancePath + "/source",
+            schemaPath: "#/properties/source/pattern",
+            keyword: "pattern",
+            params: { pattern: "\\S" },
+            message: 'must match pattern "' + "\\S" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err11];
+          } else {
+            vErrors.push(err11);
+          }
+          errors++;
+        }
+      } else {
+        const err12 = {
+          instancePath: instancePath + "/source",
+          schemaPath: "#/properties/source/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err12];
+        } else {
+          vErrors.push(err12);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err13 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err13];
+    } else {
+      vErrors.push(err13);
+    }
+    errors++;
+  }
+  validate236.errors = vErrors;
+  return errors === 0;
+}
+validate236.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+const schema250 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["from", "column", "source", "eastColumn"],
+  properties: {
+    from: { $ref: "#/$defs/isoDate" },
+    column: { type: "integer", minimum: 0, maximum: 255 },
+    source: { type: "string", minLength: 1, maxLength: 512, pattern: "\\S" },
+    eastColumn: { type: "integer", minimum: 0, maximum: 255 },
+  },
+};
+function validate239(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate239.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.from === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "from" },
+        message: "must have required property '" + "from" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.column === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "column" },
+        message: "must have required property '" + "column" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.source === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "source" },
+        message: "must have required property '" + "source" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data.eastColumn === undefined) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "eastColumn" },
+        message: "must have required property '" + "eastColumn" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "from" || key0 === "column" || key0 === "source" || key0 === "eastColumn")) {
+        const err4 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+    }
+    if (data.from !== undefined) {
+      let data0 = data.from;
+      if (typeof data0 === "string") {
+        if (!pattern7.test(data0)) {
+          const err5 = {
+            instancePath: instancePath + "/from",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err5];
+          } else {
+            vErrors.push(err5);
+          }
+          errors++;
+        }
+      } else {
+        const err6 = {
+          instancePath: instancePath + "/from",
+          schemaPath: "#/$defs/isoDate/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err6];
+        } else {
+          vErrors.push(err6);
+        }
+        errors++;
+      }
+    }
+    if (data.column !== undefined) {
+      let data1 = data.column;
+      if (!(typeof data1 == "number" && !(data1 % 1) && !isNaN(data1) && isFinite(data1))) {
+        const err7 = {
+          instancePath: instancePath + "/column",
+          schemaPath: "#/properties/column/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err7];
+        } else {
+          vErrors.push(err7);
+        }
+        errors++;
+      }
+      if (typeof data1 == "number" && isFinite(data1)) {
+        if (data1 > 255 || isNaN(data1)) {
+          const err8 = {
+            instancePath: instancePath + "/column",
+            schemaPath: "#/properties/column/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 255 },
+            message: "must be <= 255",
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+        if (data1 < 0 || isNaN(data1)) {
+          const err9 = {
+            instancePath: instancePath + "/column",
+            schemaPath: "#/properties/column/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+      }
+    }
+    if (data.source !== undefined) {
+      let data2 = data.source;
+      if (typeof data2 === "string") {
+        if (func1(data2) > 512) {
+          const err10 = {
+            instancePath: instancePath + "/source",
+            schemaPath: "#/properties/source/maxLength",
+            keyword: "maxLength",
+            params: { limit: 512 },
+            message: "must NOT have more than 512 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err10];
+          } else {
+            vErrors.push(err10);
+          }
+          errors++;
+        }
+        if (func1(data2) < 1) {
+          const err11 = {
+            instancePath: instancePath + "/source",
+            schemaPath: "#/properties/source/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err11];
+          } else {
+            vErrors.push(err11);
+          }
+          errors++;
+        }
+        if (!pattern128.test(data2)) {
+          const err12 = {
+            instancePath: instancePath + "/source",
+            schemaPath: "#/properties/source/pattern",
+            keyword: "pattern",
+            params: { pattern: "\\S" },
+            message: 'must match pattern "' + "\\S" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+      } else {
+        const err13 = {
+          instancePath: instancePath + "/source",
+          schemaPath: "#/properties/source/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err13];
+        } else {
+          vErrors.push(err13);
+        }
+        errors++;
+      }
+    }
+    if (data.eastColumn !== undefined) {
+      let data3 = data.eastColumn;
+      if (!(typeof data3 == "number" && !(data3 % 1) && !isNaN(data3) && isFinite(data3))) {
+        const err14 = {
+          instancePath: instancePath + "/eastColumn",
+          schemaPath: "#/properties/eastColumn/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err14];
+        } else {
+          vErrors.push(err14);
+        }
+        errors++;
+      }
+      if (typeof data3 == "number" && isFinite(data3)) {
+        if (data3 > 255 || isNaN(data3)) {
+          const err15 = {
+            instancePath: instancePath + "/eastColumn",
+            schemaPath: "#/properties/eastColumn/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 255 },
+            message: "must be <= 255",
+          };
+          if (vErrors === null) {
+            vErrors = [err15];
+          } else {
+            vErrors.push(err15);
+          }
+          errors++;
+        }
+        if (data3 < 0 || isNaN(data3)) {
+          const err16 = {
+            instancePath: instancePath + "/eastColumn",
+            schemaPath: "#/properties/eastColumn/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 0 },
+            message: "must be >= 0",
+          };
+          if (vErrors === null) {
+            vErrors = [err16];
+          } else {
+            vErrors.push(err16);
+          }
+          errors++;
+        }
+      }
+    }
+  } else {
+    const err17 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err17];
+    } else {
+      vErrors.push(err17);
+    }
+    errors++;
+  }
+  validate239.errors = vErrors;
+  return errors === 0;
+}
+validate239.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate229(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate229.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.sources === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "sources" },
+        message: "must have required property '" + "sources" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.reviewedUntil === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "reviewedUntil" },
+        message: "must have required property '" + "reviewedUntil" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.hourlyFrom === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "hourlyFrom" },
+        message: "must have required property '" + "hourlyFrom" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data.tvoedTableEnd === undefined) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "tvoedTableEnd" },
+        message: "must have required property '" + "tvoedTableEnd" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    if (data.vka === undefined) {
+      const err4 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "vka" },
+        message: "must have required property '" + "vka" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err4];
+      } else {
+        vErrors.push(err4);
+      }
+      errors++;
+    }
+    if (data.tvh === undefined) {
+      const err5 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "tvh" },
+        message: "must have required property '" + "tvh" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err5];
+      } else {
+        vErrors.push(err5);
+      }
+      errors++;
+    }
+    if (data.tvl === undefined) {
+      const err6 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "tvl" },
+        message: "must have required property '" + "tvl" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err6];
+      } else {
+        vErrors.push(err6);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(
+        key0 === "sources" ||
+        key0 === "reviewedUntil" ||
+        key0 === "hourlyFrom" ||
+        key0 === "tvoedTableEnd" ||
+        key0 === "vka" ||
+        key0 === "tvh" ||
+        key0 === "tvl"
+      )) {
+        const err7 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err7];
+        } else {
+          vErrors.push(err7);
+        }
+        errors++;
+      }
+    }
+    if (data.sources !== undefined) {
+      let data0 = data.sources;
+      if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+        if (data0.TVOED_K === undefined) {
+          const err8 = {
+            instancePath: instancePath + "/sources",
+            schemaPath: "#/properties/sources/required",
+            keyword: "required",
+            params: { missingProperty: "TVOED_K" },
+            message: "must have required property '" + "TVOED_K" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+        if (data0.TVOED_B === undefined) {
+          const err9 = {
+            instancePath: instancePath + "/sources",
+            schemaPath: "#/properties/sources/required",
+            keyword: "required",
+            params: { missingProperty: "TVOED_B" },
+            message: "must have required property '" + "TVOED_B" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+        if (data0.TVL_43 === undefined) {
+          const err10 = {
+            instancePath: instancePath + "/sources",
+            schemaPath: "#/properties/sources/required",
+            keyword: "required",
+            params: { missingProperty: "TVL_43" },
+            message: "must have required property '" + "TVL_43" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err10];
+          } else {
+            vErrors.push(err10);
+          }
+          errors++;
+        }
+        if (data0.TVH_43 === undefined) {
+          const err11 = {
+            instancePath: instancePath + "/sources",
+            schemaPath: "#/properties/sources/required",
+            keyword: "required",
+            params: { missingProperty: "TVH_43" },
+            message: "must have required property '" + "TVH_43" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err11];
+          } else {
+            vErrors.push(err11);
+          }
+          errors++;
+        }
+        if (data0.TVUK === undefined) {
+          const err12 = {
+            instancePath: instancePath + "/sources",
+            schemaPath: "#/properties/sources/required",
+            keyword: "required",
+            params: { missingProperty: "TVUK" },
+            message: "must have required property '" + "TVUK" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+        for (const key1 in data0) {
+          if (!(
+            key1 === "TVOED_K" ||
+            key1 === "TVOED_B" ||
+            key1 === "TVL_43" ||
+            key1 === "TVH_43" ||
+            key1 === "TVUK"
+          )) {
+            const err13 = {
+              instancePath: instancePath + "/sources",
+              schemaPath: "#/properties/sources/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key1 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err13];
+            } else {
+              vErrors.push(err13);
+            }
+            errors++;
+          }
+        }
+        if (data0.TVOED_K !== undefined) {
+          if (
+            !validate230(data0.TVOED_K, {
+              instancePath: instancePath + "/sources/TVOED_K",
+              parentData: data0,
+              parentDataProperty: "TVOED_K",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate230.errors : vErrors.concat(validate230.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data0.TVOED_B !== undefined) {
+          if (
+            !validate230(data0.TVOED_B, {
+              instancePath: instancePath + "/sources/TVOED_B",
+              parentData: data0,
+              parentDataProperty: "TVOED_B",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate230.errors : vErrors.concat(validate230.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data0.TVL_43 !== undefined) {
+          if (
+            !validate230(data0.TVL_43, {
+              instancePath: instancePath + "/sources/TVL_43",
+              parentData: data0,
+              parentDataProperty: "TVL_43",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate230.errors : vErrors.concat(validate230.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data0.TVH_43 !== undefined) {
+          if (
+            !validate230(data0.TVH_43, {
+              instancePath: instancePath + "/sources/TVH_43",
+              parentData: data0,
+              parentDataProperty: "TVH_43",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate230.errors : vErrors.concat(validate230.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data0.TVUK !== undefined) {
+          if (
+            !validate230(data0.TVUK, {
+              instancePath: instancePath + "/sources/TVUK",
+              parentData: data0,
+              parentDataProperty: "TVUK",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate230.errors : vErrors.concat(validate230.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err14 = {
+          instancePath: instancePath + "/sources",
+          schemaPath: "#/properties/sources/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err14];
+        } else {
+          vErrors.push(err14);
+        }
+        errors++;
+      }
+    }
+    if (data.reviewedUntil !== undefined) {
+      let data6 = data.reviewedUntil;
+      if (typeof data6 === "string") {
+        if (!pattern7.test(data6)) {
+          const err15 = {
+            instancePath: instancePath + "/reviewedUntil",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err15];
+          } else {
+            vErrors.push(err15);
+          }
+          errors++;
+        }
+      } else {
+        const err16 = {
+          instancePath: instancePath + "/reviewedUntil",
+          schemaPath: "#/$defs/isoDate/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err16];
+        } else {
+          vErrors.push(err16);
+        }
+        errors++;
+      }
+    }
+    if (data.hourlyFrom !== undefined) {
+      let data7 = data.hourlyFrom;
+      if (typeof data7 === "string") {
+        if (!pattern7.test(data7)) {
+          const err17 = {
+            instancePath: instancePath + "/hourlyFrom",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err17];
+          } else {
+            vErrors.push(err17);
+          }
+          errors++;
+        }
+      } else {
+        const err18 = {
+          instancePath: instancePath + "/hourlyFrom",
+          schemaPath: "#/$defs/isoDate/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err18];
+        } else {
+          vErrors.push(err18);
+        }
+        errors++;
+      }
+    }
+    if (data.tvoedTableEnd !== undefined) {
+      let data8 = data.tvoedTableEnd;
+      if (typeof data8 === "string") {
+        if (!pattern7.test(data8)) {
+          const err19 = {
+            instancePath: instancePath + "/tvoedTableEnd",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err19];
+          } else {
+            vErrors.push(err19);
+          }
+          errors++;
+        }
+      } else {
+        const err20 = {
+          instancePath: instancePath + "/tvoedTableEnd",
+          schemaPath: "#/$defs/isoDate/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err20];
+        } else {
+          vErrors.push(err20);
+        }
+        errors++;
+      }
+    }
+    if (data.vka !== undefined) {
+      let data9 = data.vka;
+      if (Array.isArray(data9)) {
+        if (data9.length > 256) {
+          const err21 = {
+            instancePath: instancePath + "/vka",
+            schemaPath: "#/properties/vka/maxItems",
+            keyword: "maxItems",
+            params: { limit: 256 },
+            message: "must NOT have more than 256 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err21];
+          } else {
+            vErrors.push(err21);
+          }
+          errors++;
+        }
+        if (data9.length < 1) {
+          const err22 = {
+            instancePath: instancePath + "/vka",
+            schemaPath: "#/properties/vka/minItems",
+            keyword: "minItems",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err22];
+          } else {
+            vErrors.push(err22);
+          }
+          errors++;
+        }
+        const len0 = data9.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          if (
+            !validate236(data9[i0], {
+              instancePath: instancePath + "/vka/" + i0,
+              parentData: data9,
+              parentDataProperty: i0,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate236.errors : vErrors.concat(validate236.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err23 = {
+          instancePath: instancePath + "/vka",
+          schemaPath: "#/properties/vka/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err23];
+        } else {
+          vErrors.push(err23);
+        }
+        errors++;
+      }
+    }
+    if (data.tvh !== undefined) {
+      let data11 = data.tvh;
+      if (Array.isArray(data11)) {
+        if (data11.length > 256) {
+          const err24 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/maxItems",
+            keyword: "maxItems",
+            params: { limit: 256 },
+            message: "must NOT have more than 256 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err24];
+          } else {
+            vErrors.push(err24);
+          }
+          errors++;
+        }
+        if (data11.length < 1) {
+          const err25 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/minItems",
+            keyword: "minItems",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err25];
+          } else {
+            vErrors.push(err25);
+          }
+          errors++;
+        }
+        const len1 = data11.length;
+        for (let i1 = 0; i1 < len1; i1++) {
+          if (
+            !validate236(data11[i1], {
+              instancePath: instancePath + "/tvh/" + i1,
+              parentData: data11,
+              parentDataProperty: i1,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate236.errors : vErrors.concat(validate236.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err26 = {
+          instancePath: instancePath + "/tvh",
+          schemaPath: "#/properties/tvh/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err26];
+        } else {
+          vErrors.push(err26);
+        }
+        errors++;
+      }
+    }
+    if (data.tvl !== undefined) {
+      let data13 = data.tvl;
+      if (Array.isArray(data13)) {
+        if (data13.length > 256) {
+          const err27 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/maxItems",
+            keyword: "maxItems",
+            params: { limit: 256 },
+            message: "must NOT have more than 256 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err27];
+          } else {
+            vErrors.push(err27);
+          }
+          errors++;
+        }
+        if (data13.length < 1) {
+          const err28 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/minItems",
+            keyword: "minItems",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err28];
+          } else {
+            vErrors.push(err28);
+          }
+          errors++;
+        }
+        const len2 = data13.length;
+        for (let i2 = 0; i2 < len2; i2++) {
+          if (
+            !validate239(data13[i2], {
+              instancePath: instancePath + "/tvl/" + i2,
+              parentData: data13,
+              parentDataProperty: i2,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate239.errors : vErrors.concat(validate239.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err29 = {
+          instancePath: instancePath + "/tvl",
+          schemaPath: "#/properties/tvl/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err29];
+        } else {
+          vErrors.push(err29);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err30 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err30];
+    } else {
+      vErrors.push(err30);
+    }
+    errors++;
+  }
+  validate229.errors = vErrors;
+  return errors === 0;
+}
+validate229.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+const schema252 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["from", "until"],
+  properties: {
+    from: { $ref: "#/$defs/isoDate" },
+    until: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "TVOED_K",
+        "TVOED_B",
+        "TVL_KR",
+        "TVL_GENERAL",
+        "TVH_KR",
+        "TVUK",
+        "TVAOED_K",
+        "TVAOED_B",
+        "TVAL_KR",
+        "TVAL_GENERAL",
+      ],
+      properties: {
+        TVOED_K: { $ref: "#/$defs/isoDate" },
+        TVOED_B: { $ref: "#/$defs/isoDate" },
+        TVL_KR: { $ref: "#/$defs/isoDate" },
+        TVL_GENERAL: { $ref: "#/$defs/isoDate" },
+        TVH_KR: { $ref: "#/$defs/isoDate" },
+        TVUK: { $ref: "#/$defs/isoDate" },
+        TVAOED_K: { $ref: "#/$defs/isoDate" },
+        TVAOED_B: { $ref: "#/$defs/isoDate" },
+        TVAL_KR: { $ref: "#/$defs/isoDate" },
+        TVAL_GENERAL: { $ref: "#/$defs/isoDate" },
+      },
+    },
+  },
+};
+function validate242(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate242.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.from === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "from" },
+        message: "must have required property '" + "from" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.until === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "until" },
+        message: "must have required property '" + "until" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "from" || key0 === "until")) {
+        const err2 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+    }
+    if (data.from !== undefined) {
+      let data0 = data.from;
+      if (typeof data0 === "string") {
+        if (!pattern7.test(data0)) {
+          const err3 = {
+            instancePath: instancePath + "/from",
+            schemaPath: "#/$defs/isoDate/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+            message: 'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
+      } else {
+        const err4 = {
+          instancePath: instancePath + "/from",
+          schemaPath: "#/$defs/isoDate/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+    }
+    if (data.until !== undefined) {
+      let data1 = data.until;
+      if (data1 && typeof data1 == "object" && !Array.isArray(data1)) {
+        if (data1.TVOED_K === undefined) {
+          const err5 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVOED_K" },
+            message: "must have required property '" + "TVOED_K" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err5];
+          } else {
+            vErrors.push(err5);
+          }
+          errors++;
+        }
+        if (data1.TVOED_B === undefined) {
+          const err6 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVOED_B" },
+            message: "must have required property '" + "TVOED_B" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err6];
+          } else {
+            vErrors.push(err6);
+          }
+          errors++;
+        }
+        if (data1.TVL_KR === undefined) {
+          const err7 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVL_KR" },
+            message: "must have required property '" + "TVL_KR" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err7];
+          } else {
+            vErrors.push(err7);
+          }
+          errors++;
+        }
+        if (data1.TVL_GENERAL === undefined) {
+          const err8 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVL_GENERAL" },
+            message: "must have required property '" + "TVL_GENERAL" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err8];
+          } else {
+            vErrors.push(err8);
+          }
+          errors++;
+        }
+        if (data1.TVH_KR === undefined) {
+          const err9 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVH_KR" },
+            message: "must have required property '" + "TVH_KR" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+        if (data1.TVUK === undefined) {
+          const err10 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVUK" },
+            message: "must have required property '" + "TVUK" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err10];
+          } else {
+            vErrors.push(err10);
+          }
+          errors++;
+        }
+        if (data1.TVAOED_K === undefined) {
+          const err11 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVAOED_K" },
+            message: "must have required property '" + "TVAOED_K" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err11];
+          } else {
+            vErrors.push(err11);
+          }
+          errors++;
+        }
+        if (data1.TVAOED_B === undefined) {
+          const err12 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVAOED_B" },
+            message: "must have required property '" + "TVAOED_B" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err12];
+          } else {
+            vErrors.push(err12);
+          }
+          errors++;
+        }
+        if (data1.TVAL_KR === undefined) {
+          const err13 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVAL_KR" },
+            message: "must have required property '" + "TVAL_KR" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err13];
+          } else {
+            vErrors.push(err13);
+          }
+          errors++;
+        }
+        if (data1.TVAL_GENERAL === undefined) {
+          const err14 = {
+            instancePath: instancePath + "/until",
+            schemaPath: "#/properties/until/required",
+            keyword: "required",
+            params: { missingProperty: "TVAL_GENERAL" },
+            message: "must have required property '" + "TVAL_GENERAL" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err14];
+          } else {
+            vErrors.push(err14);
+          }
+          errors++;
+        }
+        for (const key1 in data1) {
+          if (!func3.call(schema252.properties.until.properties, key1)) {
+            const err15 = {
+              instancePath: instancePath + "/until",
+              schemaPath: "#/properties/until/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key1 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err15];
+            } else {
+              vErrors.push(err15);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVOED_K !== undefined) {
+          let data2 = data1.TVOED_K;
+          if (typeof data2 === "string") {
+            if (!pattern7.test(data2)) {
+              const err16 = {
+                instancePath: instancePath + "/until/TVOED_K",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err16];
+              } else {
+                vErrors.push(err16);
+              }
+              errors++;
+            }
+          } else {
+            const err17 = {
+              instancePath: instancePath + "/until/TVOED_K",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err17];
+            } else {
+              vErrors.push(err17);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVOED_B !== undefined) {
+          let data3 = data1.TVOED_B;
+          if (typeof data3 === "string") {
+            if (!pattern7.test(data3)) {
+              const err18 = {
+                instancePath: instancePath + "/until/TVOED_B",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err18];
+              } else {
+                vErrors.push(err18);
+              }
+              errors++;
+            }
+          } else {
+            const err19 = {
+              instancePath: instancePath + "/until/TVOED_B",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err19];
+            } else {
+              vErrors.push(err19);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVL_KR !== undefined) {
+          let data4 = data1.TVL_KR;
+          if (typeof data4 === "string") {
+            if (!pattern7.test(data4)) {
+              const err20 = {
+                instancePath: instancePath + "/until/TVL_KR",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err20];
+              } else {
+                vErrors.push(err20);
+              }
+              errors++;
+            }
+          } else {
+            const err21 = {
+              instancePath: instancePath + "/until/TVL_KR",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err21];
+            } else {
+              vErrors.push(err21);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVL_GENERAL !== undefined) {
+          let data5 = data1.TVL_GENERAL;
+          if (typeof data5 === "string") {
+            if (!pattern7.test(data5)) {
+              const err22 = {
+                instancePath: instancePath + "/until/TVL_GENERAL",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err22];
+              } else {
+                vErrors.push(err22);
+              }
+              errors++;
+            }
+          } else {
+            const err23 = {
+              instancePath: instancePath + "/until/TVL_GENERAL",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err23];
+            } else {
+              vErrors.push(err23);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVH_KR !== undefined) {
+          let data6 = data1.TVH_KR;
+          if (typeof data6 === "string") {
+            if (!pattern7.test(data6)) {
+              const err24 = {
+                instancePath: instancePath + "/until/TVH_KR",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err24];
+              } else {
+                vErrors.push(err24);
+              }
+              errors++;
+            }
+          } else {
+            const err25 = {
+              instancePath: instancePath + "/until/TVH_KR",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err25];
+            } else {
+              vErrors.push(err25);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVUK !== undefined) {
+          let data7 = data1.TVUK;
+          if (typeof data7 === "string") {
+            if (!pattern7.test(data7)) {
+              const err26 = {
+                instancePath: instancePath + "/until/TVUK",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err26];
+              } else {
+                vErrors.push(err26);
+              }
+              errors++;
+            }
+          } else {
+            const err27 = {
+              instancePath: instancePath + "/until/TVUK",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err27];
+            } else {
+              vErrors.push(err27);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVAOED_K !== undefined) {
+          let data8 = data1.TVAOED_K;
+          if (typeof data8 === "string") {
+            if (!pattern7.test(data8)) {
+              const err28 = {
+                instancePath: instancePath + "/until/TVAOED_K",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err28];
+              } else {
+                vErrors.push(err28);
+              }
+              errors++;
+            }
+          } else {
+            const err29 = {
+              instancePath: instancePath + "/until/TVAOED_K",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err29];
+            } else {
+              vErrors.push(err29);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVAOED_B !== undefined) {
+          let data9 = data1.TVAOED_B;
+          if (typeof data9 === "string") {
+            if (!pattern7.test(data9)) {
+              const err30 = {
+                instancePath: instancePath + "/until/TVAOED_B",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err30];
+              } else {
+                vErrors.push(err30);
+              }
+              errors++;
+            }
+          } else {
+            const err31 = {
+              instancePath: instancePath + "/until/TVAOED_B",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err31];
+            } else {
+              vErrors.push(err31);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVAL_KR !== undefined) {
+          let data10 = data1.TVAL_KR;
+          if (typeof data10 === "string") {
+            if (!pattern7.test(data10)) {
+              const err32 = {
+                instancePath: instancePath + "/until/TVAL_KR",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err32];
+              } else {
+                vErrors.push(err32);
+              }
+              errors++;
+            }
+          } else {
+            const err33 = {
+              instancePath: instancePath + "/until/TVAL_KR",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err33];
+            } else {
+              vErrors.push(err33);
+            }
+            errors++;
+          }
+        }
+        if (data1.TVAL_GENERAL !== undefined) {
+          let data11 = data1.TVAL_GENERAL;
+          if (typeof data11 === "string") {
+            if (!pattern7.test(data11)) {
+              const err34 = {
+                instancePath: instancePath + "/until/TVAL_GENERAL",
+                schemaPath: "#/$defs/isoDate/pattern",
+                keyword: "pattern",
+                params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                message:
+                  'must match pattern "' + "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" + '"',
+              };
+              if (vErrors === null) {
+                vErrors = [err34];
+              } else {
+                vErrors.push(err34);
+              }
+              errors++;
+            }
+          } else {
+            const err35 = {
+              instancePath: instancePath + "/until/TVAL_GENERAL",
+              schemaPath: "#/$defs/isoDate/type",
+              keyword: "type",
+              params: { type: "string" },
+              message: "must be string",
+            };
+            if (vErrors === null) {
+              vErrors = [err35];
+            } else {
+              vErrors.push(err35);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err36 = {
+          instancePath: instancePath + "/until",
+          schemaPath: "#/properties/until/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err36];
+        } else {
+          vErrors.push(err36);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err37 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err37];
+    } else {
+      vErrors.push(err37);
+    }
+    errors++;
+  }
+  validate242.errors = vErrors;
+  return errors === 0;
+}
+validate242.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+const schema264 = {
+  type: "object",
+  additionalProperties: false,
+  required: ["vka", "tvl", "tvh", "_sources"],
+  properties: {
+    vka: {
+      type: "object",
+      additionalProperties: false,
+      required: ["TVOED_K", "TVOED_B"],
+      properties: {
+        TVOED_K: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "E15",
+            "E14",
+            "E13",
+            "E12",
+            "E11",
+            "E10",
+            "E9c",
+            "E9b",
+            "E9a",
+            "E8",
+            "E7",
+            "E6",
+            "E5",
+            "E4",
+            "E3",
+            "E2Ü",
+            "E2",
+            "E1",
+            "P16",
+            "P15",
+            "P14",
+            "P13",
+            "P12",
+            "P11",
+            "P10",
+            "P9",
+            "P8",
+            "P7",
+            "P6",
+            "P5",
+          ],
+          properties: {
+            E15: { $ref: "#/$defs/payrollStandbyRates" },
+            E14: { $ref: "#/$defs/payrollStandbyRates" },
+            E13: { $ref: "#/$defs/payrollStandbyRates" },
+            E12: { $ref: "#/$defs/payrollStandbyRates" },
+            E11: { $ref: "#/$defs/payrollStandbyRates" },
+            E10: { $ref: "#/$defs/payrollStandbyRates" },
+            E9c: { $ref: "#/$defs/payrollStandbyRates" },
+            E9b: { $ref: "#/$defs/payrollStandbyRates" },
+            E9a: { $ref: "#/$defs/payrollStandbyRates" },
+            E8: { $ref: "#/$defs/payrollStandbyRates" },
+            E7: { $ref: "#/$defs/payrollStandbyRates" },
+            E6: { $ref: "#/$defs/payrollStandbyRates" },
+            E5: { $ref: "#/$defs/payrollStandbyRates" },
+            E4: { $ref: "#/$defs/payrollStandbyRates" },
+            E3: { $ref: "#/$defs/payrollStandbyRates" },
+            E2Ü: { $ref: "#/$defs/payrollStandbyRates" },
+            E2: { $ref: "#/$defs/payrollStandbyRates" },
+            E1: { $ref: "#/$defs/payrollStandbyRates" },
+            P16: { $ref: "#/$defs/payrollStandbyRates" },
+            P15: { $ref: "#/$defs/payrollStandbyRates" },
+            P14: { $ref: "#/$defs/payrollStandbyRates" },
+            P13: { $ref: "#/$defs/payrollStandbyRates" },
+            P12: { $ref: "#/$defs/payrollStandbyRates" },
+            P11: { $ref: "#/$defs/payrollStandbyRates" },
+            P10: { $ref: "#/$defs/payrollStandbyRates" },
+            P9: { $ref: "#/$defs/payrollStandbyRates" },
+            P8: { $ref: "#/$defs/payrollStandbyRates" },
+            P7: { $ref: "#/$defs/payrollStandbyRates" },
+            P6: { $ref: "#/$defs/payrollStandbyRates" },
+            P5: { $ref: "#/$defs/payrollStandbyRates" },
+          },
+        },
+        TVOED_B: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "E15",
+            "E14",
+            "E13",
+            "E12",
+            "E11",
+            "E10",
+            "E9c",
+            "E9b",
+            "E9a",
+            "E8",
+            "E7",
+            "E6",
+            "E5",
+            "E4",
+            "E3",
+            "E2",
+            "E1",
+            "P16",
+            "P15",
+            "P14",
+            "P13",
+            "P12",
+            "P11",
+            "P10",
+            "P9",
+            "P8",
+            "P7",
+            "P6",
+            "P5",
+            "WORKER_E9a",
+            "WORKER_E8",
+            "WORKER_E7",
+            "WORKER_E6",
+            "WORKER_E5",
+            "WORKER_E4",
+            "WORKER_E3",
+            "WORKER_E2Ü",
+            "WORKER_E2",
+          ],
+          properties: {
+            E15: { $ref: "#/$defs/payrollStandbyRates" },
+            E14: { $ref: "#/$defs/payrollStandbyRates" },
+            E13: { $ref: "#/$defs/payrollStandbyRates" },
+            E12: { $ref: "#/$defs/payrollStandbyRates" },
+            E11: { $ref: "#/$defs/payrollStandbyRates" },
+            E10: { $ref: "#/$defs/payrollStandbyRates" },
+            E9c: { $ref: "#/$defs/payrollStandbyRates" },
+            E9b: { $ref: "#/$defs/payrollStandbyRates" },
+            E9a: { $ref: "#/$defs/payrollStandbyRates" },
+            E8: { $ref: "#/$defs/payrollStandbyRates" },
+            E7: { $ref: "#/$defs/payrollStandbyRates" },
+            E6: { $ref: "#/$defs/payrollStandbyRates" },
+            E5: { $ref: "#/$defs/payrollStandbyRates" },
+            E4: { $ref: "#/$defs/payrollStandbyRates" },
+            E3: { $ref: "#/$defs/payrollStandbyRates" },
+            E2: { $ref: "#/$defs/payrollStandbyRates" },
+            E1: { $ref: "#/$defs/payrollStandbyRates" },
+            P16: { $ref: "#/$defs/payrollStandbyRates" },
+            P15: { $ref: "#/$defs/payrollStandbyRates" },
+            P14: { $ref: "#/$defs/payrollStandbyRates" },
+            P13: { $ref: "#/$defs/payrollStandbyRates" },
+            P12: { $ref: "#/$defs/payrollStandbyRates" },
+            P11: { $ref: "#/$defs/payrollStandbyRates" },
+            P10: { $ref: "#/$defs/payrollStandbyRates" },
+            P9: { $ref: "#/$defs/payrollStandbyRates" },
+            P8: { $ref: "#/$defs/payrollStandbyRates" },
+            P7: { $ref: "#/$defs/payrollStandbyRates" },
+            P6: { $ref: "#/$defs/payrollStandbyRates" },
+            P5: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E9a: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E8: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E7: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E6: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E5: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E4: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E3: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E2Ü: { $ref: "#/$defs/payrollStandbyRates" },
+            WORKER_E2: { $ref: "#/$defs/payrollStandbyRates" },
+          },
+        },
+      },
+    },
+    tvl: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "KR_XIII",
+        "KR_XII",
+        "KR_XI",
+        "KR_X",
+        "KR_IX",
+        "KR_VIII",
+        "KR_VII",
+        "KR_VI",
+        "KR_Va",
+        "KR_V",
+        "KR_IV",
+        "KR_III",
+        "KR_II",
+        "KR_I",
+      ],
+      properties: {
+        KR_XIII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_XII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_XI: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_X: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_IX: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_VIII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_VII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_VI: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_Va: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_V: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_IV: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_III: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_II: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_I: { $ref: "#/$defs/payrollStandbyRates" },
+      },
+    },
+    tvh: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "KR_XIII",
+        "KR_XII",
+        "KR_XI",
+        "KR_X",
+        "KR_IX",
+        "KR_VIII",
+        "KR_VII",
+        "KR_VI",
+        "KR_Va",
+        "KR_V",
+        "KR_IV",
+        "KR_III",
+        "KR_II",
+        "KR_I",
+      ],
+      properties: {
+        KR_XIII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_XII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_XI: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_X: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_IX: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_VIII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_VII: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_VI: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_Va: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_V: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_IV: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_III: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_II: { $ref: "#/$defs/payrollStandbyRates" },
+        KR_I: { $ref: "#/$defs/payrollStandbyRates" },
+      },
+    },
+    _sources: {
+      type: "array",
+      minItems: 1,
+      maxItems: 256,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["url", "retrievedOn", "sha256"],
+        properties: {
+          url: {
+            type: "string",
+            minLength: 9,
+            maxLength: 2048,
+            pattern: "^https://[^\\s/]+/\\S+$",
+          },
+          retrievedOn: { $ref: "#/$defs/isoDate" },
+          sha256: { type: "string", pattern: "^[a-f0-9]{64}$" },
+        },
+      },
+    },
+  },
+};
+const schema265 = {
+  type: "array",
+  minItems: 1,
+  maxItems: 256,
+  items: { $ref: "#/$defs/payrollCents" },
+};
+const schema266 = { type: "integer", minimum: 1, maximum: 10000000 };
+function validate245(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate245.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (Array.isArray(data)) {
+    if (data.length > 256) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/maxItems",
+        keyword: "maxItems",
+        params: { limit: 256 },
+        message: "must NOT have more than 256 items",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.length < 1) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/minItems",
+        keyword: "minItems",
+        params: { limit: 1 },
+        message: "must NOT have fewer than 1 items",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    const len0 = data.length;
+    for (let i0 = 0; i0 < len0; i0++) {
+      let data0 = data[i0];
+      if (!(typeof data0 == "number" && !(data0 % 1) && !isNaN(data0) && isFinite(data0))) {
+        const err2 = {
+          instancePath: instancePath + "/" + i0,
+          schemaPath: "#/$defs/payrollCents/type",
+          keyword: "type",
+          params: { type: "integer" },
+          message: "must be integer",
+        };
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      }
+      if (typeof data0 == "number" && isFinite(data0)) {
+        if (data0 > 10000000 || isNaN(data0)) {
+          const err3 = {
+            instancePath: instancePath + "/" + i0,
+            schemaPath: "#/$defs/payrollCents/maximum",
+            keyword: "maximum",
+            params: { comparison: "<=", limit: 10000000 },
+            message: "must be <= 10000000",
+          };
+          if (vErrors === null) {
+            vErrors = [err3];
+          } else {
+            vErrors.push(err3);
+          }
+          errors++;
+        }
+        if (data0 < 1 || isNaN(data0)) {
+          const err4 = {
+            instancePath: instancePath + "/" + i0,
+            schemaPath: "#/$defs/payrollCents/minimum",
+            keyword: "minimum",
+            params: { comparison: ">=", limit: 1 },
+            message: "must be >= 1",
+          };
+          if (vErrors === null) {
+            vErrors = [err4];
+          } else {
+            vErrors.push(err4);
+          }
+          errors++;
+        }
+      }
+    }
+  } else {
+    const err5 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "array" },
+      message: "must be array",
+    };
+    if (vErrors === null) {
+      vErrors = [err5];
+    } else {
+      vErrors.push(err5);
+    }
+    errors++;
+  }
+  validate245.errors = vErrors;
+  return errors === 0;
+}
+validate245.evaluated = { items: true, dynamicProps: false, dynamicItems: false };
+const pattern148 = new RegExp("^https://[^\\s/]+/\\S+$", "u");
+function validate244(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate244.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.vka === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "vka" },
+        message: "must have required property '" + "vka" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.tvl === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "tvl" },
+        message: "must have required property '" + "tvl" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.tvh === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "tvh" },
+        message: "must have required property '" + "tvh" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data._sources === undefined) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "_sources" },
+        message: "must have required property '" + "_sources" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(key0 === "vka" || key0 === "tvl" || key0 === "tvh" || key0 === "_sources")) {
+        const err4 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err4];
+        } else {
+          vErrors.push(err4);
+        }
+        errors++;
+      }
+    }
+    if (data.vka !== undefined) {
+      let data0 = data.vka;
+      if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+        if (data0.TVOED_K === undefined) {
+          const err5 = {
+            instancePath: instancePath + "/vka",
+            schemaPath: "#/properties/vka/required",
+            keyword: "required",
+            params: { missingProperty: "TVOED_K" },
+            message: "must have required property '" + "TVOED_K" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err5];
+          } else {
+            vErrors.push(err5);
+          }
+          errors++;
+        }
+        if (data0.TVOED_B === undefined) {
+          const err6 = {
+            instancePath: instancePath + "/vka",
+            schemaPath: "#/properties/vka/required",
+            keyword: "required",
+            params: { missingProperty: "TVOED_B" },
+            message: "must have required property '" + "TVOED_B" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err6];
+          } else {
+            vErrors.push(err6);
+          }
+          errors++;
+        }
+        for (const key1 in data0) {
+          if (!(key1 === "TVOED_K" || key1 === "TVOED_B")) {
+            const err7 = {
+              instancePath: instancePath + "/vka",
+              schemaPath: "#/properties/vka/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key1 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err7];
+            } else {
+              vErrors.push(err7);
+            }
+            errors++;
+          }
+        }
+        if (data0.TVOED_K !== undefined) {
+          let data1 = data0.TVOED_K;
+          if (data1 && typeof data1 == "object" && !Array.isArray(data1)) {
+            if (data1.E15 === undefined) {
+              const err8 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E15" },
+                message: "must have required property '" + "E15" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err8];
+              } else {
+                vErrors.push(err8);
+              }
+              errors++;
+            }
+            if (data1.E14 === undefined) {
+              const err9 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E14" },
+                message: "must have required property '" + "E14" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err9];
+              } else {
+                vErrors.push(err9);
+              }
+              errors++;
+            }
+            if (data1.E13 === undefined) {
+              const err10 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E13" },
+                message: "must have required property '" + "E13" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err10];
+              } else {
+                vErrors.push(err10);
+              }
+              errors++;
+            }
+            if (data1.E12 === undefined) {
+              const err11 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E12" },
+                message: "must have required property '" + "E12" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err11];
+              } else {
+                vErrors.push(err11);
+              }
+              errors++;
+            }
+            if (data1.E11 === undefined) {
+              const err12 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E11" },
+                message: "must have required property '" + "E11" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err12];
+              } else {
+                vErrors.push(err12);
+              }
+              errors++;
+            }
+            if (data1.E10 === undefined) {
+              const err13 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E10" },
+                message: "must have required property '" + "E10" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err13];
+              } else {
+                vErrors.push(err13);
+              }
+              errors++;
+            }
+            if (data1.E9c === undefined) {
+              const err14 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E9c" },
+                message: "must have required property '" + "E9c" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err14];
+              } else {
+                vErrors.push(err14);
+              }
+              errors++;
+            }
+            if (data1.E9b === undefined) {
+              const err15 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E9b" },
+                message: "must have required property '" + "E9b" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err15];
+              } else {
+                vErrors.push(err15);
+              }
+              errors++;
+            }
+            if (data1.E9a === undefined) {
+              const err16 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E9a" },
+                message: "must have required property '" + "E9a" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err16];
+              } else {
+                vErrors.push(err16);
+              }
+              errors++;
+            }
+            if (data1.E8 === undefined) {
+              const err17 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E8" },
+                message: "must have required property '" + "E8" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err17];
+              } else {
+                vErrors.push(err17);
+              }
+              errors++;
+            }
+            if (data1.E7 === undefined) {
+              const err18 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E7" },
+                message: "must have required property '" + "E7" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err18];
+              } else {
+                vErrors.push(err18);
+              }
+              errors++;
+            }
+            if (data1.E6 === undefined) {
+              const err19 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E6" },
+                message: "must have required property '" + "E6" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err19];
+              } else {
+                vErrors.push(err19);
+              }
+              errors++;
+            }
+            if (data1.E5 === undefined) {
+              const err20 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E5" },
+                message: "must have required property '" + "E5" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err20];
+              } else {
+                vErrors.push(err20);
+              }
+              errors++;
+            }
+            if (data1.E4 === undefined) {
+              const err21 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E4" },
+                message: "must have required property '" + "E4" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err21];
+              } else {
+                vErrors.push(err21);
+              }
+              errors++;
+            }
+            if (data1.E3 === undefined) {
+              const err22 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E3" },
+                message: "must have required property '" + "E3" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err22];
+              } else {
+                vErrors.push(err22);
+              }
+              errors++;
+            }
+            if (data1["E2Ü"] === undefined) {
+              const err23 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E2Ü" },
+                message: "must have required property '" + "E2Ü" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err23];
+              } else {
+                vErrors.push(err23);
+              }
+              errors++;
+            }
+            if (data1.E2 === undefined) {
+              const err24 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E2" },
+                message: "must have required property '" + "E2" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err24];
+              } else {
+                vErrors.push(err24);
+              }
+              errors++;
+            }
+            if (data1.E1 === undefined) {
+              const err25 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "E1" },
+                message: "must have required property '" + "E1" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err25];
+              } else {
+                vErrors.push(err25);
+              }
+              errors++;
+            }
+            if (data1.P16 === undefined) {
+              const err26 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P16" },
+                message: "must have required property '" + "P16" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err26];
+              } else {
+                vErrors.push(err26);
+              }
+              errors++;
+            }
+            if (data1.P15 === undefined) {
+              const err27 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P15" },
+                message: "must have required property '" + "P15" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err27];
+              } else {
+                vErrors.push(err27);
+              }
+              errors++;
+            }
+            if (data1.P14 === undefined) {
+              const err28 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P14" },
+                message: "must have required property '" + "P14" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err28];
+              } else {
+                vErrors.push(err28);
+              }
+              errors++;
+            }
+            if (data1.P13 === undefined) {
+              const err29 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P13" },
+                message: "must have required property '" + "P13" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err29];
+              } else {
+                vErrors.push(err29);
+              }
+              errors++;
+            }
+            if (data1.P12 === undefined) {
+              const err30 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P12" },
+                message: "must have required property '" + "P12" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err30];
+              } else {
+                vErrors.push(err30);
+              }
+              errors++;
+            }
+            if (data1.P11 === undefined) {
+              const err31 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P11" },
+                message: "must have required property '" + "P11" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err31];
+              } else {
+                vErrors.push(err31);
+              }
+              errors++;
+            }
+            if (data1.P10 === undefined) {
+              const err32 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P10" },
+                message: "must have required property '" + "P10" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err32];
+              } else {
+                vErrors.push(err32);
+              }
+              errors++;
+            }
+            if (data1.P9 === undefined) {
+              const err33 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P9" },
+                message: "must have required property '" + "P9" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err33];
+              } else {
+                vErrors.push(err33);
+              }
+              errors++;
+            }
+            if (data1.P8 === undefined) {
+              const err34 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P8" },
+                message: "must have required property '" + "P8" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err34];
+              } else {
+                vErrors.push(err34);
+              }
+              errors++;
+            }
+            if (data1.P7 === undefined) {
+              const err35 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P7" },
+                message: "must have required property '" + "P7" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err35];
+              } else {
+                vErrors.push(err35);
+              }
+              errors++;
+            }
+            if (data1.P6 === undefined) {
+              const err36 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P6" },
+                message: "must have required property '" + "P6" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err36];
+              } else {
+                vErrors.push(err36);
+              }
+              errors++;
+            }
+            if (data1.P5 === undefined) {
+              const err37 = {
+                instancePath: instancePath + "/vka/TVOED_K",
+                schemaPath: "#/properties/vka/properties/TVOED_K/required",
+                keyword: "required",
+                params: { missingProperty: "P5" },
+                message: "must have required property '" + "P5" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err37];
+              } else {
+                vErrors.push(err37);
+              }
+              errors++;
+            }
+            for (const key2 in data1) {
+              if (!func3.call(schema264.properties.vka.properties.TVOED_K.properties, key2)) {
+                const err38 = {
+                  instancePath: instancePath + "/vka/TVOED_K",
+                  schemaPath: "#/properties/vka/properties/TVOED_K/additionalProperties",
+                  keyword: "additionalProperties",
+                  params: { additionalProperty: key2 },
+                  message: "must NOT have additional properties",
+                };
+                if (vErrors === null) {
+                  vErrors = [err38];
+                } else {
+                  vErrors.push(err38);
+                }
+                errors++;
+              }
+            }
+            if (data1.E15 !== undefined) {
+              if (
+                !validate245(data1.E15, {
+                  instancePath: instancePath + "/vka/TVOED_K/E15",
+                  parentData: data1,
+                  parentDataProperty: "E15",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E14 !== undefined) {
+              if (
+                !validate245(data1.E14, {
+                  instancePath: instancePath + "/vka/TVOED_K/E14",
+                  parentData: data1,
+                  parentDataProperty: "E14",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E13 !== undefined) {
+              if (
+                !validate245(data1.E13, {
+                  instancePath: instancePath + "/vka/TVOED_K/E13",
+                  parentData: data1,
+                  parentDataProperty: "E13",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E12 !== undefined) {
+              if (
+                !validate245(data1.E12, {
+                  instancePath: instancePath + "/vka/TVOED_K/E12",
+                  parentData: data1,
+                  parentDataProperty: "E12",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E11 !== undefined) {
+              if (
+                !validate245(data1.E11, {
+                  instancePath: instancePath + "/vka/TVOED_K/E11",
+                  parentData: data1,
+                  parentDataProperty: "E11",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E10 !== undefined) {
+              if (
+                !validate245(data1.E10, {
+                  instancePath: instancePath + "/vka/TVOED_K/E10",
+                  parentData: data1,
+                  parentDataProperty: "E10",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E9c !== undefined) {
+              if (
+                !validate245(data1.E9c, {
+                  instancePath: instancePath + "/vka/TVOED_K/E9c",
+                  parentData: data1,
+                  parentDataProperty: "E9c",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E9b !== undefined) {
+              if (
+                !validate245(data1.E9b, {
+                  instancePath: instancePath + "/vka/TVOED_K/E9b",
+                  parentData: data1,
+                  parentDataProperty: "E9b",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E9a !== undefined) {
+              if (
+                !validate245(data1.E9a, {
+                  instancePath: instancePath + "/vka/TVOED_K/E9a",
+                  parentData: data1,
+                  parentDataProperty: "E9a",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E8 !== undefined) {
+              if (
+                !validate245(data1.E8, {
+                  instancePath: instancePath + "/vka/TVOED_K/E8",
+                  parentData: data1,
+                  parentDataProperty: "E8",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E7 !== undefined) {
+              if (
+                !validate245(data1.E7, {
+                  instancePath: instancePath + "/vka/TVOED_K/E7",
+                  parentData: data1,
+                  parentDataProperty: "E7",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E6 !== undefined) {
+              if (
+                !validate245(data1.E6, {
+                  instancePath: instancePath + "/vka/TVOED_K/E6",
+                  parentData: data1,
+                  parentDataProperty: "E6",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E5 !== undefined) {
+              if (
+                !validate245(data1.E5, {
+                  instancePath: instancePath + "/vka/TVOED_K/E5",
+                  parentData: data1,
+                  parentDataProperty: "E5",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E4 !== undefined) {
+              if (
+                !validate245(data1.E4, {
+                  instancePath: instancePath + "/vka/TVOED_K/E4",
+                  parentData: data1,
+                  parentDataProperty: "E4",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E3 !== undefined) {
+              if (
+                !validate245(data1.E3, {
+                  instancePath: instancePath + "/vka/TVOED_K/E3",
+                  parentData: data1,
+                  parentDataProperty: "E3",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1["E2Ü"] !== undefined) {
+              if (
+                !validate245(data1["E2Ü"], {
+                  instancePath: instancePath + "/vka/TVOED_K/E2Ü",
+                  parentData: data1,
+                  parentDataProperty: "E2Ü",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E2 !== undefined) {
+              if (
+                !validate245(data1.E2, {
+                  instancePath: instancePath + "/vka/TVOED_K/E2",
+                  parentData: data1,
+                  parentDataProperty: "E2",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.E1 !== undefined) {
+              if (
+                !validate245(data1.E1, {
+                  instancePath: instancePath + "/vka/TVOED_K/E1",
+                  parentData: data1,
+                  parentDataProperty: "E1",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P16 !== undefined) {
+              if (
+                !validate245(data1.P16, {
+                  instancePath: instancePath + "/vka/TVOED_K/P16",
+                  parentData: data1,
+                  parentDataProperty: "P16",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P15 !== undefined) {
+              if (
+                !validate245(data1.P15, {
+                  instancePath: instancePath + "/vka/TVOED_K/P15",
+                  parentData: data1,
+                  parentDataProperty: "P15",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P14 !== undefined) {
+              if (
+                !validate245(data1.P14, {
+                  instancePath: instancePath + "/vka/TVOED_K/P14",
+                  parentData: data1,
+                  parentDataProperty: "P14",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P13 !== undefined) {
+              if (
+                !validate245(data1.P13, {
+                  instancePath: instancePath + "/vka/TVOED_K/P13",
+                  parentData: data1,
+                  parentDataProperty: "P13",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P12 !== undefined) {
+              if (
+                !validate245(data1.P12, {
+                  instancePath: instancePath + "/vka/TVOED_K/P12",
+                  parentData: data1,
+                  parentDataProperty: "P12",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P11 !== undefined) {
+              if (
+                !validate245(data1.P11, {
+                  instancePath: instancePath + "/vka/TVOED_K/P11",
+                  parentData: data1,
+                  parentDataProperty: "P11",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P10 !== undefined) {
+              if (
+                !validate245(data1.P10, {
+                  instancePath: instancePath + "/vka/TVOED_K/P10",
+                  parentData: data1,
+                  parentDataProperty: "P10",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P9 !== undefined) {
+              if (
+                !validate245(data1.P9, {
+                  instancePath: instancePath + "/vka/TVOED_K/P9",
+                  parentData: data1,
+                  parentDataProperty: "P9",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P8 !== undefined) {
+              if (
+                !validate245(data1.P8, {
+                  instancePath: instancePath + "/vka/TVOED_K/P8",
+                  parentData: data1,
+                  parentDataProperty: "P8",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P7 !== undefined) {
+              if (
+                !validate245(data1.P7, {
+                  instancePath: instancePath + "/vka/TVOED_K/P7",
+                  parentData: data1,
+                  parentDataProperty: "P7",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P6 !== undefined) {
+              if (
+                !validate245(data1.P6, {
+                  instancePath: instancePath + "/vka/TVOED_K/P6",
+                  parentData: data1,
+                  parentDataProperty: "P6",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data1.P5 !== undefined) {
+              if (
+                !validate245(data1.P5, {
+                  instancePath: instancePath + "/vka/TVOED_K/P5",
+                  parentData: data1,
+                  parentDataProperty: "P5",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+          } else {
+            const err39 = {
+              instancePath: instancePath + "/vka/TVOED_K",
+              schemaPath: "#/properties/vka/properties/TVOED_K/type",
+              keyword: "type",
+              params: { type: "object" },
+              message: "must be object",
+            };
+            if (vErrors === null) {
+              vErrors = [err39];
+            } else {
+              vErrors.push(err39);
+            }
+            errors++;
+          }
+        }
+        if (data0.TVOED_B !== undefined) {
+          let data32 = data0.TVOED_B;
+          if (data32 && typeof data32 == "object" && !Array.isArray(data32)) {
+            if (data32.E15 === undefined) {
+              const err40 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E15" },
+                message: "must have required property '" + "E15" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err40];
+              } else {
+                vErrors.push(err40);
+              }
+              errors++;
+            }
+            if (data32.E14 === undefined) {
+              const err41 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E14" },
+                message: "must have required property '" + "E14" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err41];
+              } else {
+                vErrors.push(err41);
+              }
+              errors++;
+            }
+            if (data32.E13 === undefined) {
+              const err42 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E13" },
+                message: "must have required property '" + "E13" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err42];
+              } else {
+                vErrors.push(err42);
+              }
+              errors++;
+            }
+            if (data32.E12 === undefined) {
+              const err43 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E12" },
+                message: "must have required property '" + "E12" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err43];
+              } else {
+                vErrors.push(err43);
+              }
+              errors++;
+            }
+            if (data32.E11 === undefined) {
+              const err44 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E11" },
+                message: "must have required property '" + "E11" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err44];
+              } else {
+                vErrors.push(err44);
+              }
+              errors++;
+            }
+            if (data32.E10 === undefined) {
+              const err45 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E10" },
+                message: "must have required property '" + "E10" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err45];
+              } else {
+                vErrors.push(err45);
+              }
+              errors++;
+            }
+            if (data32.E9c === undefined) {
+              const err46 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E9c" },
+                message: "must have required property '" + "E9c" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err46];
+              } else {
+                vErrors.push(err46);
+              }
+              errors++;
+            }
+            if (data32.E9b === undefined) {
+              const err47 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E9b" },
+                message: "must have required property '" + "E9b" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err47];
+              } else {
+                vErrors.push(err47);
+              }
+              errors++;
+            }
+            if (data32.E9a === undefined) {
+              const err48 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E9a" },
+                message: "must have required property '" + "E9a" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err48];
+              } else {
+                vErrors.push(err48);
+              }
+              errors++;
+            }
+            if (data32.E8 === undefined) {
+              const err49 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E8" },
+                message: "must have required property '" + "E8" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err49];
+              } else {
+                vErrors.push(err49);
+              }
+              errors++;
+            }
+            if (data32.E7 === undefined) {
+              const err50 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E7" },
+                message: "must have required property '" + "E7" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err50];
+              } else {
+                vErrors.push(err50);
+              }
+              errors++;
+            }
+            if (data32.E6 === undefined) {
+              const err51 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E6" },
+                message: "must have required property '" + "E6" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err51];
+              } else {
+                vErrors.push(err51);
+              }
+              errors++;
+            }
+            if (data32.E5 === undefined) {
+              const err52 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E5" },
+                message: "must have required property '" + "E5" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err52];
+              } else {
+                vErrors.push(err52);
+              }
+              errors++;
+            }
+            if (data32.E4 === undefined) {
+              const err53 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E4" },
+                message: "must have required property '" + "E4" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err53];
+              } else {
+                vErrors.push(err53);
+              }
+              errors++;
+            }
+            if (data32.E3 === undefined) {
+              const err54 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E3" },
+                message: "must have required property '" + "E3" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err54];
+              } else {
+                vErrors.push(err54);
+              }
+              errors++;
+            }
+            if (data32.E2 === undefined) {
+              const err55 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E2" },
+                message: "must have required property '" + "E2" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err55];
+              } else {
+                vErrors.push(err55);
+              }
+              errors++;
+            }
+            if (data32.E1 === undefined) {
+              const err56 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "E1" },
+                message: "must have required property '" + "E1" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err56];
+              } else {
+                vErrors.push(err56);
+              }
+              errors++;
+            }
+            if (data32.P16 === undefined) {
+              const err57 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P16" },
+                message: "must have required property '" + "P16" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err57];
+              } else {
+                vErrors.push(err57);
+              }
+              errors++;
+            }
+            if (data32.P15 === undefined) {
+              const err58 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P15" },
+                message: "must have required property '" + "P15" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err58];
+              } else {
+                vErrors.push(err58);
+              }
+              errors++;
+            }
+            if (data32.P14 === undefined) {
+              const err59 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P14" },
+                message: "must have required property '" + "P14" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err59];
+              } else {
+                vErrors.push(err59);
+              }
+              errors++;
+            }
+            if (data32.P13 === undefined) {
+              const err60 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P13" },
+                message: "must have required property '" + "P13" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err60];
+              } else {
+                vErrors.push(err60);
+              }
+              errors++;
+            }
+            if (data32.P12 === undefined) {
+              const err61 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P12" },
+                message: "must have required property '" + "P12" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err61];
+              } else {
+                vErrors.push(err61);
+              }
+              errors++;
+            }
+            if (data32.P11 === undefined) {
+              const err62 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P11" },
+                message: "must have required property '" + "P11" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err62];
+              } else {
+                vErrors.push(err62);
+              }
+              errors++;
+            }
+            if (data32.P10 === undefined) {
+              const err63 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P10" },
+                message: "must have required property '" + "P10" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err63];
+              } else {
+                vErrors.push(err63);
+              }
+              errors++;
+            }
+            if (data32.P9 === undefined) {
+              const err64 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P9" },
+                message: "must have required property '" + "P9" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err64];
+              } else {
+                vErrors.push(err64);
+              }
+              errors++;
+            }
+            if (data32.P8 === undefined) {
+              const err65 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P8" },
+                message: "must have required property '" + "P8" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err65];
+              } else {
+                vErrors.push(err65);
+              }
+              errors++;
+            }
+            if (data32.P7 === undefined) {
+              const err66 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P7" },
+                message: "must have required property '" + "P7" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err66];
+              } else {
+                vErrors.push(err66);
+              }
+              errors++;
+            }
+            if (data32.P6 === undefined) {
+              const err67 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P6" },
+                message: "must have required property '" + "P6" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err67];
+              } else {
+                vErrors.push(err67);
+              }
+              errors++;
+            }
+            if (data32.P5 === undefined) {
+              const err68 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "P5" },
+                message: "must have required property '" + "P5" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err68];
+              } else {
+                vErrors.push(err68);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E9a === undefined) {
+              const err69 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E9a" },
+                message: "must have required property '" + "WORKER_E9a" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err69];
+              } else {
+                vErrors.push(err69);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E8 === undefined) {
+              const err70 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E8" },
+                message: "must have required property '" + "WORKER_E8" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err70];
+              } else {
+                vErrors.push(err70);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E7 === undefined) {
+              const err71 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E7" },
+                message: "must have required property '" + "WORKER_E7" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err71];
+              } else {
+                vErrors.push(err71);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E6 === undefined) {
+              const err72 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E6" },
+                message: "must have required property '" + "WORKER_E6" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err72];
+              } else {
+                vErrors.push(err72);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E5 === undefined) {
+              const err73 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E5" },
+                message: "must have required property '" + "WORKER_E5" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err73];
+              } else {
+                vErrors.push(err73);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E4 === undefined) {
+              const err74 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E4" },
+                message: "must have required property '" + "WORKER_E4" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err74];
+              } else {
+                vErrors.push(err74);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E3 === undefined) {
+              const err75 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E3" },
+                message: "must have required property '" + "WORKER_E3" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err75];
+              } else {
+                vErrors.push(err75);
+              }
+              errors++;
+            }
+            if (data32["WORKER_E2Ü"] === undefined) {
+              const err76 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E2Ü" },
+                message: "must have required property '" + "WORKER_E2Ü" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err76];
+              } else {
+                vErrors.push(err76);
+              }
+              errors++;
+            }
+            if (data32.WORKER_E2 === undefined) {
+              const err77 = {
+                instancePath: instancePath + "/vka/TVOED_B",
+                schemaPath: "#/properties/vka/properties/TVOED_B/required",
+                keyword: "required",
+                params: { missingProperty: "WORKER_E2" },
+                message: "must have required property '" + "WORKER_E2" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err77];
+              } else {
+                vErrors.push(err77);
+              }
+              errors++;
+            }
+            for (const key3 in data32) {
+              if (!func3.call(schema264.properties.vka.properties.TVOED_B.properties, key3)) {
+                const err78 = {
+                  instancePath: instancePath + "/vka/TVOED_B",
+                  schemaPath: "#/properties/vka/properties/TVOED_B/additionalProperties",
+                  keyword: "additionalProperties",
+                  params: { additionalProperty: key3 },
+                  message: "must NOT have additional properties",
+                };
+                if (vErrors === null) {
+                  vErrors = [err78];
+                } else {
+                  vErrors.push(err78);
+                }
+                errors++;
+              }
+            }
+            if (data32.E15 !== undefined) {
+              if (
+                !validate245(data32.E15, {
+                  instancePath: instancePath + "/vka/TVOED_B/E15",
+                  parentData: data32,
+                  parentDataProperty: "E15",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E14 !== undefined) {
+              if (
+                !validate245(data32.E14, {
+                  instancePath: instancePath + "/vka/TVOED_B/E14",
+                  parentData: data32,
+                  parentDataProperty: "E14",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E13 !== undefined) {
+              if (
+                !validate245(data32.E13, {
+                  instancePath: instancePath + "/vka/TVOED_B/E13",
+                  parentData: data32,
+                  parentDataProperty: "E13",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E12 !== undefined) {
+              if (
+                !validate245(data32.E12, {
+                  instancePath: instancePath + "/vka/TVOED_B/E12",
+                  parentData: data32,
+                  parentDataProperty: "E12",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E11 !== undefined) {
+              if (
+                !validate245(data32.E11, {
+                  instancePath: instancePath + "/vka/TVOED_B/E11",
+                  parentData: data32,
+                  parentDataProperty: "E11",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E10 !== undefined) {
+              if (
+                !validate245(data32.E10, {
+                  instancePath: instancePath + "/vka/TVOED_B/E10",
+                  parentData: data32,
+                  parentDataProperty: "E10",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E9c !== undefined) {
+              if (
+                !validate245(data32.E9c, {
+                  instancePath: instancePath + "/vka/TVOED_B/E9c",
+                  parentData: data32,
+                  parentDataProperty: "E9c",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E9b !== undefined) {
+              if (
+                !validate245(data32.E9b, {
+                  instancePath: instancePath + "/vka/TVOED_B/E9b",
+                  parentData: data32,
+                  parentDataProperty: "E9b",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E9a !== undefined) {
+              if (
+                !validate245(data32.E9a, {
+                  instancePath: instancePath + "/vka/TVOED_B/E9a",
+                  parentData: data32,
+                  parentDataProperty: "E9a",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E8 !== undefined) {
+              if (
+                !validate245(data32.E8, {
+                  instancePath: instancePath + "/vka/TVOED_B/E8",
+                  parentData: data32,
+                  parentDataProperty: "E8",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E7 !== undefined) {
+              if (
+                !validate245(data32.E7, {
+                  instancePath: instancePath + "/vka/TVOED_B/E7",
+                  parentData: data32,
+                  parentDataProperty: "E7",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E6 !== undefined) {
+              if (
+                !validate245(data32.E6, {
+                  instancePath: instancePath + "/vka/TVOED_B/E6",
+                  parentData: data32,
+                  parentDataProperty: "E6",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E5 !== undefined) {
+              if (
+                !validate245(data32.E5, {
+                  instancePath: instancePath + "/vka/TVOED_B/E5",
+                  parentData: data32,
+                  parentDataProperty: "E5",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E4 !== undefined) {
+              if (
+                !validate245(data32.E4, {
+                  instancePath: instancePath + "/vka/TVOED_B/E4",
+                  parentData: data32,
+                  parentDataProperty: "E4",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E3 !== undefined) {
+              if (
+                !validate245(data32.E3, {
+                  instancePath: instancePath + "/vka/TVOED_B/E3",
+                  parentData: data32,
+                  parentDataProperty: "E3",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E2 !== undefined) {
+              if (
+                !validate245(data32.E2, {
+                  instancePath: instancePath + "/vka/TVOED_B/E2",
+                  parentData: data32,
+                  parentDataProperty: "E2",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.E1 !== undefined) {
+              if (
+                !validate245(data32.E1, {
+                  instancePath: instancePath + "/vka/TVOED_B/E1",
+                  parentData: data32,
+                  parentDataProperty: "E1",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P16 !== undefined) {
+              if (
+                !validate245(data32.P16, {
+                  instancePath: instancePath + "/vka/TVOED_B/P16",
+                  parentData: data32,
+                  parentDataProperty: "P16",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P15 !== undefined) {
+              if (
+                !validate245(data32.P15, {
+                  instancePath: instancePath + "/vka/TVOED_B/P15",
+                  parentData: data32,
+                  parentDataProperty: "P15",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P14 !== undefined) {
+              if (
+                !validate245(data32.P14, {
+                  instancePath: instancePath + "/vka/TVOED_B/P14",
+                  parentData: data32,
+                  parentDataProperty: "P14",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P13 !== undefined) {
+              if (
+                !validate245(data32.P13, {
+                  instancePath: instancePath + "/vka/TVOED_B/P13",
+                  parentData: data32,
+                  parentDataProperty: "P13",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P12 !== undefined) {
+              if (
+                !validate245(data32.P12, {
+                  instancePath: instancePath + "/vka/TVOED_B/P12",
+                  parentData: data32,
+                  parentDataProperty: "P12",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P11 !== undefined) {
+              if (
+                !validate245(data32.P11, {
+                  instancePath: instancePath + "/vka/TVOED_B/P11",
+                  parentData: data32,
+                  parentDataProperty: "P11",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P10 !== undefined) {
+              if (
+                !validate245(data32.P10, {
+                  instancePath: instancePath + "/vka/TVOED_B/P10",
+                  parentData: data32,
+                  parentDataProperty: "P10",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P9 !== undefined) {
+              if (
+                !validate245(data32.P9, {
+                  instancePath: instancePath + "/vka/TVOED_B/P9",
+                  parentData: data32,
+                  parentDataProperty: "P9",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P8 !== undefined) {
+              if (
+                !validate245(data32.P8, {
+                  instancePath: instancePath + "/vka/TVOED_B/P8",
+                  parentData: data32,
+                  parentDataProperty: "P8",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P7 !== undefined) {
+              if (
+                !validate245(data32.P7, {
+                  instancePath: instancePath + "/vka/TVOED_B/P7",
+                  parentData: data32,
+                  parentDataProperty: "P7",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P6 !== undefined) {
+              if (
+                !validate245(data32.P6, {
+                  instancePath: instancePath + "/vka/TVOED_B/P6",
+                  parentData: data32,
+                  parentDataProperty: "P6",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.P5 !== undefined) {
+              if (
+                !validate245(data32.P5, {
+                  instancePath: instancePath + "/vka/TVOED_B/P5",
+                  parentData: data32,
+                  parentDataProperty: "P5",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E9a !== undefined) {
+              if (
+                !validate245(data32.WORKER_E9a, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E9a",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E9a",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E8 !== undefined) {
+              if (
+                !validate245(data32.WORKER_E8, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E8",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E8",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E7 !== undefined) {
+              if (
+                !validate245(data32.WORKER_E7, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E7",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E7",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E6 !== undefined) {
+              if (
+                !validate245(data32.WORKER_E6, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E6",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E6",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E5 !== undefined) {
+              if (
+                !validate245(data32.WORKER_E5, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E5",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E5",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E4 !== undefined) {
+              if (
+                !validate245(data32.WORKER_E4, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E4",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E4",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E3 !== undefined) {
+              if (
+                !validate245(data32.WORKER_E3, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E3",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E3",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32["WORKER_E2Ü"] !== undefined) {
+              if (
+                !validate245(data32["WORKER_E2Ü"], {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E2Ü",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E2Ü",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+            if (data32.WORKER_E2 !== undefined) {
+              if (
+                !validate245(data32.WORKER_E2, {
+                  instancePath: instancePath + "/vka/TVOED_B/WORKER_E2",
+                  parentData: data32,
+                  parentDataProperty: "WORKER_E2",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+                errors = vErrors.length;
+              }
+            }
+          } else {
+            const err79 = {
+              instancePath: instancePath + "/vka/TVOED_B",
+              schemaPath: "#/properties/vka/properties/TVOED_B/type",
+              keyword: "type",
+              params: { type: "object" },
+              message: "must be object",
+            };
+            if (vErrors === null) {
+              vErrors = [err79];
+            } else {
+              vErrors.push(err79);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err80 = {
+          instancePath: instancePath + "/vka",
+          schemaPath: "#/properties/vka/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err80];
+        } else {
+          vErrors.push(err80);
+        }
+        errors++;
+      }
+    }
+    if (data.tvl !== undefined) {
+      let data71 = data.tvl;
+      if (data71 && typeof data71 == "object" && !Array.isArray(data71)) {
+        if (data71.KR_XIII === undefined) {
+          const err81 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_XIII" },
+            message: "must have required property '" + "KR_XIII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err81];
+          } else {
+            vErrors.push(err81);
+          }
+          errors++;
+        }
+        if (data71.KR_XII === undefined) {
+          const err82 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_XII" },
+            message: "must have required property '" + "KR_XII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err82];
+          } else {
+            vErrors.push(err82);
+          }
+          errors++;
+        }
+        if (data71.KR_XI === undefined) {
+          const err83 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_XI" },
+            message: "must have required property '" + "KR_XI" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err83];
+          } else {
+            vErrors.push(err83);
+          }
+          errors++;
+        }
+        if (data71.KR_X === undefined) {
+          const err84 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_X" },
+            message: "must have required property '" + "KR_X" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err84];
+          } else {
+            vErrors.push(err84);
+          }
+          errors++;
+        }
+        if (data71.KR_IX === undefined) {
+          const err85 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_IX" },
+            message: "must have required property '" + "KR_IX" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err85];
+          } else {
+            vErrors.push(err85);
+          }
+          errors++;
+        }
+        if (data71.KR_VIII === undefined) {
+          const err86 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_VIII" },
+            message: "must have required property '" + "KR_VIII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err86];
+          } else {
+            vErrors.push(err86);
+          }
+          errors++;
+        }
+        if (data71.KR_VII === undefined) {
+          const err87 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_VII" },
+            message: "must have required property '" + "KR_VII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err87];
+          } else {
+            vErrors.push(err87);
+          }
+          errors++;
+        }
+        if (data71.KR_VI === undefined) {
+          const err88 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_VI" },
+            message: "must have required property '" + "KR_VI" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err88];
+          } else {
+            vErrors.push(err88);
+          }
+          errors++;
+        }
+        if (data71.KR_Va === undefined) {
+          const err89 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_Va" },
+            message: "must have required property '" + "KR_Va" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err89];
+          } else {
+            vErrors.push(err89);
+          }
+          errors++;
+        }
+        if (data71.KR_V === undefined) {
+          const err90 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_V" },
+            message: "must have required property '" + "KR_V" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err90];
+          } else {
+            vErrors.push(err90);
+          }
+          errors++;
+        }
+        if (data71.KR_IV === undefined) {
+          const err91 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_IV" },
+            message: "must have required property '" + "KR_IV" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err91];
+          } else {
+            vErrors.push(err91);
+          }
+          errors++;
+        }
+        if (data71.KR_III === undefined) {
+          const err92 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_III" },
+            message: "must have required property '" + "KR_III" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err92];
+          } else {
+            vErrors.push(err92);
+          }
+          errors++;
+        }
+        if (data71.KR_II === undefined) {
+          const err93 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_II" },
+            message: "must have required property '" + "KR_II" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err93];
+          } else {
+            vErrors.push(err93);
+          }
+          errors++;
+        }
+        if (data71.KR_I === undefined) {
+          const err94 = {
+            instancePath: instancePath + "/tvl",
+            schemaPath: "#/properties/tvl/required",
+            keyword: "required",
+            params: { missingProperty: "KR_I" },
+            message: "must have required property '" + "KR_I" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err94];
+          } else {
+            vErrors.push(err94);
+          }
+          errors++;
+        }
+        for (const key4 in data71) {
+          if (!func3.call(schema264.properties.tvl.properties, key4)) {
+            const err95 = {
+              instancePath: instancePath + "/tvl",
+              schemaPath: "#/properties/tvl/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key4 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err95];
+            } else {
+              vErrors.push(err95);
+            }
+            errors++;
+          }
+        }
+        if (data71.KR_XIII !== undefined) {
+          if (
+            !validate245(data71.KR_XIII, {
+              instancePath: instancePath + "/tvl/KR_XIII",
+              parentData: data71,
+              parentDataProperty: "KR_XIII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_XII !== undefined) {
+          if (
+            !validate245(data71.KR_XII, {
+              instancePath: instancePath + "/tvl/KR_XII",
+              parentData: data71,
+              parentDataProperty: "KR_XII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_XI !== undefined) {
+          if (
+            !validate245(data71.KR_XI, {
+              instancePath: instancePath + "/tvl/KR_XI",
+              parentData: data71,
+              parentDataProperty: "KR_XI",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_X !== undefined) {
+          if (
+            !validate245(data71.KR_X, {
+              instancePath: instancePath + "/tvl/KR_X",
+              parentData: data71,
+              parentDataProperty: "KR_X",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_IX !== undefined) {
+          if (
+            !validate245(data71.KR_IX, {
+              instancePath: instancePath + "/tvl/KR_IX",
+              parentData: data71,
+              parentDataProperty: "KR_IX",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_VIII !== undefined) {
+          if (
+            !validate245(data71.KR_VIII, {
+              instancePath: instancePath + "/tvl/KR_VIII",
+              parentData: data71,
+              parentDataProperty: "KR_VIII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_VII !== undefined) {
+          if (
+            !validate245(data71.KR_VII, {
+              instancePath: instancePath + "/tvl/KR_VII",
+              parentData: data71,
+              parentDataProperty: "KR_VII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_VI !== undefined) {
+          if (
+            !validate245(data71.KR_VI, {
+              instancePath: instancePath + "/tvl/KR_VI",
+              parentData: data71,
+              parentDataProperty: "KR_VI",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_Va !== undefined) {
+          if (
+            !validate245(data71.KR_Va, {
+              instancePath: instancePath + "/tvl/KR_Va",
+              parentData: data71,
+              parentDataProperty: "KR_Va",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_V !== undefined) {
+          if (
+            !validate245(data71.KR_V, {
+              instancePath: instancePath + "/tvl/KR_V",
+              parentData: data71,
+              parentDataProperty: "KR_V",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_IV !== undefined) {
+          if (
+            !validate245(data71.KR_IV, {
+              instancePath: instancePath + "/tvl/KR_IV",
+              parentData: data71,
+              parentDataProperty: "KR_IV",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_III !== undefined) {
+          if (
+            !validate245(data71.KR_III, {
+              instancePath: instancePath + "/tvl/KR_III",
+              parentData: data71,
+              parentDataProperty: "KR_III",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_II !== undefined) {
+          if (
+            !validate245(data71.KR_II, {
+              instancePath: instancePath + "/tvl/KR_II",
+              parentData: data71,
+              parentDataProperty: "KR_II",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data71.KR_I !== undefined) {
+          if (
+            !validate245(data71.KR_I, {
+              instancePath: instancePath + "/tvl/KR_I",
+              parentData: data71,
+              parentDataProperty: "KR_I",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err96 = {
+          instancePath: instancePath + "/tvl",
+          schemaPath: "#/properties/tvl/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err96];
+        } else {
+          vErrors.push(err96);
+        }
+        errors++;
+      }
+    }
+    if (data.tvh !== undefined) {
+      let data86 = data.tvh;
+      if (data86 && typeof data86 == "object" && !Array.isArray(data86)) {
+        if (data86.KR_XIII === undefined) {
+          const err97 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_XIII" },
+            message: "must have required property '" + "KR_XIII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err97];
+          } else {
+            vErrors.push(err97);
+          }
+          errors++;
+        }
+        if (data86.KR_XII === undefined) {
+          const err98 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_XII" },
+            message: "must have required property '" + "KR_XII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err98];
+          } else {
+            vErrors.push(err98);
+          }
+          errors++;
+        }
+        if (data86.KR_XI === undefined) {
+          const err99 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_XI" },
+            message: "must have required property '" + "KR_XI" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err99];
+          } else {
+            vErrors.push(err99);
+          }
+          errors++;
+        }
+        if (data86.KR_X === undefined) {
+          const err100 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_X" },
+            message: "must have required property '" + "KR_X" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err100];
+          } else {
+            vErrors.push(err100);
+          }
+          errors++;
+        }
+        if (data86.KR_IX === undefined) {
+          const err101 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_IX" },
+            message: "must have required property '" + "KR_IX" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err101];
+          } else {
+            vErrors.push(err101);
+          }
+          errors++;
+        }
+        if (data86.KR_VIII === undefined) {
+          const err102 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_VIII" },
+            message: "must have required property '" + "KR_VIII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err102];
+          } else {
+            vErrors.push(err102);
+          }
+          errors++;
+        }
+        if (data86.KR_VII === undefined) {
+          const err103 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_VII" },
+            message: "must have required property '" + "KR_VII" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err103];
+          } else {
+            vErrors.push(err103);
+          }
+          errors++;
+        }
+        if (data86.KR_VI === undefined) {
+          const err104 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_VI" },
+            message: "must have required property '" + "KR_VI" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err104];
+          } else {
+            vErrors.push(err104);
+          }
+          errors++;
+        }
+        if (data86.KR_Va === undefined) {
+          const err105 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_Va" },
+            message: "must have required property '" + "KR_Va" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err105];
+          } else {
+            vErrors.push(err105);
+          }
+          errors++;
+        }
+        if (data86.KR_V === undefined) {
+          const err106 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_V" },
+            message: "must have required property '" + "KR_V" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err106];
+          } else {
+            vErrors.push(err106);
+          }
+          errors++;
+        }
+        if (data86.KR_IV === undefined) {
+          const err107 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_IV" },
+            message: "must have required property '" + "KR_IV" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err107];
+          } else {
+            vErrors.push(err107);
+          }
+          errors++;
+        }
+        if (data86.KR_III === undefined) {
+          const err108 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_III" },
+            message: "must have required property '" + "KR_III" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err108];
+          } else {
+            vErrors.push(err108);
+          }
+          errors++;
+        }
+        if (data86.KR_II === undefined) {
+          const err109 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_II" },
+            message: "must have required property '" + "KR_II" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err109];
+          } else {
+            vErrors.push(err109);
+          }
+          errors++;
+        }
+        if (data86.KR_I === undefined) {
+          const err110 = {
+            instancePath: instancePath + "/tvh",
+            schemaPath: "#/properties/tvh/required",
+            keyword: "required",
+            params: { missingProperty: "KR_I" },
+            message: "must have required property '" + "KR_I" + "'",
+          };
+          if (vErrors === null) {
+            vErrors = [err110];
+          } else {
+            vErrors.push(err110);
+          }
+          errors++;
+        }
+        for (const key5 in data86) {
+          if (!func3.call(schema264.properties.tvh.properties, key5)) {
+            const err111 = {
+              instancePath: instancePath + "/tvh",
+              schemaPath: "#/properties/tvh/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key5 },
+              message: "must NOT have additional properties",
+            };
+            if (vErrors === null) {
+              vErrors = [err111];
+            } else {
+              vErrors.push(err111);
+            }
+            errors++;
+          }
+        }
+        if (data86.KR_XIII !== undefined) {
+          if (
+            !validate245(data86.KR_XIII, {
+              instancePath: instancePath + "/tvh/KR_XIII",
+              parentData: data86,
+              parentDataProperty: "KR_XIII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_XII !== undefined) {
+          if (
+            !validate245(data86.KR_XII, {
+              instancePath: instancePath + "/tvh/KR_XII",
+              parentData: data86,
+              parentDataProperty: "KR_XII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_XI !== undefined) {
+          if (
+            !validate245(data86.KR_XI, {
+              instancePath: instancePath + "/tvh/KR_XI",
+              parentData: data86,
+              parentDataProperty: "KR_XI",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_X !== undefined) {
+          if (
+            !validate245(data86.KR_X, {
+              instancePath: instancePath + "/tvh/KR_X",
+              parentData: data86,
+              parentDataProperty: "KR_X",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_IX !== undefined) {
+          if (
+            !validate245(data86.KR_IX, {
+              instancePath: instancePath + "/tvh/KR_IX",
+              parentData: data86,
+              parentDataProperty: "KR_IX",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_VIII !== undefined) {
+          if (
+            !validate245(data86.KR_VIII, {
+              instancePath: instancePath + "/tvh/KR_VIII",
+              parentData: data86,
+              parentDataProperty: "KR_VIII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_VII !== undefined) {
+          if (
+            !validate245(data86.KR_VII, {
+              instancePath: instancePath + "/tvh/KR_VII",
+              parentData: data86,
+              parentDataProperty: "KR_VII",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_VI !== undefined) {
+          if (
+            !validate245(data86.KR_VI, {
+              instancePath: instancePath + "/tvh/KR_VI",
+              parentData: data86,
+              parentDataProperty: "KR_VI",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_Va !== undefined) {
+          if (
+            !validate245(data86.KR_Va, {
+              instancePath: instancePath + "/tvh/KR_Va",
+              parentData: data86,
+              parentDataProperty: "KR_Va",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_V !== undefined) {
+          if (
+            !validate245(data86.KR_V, {
+              instancePath: instancePath + "/tvh/KR_V",
+              parentData: data86,
+              parentDataProperty: "KR_V",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_IV !== undefined) {
+          if (
+            !validate245(data86.KR_IV, {
+              instancePath: instancePath + "/tvh/KR_IV",
+              parentData: data86,
+              parentDataProperty: "KR_IV",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_III !== undefined) {
+          if (
+            !validate245(data86.KR_III, {
+              instancePath: instancePath + "/tvh/KR_III",
+              parentData: data86,
+              parentDataProperty: "KR_III",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_II !== undefined) {
+          if (
+            !validate245(data86.KR_II, {
+              instancePath: instancePath + "/tvh/KR_II",
+              parentData: data86,
+              parentDataProperty: "KR_II",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+        if (data86.KR_I !== undefined) {
+          if (
+            !validate245(data86.KR_I, {
+              instancePath: instancePath + "/tvh/KR_I",
+              parentData: data86,
+              parentDataProperty: "KR_I",
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate245.errors : vErrors.concat(validate245.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err112 = {
+          instancePath: instancePath + "/tvh",
+          schemaPath: "#/properties/tvh/type",
+          keyword: "type",
+          params: { type: "object" },
+          message: "must be object",
+        };
+        if (vErrors === null) {
+          vErrors = [err112];
+        } else {
+          vErrors.push(err112);
+        }
+        errors++;
+      }
+    }
+    if (data._sources !== undefined) {
+      let data101 = data._sources;
+      if (Array.isArray(data101)) {
+        if (data101.length > 256) {
+          const err113 = {
+            instancePath: instancePath + "/_sources",
+            schemaPath: "#/properties/_sources/maxItems",
+            keyword: "maxItems",
+            params: { limit: 256 },
+            message: "must NOT have more than 256 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err113];
+          } else {
+            vErrors.push(err113);
+          }
+          errors++;
+        }
+        if (data101.length < 1) {
+          const err114 = {
+            instancePath: instancePath + "/_sources",
+            schemaPath: "#/properties/_sources/minItems",
+            keyword: "minItems",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err114];
+          } else {
+            vErrors.push(err114);
+          }
+          errors++;
+        }
+        const len0 = data101.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          let data102 = data101[i0];
+          if (data102 && typeof data102 == "object" && !Array.isArray(data102)) {
+            if (data102.url === undefined) {
+              const err115 = {
+                instancePath: instancePath + "/_sources/" + i0,
+                schemaPath: "#/properties/_sources/items/required",
+                keyword: "required",
+                params: { missingProperty: "url" },
+                message: "must have required property '" + "url" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err115];
+              } else {
+                vErrors.push(err115);
+              }
+              errors++;
+            }
+            if (data102.retrievedOn === undefined) {
+              const err116 = {
+                instancePath: instancePath + "/_sources/" + i0,
+                schemaPath: "#/properties/_sources/items/required",
+                keyword: "required",
+                params: { missingProperty: "retrievedOn" },
+                message: "must have required property '" + "retrievedOn" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err116];
+              } else {
+                vErrors.push(err116);
+              }
+              errors++;
+            }
+            if (data102.sha256 === undefined) {
+              const err117 = {
+                instancePath: instancePath + "/_sources/" + i0,
+                schemaPath: "#/properties/_sources/items/required",
+                keyword: "required",
+                params: { missingProperty: "sha256" },
+                message: "must have required property '" + "sha256" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err117];
+              } else {
+                vErrors.push(err117);
+              }
+              errors++;
+            }
+            for (const key6 in data102) {
+              if (!(key6 === "url" || key6 === "retrievedOn" || key6 === "sha256")) {
+                const err118 = {
+                  instancePath: instancePath + "/_sources/" + i0,
+                  schemaPath: "#/properties/_sources/items/additionalProperties",
+                  keyword: "additionalProperties",
+                  params: { additionalProperty: key6 },
+                  message: "must NOT have additional properties",
+                };
+                if (vErrors === null) {
+                  vErrors = [err118];
+                } else {
+                  vErrors.push(err118);
+                }
+                errors++;
+              }
+            }
+            if (data102.url !== undefined) {
+              let data103 = data102.url;
+              if (typeof data103 === "string") {
+                if (func1(data103) > 2048) {
+                  const err119 = {
+                    instancePath: instancePath + "/_sources/" + i0 + "/url",
+                    schemaPath: "#/properties/_sources/items/properties/url/maxLength",
+                    keyword: "maxLength",
+                    params: { limit: 2048 },
+                    message: "must NOT have more than 2048 characters",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err119];
+                  } else {
+                    vErrors.push(err119);
+                  }
+                  errors++;
+                }
+                if (func1(data103) < 9) {
+                  const err120 = {
+                    instancePath: instancePath + "/_sources/" + i0 + "/url",
+                    schemaPath: "#/properties/_sources/items/properties/url/minLength",
+                    keyword: "minLength",
+                    params: { limit: 9 },
+                    message: "must NOT have fewer than 9 characters",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err120];
+                  } else {
+                    vErrors.push(err120);
+                  }
+                  errors++;
+                }
+                if (!pattern148.test(data103)) {
+                  const err121 = {
+                    instancePath: instancePath + "/_sources/" + i0 + "/url",
+                    schemaPath: "#/properties/_sources/items/properties/url/pattern",
+                    keyword: "pattern",
+                    params: { pattern: "^https://[^\\s/]+/\\S+$" },
+                    message: 'must match pattern "' + "^https://[^\\s/]+/\\S+$" + '"',
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err121];
+                  } else {
+                    vErrors.push(err121);
+                  }
+                  errors++;
+                }
+              } else {
+                const err122 = {
+                  instancePath: instancePath + "/_sources/" + i0 + "/url",
+                  schemaPath: "#/properties/_sources/items/properties/url/type",
+                  keyword: "type",
+                  params: { type: "string" },
+                  message: "must be string",
+                };
+                if (vErrors === null) {
+                  vErrors = [err122];
+                } else {
+                  vErrors.push(err122);
+                }
+                errors++;
+              }
+            }
+            if (data102.retrievedOn !== undefined) {
+              let data104 = data102.retrievedOn;
+              if (typeof data104 === "string") {
+                if (!pattern7.test(data104)) {
+                  const err123 = {
+                    instancePath: instancePath + "/_sources/" + i0 + "/retrievedOn",
+                    schemaPath: "#/$defs/isoDate/pattern",
+                    keyword: "pattern",
+                    params: { pattern: "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" },
+                    message:
+                      'must match pattern "' +
+                      "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$" +
+                      '"',
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err123];
+                  } else {
+                    vErrors.push(err123);
+                  }
+                  errors++;
+                }
+              } else {
+                const err124 = {
+                  instancePath: instancePath + "/_sources/" + i0 + "/retrievedOn",
+                  schemaPath: "#/$defs/isoDate/type",
+                  keyword: "type",
+                  params: { type: "string" },
+                  message: "must be string",
+                };
+                if (vErrors === null) {
+                  vErrors = [err124];
+                } else {
+                  vErrors.push(err124);
+                }
+                errors++;
+              }
+            }
+            if (data102.sha256 !== undefined) {
+              let data105 = data102.sha256;
+              if (typeof data105 === "string") {
+                if (!pattern14.test(data105)) {
+                  const err125 = {
+                    instancePath: instancePath + "/_sources/" + i0 + "/sha256",
+                    schemaPath: "#/properties/_sources/items/properties/sha256/pattern",
+                    keyword: "pattern",
+                    params: { pattern: "^[a-f0-9]{64}$" },
+                    message: 'must match pattern "' + "^[a-f0-9]{64}$" + '"',
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err125];
+                  } else {
+                    vErrors.push(err125);
+                  }
+                  errors++;
+                }
+              } else {
+                const err126 = {
+                  instancePath: instancePath + "/_sources/" + i0 + "/sha256",
+                  schemaPath: "#/properties/_sources/items/properties/sha256/type",
+                  keyword: "type",
+                  params: { type: "string" },
+                  message: "must be string",
+                };
+                if (vErrors === null) {
+                  vErrors = [err126];
+                } else {
+                  vErrors.push(err126);
+                }
+                errors++;
+              }
+            }
+          } else {
+            const err127 = {
+              instancePath: instancePath + "/_sources/" + i0,
+              schemaPath: "#/properties/_sources/items/type",
+              keyword: "type",
+              params: { type: "object" },
+              message: "must be object",
+            };
+            if (vErrors === null) {
+              vErrors = [err127];
+            } else {
+              vErrors.push(err127);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err128 = {
+          instancePath: instancePath + "/_sources",
+          schemaPath: "#/properties/_sources/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err128];
+        } else {
+          vErrors.push(err128);
+        }
+        errors++;
+      }
+    }
+  } else {
+    const err129 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err129];
+    } else {
+      vErrors.push(err129);
+    }
+    errors++;
+  }
+  validate244.errors = vErrors;
+  return errors === 0;
+}
+validate244.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate206(
+  data,
+  { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate206.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.version === undefined) {
+      const err0 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "version" },
+        message: "must have required property '" + "version" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err0];
+      } else {
+        vErrors.push(err0);
+      }
+      errors++;
+    }
+    if (data.revision === undefined) {
+      const err1 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "revision" },
+        message: "must have required property '" + "revision" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err1];
+      } else {
+        vErrors.push(err1);
+      }
+      errors++;
+    }
+    if (data.annualNet === undefined) {
+      const err2 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "annualNet" },
+        message: "must have required property '" + "annualNet" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err2];
+      } else {
+        vErrors.push(err2);
+      }
+      errors++;
+    }
+    if (data.annualSalary === undefined) {
+      const err3 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "annualSalary" },
+        message: "must have required property '" + "annualSalary" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err3];
+      } else {
+        vErrors.push(err3);
+      }
+      errors++;
+    }
+    if (data.duty === undefined) {
+      const err4 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "duty" },
+        message: "must have required property '" + "duty" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err4];
+      } else {
+        vErrors.push(err4);
+      }
+      errors++;
+    }
+    if (data.review === undefined) {
+      const err5 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "review" },
+        message: "must have required property '" + "review" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err5];
+      } else {
+        vErrors.push(err5);
+      }
+      errors++;
+    }
+    if (data.standby === undefined) {
+      const err6 = {
+        instancePath,
+        schemaPath: "#/required",
+        keyword: "required",
+        params: { missingProperty: "standby" },
+        message: "must have required property '" + "standby" + "'",
+      };
+      if (vErrors === null) {
+        vErrors = [err6];
+      } else {
+        vErrors.push(err6);
+      }
+      errors++;
+    }
+    for (const key0 in data) {
+      if (!(
+        key0 === "version" ||
+        key0 === "revision" ||
+        key0 === "annualNet" ||
+        key0 === "annualSalary" ||
+        key0 === "duty" ||
+        key0 === "review" ||
+        key0 === "standby"
+      )) {
+        const err7 = {
+          instancePath,
+          schemaPath: "#/additionalProperties",
+          keyword: "additionalProperties",
+          params: { additionalProperty: key0 },
+          message: "must NOT have additional properties",
+        };
+        if (vErrors === null) {
+          vErrors = [err7];
+        } else {
+          vErrors.push(err7);
+        }
+        errors++;
+      }
+    }
+    if (data.version !== undefined) {
+      if (1 !== data.version) {
+        const err8 = {
+          instancePath: instancePath + "/version",
+          schemaPath: "#/properties/version/const",
+          keyword: "const",
+          params: { allowedValue: 1 },
+          message: "must be equal to constant",
+        };
+        if (vErrors === null) {
+          vErrors = [err8];
+        } else {
+          vErrors.push(err8);
+        }
+        errors++;
+      }
+    }
+    if (data.revision !== undefined) {
+      let data1 = data.revision;
+      if (typeof data1 === "string") {
+        if (func1(data1) > 40) {
+          const err9 = {
+            instancePath: instancePath + "/revision",
+            schemaPath: "#/$defs/versionIdentifier/maxLength",
+            keyword: "maxLength",
+            params: { limit: 40 },
+            message: "must NOT have more than 40 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err9];
+          } else {
+            vErrors.push(err9);
+          }
+          errors++;
+        }
+        if (func1(data1) < 1) {
+          const err10 = {
+            instancePath: instancePath + "/revision",
+            schemaPath: "#/$defs/versionIdentifier/minLength",
+            keyword: "minLength",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 characters",
+          };
+          if (vErrors === null) {
+            vErrors = [err10];
+          } else {
+            vErrors.push(err10);
+          }
+          errors++;
+        }
+        if (!pattern10.test(data1)) {
+          const err11 = {
+            instancePath: instancePath + "/revision",
+            schemaPath: "#/$defs/versionIdentifier/pattern",
+            keyword: "pattern",
+            params: { pattern: "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" },
+            message: 'must match pattern "' + "^[0-9A-Za-z]+(?:[._-][0-9A-Za-z]+)*$" + '"',
+          };
+          if (vErrors === null) {
+            vErrors = [err11];
+          } else {
+            vErrors.push(err11);
+          }
+          errors++;
+        }
+      } else {
+        const err12 = {
+          instancePath: instancePath + "/revision",
+          schemaPath: "#/$defs/versionIdentifier/type",
+          keyword: "type",
+          params: { type: "string" },
+          message: "must be string",
+        };
+        if (vErrors === null) {
+          vErrors = [err12];
+        } else {
+          vErrors.push(err12);
+        }
+        errors++;
+      }
+    }
+    if (data.annualNet !== undefined) {
+      let data2 = data.annualNet;
+      if (Array.isArray(data2)) {
+        if (data2.length > 256) {
+          const err13 = {
+            instancePath: instancePath + "/annualNet",
+            schemaPath: "#/properties/annualNet/maxItems",
+            keyword: "maxItems",
+            params: { limit: 256 },
+            message: "must NOT have more than 256 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err13];
+          } else {
+            vErrors.push(err13);
+          }
+          errors++;
+        }
+        if (data2.length < 2) {
+          const err14 = {
+            instancePath: instancePath + "/annualNet",
+            schemaPath: "#/properties/annualNet/minItems",
+            keyword: "minItems",
+            params: { limit: 2 },
+            message: "must NOT have fewer than 2 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err14];
+          } else {
+            vErrors.push(err14);
+          }
+          errors++;
+        }
+        const len0 = data2.length;
+        for (let i0 = 0; i0 < len0; i0++) {
+          if (
+            !validate207(data2[i0], {
+              instancePath: instancePath + "/annualNet/" + i0,
+              parentData: data2,
+              parentDataProperty: i0,
+              rootData,
+              dynamicAnchors,
+            })
+          ) {
+            vErrors = vErrors === null ? validate207.errors : vErrors.concat(validate207.errors);
+            errors = vErrors.length;
+          }
+        }
+      } else {
+        const err15 = {
+          instancePath: instancePath + "/annualNet",
+          schemaPath: "#/properties/annualNet/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err15];
+        } else {
+          vErrors.push(err15);
+        }
+        errors++;
+      }
+    }
+    if (data.annualSalary !== undefined) {
+      let data4 = data.annualSalary;
+      if (Array.isArray(data4)) {
+        if (data4.length > 256) {
+          const err16 = {
+            instancePath: instancePath + "/annualSalary",
+            schemaPath: "#/properties/annualSalary/maxItems",
+            keyword: "maxItems",
+            params: { limit: 256 },
+            message: "must NOT have more than 256 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err16];
+          } else {
+            vErrors.push(err16);
+          }
+          errors++;
+        }
+        if (data4.length < 1) {
+          const err17 = {
+            instancePath: instancePath + "/annualSalary",
+            schemaPath: "#/properties/annualSalary/minItems",
+            keyword: "minItems",
+            params: { limit: 1 },
+            message: "must NOT have fewer than 1 items",
+          };
+          if (vErrors === null) {
+            vErrors = [err17];
+          } else {
+            vErrors.push(err17);
+          }
+          errors++;
+        }
+        const len1 = data4.length;
+        for (let i1 = 0; i1 < len1; i1++) {
+          let data5 = data4[i1];
+          if (data5 && typeof data5 == "object" && !Array.isArray(data5)) {
+            if (data5.field === undefined) {
+              const err18 = {
+                instancePath: instancePath + "/annualSalary/" + i1,
+                schemaPath: "#/$defs/payrollAnnualSalary/required",
+                keyword: "required",
+                params: { missingProperty: "field" },
+                message: "must have required property '" + "field" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err18];
+              } else {
+                vErrors.push(err18);
+              }
+              errors++;
+            }
+            if (data5.firstYear === undefined) {
+              const err19 = {
+                instancePath: instancePath + "/annualSalary/" + i1,
+                schemaPath: "#/$defs/payrollAnnualSalary/required",
+                keyword: "required",
+                params: { missingProperty: "firstYear" },
+                message: "must have required property '" + "firstYear" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err19];
+              } else {
+                vErrors.push(err19);
+              }
+              errors++;
+            }
+            if (data5.lastYear === undefined) {
+              const err20 = {
+                instancePath: instancePath + "/annualSalary/" + i1,
+                schemaPath: "#/$defs/payrollAnnualSalary/required",
+                keyword: "required",
+                params: { missingProperty: "lastYear" },
+                message: "must have required property '" + "lastYear" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err20];
+              } else {
+                vErrors.push(err20);
+              }
+              errors++;
+            }
+            if (data5.months === undefined) {
+              const err21 = {
+                instancePath: instancePath + "/annualSalary/" + i1,
+                schemaPath: "#/$defs/payrollAnnualSalary/required",
+                keyword: "required",
+                params: { missingProperty: "months" },
+                message: "must have required property '" + "months" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err21];
+              } else {
+                vErrors.push(err21);
+              }
+              errors++;
+            }
+            if (data5.bands === undefined) {
+              const err22 = {
+                instancePath: instancePath + "/annualSalary/" + i1,
+                schemaPath: "#/$defs/payrollAnnualSalary/required",
+                keyword: "required",
+                params: { missingProperty: "bands" },
+                message: "must have required property '" + "bands" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err22];
+              } else {
+                vErrors.push(err22);
+              }
+              errors++;
+            }
+            for (const key1 in data5) {
+              if (!(
+                key1 === "field" ||
+                key1 === "firstYear" ||
+                key1 === "lastYear" ||
+                key1 === "months" ||
+                key1 === "bands"
+              )) {
+                const err23 = {
+                  instancePath: instancePath + "/annualSalary/" + i1,
+                  schemaPath: "#/$defs/payrollAnnualSalary/additionalProperties",
+                  keyword: "additionalProperties",
+                  params: { additionalProperty: key1 },
+                  message: "must NOT have additional properties",
+                };
+                if (vErrors === null) {
+                  vErrors = [err23];
+                } else {
+                  vErrors.push(err23);
+                }
+                errors++;
+              }
+            }
+            if (data5.field !== undefined) {
+              let data6 = data5.field;
+              if (!(
+                data6 === "nursingTrainingTariff" ||
+                data6 === "tvalPflegeTariff" ||
+                data6 === "tariff" ||
+                data6 === "vkaETariff" ||
+                data6 === "tvUkNursingTariff" ||
+                data6 === "tvhKrTariff" ||
+                data6 === "tvlKrTariff"
+              )) {
+                const err24 = {
+                  instancePath: instancePath + "/annualSalary/" + i1 + "/field",
+                  schemaPath: "#/$defs/payrollAnnualSalary/properties/field/enum",
+                  keyword: "enum",
+                  params: { allowedValues: schema241.properties.field.enum },
+                  message: "must be equal to one of the allowed values",
+                };
+                if (vErrors === null) {
+                  vErrors = [err24];
+                } else {
+                  vErrors.push(err24);
+                }
+                errors++;
+              }
+            }
+            if (data5.firstYear !== undefined) {
+              let data7 = data5.firstYear;
+              if (!(typeof data7 == "number" && !(data7 % 1) && !isNaN(data7) && isFinite(data7))) {
+                const err25 = {
+                  instancePath: instancePath + "/annualSalary/" + i1 + "/firstYear",
+                  schemaPath: "#/$defs/payrollAnnualSalary/properties/firstYear/type",
+                  keyword: "type",
+                  params: { type: "integer" },
+                  message: "must be integer",
+                };
+                if (vErrors === null) {
+                  vErrors = [err25];
+                } else {
+                  vErrors.push(err25);
+                }
+                errors++;
+              }
+              if (typeof data7 == "number" && isFinite(data7)) {
+                if (data7 > 9999 || isNaN(data7)) {
+                  const err26 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/firstYear",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/firstYear/maximum",
+                    keyword: "maximum",
+                    params: { comparison: "<=", limit: 9999 },
+                    message: "must be <= 9999",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err26];
+                  } else {
+                    vErrors.push(err26);
+                  }
+                  errors++;
+                }
+                if (data7 < 1900 || isNaN(data7)) {
+                  const err27 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/firstYear",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/firstYear/minimum",
+                    keyword: "minimum",
+                    params: { comparison: ">=", limit: 1900 },
+                    message: "must be >= 1900",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err27];
+                  } else {
+                    vErrors.push(err27);
+                  }
+                  errors++;
+                }
+              }
+            }
+            if (data5.lastYear !== undefined) {
+              let data8 = data5.lastYear;
+              if (!(typeof data8 == "number" && !(data8 % 1) && !isNaN(data8) && isFinite(data8))) {
+                const err28 = {
+                  instancePath: instancePath + "/annualSalary/" + i1 + "/lastYear",
+                  schemaPath: "#/$defs/payrollAnnualSalary/properties/lastYear/type",
+                  keyword: "type",
+                  params: { type: "integer" },
+                  message: "must be integer",
+                };
+                if (vErrors === null) {
+                  vErrors = [err28];
+                } else {
+                  vErrors.push(err28);
+                }
+                errors++;
+              }
+              if (typeof data8 == "number" && isFinite(data8)) {
+                if (data8 > 9999 || isNaN(data8)) {
+                  const err29 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/lastYear",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/lastYear/maximum",
+                    keyword: "maximum",
+                    params: { comparison: "<=", limit: 9999 },
+                    message: "must be <= 9999",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err29];
+                  } else {
+                    vErrors.push(err29);
+                  }
+                  errors++;
+                }
+                if (data8 < 1900 || isNaN(data8)) {
+                  const err30 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/lastYear",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/lastYear/minimum",
+                    keyword: "minimum",
+                    params: { comparison: ">=", limit: 1900 },
+                    message: "must be >= 1900",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err30];
+                  } else {
+                    vErrors.push(err30);
+                  }
+                  errors++;
+                }
+              }
+            }
+            if (data5.months !== undefined) {
+              let data9 = data5.months;
+              if (Array.isArray(data9)) {
+                if (data9.length > 12) {
+                  const err31 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/months",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/months/maxItems",
+                    keyword: "maxItems",
+                    params: { limit: 12 },
+                    message: "must NOT have more than 12 items",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err31];
+                  } else {
+                    vErrors.push(err31);
+                  }
+                  errors++;
+                }
+                if (data9.length < 1) {
+                  const err32 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/months",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/months/minItems",
+                    keyword: "minItems",
+                    params: { limit: 1 },
+                    message: "must NOT have fewer than 1 items",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err32];
+                  } else {
+                    vErrors.push(err32);
+                  }
+                  errors++;
+                }
+                const len2 = data9.length;
+                for (let i2 = 0; i2 < len2; i2++) {
+                  let data10 = data9[i2];
+                  if (!(
+                    typeof data10 == "number" &&
+                    !(data10 % 1) &&
+                    !isNaN(data10) &&
+                    isFinite(data10)
+                  )) {
+                    const err33 = {
+                      instancePath: instancePath + "/annualSalary/" + i1 + "/months/" + i2,
+                      schemaPath: "#/$defs/payrollAnnualSalary/properties/months/items/type",
+                      keyword: "type",
+                      params: { type: "integer" },
+                      message: "must be integer",
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err33];
+                    } else {
+                      vErrors.push(err33);
+                    }
+                    errors++;
+                  }
+                  if (typeof data10 == "number" && isFinite(data10)) {
+                    if (data10 > 12 || isNaN(data10)) {
+                      const err34 = {
+                        instancePath: instancePath + "/annualSalary/" + i1 + "/months/" + i2,
+                        schemaPath: "#/$defs/payrollAnnualSalary/properties/months/items/maximum",
+                        keyword: "maximum",
+                        params: { comparison: "<=", limit: 12 },
+                        message: "must be <= 12",
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err34];
+                      } else {
+                        vErrors.push(err34);
+                      }
+                      errors++;
+                    }
+                    if (data10 < 1 || isNaN(data10)) {
+                      const err35 = {
+                        instancePath: instancePath + "/annualSalary/" + i1 + "/months/" + i2,
+                        schemaPath: "#/$defs/payrollAnnualSalary/properties/months/items/minimum",
+                        keyword: "minimum",
+                        params: { comparison: ">=", limit: 1 },
+                        message: "must be >= 1",
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err35];
+                      } else {
+                        vErrors.push(err35);
+                      }
+                      errors++;
+                    }
+                  }
+                }
+                let i3 = data9.length;
+                let j0;
+                if (i3 > 1) {
+                  const indices0 = {};
+                  for (; i3--;) {
+                    let item0 = data9[i3];
+                    if (!(
+                      typeof item0 == "number" &&
+                      !(item0 % 1) &&
+                      !isNaN(item0) &&
+                      isFinite(item0)
+                    )) {
+                      continue;
+                    }
+                    if (typeof indices0[item0] == "number") {
+                      j0 = indices0[item0];
+                      const err36 = {
+                        instancePath: instancePath + "/annualSalary/" + i1 + "/months",
+                        schemaPath: "#/$defs/payrollAnnualSalary/properties/months/uniqueItems",
+                        keyword: "uniqueItems",
+                        params: { i: i3, j: j0 },
+                        message:
+                          "must NOT have duplicate items (items ## " +
+                          j0 +
+                          " and " +
+                          i3 +
+                          " are identical)",
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err36];
+                      } else {
+                        vErrors.push(err36);
+                      }
+                      errors++;
+                      break;
+                    }
+                    indices0[item0] = i3;
+                  }
+                }
+              } else {
+                const err37 = {
+                  instancePath: instancePath + "/annualSalary/" + i1 + "/months",
+                  schemaPath: "#/$defs/payrollAnnualSalary/properties/months/type",
+                  keyword: "type",
+                  params: { type: "array" },
+                  message: "must be array",
+                };
+                if (vErrors === null) {
+                  vErrors = [err37];
+                } else {
+                  vErrors.push(err37);
+                }
+                errors++;
+              }
+            }
+            if (data5.bands !== undefined) {
+              let data11 = data5.bands;
+              if (Array.isArray(data11)) {
+                if (data11.length > 256) {
+                  const err38 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/bands",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/bands/maxItems",
+                    keyword: "maxItems",
+                    params: { limit: 256 },
+                    message: "must NOT have more than 256 items",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err38];
+                  } else {
+                    vErrors.push(err38);
+                  }
+                  errors++;
+                }
+                if (data11.length < 1) {
+                  const err39 = {
+                    instancePath: instancePath + "/annualSalary/" + i1 + "/bands",
+                    schemaPath: "#/$defs/payrollAnnualSalary/properties/bands/minItems",
+                    keyword: "minItems",
+                    params: { limit: 1 },
+                    message: "must NOT have fewer than 1 items",
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err39];
+                  } else {
+                    vErrors.push(err39);
+                  }
+                  errors++;
+                }
+                const len3 = data11.length;
+                for (let i4 = 0; i4 < len3; i4++) {
+                  let data12 = data11[i4];
+                  if (data12 && typeof data12 == "object" && !Array.isArray(data12)) {
+                    if (data12.through === undefined) {
+                      const err40 = {
+                        instancePath: instancePath + "/annualSalary/" + i1 + "/bands/" + i4,
+                        schemaPath: "#/$defs/payrollAnnualSalary/properties/bands/items/required",
+                        keyword: "required",
+                        params: { missingProperty: "through" },
+                        message: "must have required property '" + "through" + "'",
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err40];
+                      } else {
+                        vErrors.push(err40);
+                      }
+                      errors++;
+                    }
+                    if (data12.rateBps === undefined) {
+                      const err41 = {
+                        instancePath: instancePath + "/annualSalary/" + i1 + "/bands/" + i4,
+                        schemaPath: "#/$defs/payrollAnnualSalary/properties/bands/items/required",
+                        keyword: "required",
+                        params: { missingProperty: "rateBps" },
+                        message: "must have required property '" + "rateBps" + "'",
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err41];
+                      } else {
+                        vErrors.push(err41);
+                      }
+                      errors++;
+                    }
+                    for (const key2 in data12) {
+                      if (!(key2 === "through" || key2 === "rateBps")) {
+                        const err42 = {
+                          instancePath: instancePath + "/annualSalary/" + i1 + "/bands/" + i4,
+                          schemaPath:
+                            "#/$defs/payrollAnnualSalary/properties/bands/items/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key2 },
+                          message: "must NOT have additional properties",
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err42];
+                        } else {
+                          vErrors.push(err42);
+                        }
+                        errors++;
+                      }
+                    }
+                    if (data12.through !== undefined) {
+                      let data13 = data12.through;
+                      const _errs30 = errors;
+                      let valid14 = false;
+                      let passing0 = null;
+                      const _errs31 = errors;
+                      if (!(
+                        typeof data13 == "number" &&
+                        !(data13 % 1) &&
+                        !isNaN(data13) &&
+                        isFinite(data13)
+                      )) {
+                        const err43 = {
+                          instancePath:
+                            instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/through",
+                          schemaPath:
+                            "#/$defs/payrollAnnualSalary/properties/bands/items/properties/through/oneOf/0/type",
+                          keyword: "type",
+                          params: { type: "integer" },
+                          message: "must be integer",
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err43];
+                        } else {
+                          vErrors.push(err43);
+                        }
+                        errors++;
+                      }
+                      if (typeof data13 == "number" && isFinite(data13)) {
+                        if (data13 > 100 || isNaN(data13)) {
+                          const err44 = {
+                            instancePath:
+                              instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/through",
+                            schemaPath:
+                              "#/$defs/payrollAnnualSalary/properties/bands/items/properties/through/oneOf/0/maximum",
+                            keyword: "maximum",
+                            params: { comparison: "<=", limit: 100 },
+                            message: "must be <= 100",
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err44];
+                          } else {
+                            vErrors.push(err44);
+                          }
+                          errors++;
+                        }
+                        if (data13 < 1 || isNaN(data13)) {
+                          const err45 = {
+                            instancePath:
+                              instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/through",
+                            schemaPath:
+                              "#/$defs/payrollAnnualSalary/properties/bands/items/properties/through/oneOf/0/minimum",
+                            keyword: "minimum",
+                            params: { comparison: ">=", limit: 1 },
+                            message: "must be >= 1",
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err45];
+                          } else {
+                            vErrors.push(err45);
+                          }
+                          errors++;
+                        }
+                      }
+                      var _valid0 = _errs31 === errors;
+                      if (_valid0) {
+                        valid14 = true;
+                        passing0 = 0;
+                      }
+                      const _errs33 = errors;
+                      if (data13 !== null) {
+                        const err46 = {
+                          instancePath:
+                            instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/through",
+                          schemaPath:
+                            "#/$defs/payrollAnnualSalary/properties/bands/items/properties/through/oneOf/1/type",
+                          keyword: "type",
+                          params: { type: "null" },
+                          message: "must be null",
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err46];
+                        } else {
+                          vErrors.push(err46);
+                        }
+                        errors++;
+                      }
+                      var _valid0 = _errs33 === errors;
+                      if (_valid0 && valid14) {
+                        valid14 = false;
+                        passing0 = [passing0, 1];
+                      } else {
+                        if (_valid0) {
+                          valid14 = true;
+                          passing0 = 1;
+                        }
+                      }
+                      if (!valid14) {
+                        const err47 = {
+                          instancePath:
+                            instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/through",
+                          schemaPath:
+                            "#/$defs/payrollAnnualSalary/properties/bands/items/properties/through/oneOf",
+                          keyword: "oneOf",
+                          params: { passingSchemas: passing0 },
+                          message: "must match exactly one schema in oneOf",
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err47];
+                        } else {
+                          vErrors.push(err47);
+                        }
+                        errors++;
+                      } else {
+                        errors = _errs30;
+                        if (vErrors !== null) {
+                          if (_errs30) {
+                            vErrors.length = _errs30;
+                          } else {
+                            vErrors = null;
+                          }
+                        }
+                      }
+                    }
+                    if (data12.rateBps !== undefined) {
+                      let data14 = data12.rateBps;
+                      if (!(
+                        typeof data14 == "number" &&
+                        !(data14 % 1) &&
+                        !isNaN(data14) &&
+                        isFinite(data14)
+                      )) {
+                        const err48 = {
+                          instancePath:
+                            instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/rateBps",
+                          schemaPath:
+                            "#/$defs/payrollAnnualSalary/properties/bands/items/properties/rateBps/type",
+                          keyword: "type",
+                          params: { type: "integer" },
+                          message: "must be integer",
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err48];
+                        } else {
+                          vErrors.push(err48);
+                        }
+                        errors++;
+                      }
+                      if (typeof data14 == "number" && isFinite(data14)) {
+                        if (data14 > 10000 || isNaN(data14)) {
+                          const err49 = {
+                            instancePath:
+                              instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/rateBps",
+                            schemaPath:
+                              "#/$defs/payrollAnnualSalary/properties/bands/items/properties/rateBps/maximum",
+                            keyword: "maximum",
+                            params: { comparison: "<=", limit: 10000 },
+                            message: "must be <= 10000",
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err49];
+                          } else {
+                            vErrors.push(err49);
+                          }
+                          errors++;
+                        }
+                        if (data14 < 0 || isNaN(data14)) {
+                          const err50 = {
+                            instancePath:
+                              instancePath + "/annualSalary/" + i1 + "/bands/" + i4 + "/rateBps",
+                            schemaPath:
+                              "#/$defs/payrollAnnualSalary/properties/bands/items/properties/rateBps/minimum",
+                            keyword: "minimum",
+                            params: { comparison: ">=", limit: 0 },
+                            message: "must be >= 0",
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err50];
+                          } else {
+                            vErrors.push(err50);
+                          }
+                          errors++;
+                        }
+                      }
+                    }
+                  } else {
+                    const err51 = {
+                      instancePath: instancePath + "/annualSalary/" + i1 + "/bands/" + i4,
+                      schemaPath: "#/$defs/payrollAnnualSalary/properties/bands/items/type",
+                      keyword: "type",
+                      params: { type: "object" },
+                      message: "must be object",
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err51];
+                    } else {
+                      vErrors.push(err51);
+                    }
+                    errors++;
+                  }
+                }
+              } else {
+                const err52 = {
+                  instancePath: instancePath + "/annualSalary/" + i1 + "/bands",
+                  schemaPath: "#/$defs/payrollAnnualSalary/properties/bands/type",
+                  keyword: "type",
+                  params: { type: "array" },
+                  message: "must be array",
+                };
+                if (vErrors === null) {
+                  vErrors = [err52];
+                } else {
+                  vErrors.push(err52);
+                }
+                errors++;
+              }
+            }
+          } else {
+            const err53 = {
+              instancePath: instancePath + "/annualSalary/" + i1,
+              schemaPath: "#/$defs/payrollAnnualSalary/type",
+              keyword: "type",
+              params: { type: "object" },
+              message: "must be object",
+            };
+            if (vErrors === null) {
+              vErrors = [err53];
+            } else {
+              vErrors.push(err53);
+            }
+            errors++;
+          }
+        }
+      } else {
+        const err54 = {
+          instancePath: instancePath + "/annualSalary",
+          schemaPath: "#/properties/annualSalary/type",
+          keyword: "type",
+          params: { type: "array" },
+          message: "must be array",
+        };
+        if (vErrors === null) {
+          vErrors = [err54];
+        } else {
+          vErrors.push(err54);
+        }
+        errors++;
+      }
+    }
+    if (data.duty !== undefined) {
+      if (
+        !validate229(data.duty, {
+          instancePath: instancePath + "/duty",
+          parentData: data,
+          parentDataProperty: "duty",
+          rootData,
+          dynamicAnchors,
+        })
+      ) {
+        vErrors = vErrors === null ? validate229.errors : vErrors.concat(validate229.errors);
+        errors = vErrors.length;
+      }
+    }
+    if (data.review !== undefined) {
+      if (
+        !validate242(data.review, {
+          instancePath: instancePath + "/review",
+          parentData: data,
+          parentDataProperty: "review",
+          rootData,
+          dynamicAnchors,
+        })
+      ) {
+        vErrors = vErrors === null ? validate242.errors : vErrors.concat(validate242.errors);
+        errors = vErrors.length;
+      }
+    }
+    if (data.standby !== undefined) {
+      if (
+        !validate244(data.standby, {
+          instancePath: instancePath + "/standby",
+          parentData: data,
+          parentDataProperty: "standby",
+          rootData,
+          dynamicAnchors,
+        })
+      ) {
+        vErrors = vErrors === null ? validate244.errors : vErrors.concat(validate244.errors);
+        errors = vErrors.length;
+      }
+    }
+  } else {
+    const err55 = {
+      instancePath,
+      schemaPath: "#/type",
+      keyword: "type",
+      params: { type: "object" },
+      message: "must be object",
+    };
+    if (vErrors === null) {
+      vErrors = [err55];
+    } else {
+      vErrors.push(err55);
+    }
+    errors++;
+  }
+  validate206.errors = vErrors;
+  return errors === 0;
+}
+validate206.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 function validate183(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
@@ -44040,16 +54249,7 @@ function validate183(
       errors++;
     }
     for (const key0 in data) {
-      if (!(
-        key0 === "workingTime" ||
-        key0 === "breaks" ||
-        key0 === "nightWork" ||
-        key0 === "restPeriod" ||
-        key0 === "sundayHolidayRest" ||
-        key0 === "planning" ||
-        key0 === "youthProtection" ||
-        key0 === "adultTraining"
-      )) {
+      if (!func3.call(schema219.properties, key0)) {
         const err5 = {
           instancePath,
           schemaPath: "#/additionalProperties",
@@ -46248,6 +56448,20 @@ function validate183(
         errors = vErrors.length;
       }
     }
+    if (data.payrollPolicy !== undefined) {
+      if (
+        !validate206(data.payrollPolicy, {
+          instancePath: instancePath + "/payrollPolicy",
+          parentData: data,
+          parentDataProperty: "payrollPolicy",
+          rootData,
+          dynamicAnchors,
+        })
+      ) {
+        vErrors = vErrors === null ? validate206.errors : vErrors.concat(validate206.errors);
+        errors = vErrors.length;
+      }
+    }
   } else {
     const err123 = {
       instancePath,
@@ -46286,9 +56500,230 @@ function validate181(
     vErrors = vErrors === null ? validate29.errors : vErrors.concat(validate29.errors);
     errors = vErrors.length;
   }
+  const _errs3 = errors;
+  let valid1 = true;
+  const _errs4 = errors;
+  if (data && typeof data == "object" && !Array.isArray(data)) {
+    if (data.kind !== undefined) {
+      const _errs5 = errors;
+      if ("LEGAL" !== data.kind) {
+        const err0 = {};
+        if (vErrors === null) {
+          vErrors = [err0];
+        } else {
+          vErrors.push(err0);
+        }
+        errors++;
+      }
+      var valid2 = _errs5 === errors;
+    } else {
+      var valid2 = true;
+    }
+    if (valid2) {
+      if (data.rules !== undefined) {
+        let data1 = data.rules;
+        const _errs6 = errors;
+        if (!(data1 && typeof data1 == "object" && !Array.isArray(data1))) {
+          const err1 = {};
+          if (vErrors === null) {
+            vErrors = [err1];
+          } else {
+            vErrors.push(err1);
+          }
+          errors++;
+        }
+        var valid2 = _errs6 === errors;
+      } else {
+        var valid2 = true;
+      }
+    }
+  }
+  var _valid0 = _errs4 === errors;
+  errors = _errs3;
+  if (vErrors !== null) {
+    if (_errs3) {
+      vErrors.length = _errs3;
+    } else {
+      vErrors = null;
+    }
+  }
+  if (_valid0) {
+    const _errs8 = errors;
+    const _errs9 = errors;
+    let valid3 = true;
+    const _errs10 = errors;
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.engineContractVersion === undefined && (missing0 = "engineContractVersion")) {
+        const err2 = {};
+        if (vErrors === null) {
+          vErrors = [err2];
+        } else {
+          vErrors.push(err2);
+        }
+        errors++;
+      } else {
+        if (data.engineContractVersion !== undefined) {
+          if (20 !== data.engineContractVersion) {
+            const err3 = {};
+            if (vErrors === null) {
+              vErrors = [err3];
+            } else {
+              vErrors.push(err3);
+            }
+            errors++;
+          }
+        }
+      }
+    }
+    var _valid1 = _errs10 === errors;
+    errors = _errs9;
+    if (vErrors !== null) {
+      if (_errs9) {
+        vErrors.length = _errs9;
+      } else {
+        vErrors = null;
+      }
+    }
+    let ifClause0;
+    if (_valid1) {
+      const _errs12 = errors;
+      if (data && typeof data == "object" && !Array.isArray(data)) {
+        if (data.rules !== undefined) {
+          let data3 = data.rules;
+          if (data3 && typeof data3 == "object" && !Array.isArray(data3)) {
+            if (data3.payrollPolicy === undefined) {
+              const err4 = {
+                instancePath: instancePath + "/rules",
+                schemaPath: "#/allOf/1/then/then/properties/rules/required",
+                keyword: "required",
+                params: { missingProperty: "payrollPolicy" },
+                message: "must have required property '" + "payrollPolicy" + "'",
+              };
+              if (vErrors === null) {
+                vErrors = [err4];
+              } else {
+                vErrors.push(err4);
+              }
+              errors++;
+            }
+          } else {
+            const err5 = {
+              instancePath: instancePath + "/rules",
+              schemaPath: "#/allOf/1/then/then/properties/rules/type",
+              keyword: "type",
+              params: { type: "object" },
+              message: "must be object",
+            };
+            if (vErrors === null) {
+              vErrors = [err5];
+            } else {
+              vErrors.push(err5);
+            }
+            errors++;
+          }
+        }
+      }
+      var _valid1 = _errs12 === errors;
+      valid3 = _valid1;
+      if (valid3) {
+        var props0 = {};
+        props0.rules = true;
+        props0.engineContractVersion = true;
+      }
+      ifClause0 = "then";
+    } else {
+      const _errs15 = errors;
+      if (data && typeof data == "object" && !Array.isArray(data)) {
+        if (data.rules !== undefined) {
+          let data4 = data.rules;
+          if (data4 && typeof data4 == "object" && !Array.isArray(data4)) {
+            if (data4.payrollPolicy !== undefined) {
+              const err6 = {
+                instancePath: instancePath + "/rules/payrollPolicy",
+                schemaPath:
+                  "#/allOf/1/then/else/properties/rules/properties/payrollPolicy/false schema",
+                keyword: "false schema",
+                params: {},
+                message: "boolean schema is false",
+              };
+              if (vErrors === null) {
+                vErrors = [err6];
+              } else {
+                vErrors.push(err6);
+              }
+              errors++;
+            }
+          } else {
+            const err7 = {
+              instancePath: instancePath + "/rules",
+              schemaPath: "#/allOf/1/then/else/properties/rules/type",
+              keyword: "type",
+              params: { type: "object" },
+              message: "must be object",
+            };
+            if (vErrors === null) {
+              vErrors = [err7];
+            } else {
+              vErrors.push(err7);
+            }
+            errors++;
+          }
+        }
+      }
+      var _valid1 = _errs15 === errors;
+      valid3 = _valid1;
+      if (valid3) {
+        if (props0 !== true) {
+          props0 = props0 || {};
+          props0.rules = true;
+        }
+      }
+      ifClause0 = "else";
+    }
+    if (!valid3) {
+      const err8 = {
+        instancePath,
+        schemaPath: "#/allOf/1/then/if",
+        keyword: "if",
+        params: { failingKeyword: ifClause0 },
+        message: 'must match "' + ifClause0 + '" schema',
+      };
+      if (vErrors === null) {
+        vErrors = [err8];
+      } else {
+        vErrors.push(err8);
+      }
+      errors++;
+    }
+    var _valid0 = _errs8 === errors;
+    valid1 = _valid0;
+    if (valid1) {
+      if (props0 !== true) {
+        props0 = props0 || {};
+        props0.kind = true;
+        props0.rules = true;
+      }
+    }
+  }
+  if (!valid1) {
+    const err9 = {
+      instancePath,
+      schemaPath: "#/allOf/1/if",
+      keyword: "if",
+      params: { failingKeyword: "then" },
+      message: 'must match "then" schema',
+    };
+    if (vErrors === null) {
+      vErrors = [err9];
+    } else {
+      vErrors.push(err9);
+    }
+    errors++;
+  }
   if (data && typeof data == "object" && !Array.isArray(data)) {
     if (data.kind === undefined) {
-      const err0 = {
+      const err10 = {
         instancePath,
         schemaPath: "#/allOf/1/required",
         keyword: "required",
@@ -46296,14 +56731,14 @@ function validate181(
         message: "must have required property '" + "kind" + "'",
       };
       if (vErrors === null) {
-        vErrors = [err0];
+        vErrors = [err10];
       } else {
-        vErrors.push(err0);
+        vErrors.push(err10);
       }
       errors++;
     }
     if (data.rules === undefined) {
-      const err1 = {
+      const err11 = {
         instancePath,
         schemaPath: "#/allOf/1/required",
         keyword: "required",
@@ -46311,24 +56746,31 @@ function validate181(
         message: "must have required property '" + "rules" + "'",
       };
       if (vErrors === null) {
-        vErrors = [err1];
+        vErrors = [err11];
       } else {
-        vErrors.push(err1);
+        vErrors.push(err11);
       }
       errors++;
     }
+    if (props0 !== true) {
+      props0 = props0 || {};
+      props0.engineContractVersion = true;
+      props0.kind = true;
+      props0.rules = true;
+    }
     if (data.engineContractVersion !== undefined) {
-      let data0 = data.engineContractVersion;
+      let data6 = data.engineContractVersion;
       if (!(
-        data0 === 1 ||
-        data0 === 3 ||
-        data0 === 4 ||
-        data0 === 5 ||
-        data0 === 6 ||
-        data0 === 9 ||
-        data0 === 10
+        data6 === 1 ||
+        data6 === 3 ||
+        data6 === 4 ||
+        data6 === 5 ||
+        data6 === 6 ||
+        data6 === 9 ||
+        data6 === 10 ||
+        data6 === 20
       )) {
-        const err2 = {
+        const err12 = {
           instancePath: instancePath + "/engineContractVersion",
           schemaPath: "#/allOf/1/properties/engineContractVersion/enum",
           keyword: "enum",
@@ -46336,16 +56778,16 @@ function validate181(
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
-          vErrors = [err2];
+          vErrors = [err12];
         } else {
-          vErrors.push(err2);
+          vErrors.push(err12);
         }
         errors++;
       }
     }
     if (data.kind !== undefined) {
       if ("LEGAL" !== data.kind) {
-        const err3 = {
+        const err13 = {
           instancePath: instancePath + "/kind",
           schemaPath: "#/allOf/1/properties/kind/const",
           keyword: "const",
@@ -46353,9 +56795,9 @@ function validate181(
           message: "must be equal to constant",
         };
         if (vErrors === null) {
-          vErrors = [err3];
+          vErrors = [err13];
         } else {
-          vErrors.push(err3);
+          vErrors.push(err13);
         }
         errors++;
       }
@@ -46375,7 +56817,7 @@ function validate181(
       }
     }
   } else {
-    const err4 = {
+    const err14 = {
       instancePath,
       schemaPath: "#/allOf/1/type",
       keyword: "type",
@@ -46383,9 +56825,9 @@ function validate181(
       message: "must be object",
     };
     if (vErrors === null) {
-      vErrors = [err4];
+      vErrors = [err14];
     } else {
-      vErrors.push(err4);
+      vErrors.push(err14);
     }
     errors++;
   }
@@ -46393,7 +56835,7 @@ function validate181(
   return errors === 0;
 }
 validate181.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-const schema231 = {
+const schema268 = {
   allOf: [
     { $ref: "#/$defs/packageBase" },
     {
@@ -46407,13 +56849,13 @@ const schema231 = {
     },
   ],
 };
-const schema232 = {
+const schema269 = {
   type: "object",
   additionalProperties: false,
   required: ["holidays"],
   properties: { holidays: { type: "array", minItems: 1, items: { $ref: "#/$defs/holiday" } } },
 };
-const schema233 = {
+const schema270 = {
   type: "object",
   additionalProperties: false,
   required: [
@@ -46482,13 +56924,13 @@ const schema233 = {
     sourceIds: { $ref: "#/$defs/sourceIds" },
   },
 };
-function validate211(
+function validate349(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate211.evaluated;
+  const evaluated0 = validate349.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -46617,7 +57059,7 @@ function validate211(
       errors++;
     }
     for (const key0 in data) {
-      if (!func3.call(schema233.properties, key0)) {
+      if (!func3.call(schema270.properties, key0)) {
         const err8 = {
           instancePath,
           schemaPath: "#/additionalProperties",
@@ -46753,7 +57195,7 @@ function validate211(
           instancePath: instancePath + "/scope",
           schemaPath: "#/properties/scope/enum",
           keyword: "enum",
-          params: { allowedValues: schema233.properties.scope.enum },
+          params: { allowedValues: schema270.properties.scope.enum },
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
@@ -47772,17 +58214,17 @@ function validate211(
     }
     errors++;
   }
-  validate211.errors = vErrors;
+  validate349.errors = vErrors;
   return errors === 0;
 }
-validate211.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate210(
+validate349.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate348(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate210.evaluated;
+  const evaluated0 = validate348.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -47843,7 +58285,7 @@ function validate210(
         const len0 = data0.length;
         for (let i0 = 0; i0 < len0; i0++) {
           if (
-            !validate211(data0[i0], {
+            !validate349(data0[i0], {
               instancePath: instancePath + "/holidays/" + i0,
               parentData: data0,
               parentDataProperty: i0,
@@ -47851,7 +58293,7 @@ function validate210(
               dynamicAnchors,
             })
           ) {
-            vErrors = vErrors === null ? validate211.errors : vErrors.concat(validate211.errors);
+            vErrors = vErrors === null ? validate349.errors : vErrors.concat(validate349.errors);
             errors = vErrors.length;
           }
         }
@@ -47886,17 +58328,17 @@ function validate210(
     }
     errors++;
   }
-  validate210.errors = vErrors;
+  validate348.errors = vErrors;
   return errors === 0;
 }
-validate210.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate208(
+validate348.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate346(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate208.evaluated;
+  const evaluated0 = validate346.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -47947,7 +58389,7 @@ function validate208(
           instancePath: instancePath + "/engineContractVersion",
           schemaPath: "#/allOf/1/properties/engineContractVersion/enum",
           keyword: "enum",
-          params: { allowedValues: schema231.allOf[1].properties.engineContractVersion.enum },
+          params: { allowedValues: schema268.allOf[1].properties.engineContractVersion.enum },
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
@@ -47977,7 +58419,7 @@ function validate208(
     }
     if (data.rules !== undefined) {
       if (
-        !validate210(data.rules, {
+        !validate348(data.rules, {
           instancePath: instancePath + "/rules",
           parentData: data,
           parentDataProperty: "rules",
@@ -47985,7 +58427,7 @@ function validate208(
           dynamicAnchors,
         })
       ) {
-        vErrors = vErrors === null ? validate210.errors : vErrors.concat(validate210.errors);
+        vErrors = vErrors === null ? validate348.errors : vErrors.concat(validate348.errors);
         errors = vErrors.length;
       }
     }
@@ -48004,10 +58446,10 @@ function validate208(
     }
     errors++;
   }
-  validate208.errors = vErrors;
+  validate346.errors = vErrors;
   return errors === 0;
 }
-validate208.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+validate346.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 function validate27(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
@@ -48058,9 +58500,9 @@ function validate27(
     }
     const _errs3 = errors;
     if (
-      !validate208(data, { instancePath, parentData, parentDataProperty, rootData, dynamicAnchors })
+      !validate346(data, { instancePath, parentData, parentDataProperty, rootData, dynamicAnchors })
     ) {
-      vErrors = vErrors === null ? validate208.errors : vErrors.concat(validate208.errors);
+      vErrors = vErrors === null ? validate346.errors : vErrors.concat(validate346.errors);
       errors = vErrors.length;
     }
     var _valid0 = _errs3 === errors;
@@ -48106,8 +58548,8 @@ function validate27(
   return errors === 0;
 }
 validate27.evaluated = { dynamicProps: true, dynamicItems: false };
-export const validateRuleCatalogPublicationRequestSchema = validate217;
-const schema239 = {
+export const validateRuleCatalogPublicationRequestSchema = validate355;
+const schema276 = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "https://pflegeshift.app/schemas/rule-catalog-publication-request-v1.json",
   title: "PflegeShift Rule Catalog Publication Request",
@@ -48181,19 +58623,19 @@ const schema239 = {
     },
   ],
 };
-const schema240 = {
+const schema277 = {
   type: "string",
   minLength: 1,
   maxLength: 100,
   pattern: "^[a-z0-9]+(?:[.-][a-z0-9]+)*$",
 };
-const schema241 = {
+const schema278 = {
   type: "string",
   pattern:
     "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,3})?Z$",
 };
-const pattern131 = new RegExp("^rules/packages/reviewed/[a-z0-9.-]+/[0-9A-Za-z._-]+\\.json$", "u");
-const schema242 = {
+const pattern157 = new RegExp("^rules/packages/reviewed/[a-z0-9.-]+/[0-9A-Za-z._-]+\\.json$", "u");
+const schema279 = {
   type: "object",
   additionalProperties: false,
   required: ["algorithm", "canonicalization", "keyId"],
@@ -48203,13 +58645,13 @@ const schema242 = {
     keyId: { $ref: "#/$defs/identifier" },
   },
 };
-function validate218(
+function validate356(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate218.evaluated;
+  const evaluated0 = validate356.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -48392,18 +58834,18 @@ function validate218(
     }
     errors++;
   }
-  validate218.errors = vErrors;
+  validate356.errors = vErrors;
   return errors === 0;
 }
-validate218.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function validate217(
+validate356.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function validate355(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   /*# sourceURL="https://pflegeshift.app/schemas/rule-catalog-publication-request-v1.json" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate217.evaluated;
+  const evaluated0 = validate355.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -48710,7 +59152,7 @@ function validate217(
           instancePath: instancePath + "/schemaVersion",
           schemaPath: "#/properties/schemaVersion/enum",
           keyword: "enum",
-          params: { allowedValues: schema239.properties.schemaVersion.enum },
+          params: { allowedValues: schema276.properties.schemaVersion.enum },
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
@@ -48763,7 +59205,7 @@ function validate217(
           instancePath: instancePath + "/channel",
           schemaPath: "#/properties/channel/enum",
           keyword: "enum",
-          params: { allowedValues: schema239.properties.channel.enum },
+          params: { allowedValues: schema276.properties.channel.enum },
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
@@ -48960,7 +59402,7 @@ function validate217(
               }
               errors++;
             }
-            if (!pattern131.test(data9)) {
+            if (!pattern157.test(data9)) {
               const err29 = {
                 instancePath: instancePath + "/packageSources/" + i0,
                 schemaPath: "#/properties/packageSources/items/pattern",
@@ -49046,7 +59488,7 @@ function validate217(
     }
     if (data.signing !== undefined) {
       if (
-        !validate218(data.signing, {
+        !validate356(data.signing, {
           instancePath: instancePath + "/signing",
           parentData: data,
           parentDataProperty: "signing",
@@ -49054,7 +59496,7 @@ function validate217(
           dynamicAnchors,
         })
       ) {
-        vErrors = vErrors === null ? validate218.errors : vErrors.concat(validate218.errors);
+        vErrors = vErrors === null ? validate356.errors : vErrors.concat(validate356.errors);
         errors = vErrors.length;
       }
     }
@@ -49137,12 +59579,12 @@ function validate217(
     }
     errors++;
   }
-  validate217.errors = vErrors;
+  validate355.errors = vErrors;
   return errors === 0;
 }
-validate217.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-export const validateProductionRuleCatalogChannelConfigSchema = validate220;
-const schema245 = {
+validate355.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+export const validateProductionRuleCatalogChannelConfigSchema = validate358;
+const schema282 = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   $id: "https://pflegeshift.app/schemas/production-rule-catalog-channel-config-v1.json",
   title: "PflegeShift Production Rule Catalog Channel Config",
@@ -49239,21 +59681,21 @@ const schema245 = {
     },
   },
 };
-const pattern134 = new RegExp("^https://[a-z0-9]{20}\\.supabase\\.co$", "u");
-const pattern135 = new RegExp("^production-[a-z0-9]+(?:[.-][a-z0-9]+)*$", "u");
-const pattern136 = new RegExp("^[A-Za-z0-9_-]{43}$", "u");
-const pattern137 = new RegExp(
+const pattern160 = new RegExp("^https://[a-z0-9]{20}\\.supabase\\.co$", "u");
+const pattern161 = new RegExp("^production-[a-z0-9]+(?:[.-][a-z0-9]+)*$", "u");
+const pattern162 = new RegExp("^[A-Za-z0-9_-]{43}$", "u");
+const pattern163 = new RegExp(
   "^https://[a-z0-9]{20}\\.supabase\\.co/storage/v1/object/public/rule-catalog-production/production$",
   "u",
 );
-function validate220(
+function validate358(
   data,
   { instancePath = "", parentData, parentDataProperty, rootData = data, dynamicAnchors = {} } = {},
 ) {
   /*# sourceURL="https://pflegeshift.app/schemas/production-rule-catalog-channel-config-v1.json" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate220.evaluated;
+  const evaluated0 = validate358.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -49416,7 +59858,7 @@ function validate220(
           instancePath: instancePath + "/status",
           schemaPath: "#/properties/status/enum",
           keyword: "enum",
-          params: { allowedValues: schema245.properties.status.enum },
+          params: { allowedValues: schema282.properties.status.enum },
           message: "must be equal to one of the allowed values",
         };
         if (vErrors === null) {
@@ -49585,7 +60027,7 @@ function validate220(
               schemaPath: "#/properties/infrastructure/properties/supabaseProjectUrl/type",
               keyword: "type",
               params: {
-                type: schema245.properties.infrastructure.properties.supabaseProjectUrl.type,
+                type: schema282.properties.infrastructure.properties.supabaseProjectUrl.type,
               },
               message: "must be string,null",
             };
@@ -49597,7 +60039,7 @@ function validate220(
             errors++;
           }
           if (typeof data5 === "string") {
-            if (!pattern134.test(data5)) {
+            if (!pattern160.test(data5)) {
               const err20 = {
                 instancePath: instancePath + "/infrastructure/supabaseProjectUrl",
                 schemaPath: "#/properties/infrastructure/properties/supabaseProjectUrl/pattern",
@@ -49810,7 +60252,7 @@ function validate220(
               if (
                 !func0(
                   data10.allowedMimeTypes,
-                  schema245.properties.infrastructure.properties.storagePolicy.properties
+                  schema282.properties.infrastructure.properties.storagePolicy.properties
                     .allowedMimeTypes.const,
                 )
               ) {
@@ -49821,7 +60263,7 @@ function validate220(
                   keyword: "const",
                   params: {
                     allowedValue:
-                      schema245.properties.infrastructure.properties.storagePolicy.properties
+                      schema282.properties.infrastructure.properties.storagePolicy.properties
                         .allowedMimeTypes.const,
                   },
                   message: "must be equal to constant",
@@ -50092,7 +60534,7 @@ function validate220(
                       }
                       errors++;
                     }
-                    if (!pattern135.test(data20)) {
+                    if (!pattern161.test(data20)) {
                       const err48 = {
                         instancePath: instancePath + "/trust/trustedPublicKeys/" + i0 + "/keyId",
                         schemaPath:
@@ -50129,7 +60571,7 @@ function validate220(
                 if (data19.publicKeyBase64Url !== undefined) {
                   let data21 = data19.publicKeyBase64Url;
                   if (typeof data21 === "string") {
-                    if (!pattern136.test(data21)) {
+                    if (!pattern162.test(data21)) {
                       const err50 = {
                         instancePath:
                           instancePath + "/trust/trustedPublicKeys/" + i0 + "/publicKeyBase64Url",
@@ -50317,7 +60759,7 @@ function validate220(
               instancePath: instancePath + "/remote/publicBaseUrl",
               schemaPath: "#/properties/remote/properties/publicBaseUrl/type",
               keyword: "type",
-              params: { type: schema245.properties.remote.properties.publicBaseUrl.type },
+              params: { type: schema282.properties.remote.properties.publicBaseUrl.type },
               message: "must be string,null",
             };
             if (vErrors === null) {
@@ -50328,7 +60770,7 @@ function validate220(
             errors++;
           }
           if (typeof data23 === "string") {
-            if (!pattern137.test(data23)) {
+            if (!pattern163.test(data23)) {
               const err61 = {
                 instancePath: instancePath + "/remote/publicBaseUrl",
                 schemaPath: "#/properties/remote/properties/publicBaseUrl/pattern",
@@ -50416,7 +60858,7 @@ function validate220(
     }
     errors++;
   }
-  validate220.errors = vErrors;
+  validate358.errors = vErrors;
   return errors === 0;
 }
-validate220.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+validate358.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
