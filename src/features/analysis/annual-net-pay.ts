@@ -1,3 +1,6 @@
+import { annualPayout, type AnnualPayout } from "./annual-payout";
+import { salaryPaymentInputSteps } from "@/features/salary/salary-payment-input";
+import { RuleResolutionError } from "@/rules/rule-resolver";
 import { needsCalendarSalaryInYear } from "./calendar-salary-projection";
 import {
   collectAnnualSalaryPayments,
@@ -13,6 +16,7 @@ import type { SalaryMonthContext } from "@/features/salary/salary-month-input";
 import { netPayCrossYearLabel, netPayForecastLabel } from "@/features/salary/net-pay-format";
 
 export interface AnnualNetPayMonth {
+  readonly payout?: AnnualPayout | null;
   readonly month: string;
   readonly netCents: number | null;
   readonly status: string | null;
@@ -82,8 +86,34 @@ export function* annualNetPaySteps(
     const month = `${input.year}-${String(index).padStart(2, "0")}`;
     const blocked = input.context.testMonths?.includes(month);
     const saved = blocked ? null : resolveNetPaySettings(month, input.timeline);
+    let projection;
+    if (input.year === 2027 && !blocked) {
+      try {
+        projection = yield* salaryPaymentInputSteps(
+          month,
+          input.profile,
+          input.context,
+          input.preferences,
+          "PAYOUT",
+        );
+      } catch (error) {
+        if (!(error instanceof RuleResolutionError)) throw error;
+        months.push({
+          month,
+          payout: null,
+          netCents: null,
+          status: error.message,
+          notes: [],
+          preliminary: false,
+        });
+        yield 0;
+        continue;
+      }
+    }
+    const cash = projection ? { payout: annualPayout(projection) } : {};
     if (blocked || saved?.settings.version !== 2) {
       months.push({
+        ...cash,
         month,
         netCents: null,
         status: blocked ? "Im Testmonat gesperrt" : "Noch nicht eingerichtet",
@@ -97,12 +127,13 @@ export function* annualNetPaySteps(
         input.profile,
         input.context,
         {
+          ...(projection ? { projection } : {}),
           preferences: input.preferences,
           perspective: "PAYOUT",
           sourceSettings: input.timeline,
         },
       );
-      months.push(annualNetPayMonth(month, forecast));
+      months.push({ ...annualNetPayMonth(month, forecast), ...cash });
     }
     yield 0;
   }

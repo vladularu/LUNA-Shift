@@ -1,8 +1,29 @@
+import { withAnnualPayouts } from "./annual-payout";
 import type { AnnualReport } from "./annual-report";
 import { withAnnualSalaryPayments } from "./annual-salary-payments";
 import { useNetPayProfile } from "@/features/salary/use-net-pay-profile";
 import { useAnnualSalaryForecast } from "@/features/salary/use-annual-salary-forecast";
-import { useAnnualNetPay } from "./use-annual-net-pay";
+import { useAnnualNetPay, type AnnualNetPayState } from "./use-annual-net-pay";
+
+function payoutState(
+  report: AnnualReport,
+  prepared: AnnualNetPayState,
+  data: ReturnType<typeof useNetPayProfile>,
+  includeNet: boolean,
+) {
+  const loading = data.status === "loading" || prepared.loading;
+  const result = prepared.report;
+  const ready = result?.year === report.year && result.salaryForecast;
+  return {
+    net: includeNet ? prepared : { report: null, loading: false, error: null },
+    report: ready ? withAnnualPayouts(report, result) : report,
+    loading,
+    error:
+      data.error ??
+      prepared.error ??
+      (!loading && !ready ? "Auszahlungen noch nicht verfügbar." : null),
+  };
+}
 
 function useOriginalAnnualSalaryPayments(
   report: AnnualReport,
@@ -19,13 +40,15 @@ function useOriginalAnnualSalaryPayments(
   const enabled =
     includeSalary && !pending && !testMonths.some((month) => month.startsWith(`${report.year}-`));
   const data = useNetPayProfile(`${report.year}-12`, enabled || (!pending && includeNet));
-  const net = useAnnualNetPay(report.year, data, !pending && includeNet, testMonths);
+  const payout = enabled && report.year === 2027;
+  const net = useAnnualNetPay(report.year, data, (!pending && includeNet) || payout, testMonths);
   const annual = useAnnualSalaryForecast(
     report.year,
     data.annualPayments,
-    enabled && data.status === "ready",
+    enabled && !payout && data.status === "ready",
     testMonths,
   );
+  if (payout) return payoutState(report, net, data, includeNet);
   return {
     net,
     report:
@@ -56,6 +79,7 @@ export function useRustAnnualSalaryPayments(
     !pending && (includeNet || enabled),
     testMonths,
   );
+  if (enabled && report.year === 2027) return payoutState(report, prepared, data, includeNet);
   const forecast = prepared.report?.salaryForecast;
   return {
     net: includeNet ? prepared : { report: null, loading: false, error: null },

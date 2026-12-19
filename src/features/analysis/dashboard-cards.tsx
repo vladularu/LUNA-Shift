@@ -294,6 +294,7 @@ export function NetListCard({
 
 export function PayListCard({
   monthly = false,
+  specialDutyAmount,
   partial = false,
   provisional = false,
   duties = [],
@@ -317,6 +318,7 @@ export function PayListCard({
 }: {
   readonly onPress: () => void;
   readonly monthly?: boolean;
+  readonly specialDutyAmount?: number;
   readonly base?: number | null;
   readonly partial?: boolean;
   readonly provisional?: boolean;
@@ -438,6 +440,13 @@ export function PayListCard({
               value={formatEuro(overtime)}
             />
           ) : null}
+          {!!specialDutyAmount && (
+            <AnalysisValueRow
+              reserveDisclosure={!monthly}
+              label="Bereitschaftsvergütung"
+              value={formatEuro(specialDutyAmount)}
+            />
+          )}
           {!manual && !!allowances ? (
             <AnalysisValueRow
               reserveDisclosure={!monthly}

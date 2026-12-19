@@ -260,8 +260,22 @@ jest.mock("./use-annual-net-pay", () => ({
       availableMonthCount: 0,
       preliminary: false,
       notes: [],
+      salaryForecast:
+        year === 2027 ? { payments: [], proposal: null, automatic: false, issue: null } : undefined,
       months: Array.from({ length: 12 }, (_, index) => ({
         month: `${year}-${String(index + 1).padStart(2, "0")}`,
+        payout:
+          year === 2027 && index === 0
+            ? {
+                grossCents: 12345,
+                baseCents: 12000,
+                premiumCents: 345,
+                overtimeCents: 0,
+                allowanceCents: 0,
+                specialDutyCents: 0,
+                tariffMonths: [],
+              }
+            : null,
         netCents: null,
         status: "Noch nicht eingerichtet",
         notes: [],
@@ -1466,6 +1480,11 @@ describe("reviewed Generation 1 rule coverage in analysis screens", () => {
         })),
       };
       const screen = await render(<AnnualDetailsScreen />);
+      if (section === "PAY") {
+        expect(screen.getByText("Brutto nach Auszahlungsmonat 2027")).toBeTruthy();
+        expect(screen.getByRole("button", { name: /^Januar 2027, 123,45/ })).toBeTruthy();
+        expect(screen.getByRole("button", { name: /^Februar 2027, Nicht verfügbar/ })).toBeTruthy();
+      }
       await fireEvent.press(screen.getByRole("button", { name: /^Januar 2027,/ }));
       expect(router.push).toHaveBeenLastCalledWith({
         pathname,

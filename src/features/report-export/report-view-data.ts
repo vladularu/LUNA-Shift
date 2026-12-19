@@ -110,6 +110,26 @@ export function reportView(report: ReportDocument) {
       )
         bonusFields.add(row.field);
     }
+  const basisNotes = new Set(monthly.map((month) => month.netBasisNote).filter(Boolean));
+  if (useMonthlyGross) basisNotes.add("Brutto nach Auszahlungsmonat");
+  if (report.period >= "2027") {
+    const tariffMonths = new Set<string>();
+    for (const row of report.rows) {
+      if (
+        row.section === "Gehaltsprognose" &&
+        periods.includes(row.period) &&
+        /^provisionalTariffMonths\.\d+$/.test(row.field) &&
+        /^\d{4}-(0[1-9]|1[0-2])$/.test(row.value)
+      )
+        tariffMonths.add(row.value);
+    }
+    if (tariffMonths.size) {
+      const labels = [...tariffMonths]
+        .sort()
+        .map((m) => REPORT_MONTH_NAMES[Number(m.slice(5)) - 1] + " " + m.slice(0, 4));
+      basisNotes.add("Vorläufiger Tarifstand " + labels.join(" / "));
+    }
+  }
   const warnings = number(checkSection, "warningCount");
   const critical = number(checkSection, "criticalCount");
   const info = number(checkSection, "infoCount") ?? 0;
@@ -155,9 +175,7 @@ export function reportView(report: ReportDocument) {
       net,
       monthly.some((month) => month.provisional),
     ),
-    netBasisNote: [...new Set(monthly.map((month) => month.netBasisNote).filter(Boolean))].join(
-      " · ",
-    ),
+    netBasisNote: [...basisNotes].join(" · "),
     base: annual ? null : number("Gehaltsprognose", "personalBaseAmount"),
     allowances: annual
       ? null

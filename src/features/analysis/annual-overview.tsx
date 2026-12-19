@@ -29,12 +29,14 @@ import { provisionalTariffCaption } from "@/features/salary/provisional-tariff-c
 
 export function AnnualOverview({
   report,
+  earnedReport = report,
   pending,
   salaryPending = false,
   salaryError,
   net,
 }: {
   readonly report: AnnualReport;
+  readonly earnedReport?: AnnualReport;
   readonly pending: boolean;
   readonly salaryPending?: boolean;
   readonly salaryError?: string | null;
@@ -45,7 +47,7 @@ export function AnnualOverview({
   const active = report.activeMonthCount;
   const activeLabel = active === 1 ? "1 Monat mit Einträgen" : active + " Monate mit Einträgen";
   const withHours = report.months.filter((m) => m.actualMinutes > 0).length;
-  const premiumMonths = report.months.filter((m) => m.timePremiumAmount != null);
+  const premiumMonths = earnedReport.months.filter((m) => m.timePremiumAmount != null);
   const checkStatus = pending
     ? "Wird geprüft …"
     : !report.complianceCoverageComplete
@@ -61,6 +63,7 @@ export function AnnualOverview({
         (report.estimatedGrossAmount -
           report.premiumAmount -
           report.overtimeAmount -
+          (report.specialDutyAmount ?? 0) -
           report.allowanceAmount -
           (report.annualPaymentAmount ?? 0)) *
           100,
@@ -187,7 +190,12 @@ export function AnnualOverview({
             onPress={() => router.push(annualDetailsRoute(report.year, "PREMIUM"))}
             caption={
               !pending && detailed && premiumMonths.length
-                ? [premiumMonths.length + " von 12 Monaten berechnet", provisional]
+                ? [
+                    premiumMonths.length + " von 12 Monaten berechnet",
+                    provisionalTariffCaption(
+                      earnedReport.months.flatMap((m) => m.provisionalTariffMonths ?? []),
+                    ),
+                  ]
                     .filter(Boolean)
                     .join(" · ")
                 : undefined
@@ -199,8 +207,8 @@ export function AnnualOverview({
               value={
                 pending
                   ? "Wird berechnet …"
-                  : detailed && premiumMonths.length > 0 && report.availablePayMonthCount > 0
-                    ? formatEuro(report.premiumAmount)
+                  : detailed && premiumMonths.length > 0 && earnedReport.availablePayMonthCount > 0
+                    ? formatEuro(earnedReport.premiumAmount)
                     : "Nicht verfügbar"
               }
             />
@@ -221,6 +229,7 @@ export function AnnualOverview({
             overtime={detailed ? report.overtimeAmount : undefined}
             allowances={detailed ? report.allowanceAmount : undefined}
             gross={report.estimatedGrossAmount}
+            specialDutyAmount={report.specialDutyAmount}
             provisional={provisional !== undefined}
             annualPayments={report.annualPaymentAmount}
             manual={report.salarySource === "MANUAL" && !report.ownSalaryIncluded}
@@ -228,7 +237,8 @@ export function AnnualOverview({
               salaryError
                 ? salaryError
                 : payReady
-                  ? (report.availablePayMonthCount < 12
+                  ? (report.paymentBasis === "PAYOUT" ? "Nach Auszahlungsmonat · " : "") +
+                    (report.availablePayMonthCount < 12
                       ? "Brutto-Teilsumme · "
                       : "Brutto-Schätzung · ") +
                     report.availablePayMonthCount +

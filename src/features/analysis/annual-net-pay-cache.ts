@@ -4,12 +4,13 @@ import {
   type AnnualNetPayMonth,
   type AnnualNetPayRequest,
 } from "./annual-net-pay";
+import { validAnnualPayout } from "./annual-payout";
 import { isAnnualSalaryForecast } from "./persistent-salary-value";
 
 /** Complete inputs, including dated settings and restrictions; catalog is hashed separately. */
 export function annualNetPayKey(request: AnnualNetPayRequest) {
   return (
-    "annual-net:v1:" +
+    (request.year === 2027 ? "annual-net:v2:" : "annual-net:v1:") +
     JSON.stringify({ ...request, context: { ...request.context, resolver: undefined } })
   );
 }
@@ -43,7 +44,7 @@ export function persistentAnnualNetPay(
     !cents(value.netCents) ||
     !notes(value.notes) ||
     typeof value.preliminary !== "boolean" ||
-    ((requireForecast || value.salaryForecast !== undefined) &&
+    ((requireForecast || year === 2027 || value.salaryForecast !== undefined) &&
       !isAnnualSalaryForecast(value.salaryForecast))
   )
     return false;
@@ -53,6 +54,7 @@ export function persistentAnnualNetPay(
     if (
       !record(month) ||
       month.month !== `${year}-${String(index + 1).padStart(2, "0")}` ||
+      (year === 2027 && !validAnnualPayout(month.payout)) ||
       !cents(month.netCents) ||
       !notes(month.notes) ||
       typeof month.preliminary !== "boolean" ||
