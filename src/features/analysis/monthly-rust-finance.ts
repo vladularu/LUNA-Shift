@@ -19,6 +19,8 @@ export interface MonthlyRustTransport {
   readonly supportsAnnualGrossSummary?: boolean;
   readonly timeChecksVersion?: number;
   readonly dayEditorPreviewVersion?: number;
+  readonly dayEditorTemplateVersion?: number;
+  readonly dayPreviewVersion?: number;
   invokeFormResource?(header: string, body: string): Promise<unknown>;
   readonly payrollContinuationVersion?: number;
   readonly externalPayrollVersion?: number;
@@ -37,6 +39,7 @@ export interface MonthlyRustInputs {
   readonly catalogs: unknown;
 }
 interface MonthlyRustFinanceRequest {
+  readonly dayPreview?: Readonly<Record<string, unknown>>;
   readonly exportReport?: Readonly<Record<string, unknown>>;
   readonly includeSalaryPreparation?: boolean;
   readonly salaryForecastMonth?: string;
@@ -117,6 +120,21 @@ export function createMonthlyRustFinanceBridge(
     request: MonthlyRustFinanceRequest | AnnualRustFinanceRequest,
     inputs: MonthlyRustInputs,
   ): Promise<MonthlyRustDomainReport | AnnualRustDomainReport> {
+    if (
+      "dayPreview" in request &&
+      request.dayPreview !== undefined &&
+      (transport.dayPreviewVersion !== 1 ||
+        transport.payrollContinuationVersion !== 1 ||
+        request.exportReport !== undefined ||
+        request.includeSalaryPreparation ||
+        request.salaryForecastMonth !== undefined ||
+        request.perspective !== "EARNED" ||
+        !request.sections.gross ||
+        request.sections.net ||
+        request.sections.time ||
+        request.sections.checks)
+    )
+      throw new Error("RUST_DAY_PREVIEW_UNAVAILABLE");
     if (
       request.exportReport !== undefined &&
       (transport.reportExportVersion !== 1 ||
@@ -240,17 +258,19 @@ export function createMonthlyRustFinanceBridge(
         // Only a reader advertising the matching operation may consume dated payroll.
         const useDatedPayroll =
           transport.payrollContinuationVersion === 1 &&
-          (request.exportReport !== undefined
-            ? transport.reportExportVersion === 1
-            : "year" in request
-              ? transport.annualPayoutVersion === 1
-              : !request.sections.checks &&
-                ((request.perspective === "EARNED" &&
-                  request.sections.time &&
-                  request.sections.gross &&
-                  !request.sections.net) ||
-                  (transport.monthlyNetVersion === 1 &&
-                    (request.sections.net || request.includeSalaryPreparation))));
+          ("dayPreview" in request && request.dayPreview !== undefined
+            ? transport.dayPreviewVersion === 1
+            : request.exportReport !== undefined
+              ? transport.reportExportVersion === 1
+              : "year" in request
+                ? transport.annualPayoutVersion === 1
+                : !request.sections.checks &&
+                  ((request.perspective === "EARNED" &&
+                    request.sections.time &&
+                    request.sections.gross &&
+                    !request.sections.net) ||
+                    (transport.monthlyNetVersion === 1 &&
+                      (request.sections.net || request.includeSalaryPreparation))));
         const value =
           useDatedPayroll &&
           record(rawCatalog) &&
@@ -376,6 +396,11 @@ export function createMonthlyRustFinanceBridge(
       )
         throw new Error("RUST_MONTH_PERIOD_MISMATCH");
       return item as RecordValue & { sections: RecordValue };
+    }
+    if ("dayPreview" in request && request.dayPreview !== undefined) {
+      const period = { kind: "MONTH", month: request.month } as const;
+      const report = await run(period, request.sections, false, { dayPreview: request.dayPreview });
+      return { period, sections: report.sections };
     }
     if (request.exportReport !== undefined) {
       const selection =

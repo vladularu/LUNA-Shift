@@ -135,4 +135,43 @@ describe("guarded draft preview", () => {
     const missing = createEditorRustPreview({ ...transport, invokeFormResource: undefined })!;
     await expect(missing(draft, () => true)).rejects.toThrow("RUST_EDITOR_TRANSPORT_MISSING");
   });
+  it("only sends an undated template to a reader that supports wall-clock feedback", async () => {
+    const { transport, send, calculate } = harness();
+    const template = {
+      mode: "TEMPLATE" as const,
+      startTime: "23:00",
+      endTime: "03:00",
+      breakMinutes: "15",
+      specialDuty: {
+        ...newSpecialDuty("SPLIT", "23:00", "03:00", "Europe/Berlin"),
+        parts: [{ start: 1680, end: 1800, breakMinutes: 0 }],
+      },
+    };
+    expect(createEditorRustPreview(transport, true)).toBeNull();
+    await expect(calculate(template, () => true)).rejects.toThrow("MODE_MISMATCH");
+    const preview = createEditorRustPreview({ ...transport, dayEditorTemplateVersion: 1 }, true)!;
+    const value = {
+      durationMinutes: 345,
+      overtimeExceedsNet: null,
+      gapMinutes: [60],
+      feedback: {
+        parentError: null,
+        partErrors: [null],
+        calloutErrors: [],
+        workMinutes: 345,
+        interruptionMinutes: 60,
+      },
+    };
+    send.mockImplementationOnce(async (header) => response(header, value));
+    await expect(preview(template, () => true)).resolves.toEqual(value);
+    const body = JSON.parse(send.mock.calls[0][1]);
+    expect(body.mode).toBe("TEMPLATE");
+    expect(body).not.toHaveProperty("date");
+    expect(body).not.toHaveProperty("timeZone");
+    expect(body).not.toHaveProperty("overtimeMinutes");
+    send.mockImplementationOnce(async (header) =>
+      response(header, { ...value, overtimeExceedsNet: false }),
+    );
+    await expect(preview(template, () => true)).rejects.toThrow("OUTPUT_INVALID");
+  });
 });

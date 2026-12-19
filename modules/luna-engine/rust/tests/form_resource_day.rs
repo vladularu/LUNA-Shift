@@ -22,6 +22,41 @@ fn call(pool: &FormResourcePool, registry: &SnapshotRegistry, command: Value, ra
     serde_json::from_slice(&result.complete().unwrap()).unwrap()
 }
 #[test]
+fn undated_template_does_not_inherit_the_daylight_saving_transition() {
+    let registry = SnapshotRegistry::default();
+    registry
+        .reset_for_owner(&OwnerIdentity::new("day-resource", 1).unwrap())
+        .unwrap();
+    let pool = FormResourcePool::new();
+    let mut draft = json!({
+        "mode":"TEMPLATE", "startTime":"23:00", "endTime":"03:00", "breakMinutes":"15",
+        "specialDuty":{"kind":"SPLIT", "timeZone":"Europe/Berlin","endDay":1,
+        "parts":[{"start":1680,"end":1800,"breakMinutes":0}],"callouts":[]}
+    });
+    let read = |draft: &Value| {
+        call(
+            &pool,
+            &registry,
+            json!({"kind":"DAY_EDITOR_PREVIEW"}),
+            &serde_json::to_vec(draft).unwrap(),
+        )["value"]
+            .clone()
+    };
+    let template = read(&draft);
+    assert_eq!(template["durationMinutes"].as_f64(), Some(345.0));
+    assert_eq!(template["feedback"]["workMinutes"].as_f64(), Some(345.0));
+    assert_eq!(template["gapMinutes"][0].as_f64(), Some(60.0));
+    assert!(template["overtimeExceedsNet"].is_null());
+    draft.as_object_mut().unwrap().remove("mode");
+    draft["timeZone"] = json!("Europe/Berlin");
+    draft["date"] = json!("2027-03-27");
+    draft["overtimeMinutes"] = json!("0");
+    assert_eq!(read(&draft)["durationMinutes"].as_f64(), Some(285.0));
+    draft["date"] = json!("2027-10-30");
+    assert_eq!(read(&draft)["durationMinutes"].as_f64(), Some(405.0));
+}
+
+#[test]
 fn raw_day_preview_uses_the_editor_clock_and_does_not_replace_reports() {
     let registry = SnapshotRegistry::default();
     registry

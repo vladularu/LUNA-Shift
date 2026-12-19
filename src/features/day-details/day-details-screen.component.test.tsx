@@ -5,6 +5,12 @@ import { StyleSheet } from "react-native";
 
 import { DayDetailsScreen } from "@/features/day-details/day-details-screen";
 import { SCREEN_LAYOUT } from "@/theme/tokens";
+import type { useDayPreview } from "@/features/analysis/use-day-preview";
+
+let mockPreview: ReturnType<typeof useDayPreview>;
+jest.mock("@/features/analysis/use-day-preview", () => ({
+  useDayPreview: () => mockPreview,
+}));
 
 jest.mock("expo-router", () => ({
   router: { back: jest.fn(), canGoBack: jest.fn(), push: jest.fn(), replace: jest.fn() },
@@ -35,11 +41,88 @@ jest.mock("@/application/rule-catalog-runtime-provider", () => {
 
 describe("DayDetailsScreen", () => {
   beforeEach(() => {
+    mockPreview = undefined;
     jest.mocked(router.push).mockClear();
+  });
+
+  it("displays the native date and removes its metrics while pending, failed or mismatched", async () => {
+    const date = "2026-08-04";
+    const value = {
+      date,
+      holiday: "Regionaler Feiertag",
+      summary: {
+        ok: true,
+        value: {
+          date,
+          targetMinutes: 420,
+          actualMinutes: 380,
+          balanceMinutes: -40,
+          targetStatus: "PROVISIONAL",
+        },
+      },
+    };
+    mockPreview = { pending: false, failed: false, value };
+    const screen = await render(<DayDetailsScreen />);
+    expect(screen.getByText("Regionaler Feiertag")).toBeTruthy();
+    expect(screen.getByText("7:00")).toBeTruthy();
+    expect(screen.getByText("6:20")).toBeTruthy();
+    expect(screen.getByText("−0:40")).toBeTruthy();
+    expect(screen.getByText(/Sollzeit vorläufig/)).toBeTruthy();
+    mockPreview = { pending: true, failed: false, value };
+    await screen.rerender(<DayDetailsScreen />);
+    expect(screen.queryByText("Regionaler Feiertag")).toBeNull();
+    expect(screen.queryByText("Ist")).toBeNull();
+    expect(screen.queryByText(/Tageswerte konnten nicht/)).toBeNull();
+    for (const invalid of [
+      { pending: false, failed: true, value },
+      { pending: false, failed: false, value: { ...value, date: "2026-08-05" } },
+      {
+        pending: false,
+        failed: false,
+        value: {
+          ...value,
+          summary: { ok: true, value: { ...value.summary.value, balanceMinutes: 0 } },
+        },
+      },
+    ]) {
+      mockPreview = invalid;
+      await screen.rerender(<DayDetailsScreen />);
+      expect(screen.queryByText("Soll")).toBeNull();
+      expect(screen.queryByText("Regionaler Feiertag")).toBeNull();
+      expect(screen.getByText(/Tageswerte konnten nicht/)).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Dienst hinzufügen" })).toBeEnabled();
+    }
+  });
+
+  it("keeps the working-time notice and holiday when the target is unresolved", async () => {
+    const message = "Die Angaben fehlen.";
+    mockPreview = {
+      pending: false,
+      failed: false,
+      value: {
+        date: "2026-08-04",
+        holiday: "Regionaler Feiertag",
+        summary: {
+          ok: false,
+          error: { name: "WorkingTimeTargetError", message },
+          failure: {
+            kind: "WORKING_TIME",
+            code: "WORKING_TIME_TARGET_UNAVAILABLE",
+            message,
+          },
+        },
+      },
+    };
+    const screen = await render(<DayDetailsScreen />);
+    expect(screen.getByText("Regionaler Feiertag")).toBeTruthy();
+    expect(screen.getByText("Sollzeit noch offen")).toBeTruthy();
+    expect(screen.getByText(message)).toBeTruthy();
+    expect(screen.queryByText("Soll")).toBeNull();
   });
 
   it("uses the shared screen rhythm and keeps one clear primary action", async () => {
     const screen = await render(<DayDetailsScreen />);
+    expect(screen.getByText("8:00")).toBeTruthy();
 
     expect(screen.getByTestId("day-details-screen").props.contentContainerStyle).toEqual(
       expect.arrayContaining([

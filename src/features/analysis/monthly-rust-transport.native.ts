@@ -7,6 +7,8 @@ interface NativeMonthEngine {
   readonly annualGrossSummaryEngineVersion?: string;
   readonly timeChecksVersion?: number;
   readonly dayEditorPreviewVersion?: number;
+  readonly dayEditorTemplateVersion?: number;
+  readonly dayPreviewVersion?: number;
   invokeFormResource?(header: string, body: string): Promise<unknown>;
   readonly payrollContinuationVersion?: number;
   readonly externalPayrollVersion?: number;
@@ -42,6 +44,14 @@ export function getMonthlyRustTransport(): MonthlyRustTransport | null {
     supportsAnnualGrossSummary: summaryVersion !== undefined,
     ...(native.timeChecksVersion === 1 && summaryVersion ? { timeChecksVersion: 1 } : {}),
     ...(native.dayEditorPreviewVersion === 1 ? { dayEditorPreviewVersion: 1 } : {}),
+    ...(native.dayPreviewVersion === 1 && native.payrollContinuationVersion === 1 && summaryVersion
+      ? { dayPreviewVersion: 1 }
+      : {}),
+    ...(native.dayEditorTemplateVersion === 1 &&
+    native.dayEditorPreviewVersion === 1 &&
+    summaryVersion
+      ? { dayEditorTemplateVersion: 1 }
+      : {}),
     ...(native.dayEditorPreviewVersion === 1 &&
     summaryVersion &&
     typeof native.invokeFormResource === "function"

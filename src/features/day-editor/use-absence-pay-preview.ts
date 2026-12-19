@@ -12,16 +12,14 @@ import { formatMonthTitle } from "@/engine/calendar";
 import { netPayEuro } from "@/features/salary/net-pay-format";
 import { salaryMonthInput } from "@/features/salary/salary-month-input";
 import { captureRuleComputation } from "@/features/analysis/rule-computation";
+import { useDayPreview } from "@/features/analysis/use-day-preview";
 
 import { absenceOvertimeComparison } from "./absence-overtime-comparison";
-
-interface DayPreview {
-  readonly comparison?: ReturnType<typeof absenceOvertimeComparison>;
-  readonly value: string;
-  readonly label?: string;
-  readonly reason?: string;
-  readonly detail?: string;
-}
+import {
+  absencePreviewResult,
+  supportsAbsencePreview,
+  type DayPreview,
+} from "./absence-pay-preview-result";
 
 export function useAbsencePayPreview({
   profile,
@@ -42,7 +40,27 @@ export function useAbsencePayPreview({
   const { tariffDecisions, workPatternSettings } = usePflegeShiftTariff();
   const { testMonths } = usePflegeShiftTestData();
   const { resolver } = useRuleCatalogRuntime();
+  const saved = useMemo(
+    () => original && entries.find((entry) => entry.id === original.id),
+    [entries, original],
+  );
+  const matchesSaved =
+    saved?.kind === "SHIFT" &&
+    saved.date === date &&
+    saved.type === type &&
+    (saved.absencePay ?? null) === value;
+  const native = useDayPreview(
+    { kind: "ABSENCE", date, draft: { type, original, value, expanded, matchesSaved } },
+    entries,
+    profile,
+    supportsAbsencePreview(profile),
+  );
   return useMemo(() => {
+    if (native !== undefined) {
+      if (native.pending) return { value: "Wird berechnet …" };
+      const preview = native.failed ? null : absencePreviewResult(native.value, expanded);
+      return preview ?? { value: "Offen", reason: "Die Vorschau konnte nicht berechnet werden." };
+    }
     try {
       validateAbsencePay(value, type, date);
     } catch {
@@ -77,12 +95,6 @@ export function useAbsencePayPreview({
       ...(value?.sickRestore && { substitutionBonusCents: null, tariffOvertimeConfirmed: false }),
       specialDuty: null,
     };
-    const saved = original && entries.find((entry) => entry.id === original.id);
-    const matchesSaved =
-      saved?.kind === "SHIFT" &&
-      saved.date === date &&
-      saved.type === type &&
-      (saved.absencePay ?? null) === value;
     const calendar = matchesSaved
       ? entries
       : saved
@@ -186,9 +198,12 @@ export function useAbsencePayPreview({
     date,
     entries,
     expanded,
+    matchesSaved,
+    native,
     original,
     profile,
     resolver,
+    saved,
     tariffDecisions,
     testMonths,
     type,

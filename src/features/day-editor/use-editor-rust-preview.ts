@@ -7,14 +7,16 @@ import {
   type TimedEditorDraft,
 } from "./editor-rust-preview";
 
-// Undefined selects the existing template / legacy code. Null means that a
+// Undefined selects the legacy code. Null means that a
 // native draft is pending or unavailable and must never reuse an older value.
 export const EditorPreviewContext = createContext<EditorPreview | null | undefined>(undefined);
 
 export function useEditorRustPreview(draft: TimedEditorDraft | null) {
+  const template = draft?.mode === "TEMPLATE";
   const run = useMemo(
-    () => (Platform.OS === "ios" ? createEditorRustPreview(getMonthlyRustTransport()) : null),
-    [],
+    () =>
+      Platform.OS === "ios" ? createEditorRustPreview(getMonthlyRustTransport(), template) : null,
+    [template],
   );
   const [result, setResult] = useState<{
     draft: TimedEditorDraft;

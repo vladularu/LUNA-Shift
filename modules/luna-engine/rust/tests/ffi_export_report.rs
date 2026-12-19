@@ -226,6 +226,7 @@ fn actual_provider_records_and_sql_profiles_cross_the_real_export_finance_writer
         })
         .unwrap();
     current_exports(current);
+    day_previews(current);
     take(luna_engine_reset());
 }
 
@@ -366,4 +367,76 @@ fn current_exports(case: &Value) {
     let entries = export(&intent, json!({"kind":"MONTH","month":"2026-12"}));
     assert!(entries["text"].as_str().unwrap().contains("Year end"));
     assert!(entries.get("checkSources").is_none());
+}
+
+fn day_previews(case: &Value) {
+    let mut shift = case["request"]["records"]["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["kind"] == "SHIFT" && r["startTime"].is_string() && r["specialDuty"].is_null())
+        .unwrap()
+        .clone();
+    shift["note"] = json!("PRIVATE".repeat(1450));
+    shift["substitutionBonusCents"] = json!(1234);
+    let date = shift["date"].as_str().unwrap();
+    for (index, kind) in ["METRICS", "SALARY", "ABSENCE"].into_iter().enumerate() {
+        let identity = register(
+            &case["raw"],
+            700 + index as u64,
+            "COMPILED_PREVIEW_PAYROLL_V1",
+        );
+        let date = if kind == "ABSENCE" {
+            "2026-12-15"
+        } else {
+            date
+        };
+        let mut preview = json!({"kind":kind,"date":date,"entries":[shift]});
+        if kind == "SALARY" {
+            preview["draft"] = shift.clone();
+        } else if kind == "ABSENCE" {
+            preview["draft"] = json!({"type":"VACATION","original":null,"expanded":false,"matchesSaved":false,"value":{"day":"PAID","workdaysPerWeek":null,"dailyRateCents":888,"historyComplete":false,"eventStart":null}});
+        }
+        let request = json!({"guard":{"snapshot":identity,"requestId":format!("day-{kind}"),"requestRevision":1},"periods":[{"kind":"MONTH","month":&date[..7]}],"sections":{"time":false,"gross":true,"net":false,"checks":false},"perspective":"EARNED","priority":"INTERACTIVE","dayPreview":preview});
+        let mut bad = request.clone();
+        bad["sections"]["net"] = json!(true);
+        assert!(
+            contract::parse_request(&envelope(json!({"kind":"CALCULATE","request":bad}))).is_err()
+        );
+        let bytes = envelope(json!({"kind":"CALCULATE","request":request}));
+        assert!(bytes.len() > 8192);
+        assert_eq!(
+            take(unsafe { luna_engine_admit(bytes.as_ptr(), bytes.len(), 1) })["ok"],
+            false
+        );
+        let admitted = take(unsafe { luna_engine_admit(bytes.as_ptr(), bytes.len(), 0) });
+        assert_eq!(admitted["state"], "QUEUED", "{admitted}");
+        let result = take(luna_engine_run_next(0));
+        assert_eq!(result["state"], "COMPLETED", "{result}");
+        assert!(!result.to_string().contains("PRIVATE"));
+        assert_eq!(
+            result["result"]["request"]["dayPreview"],
+            json!({"kind":kind,"date":date})
+        );
+        let gross = &result["result"]["reports"][0]["sections"]["gross"];
+        assert_eq!(gross["state"], "READY", "{kind}: {gross}");
+        let value = &gross["value"];
+        if kind == "METRICS" {
+            assert_eq!(
+                value["summary"]["value"]["actualMinutes"].as_f64(),
+                Some(450.),
+                "{value}"
+            );
+        } else if kind == "ABSENCE" {
+            assert_eq!(
+                value,
+                &json!({"dailyRateCents":888,"manual":true,"detail":"Tagessatz laut Abrechnung."})
+            );
+        } else {
+            assert_eq!(
+                value["total"].as_f64(),
+                Some(value["timePremium"].as_f64().unwrap() + 12.34)
+            );
+        }
+    }
 }

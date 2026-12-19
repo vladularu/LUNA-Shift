@@ -1,4 +1,6 @@
 import { employmentProfileAt } from "@/domain/employment-history";
+import { useDayPreview } from "@/features/analysis/use-day-preview";
+import { readDayMetrics } from "./day-metrics";
 import {
   captureRuleComputation,
   RuleComputationNotice,
@@ -78,28 +80,34 @@ export function DayDetailsScreen() {
     () => [...expandCalendarEntries(entries, date, date)].sort(compareCalendarEntries),
     [date, entries],
   );
-  const summaryCalculation = useMemo(
-    () =>
-      profile
-        ? captureRuleComputation(() =>
-            calculateDailySummary(date, dayEntries, profile, ruleResolver),
-          )
-        : null,
-    [date, dayEntries, profile, ruleResolver],
-  );
+  const enabled =
+    parsedDate.status === "valid" &&
+    ready &&
+    !error &&
+    profile !== null &&
+    (!calendarRange || (calendarRange.startDate <= date && date <= calendarRange.endDate));
+  const request = useMemo(() => ({ kind: "METRICS" as const, date }), [date]);
+  const preview = useDayPreview(request, entries, profile, enabled);
+  const metrics = useMemo(() => {
+    if (!enabled || !profile) return null;
+    if (preview !== undefined) {
+      return preview.pending || preview.failed ? null : readDayMetrics(preview.value, date);
+    }
+    const employment = employmentProfileAt(profile, date);
+    const summary = captureRuleComputation(() =>
+      calculateDailySummary(date, dayEntries, profile, ruleResolver),
+    );
+    const holiday =
+      getPublicHolidays(
+        Number(date.slice(0, 4)),
+        employment.federalState,
+        ruleResolver,
+        employment.holidayRegion,
+      ).find((item) => item.date === date)?.name ?? null;
+    return { summary, holiday };
+  }, [enabled, profile, preview, date, dayEntries, ruleResolver]);
+  const summaryCalculation = metrics?.summary;
   const summary = summaryCalculation?.ok ? summaryCalculation.value : null;
-  const holiday = useMemo(
-    () =>
-      profile
-        ? getPublicHolidays(
-            Number(date.slice(0, 4)),
-            employmentProfileAt(profile, date).federalState,
-            ruleResolver,
-            employmentProfileAt(profile, date).holidayRegion,
-          ).find((item) => item.date === date)
-        : null,
-    [date, profile, ruleResolver],
-  );
 
   if (parsedDate.status !== "valid") {
     return (
@@ -114,12 +122,7 @@ export function DayDetailsScreen() {
   if (ready && error) {
     return <LoadFailureView message={error} onRetry={() => void reload()} />;
   }
-  if (
-    !ready ||
-    profile === null ||
-    (calendarRange && (date < calendarRange.startDate || date > calendarRange.endDate))
-  )
-    return <LoadingView />;
+  if (!enabled) return <LoadingView />;
 
   return (
     <BackFooterLayout onPress={close}>
@@ -131,15 +134,18 @@ export function DayDetailsScreen() {
           testID="day-details-screen"
         >
           <Stack.Screen options={{ title: formatDateTitle(date) }} />
-          {holiday ? (
+          {metrics?.holiday ? (
             <SurfaceCard style={{ padding: SPACING.lg, backgroundColor: palette.primarySoft }}>
               <Text
                 maxFontSizeMultiplier={TEXT_MAX_SCALE}
                 style={{ color: palette.primary, ...TYPOGRAPHY.label }}
               >
-                {holiday.name}
+                {metrics.holiday}
               </Text>
             </SurfaceCard>
+          ) : null}
+          {preview && !preview.pending && !metrics ? (
+            <InlineNotice message="Die Tageswerte konnten nicht berechnet werden." />
           ) : null}
           {summaryCalculation && !summaryCalculation.ok ? (
             <RuleComputationNotice

@@ -27,6 +27,7 @@ interface RawJson {
 export function createStoredMonthlyRustInputReader(
   db: SQLiteDatabase,
   diagnosis: RuleCatalogRuntimeDiagnosis,
+  scope: "FULL" | "DAY" = "FULL",
 ) {
   const catalogs = createNativeEngineCatalogReader(db);
   return async (
@@ -36,6 +37,11 @@ export function createStoredMonthlyRustInputReader(
       const result: Record<string, unknown> = {};
       let remaining = 32 * 1024 * 1024 - 262_144;
       for (const kind of Object.keys(NATIVE_ENGINE_SOURCE_SQL) as NativeEngineSqlSourceKind[]) {
+        if (
+          scope === "DAY" &&
+          (kind === "NET_PAY_SETTINGS_TIMELINE" || kind === "SALARY_PAYMENT_PREFERENCES")
+        )
+          continue;
         const row = await tx.getFirstAsync<RawJson>(nativeEngineSourceQuery(kind), remaining);
         if (
           !row ||
@@ -79,6 +85,7 @@ export function createStoredMonthlyRustInputReader(
       // but editor-only restore data must remain in SQLite and TypeScript.
       shiftRows: select(calendar.shiftRows, expectedShifts).map((row) => {
         if (
+          scope === "DAY" ||
           !row.absence_pay_json ||
           (!row.absence_pay_json.includes('"sickRestore"') &&
             !row.absence_pay_json.includes('"rosteredOvertime"'))

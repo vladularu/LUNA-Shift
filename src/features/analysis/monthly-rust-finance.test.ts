@@ -58,6 +58,31 @@ function harness(capabilities: Partial<MonthlyRustTransport>) {
 }
 const sections = { time: false, gross: false, checks: false, net: true };
 describe("native financial requests", () => {
+  it("isolates day drafts from monthly and export work and requires a compatible reader", async () => {
+    const dayPreview = { kind: "METRICS", date: "2027-03-07", entries: [] };
+    const request = {
+      month: "2027-03",
+      perspective: "EARNED",
+      dayPreview,
+      sections: { ...sections, net: false, gross: true },
+    } as const;
+    const { calc, input, requests, modes } = harness({ dayPreviewVersion: 1 });
+    await expect(harness({}).calc(request, input)).rejects.toThrow("RUST_DAY_PREVIEW_UNAVAILABLE");
+    await expect(calc({ ...request, sections }, input)).rejects.toThrow(
+      "RUST_DAY_PREVIEW_UNAVAILABLE",
+    );
+    await expect(calc({ ...request, exportReport: {} }, input)).rejects.toThrow(
+      "RUST_DAY_PREVIEW_UNAVAILABLE",
+    );
+    await calc(request, input);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      dayPreview,
+      sections: request.sections,
+      perspective: "EARNED",
+    });
+    expect(modes).toEqual(Array(3).fill("EXTERNAL_PAYROLL_V1"));
+  });
   it("requests a bounded payout year with one forecast and no December editor", async () => {
     const { calc, input, modes, requests } = harness({ annualPayoutVersion: 1 });
     const report = await calc({ year: 2027, sections, perspective: "PAYOUT" }, input);

@@ -266,7 +266,9 @@ pub unsafe extern "C" fn luna_engine_admit(
         };
         if length > 8192
             && match lane {
-                JobLane::Finance => request.export_report().is_none(),
+                JobLane::Finance => {
+                    request.export_report().is_none() && request.day_preview().is_none()
+                }
                 JobLane::Checks => request.checks_details().is_none(),
             }
         {

@@ -102,7 +102,10 @@ fn has_special(shift: &Value) -> bool {
     super::js_truthy(&shift["specialDuty"])
 }
 
-fn compose_special_gross(mut pay: Value, lines: Vec<Value>) -> Result<Value, GrossEvidenceError> {
+pub(crate) fn compose_special_gross(
+    mut pay: Value,
+    lines: Vec<Value>,
+) -> Result<Value, GrossEvidenceError> {
     if lines.is_empty() {
         return Ok(pay);
     }

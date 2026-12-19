@@ -1,4 +1,8 @@
 import { SpecialDutyFields } from "@/features/day-editor/special-duty-fields";
+import {
+  EditorPreviewContext,
+  useEditorRustPreview,
+} from "@/features/day-editor/use-editor-rust-preview";
 import { plannedSpecialDuty, type SpecialDuty } from "@/domain/special-duty";
 import { SelectionChip } from "@/ui/selection-option";
 import { Text, TextInput } from "@/ui/text";
@@ -328,6 +332,14 @@ function TemplateEditorForm({
   const nameRef = useRef<TextInput>(null);
   const symbolRef = useRef<TextInput>(null);
   const absence = isAbsenceType(type);
+  const templateDraft = useMemo(
+    () =>
+      specialDuty && !absence && !allDay && type !== "TRAINING"
+        ? { mode: "TEMPLATE" as const, startTime, endTime, breakMinutes, specialDuty }
+        : null,
+    [specialDuty, absence, allDay, type, startTime, endTime, breakMinutes],
+  );
+  const preview = useEditorRustPreview(templateDraft);
   const showStandardTimes = !absence && !allDay && (!specialDuty || type === "TRAINING");
   const entryType = TEMPLATE_TYPES.includes(type) ? type : "CUSTOM";
   const typeLocked = existing !== null && isAbsenceType(existing.type);
@@ -626,22 +638,24 @@ function TemplateEditorForm({
 
       <View style={{ gap: SPACING.md }}>
         {!absence && !allDay && type !== "TRAINING" ? (
-          <SpecialDutyFields
-            tariffFamily={tariffFamily}
-            template
-            value={specialDuty}
-            startTime={startTime}
-            endTime={endTime}
-            breakMinutes={breakMinutes}
-            onStartChange={setStartTime}
-            onEndChange={setEndTime}
-            onBreakMinutesChange={setBreakMinutes}
-            timeZone="Europe/Berlin"
-            onChange={(next) => {
-              setSpecialDuty(next);
-              if (next?.kind === "ON_CALL") setBreakMinutes("0");
-            }}
-          />
+          <EditorPreviewContext.Provider value={preview ? preview.value : undefined}>
+            <SpecialDutyFields
+              tariffFamily={tariffFamily}
+              template
+              value={specialDuty}
+              startTime={startTime}
+              endTime={endTime}
+              breakMinutes={breakMinutes}
+              onStartChange={setStartTime}
+              onEndChange={setEndTime}
+              onBreakMinutesChange={setBreakMinutes}
+              timeZone="Europe/Berlin"
+              onChange={(next) => {
+                setSpecialDuty(next);
+                if (next?.kind === "ON_CALL") setBreakMinutes("0");
+              }}
+            />
+          </EditorPreviewContext.Provider>
         ) : null}
         {showStandardTimes ? (
           <CompactPausePicker onChange={setBreakMinutes} value={breakMinutes} />
@@ -687,7 +701,12 @@ function TemplateEditorForm({
         </SurfaceCard>
       </View>
 
-      <FormStatus error={error} />
+      <FormStatus
+        error={
+          error ??
+          (preview?.failed ? "Die geplante Arbeitszeit konnte nicht geprüft werden." : null)
+        }
+      />
       {createsCalendarEntry ? (
         <PrimaryButton disabled={saving} onPress={() => void submit()}>
           {saving ? "Wird gespeichert …" : "Vorlage erstellen und eintragen"}

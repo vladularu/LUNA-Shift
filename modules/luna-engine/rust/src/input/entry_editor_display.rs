@@ -35,14 +35,21 @@ fn duration(shift: &Value, zone: &str) -> Option<Value> {
     Some(json!((gross - pause).max(0.0)))
 }
 #[derive(Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+enum PreviewMode {
+    Template,
+}
+
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct TimedDraft {
-    date: String,
-    time_zone: String,
+    mode: Option<PreviewMode>,
+    date: Option<String>,
+    time_zone: Option<String>,
     start_time: String,
     end_time: String,
     break_minutes: String,
-    overtime_minutes: String,
+    overtime_minutes: Option<String>,
     special_duty: Value,
 }
 
@@ -55,14 +62,27 @@ pub(crate) fn preview(input: Value) -> Result<Value, InputError> {
         "date": draft.date, "startTime": draft.start_time, "endTime": draft.end_time,
         "breakMinutes": if pause.is_nan() { 0.0 } else { pause },
     });
-    // Saving checks overtime against the main interval, even for split duties.
-    let main = duration(&shift, &draft.time_zone);
-    let overtime = form_number::number(&draft.overtime_minutes);
-    let exceeds = main
-        .as_ref()
-        .and_then(Value::as_f64)
-        .map(|minutes| overtime > minutes);
-    let mut minutes = main;
+    let (mut minutes, exceeds) = match (
+        draft.mode,
+        draft.date.as_deref(),
+        draft.time_zone.as_deref(),
+        draft.overtime_minutes.as_deref(),
+    ) {
+        // Undated templates measure wall-clock intervals, including across midnight.
+        (Some(PreviewMode::Template), None, None, None) if !draft.special_duty.is_null() => {
+            (None, None)
+        }
+        (None, Some(_), Some(zone), Some(overtime)) => {
+            // Saving checks the main interval, even for split duties.
+            let main = duration(&shift, zone);
+            let exceeds = main
+                .as_ref()
+                .and_then(Value::as_f64)
+                .map(|minutes| form_number::number(overtime) > minutes);
+            (main, exceeds)
+        }
+        _ => return Err(invalid()),
+    };
     let duty = draft.special_duty;
     let mut errors = Value::Null;
     let mut gaps = Vec::new();
@@ -75,7 +95,7 @@ pub(crate) fn preview(input: Value) -> Result<Value, InputError> {
             }),
         )?;
         let parent = parent.get("value").ok_or_else(invalid)?;
-        let date = Some(draft.date.as_str());
+        let date = draft.date.as_deref();
         errors = feedback::feedback(&duty, parent, date)?;
         if duty["kind"] == "SPLIT" {
             let mut last = &parent["end"];
@@ -100,8 +120,12 @@ pub(crate) fn preview(input: Value) -> Result<Value, InputError> {
                 last = &part["end"];
             }
         }
-        shift["specialDuty"] = duty;
-        minutes = duration(&shift, &draft.time_zone);
+        if let Some(zone) = &draft.time_zone {
+            shift["specialDuty"] = duty;
+            minutes = duration(&shift, zone);
+        } else {
+            minutes = Some(errors["workMinutes"].clone());
+        }
     }
     Ok(json!({
         "durationMinutes": minutes, "overtimeExceedsNet": exceeds,
