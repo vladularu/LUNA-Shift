@@ -175,6 +175,55 @@ fn tariff_cutovers_keep_agreements_separate_from_table_amounts() {
 }
 
 #[test]
+fn missing_tvoed_table_is_not_a_missing_user_entry() {
+    let resolver = RuleResolver::bundled().unwrap();
+    let generic = "Die Bereitschaftsgruppe oder das vereinbarte Stundenentgelt fehlt.";
+    for family in ["p", "p_b", "e", "e_b"] {
+        let mut c = scenario(&format!("standby-{family}PAY"));
+        c["input"]["shift"]["date"] = json!("2027-03-31");
+        assert!(run(&c, &resolver).unwrap()["cashAmountCents"].is_number());
+        for date in ["2027-04-01", "2027-12-31"] {
+            c["input"]["shift"]["date"] = json!(date);
+            let result = run(&c, &resolver).unwrap();
+            assert!(result["cashAmountCents"].is_null());
+            assert_eq!(
+                result["notes"],
+                json!([
+                    "Für Bereitschaftsdienste ab April 2027 liegt LUNA noch keine TVöD-Tabelle vor. Die Vergütung bleibt offen."
+                ])
+            );
+        }
+    }
+    let mut c = scenario("standby-e_bPAY");
+    c["input"]["shift"]["date"] = json!("2027-04-01");
+    for key in [Value::Null, json!("E8")] {
+        c["input"]["shift"]["specialDuty"]["standbyAgreement"]["payGroup"] = key;
+        assert_eq!(run(&c, &resolver).unwrap()["notes"], json!([generic]));
+    }
+    let mut c = scenario("standby-pPAY");
+    c["input"]["shift"]["date"] = json!("2027-04-01");
+    c["input"]["shift"]["specialDuty"]["standbyAgreement"]["rateMode"] = json!("AGREED");
+    assert_eq!(run(&c, &resolver).unwrap()["notes"], json!([generic]));
+    c["input"]["shift"]["specialDuty"]["standbyAgreement"]["hourlyCents"] = json!(2500);
+    let result = run(&c, &resolver).unwrap();
+    assert!(result["cashAmountCents"].is_null());
+    assert_eq!(
+        result["notes"],
+        json!([
+            "Dein Stundensatz ist hinterlegt. Für die Berechnung fehlt LUNA noch die TVöD-Tarifgrundlage für diesen Zeitraum."
+        ])
+    );
+    let mut training = scenario("standby-trainingPAY");
+    training["input"]["shift"]["date"] = json!("2027-04-01");
+    assert!(
+        run(&training, &resolver).unwrap()["notes"][0]
+            .as_str()
+            .unwrap()
+            .starts_with("Für deine Ausbildung")
+    );
+}
+
+#[test]
 fn midnight_standby_keeps_actual_time_premiums_and_credits_in_their_month() {
     let resolver = RuleResolver::bundled().unwrap();
     for (month, minutes, night, holiday, cash) in [

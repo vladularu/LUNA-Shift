@@ -55,6 +55,31 @@ const context = (entries: readonly ShiftEntry[]) => ({
 });
 
 describe("recoverable special-duty billing", () => {
+  it.each([0, 1, 2] as const)(
+    "keeps the TVöD table notice for a payout lag of %i months",
+    (lag) => {
+      const month = `2027-0${4 + lag}`;
+      const entries = [
+        { ...standby, date: "2027-04-01" },
+        forecastShift({ id: "ordinary", date: month + "-08" }),
+      ];
+      const preferences = setSalaryPaymentLag(DEFAULT_SALARY_PAYMENT_PREFERENCES, "2026-01", lag);
+      const projection = salaryPaymentInput(
+        month,
+        forecastProfile,
+        context(entries),
+        preferences,
+        "PAYOUT",
+      );
+      const note =
+        "Für Bereitschaftsdienste ab April 2027 liegt LUNA noch keine TVöD-Tabelle vor. Die Vergütung bleibt offen.";
+      expect(incompleteSpecialDuties(projection.pay)[0]?.message).toBe(note);
+      expect(
+        projection.issues.find((i) => i.group === "SPECIAL_DUTY" && i.month === "2027-04")?.message,
+      ).toBe(lag ? "Dienstmonat 2027-04 · " + note : note);
+      expect(projection.pay.estimatedGrossAmount).toBeNull();
+    },
+  );
   it.each<UserProfile>([
     tvl,
     {

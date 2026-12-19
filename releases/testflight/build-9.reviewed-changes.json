@@ -3419,8 +3419,8 @@
     {
       "path": "modules/luna-engine/rust/src/net/payment_projection.rs",
       "kind": "added",
-      "sha256": "c39954ee33863f7abd70309b55164654f81d1dbd1075cda40ba923e54a9d4b24",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Führt Aufschläge als eigene Anspruchs- und Zahlungsposition mit zwei Monaten Versatz."
+      "sha256": "2fd25c24b09773379366cb1348c3e41049395119cfe3fd5e76f44384067bdfd4",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. VKA-Preview § 21: Führt Aufschläge als eigene Anspruchs- und Zahlungsposition mit zwei Monaten Versatz. Jahreswechsel 2027, Bereitschaftshinweis. Rust erhält den konkreten Tarifhinweis bei späterer Auszahlung mit dem Dienstmonat."
     },
     {
       "path": "modules/luna-engine/rust/src/net/payment_schedule.rs",
@@ -3623,14 +3623,14 @@
     {
       "path": "modules/luna-engine/rust/src/pay/special/rates.rs",
       "kind": "added",
-      "sha256": "d335bf973d229c9a4ce0400eb331d7c2dfc916398f57ef559a3857bf00c4e3bb",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Wählt die geprüften Stundensätze für TV-L und TV-H und befristet die festen TVöD-Tabellen bis März 2027."
+      "sha256": "e78e9f80f9d26a515ecf91614e4024ba440ec33ebeda5477e7e27b30d9f5361d",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Wählt die geprüften Stundensätze für TV-L und TV-H und befristet die festen TVöD-Tabellen bis März 2027. Jahreswechsel 2027, Bereitschaftshinweis. Rust prüft Tabellenende und Gruppenzuordnung für Satz und Hinweis gemeinsam."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/standby.rs",
       "kind": "added",
-      "sha256": "edb73a6c4e70388ac5007fb2ac72edc7c6ada1f8f6691cc3b54caaf417b407e9",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Nutzt den geprüften Tarifzeitraum auch im direkten Bereitschaftsdienst."
+      "sha256": "a2a1bef1a9807a1761c72aa157216e41c4fec20132fdc2cfb8844bb07762b5d4",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Nutzt den geprüften Tarifzeitraum auch im direkten Bereitschaftsdienst. Jahreswechsel 2027, Bereitschaftshinweis. Rust unterscheidet eine fehlende TVöD-Tabelle von unvollständigen Eingaben."
     },
     {
       "path": "modules/luna-engine/rust/src/pay/special/time_account.rs",
@@ -7757,8 +7757,8 @@
     {
       "path": "modules/luna-engine/rust/tests/special_duty_pay_reference.rs",
       "kind": "added",
-      "sha256": "ebbe971a7dd605a10e6c9ee07b4154a661e9586c69112dd7ce9faa823bccf5b0",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft Tarifwechsel, Rufpauschale, Einsätze, Silvesterzuschläge und Zeitgutschriften neben den 766 bestehenden Fällen."
+      "sha256": "9046f08ed8e7a586b7998f60107263417dd573e04f4e5d4814aeac7a4df01e1e",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Sonderdienste 2026/27. Prüft Tarifwechsel, Rufpauschale, Einsätze, Silvesterzuschläge und Zeitgutschriften neben den 766 bestehenden Fällen. Jahreswechsel 2027, Bereitschaftshinweis. Regressionsfälle für März und April 2027, BT-K, BT-B, fehlende Eingaben und Ausbildung."
     },
     {
       "path": "modules/luna-engine/rust/tests/standby_fields_reference.rs",
@@ -8753,8 +8753,8 @@
     {
       "path": "src/domain/special-duty-review.ts",
       "kind": "added",
-      "sha256": "7247f59cf29105f333a30384baf6a37c4936fcdee4d752e328d55c87827d6f6e",
-      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness."
+      "sha256": "ad82ff5b804d9a4d79524bdad21553eaf8e1d7af1563f8e3ff522feb7a14f79b",
+      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Jahreswechsel 2027, Bereitschaftshinweis. Gemeinsame Hinweistexte für die fehlende TVöD-Tabelle und den hinterlegten Stundensatz."
     },
     {
       "path": "src/domain/tariff-compliance-validation.ts",
@@ -8951,8 +8951,8 @@
     {
       "path": "src/engine/salary-payment.ts",
       "kind": "modified",
-      "sha256": "e872baf86ea0e58ad5767ec7d1fe5bce155498c6794f7fb9a756f24a54a65249",
-      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Projiziert den Aufschlag mit festem Auszahlungsversatz und erhält bekannte Teilergebnisse. U/K-Zahlungen bei gleichem, versetztem und wechselndem Rhythmus einmal je Anspruch verbuchen. Berücksichtigt eigene feste Monatszulagen und kennzeichnet unvollständiges eigenes Brutto bei der Auszahlungsprognose. Berechnet Teilbeträge nach tatsächlichem Auszahlungsmonat und kennzeichnet noch offene Zulagen aus dem Anspruchsmonat. Übernimmt volle Monatszulagen in den gewählten Auszahlungsmonat. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
+      "sha256": "8eb863a674f8bcc87334c47d75bb9ef8df65d152d25a3ad9294cecf3a1e16ef5",
+      "reason": "User-approved special-duty recovery: retain known salary amounts with an explicit partial total and compact existing-card recovery links; preserve strict full net and annual-reference completeness. Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. VKA-Preview § 21: Projiziert den Aufschlag mit festem Auszahlungsversatz und erhält bekannte Teilergebnisse. U/K-Zahlungen bei gleichem, versetztem und wechselndem Rhythmus einmal je Anspruch verbuchen. Berücksichtigt eigene feste Monatszulagen und kennzeichnet unvollständiges eigenes Brutto bei der Auszahlungsprognose. Berechnet Teilbeträge nach tatsächlichem Auszahlungsmonat und kennzeichnet noch offene Zulagen aus dem Anspruchsmonat. Übernimmt volle Monatszulagen in den gewählten Auszahlungsmonat. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. Jahreswechsel 2027, Bereitschaftshinweis. Auszahlungsprognose bewahrt den Tarifhinweis und nennt bei Versatz den Dienstmonat."
     },
     {
       "path": "src/engine/simple-nursing-training-pay.ts",
@@ -9059,14 +9059,14 @@
     {
       "path": "src/engine/standby-hourly-rate.ts",
       "kind": "modified",
-      "sha256": "e4a7454d31fe9a45e6762ba754bf31dd844a22b4ca73ae5a27bc373e39b2765b",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Wählt die neuen KR-Bereitschaftssätze für West und Ost ab März sowie Hessen ab Oktober 2027."
+      "sha256": "1f80605596625d6f80cb7dd53d8d921028875a0e3a3f6dd59199987bcb169814",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. Sonderdienste 2026/27. Wählt die neuen KR-Bereitschaftssätze für West und Ost ab März sowie Hessen ab Oktober 2027. Jahreswechsel 2027, Bereitschaftshinweis. Tabellenende und Gruppenzuordnung für Satz und Hinweis gemeinsam prüfen."
     },
     {
       "path": "src/engine/standby-pay.ts",
       "kind": "modified",
-      "sha256": "5ed21df68377a81abee42f461ae70fce59aaaef4d1f97e041a6f60aab349d8f4",
-      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. iOS Preview 64, Update d240156d: Bei offener Bewertung auf die fehlende Angabe des Arbeitgebers hinweisen."
+      "sha256": "931040933622b6398164984630a2cc77ef4282c1e3a66cbfff515a96bac4983e",
+      "reason": "Tariffortrechnung aus iOS Preview Build 56. Berechnung mit den letzten passenden Tarifwerten und datumsgerechten Pruefgrenzen. iOS Preview 64, Update d240156d: Bei offener Bewertung auf die fehlende Angabe des Arbeitgebers hinweisen. Jahreswechsel 2027, Bereitschaftshinweis. Fehlende TVöD-Tabelle und fehlende Eingaben bei Bereitschaftsdiensten unterscheiden."
     },
     {
       "path": "src/engine/standby-tables.json",
@@ -9161,8 +9161,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "5d2723f839544dd0888e27f53913eb18c099ca73f7759faa37ce6848d827544b",
-      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt."
+      "sha256": "80b37aa0ca37ed3492cf980940ac717c2383e1165fc26374939eab7ba6f64337",
+      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt. Jahreswechsel 2027, Bereitschaftshinweis. Alte Auswertungshinweise aus dem Cache ausschließen."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
