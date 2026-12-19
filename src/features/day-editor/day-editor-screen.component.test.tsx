@@ -26,6 +26,7 @@ import { remunerationDataFromLegacy } from "@/domain/remuneration-profile";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS as mockWorkPattern } from "@/engine/simple-pay";
 import { DayEditorScreen } from "@/features/day-editor/day-editor-screen";
+import type { MonthlyRustTransport } from "@/features/analysis/monthly-rust-finance";
 import {
   clearEntryTextEditorRequest,
   pendingEntryTextEditor,
@@ -44,6 +45,10 @@ const mockRemoveEntry = jest.fn<(entry: CalendarEntry) => Promise<void>>();
 let mockProfile: UserProfile | null = null;
 let mockEntries: CalendarEntry[] = [];
 let mockRuleResolver = bundledRuleResolver;
+let mockTransport: MonthlyRustTransport | null = null;
+jest.mock("@/features/analysis/monthly-rust-transport", () => ({
+  getMonthlyRustTransport: () => mockTransport,
+}));
 let mockBeforeRemoveListener:
   ((event: { preventDefault: () => void; data: { action: { type: string } } }) => void) | null =
   null;
@@ -136,6 +141,7 @@ async function confirmEntryText(
 
 describe("DayEditorScreen", () => {
   beforeEach(() => {
+    mockTransport = null;
     mockRuleResolver = bundledRuleResolver;
     mockRemoveEntry.mockReset().mockResolvedValue(undefined);
     jest.mocked(deletionFeedback).mockClear();
@@ -152,6 +158,69 @@ describe("DayEditorScreen", () => {
     mockProfile = null;
     mockEntries = [];
     mockRouteParams = { date: "2026-08-04", mode: "SHIFT" };
+  });
+
+  it("uses only the current native duration and keeps edited overtime on a failed check", async () => {
+    mockProfile = forecastProfile;
+    const shift = forecastShift({
+      id: "native-edit",
+      date: "2027-03-27",
+      startTime: "21:00",
+      endTime: "07:00",
+      breakMinutes: 30,
+      overtimeMinutes: 15,
+      tariffOvertimeConfirmed: true,
+    });
+    mockEntries = [shift];
+    mockRouteParams = { date: shift.date, mode: "SHIFT", entryId: shift.id };
+    let finish!: () => void;
+    const preview = jest
+      .fn<NonNullable<MonthlyRustTransport["invokeFormResource"]>>()
+      .mockImplementationOnce(
+        (header) =>
+          new Promise((resolve) => {
+            finish = () =>
+              resolve({
+                metadataJson: JSON.stringify({
+                  ...JSON.parse(header),
+                  ok: true,
+                  engineVersion: "test",
+                  state: "DAY_EDITOR_PREVIEW",
+                  value: {
+                    durationMinutes: 510,
+                    overtimeExceedsNet: false,
+                    feedback: null,
+                    gapMinutes: [],
+                  },
+                }),
+                planBody: null,
+              });
+          }),
+      )
+      .mockRejectedValue(new Error("Native unavailable"));
+    mockTransport = {
+      expectedEngineVersion: "test",
+      dayEditorPreviewVersion: 1,
+      invokeFormResource: preview,
+      invoke: async () => '{"ok":true}',
+      source: async () => "",
+      calendarRanks: async () => "",
+      catalogFinalize: async () => "",
+    };
+    const screen = await render(deletionScreen());
+    expect(screen.queryByText("8 h 30 min")).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Dienst bearbeiten" }));
+    expect(screen.queryByText("Ganztägig")).toBeNull();
+    await act(async () => {
+      finish();
+    });
+    expect(screen.getByText("8h 30min")).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText("Überstunden in Minuten"), "120");
+    await fireEvent.press(screen.getByRole("button", { name: "Speichern" }));
+    await waitFor(() => expect(screen.getByText(/Arbeitszeit konnte nicht geprüft/)).toBeTruthy());
+    expect(screen.getByLabelText("Überstunden in Minuten").props.value).toBe("120");
+    expect(mockUpsertShift).not.toHaveBeenCalled();
+    expect(router.back).not.toHaveBeenCalled();
   });
 
   it.each([

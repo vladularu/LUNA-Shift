@@ -261,7 +261,7 @@ export function AppointmentEditOverlay({
       error={error}
       headerColor={headerColor}
       headerSubtitle="Termin"
-      hideHeaderDuration={showingOverview}
+      hideHeaderDuration={showingOverview || (!allDay && durationMinutes === null)}
       headerLeading={<Ionicons name="calendar-outline" color={headerColor} size={22} />}
       onDelete={onDelete}
       deleteLabel="Termin löschen"

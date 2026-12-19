@@ -50,6 +50,7 @@ pub struct DocumentRows {
     max_rows: usize,
     max_bytes: usize,
     artifact: bool,
+    payout_fields: bool,
 }
 impl Default for DocumentRows {
     fn default() -> Self {
@@ -64,6 +65,7 @@ impl DocumentRows {
             max_rows: max_rows.min(500_000),
             max_bytes: max_bytes.min(16 * 1024 * 1024),
             artifact: false,
+            payout_fields: false,
         }
     }
     pub fn as_slice(&self) -> &[DocumentRow] {
@@ -73,6 +75,12 @@ impl DocumentRows {
         Self {
             artifact: true,
             ..Self::default()
+        }
+    }
+    pub(super) fn payout_artifact() -> Self {
+        Self {
+            payout_fields: true,
+            ..Self::artifact()
         }
     }
     fn accepts_section(&self, section: &str) -> bool {
@@ -92,7 +100,13 @@ impl DocumentRows {
         self.rows
     }
     fn push(&mut self, row: DocumentRow) -> Result<(), DocumentError> {
-        if self.artifact && !artifact_field(&row.section, &row.field) {
+        let payout_field = self.payout_fields
+            && row.section == "Gehaltsprognose"
+            && (matches!(row.field.as_str(), "available" | "status")
+                || row.field.starts_with("provisionalTariffMonths.")
+                || (row.field.starts_with("substitutionBonuses.")
+                    && row.field.ends_with(".amountCents")));
+        if self.artifact && !payout_field && !artifact_field(&row.section, &row.field) {
             return Ok(());
         }
         let bytes = [

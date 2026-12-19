@@ -18,10 +18,14 @@ export interface MonthlyRustTransport {
   readonly expectedEngineVersion: string;
   readonly supportsAnnualGrossSummary?: boolean;
   readonly timeChecksVersion?: number;
+  readonly dayEditorPreviewVersion?: number;
+  invokeFormResource?(header: string, body: string): Promise<unknown>;
   readonly payrollContinuationVersion?: number;
   readonly externalPayrollVersion?: number;
   readonly monthlyNetVersion?: number;
   readonly annualPayoutVersion?: number;
+  readonly reportExportVersion?: number;
+  exportCandidates?(header: string, records: string): Promise<string>;
   invoke(operation: MonthlyRustOperation, json: string): Promise<string>;
   source(header: string, body: string): Promise<string>;
   calendarRanks(header: string, body: string): Promise<string>;
@@ -33,6 +37,7 @@ export interface MonthlyRustInputs {
   readonly catalogs: unknown;
 }
 interface MonthlyRustFinanceRequest {
+  readonly exportReport?: Readonly<Record<string, unknown>>;
   readonly includeSalaryPreparation?: boolean;
   readonly salaryForecastMonth?: string;
   readonly month: string;
@@ -45,6 +50,7 @@ interface MonthlyRustFinanceRequest {
   };
 }
 interface AnnualRustFinanceRequest {
+  readonly exportReport?: Readonly<Record<string, unknown>>;
   readonly year: number;
   readonly grossSource?: AnnualSalarySource;
   readonly includeSalaryForecast?: boolean;
@@ -68,6 +74,10 @@ export interface MonthlyRustDomainReport {
   readonly salaryForecast?: unknown;
 }
 interface MonthlyRustFinanceBridge {
+  withOwner<T>(
+    work: (owner: { ownerScope: string; ownerEpoch: number }) => Promise<T>,
+    current: () => boolean,
+  ): Promise<T>;
   (request: MonthlyRustFinanceRequest, inputs: MonthlyRustInputs): Promise<MonthlyRustDomainReport>;
   (request: AnnualRustFinanceRequest, inputs: MonthlyRustInputs): Promise<AnnualRustDomainReport>;
 }
@@ -81,6 +91,7 @@ export function createMonthlyRustFinanceBridge(
   const existing = bridges.get(transport);
   if (existing) return existing;
   let sequence = 0;
+  let boundEpoch = 0;
   let tail = Promise.resolve();
   const ownerScope = `month-trial-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   async function invoke(operation: MonthlyRustOperation, value: unknown = "") {
@@ -99,12 +110,22 @@ export function createMonthlyRustFinanceBridge(
         error.name = "RustNative." + reply.code.replaceAll("_", ".");
       throw error;
     }
+    if (operation === "bindOwner") boundEpoch = sequence;
     return reply;
   }
   async function calculate(
     request: MonthlyRustFinanceRequest | AnnualRustFinanceRequest,
     inputs: MonthlyRustInputs,
   ): Promise<MonthlyRustDomainReport | AnnualRustDomainReport> {
+    if (
+      request.exportReport !== undefined &&
+      (transport.reportExportVersion !== 1 ||
+        !transport.exportCandidates ||
+        request.perspective !== "PAYOUT" ||
+        transport.payrollContinuationVersion !== 1 ||
+        Object.values(request.sections).some(Boolean))
+    )
+      throw new Error("RUST_EXPORT_CONTRACT_UNAVAILABLE");
     const info = await invoke("info");
     if (typeof info.engineVersion !== "string" || !Array.isArray(info.sourceKinds))
       throw new Error("RUST_MONTH_TRANSPORT_INVALID");
@@ -112,6 +133,58 @@ export function createMonthlyRustFinanceBridge(
       throw new Error("RUST_MONTH_ENGINE_MISMATCH");
     const epoch = ++sequence;
     await invoke("bindOwner", { ownerScope, ownerEpoch: epoch });
+    let exportReport = request.exportReport;
+    if (exportReport && transport.exportCandidates) {
+      const includeTraining = "year" in request && inputs.sources.TRAINING_PROFILES !== undefined;
+      if (!record(exportReport.records)) throw new Error("RUST_EXPORT_INPUT_INVALID");
+      const command = {
+        kind: "PRESENTATION",
+        wireSchemaVersion: 1,
+        expectedEngineVersion: info.engineVersion,
+        calculationContractVersion: info.calculationContractVersion,
+        guard: {
+          ownerScope,
+          ownerEpoch: epoch,
+          requestId: "report-ranks-" + epoch,
+          draftRevision: 0,
+        },
+        command: { kind: "EXPORT_CANDIDATES" },
+      };
+      const response: unknown = JSON.parse(
+        await transport.exportCandidates(
+          JSON.stringify(command),
+          JSON.stringify(
+            includeTraining ? { ...exportReport.records, includeTraining } : exportReport.records,
+          ),
+        ),
+      );
+      const value =
+        record(response) &&
+        response.ok === true &&
+        response.state === "CALENDAR_PRESENTED" &&
+        response.value;
+      if (
+        !record(value) ||
+        value.schemaVersion !== 1 ||
+        !Array.isArray(value.candidates) ||
+        value.candidates.length > 100_000 ||
+        value.candidates.some((item) => typeof item !== "string")
+      )
+        throw new Error("RUST_EXPORT_CANDIDATES_INVALID");
+      const training = includeTraining ? value.trainingCandidates : [];
+      if (
+        !Array.isArray(training) ||
+        training.length > 1024 ||
+        training.some((item) => typeof item !== "string")
+      )
+        throw new Error("RUST_EXPORT_CANDIDATES_INVALID");
+      const ranks = Object.fromEntries(
+        [...new Set<string>([...value.candidates, ...training])]
+          .sort((a, b) => a.localeCompare(b))
+          .map((item, i) => [item, i]),
+      );
+      exportReport = { ...exportReport, ranks };
+    }
     const header = {
       ownerScope,
       ownerEpoch: epoch,
@@ -167,15 +240,17 @@ export function createMonthlyRustFinanceBridge(
         // Only a reader advertising the matching operation may consume dated payroll.
         const useDatedPayroll =
           transport.payrollContinuationVersion === 1 &&
-          ("year" in request
-            ? transport.annualPayoutVersion === 1
-            : !request.sections.checks &&
-              ((request.perspective === "EARNED" &&
-                request.sections.time &&
-                request.sections.gross &&
-                !request.sections.net) ||
-                (transport.monthlyNetVersion === 1 &&
-                  (request.sections.net || request.includeSalaryPreparation))));
+          (request.exportReport !== undefined
+            ? transport.reportExportVersion === 1
+            : "year" in request
+              ? transport.annualPayoutVersion === 1
+              : !request.sections.checks &&
+                ((request.perspective === "EARNED" &&
+                  request.sections.time &&
+                  request.sections.gross &&
+                  !request.sections.net) ||
+                  (transport.monthlyNetVersion === 1 &&
+                    (request.sections.net || request.includeSalaryPreparation))));
         const value =
           useDatedPayroll &&
           record(rawCatalog) &&
@@ -270,6 +345,7 @@ export function createMonthlyRustFinanceBridge(
             sections,
             perspective:
               "year" in request &&
+              request.exportReport === undefined &&
               request.year >= 2027 &&
               !sections.net &&
               transport.annualPayoutVersion === 1
@@ -300,6 +376,14 @@ export function createMonthlyRustFinanceBridge(
       )
         throw new Error("RUST_MONTH_PERIOD_MISMATCH");
       return item as RecordValue & { sections: RecordValue };
+    }
+    if (request.exportReport !== undefined) {
+      const selection =
+        "year" in request
+          ? { period: { kind: "YEAR", year: request.year } as const }
+          : { period: { kind: "MONTH", month: request.month } as const };
+      const report = await run(selection.period, request.sections, false, { exportReport });
+      return { ...selection, sections: report.sections };
     }
     if (!("year" in request)) {
       if (
@@ -455,17 +539,28 @@ export function createMonthlyRustFinanceBridge(
     }
     return { period, sections, ...(salaryForecast === undefined ? {} : { salaryForecast }) };
   }
-  const bridge = ((
-    request: MonthlyRustFinanceRequest | AnnualRustFinanceRequest,
-    inputs: MonthlyRustInputs,
-  ) => {
-    const result = tail.then(() => calculate(request, inputs));
+  function enqueue<T>(work: () => Promise<T>) {
+    const result = tail.then(work);
     tail = result.then(
       () => {},
       () => {},
     );
     return result;
-  }) as MonthlyRustFinanceBridge;
+  }
+  const bridge = ((
+    request: MonthlyRustFinanceRequest | AnnualRustFinanceRequest,
+    inputs: MonthlyRustInputs,
+  ) => enqueue(() => calculate(request, inputs))) as MonthlyRustFinanceBridge;
+  // The native registry has one active owner. A preview must wait for the full
+  // report transaction and can then reuse its owner without replacing the snapshot.
+  bridge.withOwner = (work, current) =>
+    enqueue(async () => {
+      if (!current()) throw new Error("RUST_FORM_STALE");
+      if (!boundEpoch || boundEpoch !== sequence)
+        await invoke("bindOwner", { ownerScope, ownerEpoch: ++sequence });
+      if (!current()) throw new Error("RUST_FORM_STALE");
+      return work({ ownerScope, ownerEpoch: boundEpoch });
+    });
   bridges.set(transport, bridge);
   return bridge;
 }

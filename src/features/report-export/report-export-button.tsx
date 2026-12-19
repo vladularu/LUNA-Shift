@@ -26,6 +26,7 @@ import { ReportExportOptions } from "./report-export-options";
 import { SelectionSheet } from "@/ui/selection-sheet";
 import { ReportExportError } from "./report-export-error";
 import { ReportExportAction } from "./report-export-action";
+import { prepareNativeReport } from "./report-native-export";
 import { getReportSectionFormatter, type ReportSection } from "./report-native-format";
 
 export function ReportExportButton({
@@ -43,7 +44,7 @@ export function ReportExportButton({
   const profile = calculationProfile ?? savedProfile;
   const { tariffDecisions, workPatternSettings } = usePflegeShiftTariff();
   const { testMonths } = usePflegeShiftTestData();
-  const { resolver } = useRuleCatalogRuntime();
+  const { resolver, diagnosis } = useRuleCatalogRuntime();
   const { youthEnabled = false } = useCheckPreferences();
   const [busy, setBusy] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
@@ -68,6 +69,31 @@ export function ReportExportButton({
     locked.current = true;
     setBusy(true);
     try {
+      const includeChecks = format === "PDF" || selectedOptions.csvContent === "checks";
+      const workplace = includeChecks ? await readWorkplaceData(db) : undefined;
+      const training =
+        includeChecks && period.length === 4 ? await loadTrainingSnapshot(db) : undefined;
+      if (!mounted.current) return;
+      const createdAt = Temporal.Now.zonedDateTimeISO(profile.timeZone);
+      const native = prepareNativeReport(db, {
+        period,
+        entries,
+        profile,
+        diagnosis,
+        ruleResolver: resolver,
+        youthProtection: youthEnabled,
+        testMonths,
+        workplace,
+        training: training ? { ...training, status: "ready", error: null } : undefined,
+        format,
+        options: selectedOptions,
+        observed: createdAt,
+      });
+      if (native) {
+        const report = await native;
+        if (mounted.current) await shareReport(report, format, selectedOptions);
+        return;
+      }
       // Read persistence on demand, when the user starts an export.
       /* eslint-disable @typescript-eslint/no-require-imports */
       const { loadNetPayProfileTimeline } =
@@ -86,12 +112,6 @@ export function ReportExportButton({
         salaryPaymentPreferences = await loadSalaryPaymentPreferences(db);
       }
       if (!mounted.current) return;
-      const includeChecks = format === "PDF" || selectedOptions.csvContent === "checks";
-      const workplace = includeChecks ? await readWorkplaceData(db) : undefined;
-      const training =
-        includeChecks && period.length === 4 ? await loadTrainingSnapshot(db) : undefined;
-      if (!mounted.current) return;
-      const createdAt = Temporal.Now.zonedDateTimeISO(profile.timeZone);
       const formatSections = format === "PDF" ? getReportSectionFormatter() : null;
       const sections: ReportSection[] = [];
       const steps = buildReportSteps(

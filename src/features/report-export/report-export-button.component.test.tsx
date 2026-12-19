@@ -15,6 +15,10 @@ import { ReportExportError } from "./report-export-error";
 const mockShare =
   jest.fn<(report: ReportDocument, format: string, options: ReportOptions) => Promise<void>>();
 const mockBuild = jest.fn<(input: ReportInput) => void>();
+const mockNative = jest.fn<() => Promise<ReportDocument> | null>(() => null);
+jest.mock("./report-native-export", () => ({
+  prepareNativeReport: () => mockNative(),
+}));
 const mockLoadNetTimeline = jest.fn<() => Promise<readonly unknown[]>>().mockResolvedValue([]);
 const mockLoadPaymentPreferences = jest
   .fn<() => Promise<SalaryPaymentPreferences>>()
@@ -86,6 +90,7 @@ jest.mock("@/ui/schedule-idle-work", () => ({
 
 describe("Exportbedienung", () => {
   beforeEach(() => {
+    mockNative.mockReturnValue(null);
     mockReady = true;
     mockCalculationProfile = null;
     mockYouth = false;
@@ -95,6 +100,31 @@ describe("Exportbedienung", () => {
     mockLoadPaymentPreferences.mockResolvedValue(DEFAULT_SALARY_PAYMENT_PREFERENCES);
     jest.replaceProperty(Platform, "OS", "ios");
     jest.spyOn(Alert, "alert").mockImplementation(() => {});
+  });
+  it("teilt den nativen Bericht ohne zweite Berechnung oder Profilladung", async () => {
+    const report = { period: "2027", createdAt: "2026-12-19", rows: [] };
+    mockNative.mockReturnValue(Promise.resolve(report));
+    const screen = await render(<ReportExportButton period="2027" />);
+    await fireEvent.press(screen.getByRole("button", { name: "Bericht exportieren" }));
+    await fireEvent.press(screen.getByRole("button", { name: "PDF erstellen und teilen" }));
+    await waitFor(() => expect(mockShare).toHaveBeenCalledWith(report, "PDF", expect.anything()));
+    expect(mockBuild).not.toHaveBeenCalled();
+    expect(mockLoadNetTimeline).not.toHaveBeenCalled();
+    expect(mockLoadPaymentPreferences).not.toHaveBeenCalled();
+  });
+  it("bricht bei einem nativen Fehler ohne Ersatzberechnung ab", async () => {
+    mockNative.mockImplementationOnce(async () => {
+      throw new Error("private diagnostic");
+    });
+    const screen = await render(<ReportExportButton period="2027-01" />);
+    await fireEvent.press(screen.getByRole("button", { name: "Bericht exportieren" }));
+    await fireEvent.press(screen.getByRole("button", { name: "PDF erstellen und teilen" }));
+    await waitFor(() =>
+      expect(Alert.alert).toHaveBeenCalledWith("Export nicht möglich", expect.any(String)),
+    );
+    expect(mockBuild).not.toHaveBeenCalled();
+    expect(mockShare).not.toHaveBeenCalled();
+    expect(JSON.stringify(jest.mocked(Alert.alert).mock.calls)).not.toContain("private diagnostic");
   });
   it.each(["2026-08", "2026"])(
     "öffnet PDF mit Standard und Gehalt und übernimmt die Auswahl für %s",

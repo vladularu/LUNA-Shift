@@ -2,7 +2,8 @@ import { DutyIssueField, type DutyReviewField } from "./duty-review-field";
 import { StandbyBreakFields } from "./standby-break-fields";
 import { StandbyTimeOffFields } from "./standby-time-off-fields";
 import { StandbyAgreementFields } from "./standby-agreement-fields";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useContext, useRef, useState } from "react";
+import { EditorPreviewContext } from "./use-editor-rust-preview";
 import { View } from "react-native";
 import {
   clockMinute,
@@ -80,7 +81,13 @@ export function SpecialDutyFields({
   // Session-only drafts: changing the form must not discard parts or actual calls.
   const drafts = useRef<Partial<Record<DutyKind, DutyDraft>>>({});
   const parent = dutyParentPart(startTime, endTime, value?.endDay ?? 0, breakMinutes);
-  const feedback = value ? dutyFormFeedback(value, parent, date) : null;
+  const preview = useContext(EditorPreviewContext);
+  const feedback =
+    preview !== undefined
+      ? preview?.feedback
+      : value
+        ? dutyFormFeedback(value, parent, date)
+        : null;
   const mark = (field: DutyReviewField) => ({
     attention: field === reviewField,
     highlight: billingFocus,
@@ -261,9 +268,11 @@ export function SpecialDutyFields({
         {value.parts.map((part, index) => {
           const previous = index === 0 ? parent : value.parts[index - 1];
           const gap =
-            feedback?.workMinutes !== null && part.start > previous.end
-              ? dutyIntervalMinutes(previous.end, part.start, value.timeZone, date)
-              : null;
+            preview !== undefined
+              ? (preview?.gapMinutes[index] ?? null)
+              : feedback?.workMinutes !== null && part.start > previous.end
+                ? dutyIntervalMinutes(previous.end, part.start, value.timeZone, date)
+                : null;
           return (
             <Fragment key={index}>
               {!template || index > 0 ? <DutyDivider /> : null}

@@ -95,3 +95,51 @@ describe("native financial requests", () => {
     },
   );
 });
+
+describe("export report admission", () => {
+  const empty = { ...sections, net: false };
+  const exportReport = {
+    format: "PDF",
+    exportVersion: 1,
+    records: { kind: "RECORDED_ENTRIES", entries: [] },
+  };
+  it("requests one direct report instead of financial view sections", async () => {
+    const { calc, requests, input, modes } = harness({
+      reportExportVersion: 1,
+      exportCandidates: async (header, raw) => {
+        expect(JSON.parse(header)).toMatchObject({ command: { kind: "EXPORT_CANDIDATES" } });
+        expect(JSON.parse(raw)).toEqual(exportReport.records);
+        return JSON.stringify({
+          ok: true,
+          state: "CALENDAR_PRESENTED",
+          value: { schemaVersion: 1, candidates: ["b", "a"] },
+        });
+      },
+      annualPayoutVersion: 1,
+    });
+    await calc({ year: 2027, sections: empty, perspective: "PAYOUT", exportReport }, input);
+    await calc({ month: "2027-03", sections: empty, perspective: "PAYOUT", exportReport }, input);
+    expect(requests).toHaveLength(2);
+    expect(requests[0]).toMatchObject({
+      exportReport: { ...exportReport, ranks: { a: 0, b: 1 } },
+      perspective: "PAYOUT",
+      sections: empty,
+      periods: [{ kind: "YEAR", year: 2027 }],
+    });
+    expect(requests[1]).toMatchObject({
+      exportReport,
+      perspective: "PAYOUT",
+      sections: empty,
+      periods: [{ kind: "MONTH", month: "2027-03" }],
+    });
+    expect(modes).toEqual(Array(6).fill("EXTERNAL_PAYROLL_V1"));
+  });
+  it.each([undefined, 2])("rejects a mismatched report version %s", async (reportExportVersion) => {
+    const { calc, requests, input, modes } = harness({ reportExportVersion });
+    await expect(
+      calc({ year: 2027, sections: empty, perspective: "PAYOUT", exportReport }, input),
+    ).rejects.toThrow("RUST_EXPORT_CONTRACT_UNAVAILABLE");
+    expect(requests).toEqual([]);
+    expect(modes).toEqual([]);
+  });
+});

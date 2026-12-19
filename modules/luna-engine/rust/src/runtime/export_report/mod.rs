@@ -1,4 +1,5 @@
 //! Native raw-source export producers. No transport, scheduling or host Ready input.
+mod checks;
 pub mod collation;
 pub mod direct;
 pub mod resource;

@@ -13,6 +13,12 @@ pub enum ExportFormat {
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+pub enum CsvContent {
+    Entries,
+    Checks,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum ExportLayout {
     Standard,
     Compact,
@@ -57,6 +63,18 @@ fn deserialize_ranks<'de, D: serde::Deserializer<'de>>(
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ExportIntent {
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub export_version: Option<u8>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub csv_content: Option<CsvContent>,
     pub format: ExportFormat,
     pub layout: ExportLayout,
     pub include_salary: bool,
@@ -75,6 +93,11 @@ pub struct ExportIntent {
     net_settings_rows: Arc<Vec<Value>>,
     #[serde(deserialize_with = "required_nullable")]
     salary_preference_row: Option<Value>,
+}
+fn present<'de, T: Deserialize<'de>, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<T>, D::Error> {
+    T::deserialize(d).map(Some)
 }
 fn required_nullable<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
     Option::<Value>::deserialize(d)
@@ -95,6 +118,9 @@ impl ExportIntent {
     pub(super) fn validate(&self) -> Result<(), ContractError> {
         if self.records.entries.len() > 50_000
             || self.observed_epoch_milliseconds.unsigned_abs() > 8_640_000_000_000_000
+            || self.export_version.is_some_and(|version| version != 1)
+            || (self.csv_content.is_some()
+                && (self.export_version != Some(1) || self.format != ExportFormat::Csv))
         {
             return Err(ContractError::InvalidRequest);
         }
@@ -116,6 +142,10 @@ pub(super) fn serialize_public_request<S: serde::Serializer>(
     #[derive(Serialize)]
     #[serde(rename_all = "camelCase")]
     struct Options {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        export_version: Option<u8>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        csv_content: Option<CsvContent>,
         format: ExportFormat,
         layout: ExportLayout,
         include_salary: bool,
@@ -135,6 +165,8 @@ pub(super) fn serialize_public_request<S: serde::Serializer>(
     map.serialize_entry(
         "exportReport",
         &Options {
+            export_version: intent.export_version,
+            csv_content: intent.csv_content,
             format: intent.format,
             layout: intent.layout,
             include_salary: intent.include_salary,

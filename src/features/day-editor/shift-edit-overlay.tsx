@@ -406,7 +406,7 @@ export function ShiftEditOverlay({
       error={error}
       headerColor={headerColor}
       headerSubtitle={serviceLabel}
-      hideHeaderDuration={showingOverview}
+      hideHeaderDuration={showingOverview || (shiftIsTimed && durationMinutes === null)}
       headerAccessibilityLabel={`Dienst: ${serviceLabel}`}
       headerLeading={<ShiftSymbol color={headerColor} size={22} value={shiftSymbol} />}
       headerSubtitleControl={

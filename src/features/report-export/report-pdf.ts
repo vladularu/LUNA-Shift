@@ -18,7 +18,7 @@ import {
   REPORT_WEEKDAYS,
 } from "./report-view-data";
 
-type View = ReturnType<typeof reportView>;
+type View = NonNullable<ReportDocument["nativePdfView"]>;
 export const STANDARD_PDF_FINDING_LIMIT = 5;
 const accountMinutes = (value: number | null, signed = false) =>
   value === null
@@ -235,7 +235,7 @@ export function buildReportHtml(
   options: ReportOptions,
   findingLimit: number,
 ) {
-  const view = reportView(report);
+  const view = report.nativePdfView ?? reportView(report);
   const compact = options.layout === "compact";
   const overview = `${kpis(view)}${compact ? (view.annual ? annualTable(view, options.includeSalary) : monthCalendar(view)) : categories(view)}${options.includeSalary ? salary(view, !compact) : ""}${notice(view, report, compact ? 0 : findingLimit)}`;
   const pages = [

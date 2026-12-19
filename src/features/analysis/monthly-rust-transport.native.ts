@@ -6,10 +6,14 @@ interface NativeMonthEngine {
   readonly transportAbiVersion: number;
   readonly annualGrossSummaryEngineVersion?: string;
   readonly timeChecksVersion?: number;
+  readonly dayEditorPreviewVersion?: number;
+  invokeFormResource?(header: string, body: string): Promise<unknown>;
   readonly payrollContinuationVersion?: number;
   readonly externalPayrollVersion?: number;
   readonly monthlyNetVersion?: number;
   readonly annualPayoutVersion?: number;
+  readonly reportExportVersion?: number;
+  invokeCalendarSource?(header: string, source: string): Promise<string>;
   invoke(operation: string, json: string, lane: "finance" | "checks" | null): Promise<string>;
   invokeSource(header: string, body: string): Promise<string>;
   invokeCalendarRanks(header: string, body: string): Promise<string>;
@@ -37,6 +41,15 @@ export function getMonthlyRustTransport(): MonthlyRustTransport | null {
     expectedEngineVersion: summaryVersion ?? MONTHLY_RUST_IOS_ENGINE_VERSION,
     supportsAnnualGrossSummary: summaryVersion !== undefined,
     ...(native.timeChecksVersion === 1 && summaryVersion ? { timeChecksVersion: 1 } : {}),
+    ...(native.dayEditorPreviewVersion === 1 ? { dayEditorPreviewVersion: 1 } : {}),
+    ...(native.dayEditorPreviewVersion === 1 &&
+    summaryVersion &&
+    typeof native.invokeFormResource === "function"
+      ? {
+          invokeFormResource: (header: string, body: string) =>
+            native.invokeFormResource!(header, body),
+        }
+      : {}),
     ...(native.payrollContinuationVersion === 1 && summaryVersion
       ? { payrollContinuationVersion: 1 }
       : {}),
@@ -53,6 +66,19 @@ export function getMonthlyRustTransport(): MonthlyRustTransport | null {
     native.payrollContinuationVersion === 1 &&
     summaryVersion
       ? { annualPayoutVersion: 1 }
+      : {}),
+    ...(native.reportExportVersion === 1 &&
+    typeof native.invokeCalendarSource === "function" &&
+    native.monthlyNetVersion === 1 &&
+    native.annualPayoutVersion === 1 &&
+    native.timeChecksVersion === 1 &&
+    native.payrollContinuationVersion === 1 &&
+    summaryVersion
+      ? {
+          reportExportVersion: 1,
+          exportCandidates: (header: string, records: string) =>
+            native.invokeCalendarSource!(header, records),
+        }
       : {}),
     invoke: (operation, json) =>
       native.invoke(

@@ -1,4 +1,8 @@
 use super::rows::DocumentRow;
+use crate::report::export_view::{
+    self,
+    model::{ReportDocumentRef, ReportRow},
+};
 use crate::{
     calendar::recurrence::CollationRanks, pay::pattern::WorkPatternSettings,
     report::export_rows::ReportEntry, rules::RuleResolver, target::MonthlyTarget,
@@ -44,30 +48,34 @@ impl ReportDocument {
             max_bytes,
         )
     }
-    pub fn pdf_plan(
-        &self,
-        options: crate::report::export_pdf::model::PdfOptions,
-    ) -> Result<crate::report::export_pdf::model::PdfPlan, crate::report::export_pdf::PdfError>
-    {
-        let rows = self
-            .rows
+    fn view_rows(&self) -> Vec<ReportRow> {
+        self.rows
             .iter()
-            .map(|r| crate::report::export_view::model::ReportRow {
+            .map(|r| ReportRow {
                 section: r.section.clone(),
                 period: r.period.clone(),
                 field: r.field.clone(),
                 value: r.value.clone(),
             })
-            .collect::<Vec<_>>();
-        crate::report::export_pdf::plan_pdf(
-            &crate::report::export_view::model::ReportDocumentRef {
-                period: &self.period,
-                created_at: &self.created_at,
-                rows: &rows,
-                entries: &self.entries,
-                targets: &self.working_time_targets,
-            },
-            options,
-        )
+            .collect()
+    }
+    fn view_document<'a>(&'a self, rows: &'a [ReportRow]) -> ReportDocumentRef<'a> {
+        ReportDocumentRef {
+            period: &self.period,
+            created_at: &self.created_at,
+            rows,
+            entries: &self.entries,
+            targets: &self.working_time_targets,
+        }
+    }
+    pub(crate) fn view_facts(&self) -> Result<Value, export_view::ExportViewError> {
+        Ok(export_view::report_view(&self.view_document(&self.view_rows()))?.facts)
+    }
+    pub fn pdf_plan(
+        &self,
+        options: crate::report::export_pdf::model::PdfOptions,
+    ) -> Result<crate::report::export_pdf::model::PdfPlan, crate::report::export_pdf::PdfError>
+    {
+        crate::report::export_pdf::plan_pdf(&self.view_document(&self.view_rows()), options)
     }
 }

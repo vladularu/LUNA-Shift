@@ -28,6 +28,7 @@ pub(super) struct Group {
     deny_unknown_fields
 )]
 pub(super) enum Command {
+    DayEditorPreview,
     BeginDayDetails {
         stamp: WriteContextStamp,
         observed_epoch_milliseconds: i64,

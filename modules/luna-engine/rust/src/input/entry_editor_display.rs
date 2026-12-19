@@ -7,6 +7,7 @@ use crate::{
     pay::duty_policy,
     time::{self, ShiftTime},
 };
+use serde::Deserialize;
 use serde_json::{Value, json};
 fn invalid() -> InputError {
     InputError::source("Der Eintragsentwurf konnte nicht gelesen werden.", "Error")
@@ -33,6 +34,81 @@ fn duration(shift: &Value, zone: &str) -> Option<Value> {
     let pause = shift["breakMinutes"].as_f64()?;
     Some(json!((gross - pause).max(0.0)))
 }
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct TimedDraft {
+    date: String,
+    time_zone: String,
+    start_time: String,
+    end_time: String,
+    break_minutes: String,
+    overtime_minutes: String,
+    special_duty: Value,
+}
+
+/// Read-only preview. No profile, saved entries or calculated amounts enter the form.
+pub(crate) fn preview(input: Value) -> Result<Value, InputError> {
+    use super::{special_duty_clock as clock, special_duty_feedback as feedback};
+    let draft: TimedDraft = serde_json::from_value(input).map_err(|_| invalid())?;
+    let pause = form_number::number(&draft.break_minutes);
+    let mut shift = json!({
+        "date": draft.date, "startTime": draft.start_time, "endTime": draft.end_time,
+        "breakMinutes": if pause.is_nan() { 0.0 } else { pause },
+    });
+    // Saving checks overtime against the main interval, even for split duties.
+    let main = duration(&shift, &draft.time_zone);
+    let overtime = form_number::number(&draft.overtime_minutes);
+    let exceeds = main
+        .as_ref()
+        .and_then(Value::as_f64)
+        .map(|minutes| overtime > minutes);
+    let mut minutes = main;
+    let duty = draft.special_duty;
+    let mut errors = Value::Null;
+    let mut gaps = Vec::new();
+    if !duty.is_null() {
+        let parent = clock::execute(
+            clock::DutyClockOperation::Parent,
+            &json!({
+                "startTime": draft.start_time, "endTime": draft.end_time,
+                "endDay": duty["endDay"], "pause": draft.break_minutes,
+            }),
+        )?;
+        let parent = parent.get("value").ok_or_else(invalid)?;
+        let date = Some(draft.date.as_str());
+        errors = feedback::feedback(&duty, parent, date)?;
+        if duty["kind"] == "SPLIT" {
+            let mut last = &parent["end"];
+            for part in duty["parts"].as_array().ok_or_else(invalid)? {
+                let gap = if !errors["workMinutes"].is_null() {
+                    let start = last.as_f64().ok_or_else(invalid)?;
+                    let end = part["start"].as_f64().ok_or_else(invalid)?;
+                    if start < end {
+                        Some(feedback::interval(
+                            start,
+                            end,
+                            text(&duty, "timeZone")?,
+                            date,
+                        )?)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                gaps.push(gap);
+                last = &part["end"];
+            }
+        }
+        shift["specialDuty"] = duty;
+        minutes = duration(&shift, &draft.time_zone);
+    }
+    Ok(json!({
+        "durationMinutes": minutes, "overtimeExceedsNet": exceeds,
+        "feedback": errors, "gapMinutes": gaps,
+    }))
+}
+
 pub fn prepare_raw(input: &Value) -> Result<Value, InputError> {
     prepare(
         &input["fields"],

@@ -141,6 +141,23 @@ describe("lokaler Berichtsexport", () => {
     );
     expect(mockFiles.size).toBe(0);
   });
+  it("teilt ein fertiges CSV direkt und formatiert es kein zweites Mal", async () => {
+    const nativeCsv = '\uFEFF"Monat";"Von";"Bis"\r\n';
+    mockNativeEngine.mockReturnValue({ exportFormatVersion: 1, invoke: mockNativeFormat });
+    jest.spyOn(Share, "share").mockImplementation(async () => {
+      expect(mockFiles.get("file:///cache/LUNA-Shift-Dienstplan-Check-2026-08-uuid.csv")).toBe(
+        nativeCsv,
+      );
+      return { action: Share.sharedAction };
+    });
+    await shareReport({ ...report, nativeCsv }, "CSV", {
+      csvContent: "checks",
+      layout: "standard",
+      includeSalary: true,
+    });
+    expect(mockNativeFormat).not.toHaveBeenCalled();
+    expect(mockFiles.size).toBe(0);
+  });
   it("räumt bei Schreibfehlern auf", async () => {
     mockWriteFailure = true;
     await expect(shareReport(report, "CSV")).rejects.toThrow("write");
