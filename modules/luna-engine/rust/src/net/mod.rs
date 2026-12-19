@@ -2,6 +2,7 @@
 pub(crate) mod absence_pay;
 pub mod annual_payment;
 mod annual_rules;
+pub(crate) use annual_rules::validate_policy_years;
 pub mod automation;
 pub mod gross_evidence;
 pub mod payment_projection;

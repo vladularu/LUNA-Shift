@@ -61,6 +61,9 @@ function acceptsStoredCatalog(
   return (
     catalog.manifest.channel === policy.expectedChannel &&
     policy.trustedPublicKeys.has(catalog.manifest.signing.keyId) &&
+    catalog.packages.every((pkg) =>
+      policy.supportedEngineContractVersions.has(pkg.engineContractVersion),
+    ) &&
     isRuleCatalogRuntimeCompatible(catalog)
   );
 }

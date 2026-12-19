@@ -154,6 +154,23 @@ pub struct SimpleTariffDataRef<'a> {
     pub sources: Option<&'a Value>,
 }
 
+/// Read-only view into a single validated catalog generation.
+#[derive(Debug, Clone, Copy)]
+pub struct PayrollPolicy<'a> {
+    body: &'a Value,
+    revision: &'a str,
+}
+
+impl<'a> PayrollPolicy<'a> {
+    pub fn body(&self) -> &'a Value {
+        self.body
+    }
+
+    pub fn revision(&self) -> &'a str {
+        self.revision
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct RuleResolverCatalog {
     pub tariff: Vec<RulePackage>,
@@ -303,7 +320,11 @@ pub fn is_valid_date(date: &str) -> bool {
         && (year != -271821 || (month, day) >= (4, 19))
 }
 
-fn validate_catalog(catalog: &RuleResolverCatalog) -> Result<(), CatalogError> {
+fn validate_catalog(
+    catalog: &RuleResolverCatalog,
+    active_legal_id: Option<&str>,
+) -> Result<(), CatalogError> {
+    let mut has_policy = false;
     for kind in KINDS {
         if catalog.get(kind).len() > 10_000 {
             return Err(CatalogError::TooLarge);
@@ -321,6 +342,21 @@ fn validate_catalog(catalog: &RuleResolverCatalog) -> Result<(), CatalogError> {
                 || !p.rules.is_object()
             {
                 return Err(CatalogError::Malformed);
+            }
+            // The raw resolver constructor can also be called without a
+            // manifest. Never admit a shadow policy via a different contract,
+            // another track, or the optional historical defaults.
+            if p.engine_contract_version == 20 || p.rules.get("payrollPolicy").is_some() {
+                if has_policy
+                    || kind != RuleKind::Legal
+                    || Some(p.package_id.as_str()) != active_legal_id
+                    || p.engine_contract_version != 20
+                    || !validation::package_validation_issues(p)
+                        .is_ok_and(|issues| issues.is_empty())
+                {
+                    return Err(CatalogError::Malformed);
+                }
+                has_policy = true;
             }
         }
     }
@@ -349,6 +385,21 @@ impl RuleResolver {
     pub fn default_package_ids(&self) -> &PackageIds {
         &self.package_ids
     }
+
+    /// The carrier's legal validity interval governs working-time rules.
+    /// Payroll tables have their own year and date ranges inside the snapshot.
+    pub fn payroll_policy(&self) -> Option<PayrollPolicy<'_>> {
+        let package = self
+            .catalog
+            .legal
+            .iter()
+            .find(|p| p.engine_contract_version == 20)?;
+        let body = &package.rules["payrollPolicy"];
+        Some(PayrollPolicy {
+            body,
+            revision: body["revision"].as_str()?,
+        })
+    }
     pub fn validate_all_package_semantics(&self) -> Result<bool, validation::ValidationError> {
         for kind in KINDS {
             for package in self.catalog.get(kind) {
@@ -364,9 +415,9 @@ impl RuleResolver {
         package_ids: PackageIds,
         historical: Option<HistoricalCatalog>,
     ) -> Result<Self, CatalogError> {
-        validate_catalog(&catalog)?;
+        validate_catalog(&catalog, Some(&package_ids.legal))?;
         if let Some(ref h) = historical {
-            validate_catalog(&h.catalog)?;
+            validate_catalog(&h.catalog, None)?;
         }
         let mut history: [Option<HistoricalDefault>; 3] = [None, None, None];
         for kind in KINDS {

@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { NET_PAY_PENSION_OPTIONS, netPayPensionMaxOwnRate } from "@/domain/net-pay-pension-schemes";
+import {
+  NET_PAY_PENSION_OPTIONS,
+  netPayPensionMaxOwnRate,
+} from "../domain/net-pay-pension-schemes";
 import data from "../../modules/luna-engine/rust/src/net/annual_rules.json";
 
 // Complete snapshots, never inherit changes from another payroll year.

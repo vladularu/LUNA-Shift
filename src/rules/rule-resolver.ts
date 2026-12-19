@@ -6,8 +6,9 @@ import type {
   RuleManifest,
   RulePackage,
   RuleTariffPackage,
+  RulePayrollPolicy,
 } from "./contracts.generated";
-import type { ValidatedRuleCatalog } from "./validation";
+import { validateRulePackage, type ValidatedRuleCatalog } from "./validation";
 import { canonicalizeRuleJson } from "./rule-catalog-verification";
 import {
   BUNDLED_HOLIDAY_RULES,
@@ -63,6 +64,8 @@ export interface SimpleTariffData {
 }
 
 export interface RuleResolver {
+  /** Complete, versioned data bound to this resolver's cache identity. */
+  readonly payrollPolicy?: RulePayrollPolicy;
   readonly simpleTariffData?: SimpleTariffData;
   /** Optional for legacy custom adapters; absence never authorizes a fallback. */
   readonly tariffPackageIds?: readonly string[];
@@ -252,11 +255,64 @@ const fallbackCatalog = Object.freeze({
   holiday: Object.freeze([...BUNDLED_HOLIDAY_RULES, REVIEWED_HOLIDAY_2027]),
 });
 
+function freezeTree<T>(value: T): T {
+  if (value !== null && typeof value === "object") {
+    for (const child of Object.values(value)) freezeTree(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+function hasPayrollPolicy(item: RulePackage) {
+  return (
+    item.engineContractVersion === 20 ||
+    (item.rules != null && Object.prototype.hasOwnProperty.call(item.rules, "payrollPolicy"))
+  );
+}
+
+function snapshotPayrollCatalog(
+  catalog: RuleResolverCatalog,
+  legalId: string,
+): RuleResolverCatalog {
+  if (catalog.tariff.some(hasPayrollPolicy) || catalog.holiday.some(hasPayrollPolicy))
+    throw new RuleCatalogCompatibilityError("Payroll policy requires a legal package.");
+  const carriers = catalog.legal.filter(hasPayrollPolicy);
+  if (!carriers.length) return catalog;
+  const [carrier] = carriers;
+  if (
+    carriers.length !== 1 ||
+    carrier.kind !== "LEGAL" ||
+    carrier.packageId !== legalId ||
+    carrier.engineContractVersion !== 20 ||
+    !carrier.rules.payrollPolicy ||
+    !validateRulePackage(carrier).ok
+  )
+    throw new RuleCatalogCompatibilityError("Invalid or ambiguous payroll policy.");
+  // A v20 resolver keeps both the original values and the bytes used for its cache
+  // identity stable even if a caller reuses its mutable input for a new generation.
+  return freezeTree(JSON.parse(canonicalizeRuleJson(catalog)) as RuleResolverCatalog);
+}
+
 export function createRuleResolver(
-  catalog: RuleResolverCatalog = BUNDLED_RULE_CATALOG,
+  input: RuleResolverCatalog = BUNDLED_RULE_CATALOG,
   packageIds: RuleResolverPackageIds = LEGACY_RULE_PACKAGE_IDS,
   historical?: RuleResolverHistoricalCatalog,
 ): RuleResolver {
+  if (
+    historical &&
+    (historical.catalog.legal.some(hasPayrollPolicy) ||
+      historical.catalog.tariff.some(hasPayrollPolicy) ||
+      historical.catalog.holiday.some(hasPayrollPolicy))
+  )
+    throw new RuleCatalogCompatibilityError("Historical defaults cannot supply a payroll policy.");
+  const catalog = snapshotPayrollCatalog(input, packageIds.legal);
+  if (catalog !== input) {
+    packageIds = Object.freeze({ ...packageIds });
+    if (historical)
+      historical = freezeTree(
+        JSON.parse(canonicalizeRuleJson(historical)) as RuleResolverHistoricalCatalog,
+      );
+  }
   const history = {
     tariff: historicalDefault("tariff", catalog, packageIds, historical),
     legal: historicalDefault("legal", catalog, packageIds, historical),
@@ -279,7 +335,10 @@ export function createRuleResolver(
   const carrier = source.tariff
     .filter((item) => item.engineContractVersion === 19 && item.rules.simpleTariffTables)
     .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
+  const payrollPolicy = catalog.legal.find((item) => item.engineContractVersion === 20)?.rules
+    .payrollPolicy;
   const resolver: RuleResolver = Object.freeze({
+    ...(payrollPolicy ? { payrollPolicy } : {}),
     ...(carrier
       ? {
           simpleTariffData: Object.freeze({

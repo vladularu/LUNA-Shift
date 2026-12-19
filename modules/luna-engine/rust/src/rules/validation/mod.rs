@@ -4,6 +4,7 @@ mod common;
 mod holiday;
 mod legal;
 mod manifest;
+mod policy;
 mod simple_table;
 mod tariff;
 pub use manifest::{validate_manifest, validate_publication, validate_rule_catalog};

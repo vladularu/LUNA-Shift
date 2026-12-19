@@ -96,7 +96,10 @@ impl AnnualRules {
 }
 
 fn parse(data: &str) -> Option<Vec<AnnualRules>> {
-    let years: Vec<AnnualRules> = serde_json::from_str(data).ok()?;
+    validated(serde_json::from_str(data).ok()?)
+}
+
+fn validated(years: Vec<AnnualRules>) -> Option<Vec<AnnualRules>> {
     for (index, year) in years.iter().enumerate() {
         if !year.valid()
             || years[..index].iter().any(|other| {
@@ -109,6 +112,24 @@ fn parse(data: &str) -> Option<Vec<AnnualRules>> {
         }
     }
     (!years.is_empty()).then_some(years)
+}
+
+/// Catalog data may update parameters, but cannot select a new PAP algorithm
+/// or turn an estimate into a verified payroll year.
+pub(crate) fn validate_policy_years(value: serde_json::Value) -> bool {
+    serde_json::from_value(value)
+        .ok()
+        .and_then(validated)
+        .is_some_and(|years| {
+            years.len() == 2
+                && years.iter().all(|year| {
+                    matches!(
+                        (year.basis.payroll_year, year.rule_version.as_str()),
+                        (2026, "DE-2026-PAP1-SV2026-PROTOTYPE")
+                            | (2027, "DE-NET-2027-PAP2026-SV2027-v2")
+                    )
+                })
+        })
 }
 
 pub(super) fn find(payroll_year: i16) -> Option<&'static AnnualRules> {

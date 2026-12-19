@@ -244,6 +244,19 @@ pub fn validate_rule_catalog(
     if !issues.is_empty() {
         return Ok(issues);
     }
+    if packages
+        .iter()
+        .filter(|p| n(p, "engineContractVersion") == 20.0)
+        .nth(1)
+        .is_some()
+    {
+        issue(
+            &mut issues,
+            "AMBIGUOUS_PAYROLL_POLICY",
+            "/catalogPackages",
+            "Only one payroll policy may appear in a catalog.",
+        );
+    }
     let mut by_identity = std::collections::BTreeMap::new();
     for package in packages {
         by_identity.insert(identity(package), package);
