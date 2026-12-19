@@ -5,7 +5,7 @@ import {
   type AnnualNetPayMonth,
   type AnnualNetPayRequest,
 } from "./annual-net-pay";
-import { validAnnualPayout } from "./annual-payout";
+import { validAnnualPayout, validNativePayoutTotals } from "./annual-payout";
 import { isAnnualSalaryForecast } from "./persistent-salary-value";
 
 /** Complete inputs, including dated settings and restrictions; catalog is hashed separately. */
@@ -35,6 +35,34 @@ export function persistentAnnualNetPay(
   value: unknown,
   year: number,
   requireForecast = false,
+  requirePayoutTotals = false,
+): value is AnnualNetPay {
+  return (
+    validAnnualNetPay(value, year, requireForecast || usesAnnualPayouts(year)) &&
+    (!requirePayoutTotals || value.payoutTotals !== undefined)
+  );
+}
+
+/** Test months suppress the payment forecast. Never accept this shape from disk. */
+export function validAnnualTestNetPay(
+  value: unknown,
+  year: number,
+  testMonths: readonly string[],
+): value is AnnualNetPay {
+  return (
+    usesAnnualPayouts(year) &&
+    validAnnualNetPay(value, year, false, testMonths) &&
+    value.months.some((month) => testMonths.includes(month.month)) &&
+    value.salaryForecast === undefined &&
+    value.payoutTotals === undefined
+  );
+}
+
+function validAnnualNetPay(
+  value: unknown,
+  year: number,
+  requireForecast: boolean,
+  testMonths: readonly string[] = [],
 ): value is AnnualNetPay {
   if (
     !record(value) ||
@@ -44,8 +72,9 @@ export function persistentAnnualNetPay(
     value.months.length !== 12 ||
     !cents(value.netCents) ||
     !notes(value.notes) ||
+    (value.payoutTotals !== undefined && !validNativePayoutTotals(value.payoutTotals, year)) ||
     typeof value.preliminary !== "boolean" ||
-    ((requireForecast || usesAnnualPayouts(year) || value.salaryForecast !== undefined) &&
+    ((requireForecast || value.salaryForecast !== undefined) &&
       !isAnnualSalaryForecast(value.salaryForecast))
   )
     return false;
@@ -62,6 +91,14 @@ export function persistentAnnualNetPay(
       !(month.status === null || (typeof month.status === "string" && month.status.length <= 2000))
     )
       return false;
+    if (usesAnnualPayouts(year)) {
+      const blocked = testMonths.includes(month.month);
+      if (
+        blocked !== (month.status === "Im Testmonat gesperrt") ||
+        (blocked && month.payout !== null)
+      )
+        return false;
+    }
     if (
       month.netCents === null
         ? month.status === null || month.notes.length !== 0 || month.preliminary

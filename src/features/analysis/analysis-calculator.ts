@@ -96,26 +96,93 @@ export function selectMonthCalculator(
   }
 }
 
-// Annual and net ABI v1 cannot report monthly payouts with their provisional basis.
-export function supportsNativeYear(
+interface PayrollReader {
+  readonly externalPayrollGeneration?: number;
+  readonly annualPayoutVersion?: number;
+  readonly monthlyNetVersion?: number;
+}
+
+function matchesPayrollSnapshot(reader: PayrollReader, resolver: RuleResolver) {
+  if (resolver === bundledRuleResolver || resolver === embeddedReviewedRuleResolver)
+    return reader.externalPayrollGeneration === undefined;
+  return (
+    reader.externalPayrollGeneration !== undefined &&
+    reader.externalPayrollGeneration === storedGenerationOf(resolver)
+  );
+}
+
+// A payout may depend on previous months, including the preceding December.
+// Check the entire payroll window before cache selection or native preparation.
+function supportsPayrollWindow(
   year: number,
   entries: readonly CalendarEntry[],
   profile: UserProfile,
   resolver: RuleResolver,
+  reader: PayrollReader | null | undefined,
+  current: boolean,
+  checks: boolean,
 ) {
+  if (needsCalendarSalaryInYear(year, entries, profile)) return false;
+  const dated = usesAnnualPayouts(year) || !!resolver.payrollPolicy;
+  if (dated && !current) return false;
   if (
-    resolver.payrollPolicy ||
-    usesAnnualPayouts(year) ||
-    needsCalendarSalaryInYear(year, entries, profile)
+    current &&
+    (!reader ||
+      !matchesPayrollSnapshot(reader, resolver) ||
+      profile.workplaceHistory?.length ||
+      profile.employmentTimeline?.length)
   )
     return false;
   try {
     for (let i = 1; i <= 12; i++) {
       const month = String(year) + "-" + String(i).padStart(2, "0");
-      if (hasProvisionalPayrollTariff(month, profile, resolver)) return false;
+      if (!current) {
+        if (hasProvisionalPayrollTariff(month, profile, resolver)) return false;
+        continue;
+      }
+      if (!coveredMonth(month, resolver, checks)) return false;
+      const context = tariffContextAt(profile, month + "-01", resolver.payrollPolicy?.review);
+      if (context?.unavailable) return false;
     }
     return true;
   } catch {
     return false;
   }
+}
+
+export function supportsNativeYear(
+  year: number,
+  entries: readonly CalendarEntry[],
+  profile: UserProfile,
+  resolver: RuleResolver,
+  reader?: PayrollReader | null,
+) {
+  return supportsPayrollWindow(
+    year,
+    entries,
+    profile,
+    resolver,
+    reader,
+    reader?.annualPayoutVersion === 1,
+    true,
+  );
+}
+
+export function supportsNativePayrollMonth(
+  month: string,
+  entries: readonly CalendarEntry[],
+  profile: UserProfile,
+  resolver: RuleResolver,
+  reader?: PayrollReader | null,
+) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return false;
+  return supportsPayrollWindow(
+    Number(month.slice(0, 4)),
+    entries,
+    profile,
+    resolver,
+    reader,
+    reader?.monthlyNetVersion === 1,
+    false,
+  );
 }

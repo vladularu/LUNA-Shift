@@ -1,11 +1,12 @@
 import type { CalendarEntry } from "@/domain/types";
+import { usesAnnualPayouts } from "@/domain/annual-payment-period";
 import type { RuleCatalogRuntimeDiagnosis } from "@/application/rule-catalog-runtime";
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { AnnualAnalysisRequest } from "./annual-analysis";
 import type { AnnualReport } from "./annual-report";
 import type { AnnualNetPay, AnnualNetPayRequest } from "./annual-net-pay";
 import { persistentAnnualValue } from "./persistent-analysis-values";
-import { persistentAnnualNetPay } from "./annual-net-pay-cache";
+import { persistentAnnualNetPay, validAnnualTestNetPay } from "./annual-net-pay-cache";
 import { isAnnualSalaryForecast } from "./persistent-salary-value";
 import { createStoredMonthlyRustInputReader } from "./monthly-rust-source";
 import {
@@ -17,6 +18,8 @@ import type { AnalysisWorkYield } from "./analysis-work-queue";
 
 export interface AnnualRustCalculator {
   readonly cacheIdentity: string;
+  readonly annualPayoutVersion?: number;
+  readonly externalPayrollGeneration?: number;
   report(request: AnnualAnalysisRequest): Promise<AnnualReport>;
   net(request: AnnualNetPayRequest): Promise<AnnualNetPay>;
 }
@@ -41,7 +44,7 @@ function rows(value: RecordValue, year: number): RecordValue[] {
   return value.months as RecordValue[];
 }
 
-/** Original DTO: native time/checks and temporary sums of native monthly finances. */
+/** Earned months stay separate from the payout rows used by the salary panel. */
 export function annualRustReportResult(year: number, report: AnnualRustDomainReport): AnnualReport {
   if (report.period.kind !== "YEAR" || report.period.year !== year)
     throw new Error("RUST_ANNUAL_PERIOD_MISMATCH");
@@ -77,21 +80,25 @@ export function annualRustNetResult(
   year: number,
   report: AnnualRustDomainReport,
   requireForecast = true,
+  testMonths: readonly string[] = [],
 ): AnnualNetPay {
   if (report.period.kind !== "YEAR" || report.period.year !== year)
     throw new Error("RUST_ANNUAL_PERIOD_MISMATCH");
-  const value = ready(report.sections.net);
-  if (
-    !persistentAnnualNetPay(value, year) ||
-    (requireForecast && !isAnnualSalaryForecast(report.salaryForecast))
-  )
+  const net = ready(report.sections.net);
+  if (usesAnnualPayouts(year) && !requireForecast) {
+    if (!validAnnualTestNetPay(net, year, testMonths))
+      throw new Error("RUST_ANNUAL_NET_OUTPUT_INVALID");
+    return net;
+  }
+  // The compact payout contract carries its own forecast. Only the legacy
+  // request reads the separately prepared monthly editor.
+  const value =
+    !usesAnnualPayouts(year) && isAnnualSalaryForecast(report.salaryForecast)
+      ? { ...net, salaryForecast: report.salaryForecast }
+      : net;
+  if (!persistentAnnualNetPay(value, year, requireForecast, usesAnnualPayouts(year)))
     throw new Error("RUST_ANNUAL_NET_OUTPUT_INVALID");
-  return {
-    ...value,
-    ...(isAnnualSalaryForecast(report.salaryForecast)
-      ? { salaryForecast: report.salaryForecast }
-      : {}),
-  };
+  return value;
 }
 export function annualRustRequest(
   request: AnnualAnalysisRequest,
@@ -102,8 +109,12 @@ export function annualRustRequest(
 export function annualRustNetRequest(
   request: AnnualNetPayRequest,
   calculator: AnnualRustCalculator | null,
+  needsForecast = process.env.EXPO_PUBLIC_RUST_ANNUAL_BRIDGE === "1",
 ): AnnualNetPayRequest {
-  return calculator ? { ...request, calculationIdentity: calculator.cacheIdentity } : request;
+  if (calculator) return { ...request, calculationIdentity: calculator.cacheIdentity };
+  // The Rust salary panel also consumes the forecast when this particular
+  // profile or catalog requires a TypeScript calculation.
+  return needsForecast ? { ...request, includeSalaryForecast: true } : request;
 }
 export function createStoredAnnualRustCalculator(
   db: SQLiteDatabase,
@@ -113,8 +124,18 @@ export function createStoredAnnualRustCalculator(
 ): AnnualRustCalculator {
   const read = createStoredMonthlyRustInputReader(db, diagnosis),
     finance = createMonthlyRustFinanceBridge(transport);
+  const externalPayrollGeneration =
+    transport.externalPayrollVersion === 1 && diagnosis.source === "STORED"
+      ? (diagnosis.selectedGeneration ?? undefined)
+      : undefined;
   return {
-    cacheIdentity: transport.expectedEngineVersion + ":annual-months-v2",
+    annualPayoutVersion: transport.annualPayoutVersion,
+    externalPayrollGeneration,
+    cacheIdentity:
+      transport.expectedEngineVersion +
+      (transport.annualPayoutVersion === 1
+        ? ":annual-payout-v1:" + (externalPayrollGeneration ?? "embedded")
+        : ":annual-months-v2"),
     async report(request) {
       const captured = await read({ profile: request.profile, entries });
       // The existing simple annual view never requests the separate training
@@ -174,6 +195,7 @@ export function createStoredAnnualRustCalculator(
           { ...captured, sources },
         ),
         requireForecast,
+        request.context.testMonths,
       );
     },
   };

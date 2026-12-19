@@ -63,12 +63,12 @@ export default function AnalysisBackgroundPreparation() {
       started &&
       status.ready &&
       !status.error &&
-      savedProfile &&
+      profile &&
       snapshot.status === "ready" &&
       payment.ready
         ? {
             year: netYear,
-            profile: savedProfile,
+            profile,
             timeline: snapshot.timeline,
             preferences: payment.preferences,
             context: { entries, tariffDecisions, workPatternSettings, resolver, testMonths },
@@ -78,7 +78,7 @@ export default function AnalysisBackgroundPreparation() {
       started,
       status.ready,
       status.error,
-      savedProfile,
+      profile,
       snapshot.status,
       snapshot.timeline,
       payment.ready,

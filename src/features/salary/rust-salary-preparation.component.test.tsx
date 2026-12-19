@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { setSalaryPaymentLag } from "@/domain/salary-payment";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { createRuleResolver } from "@/rules/rule-resolver";
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
+import { salaryPersistenceRequest } from "@/features/analysis/salary-persistence-test-fixtures";
 import type {
   AnalysisSalaryRequest,
   PreparedAnalysisSalary,
@@ -149,6 +151,32 @@ afterEach(() => {
 });
 
 describe("original salary hooks consume one complete native preparation", () => {
+  it("keeps a 2027 payout available on a legacy build and prepares once when the matching reader appears", async () => {
+    jest.restoreAllMocks();
+    const source = salaryPersistenceRequest("2027-10");
+    setRequest({
+      ...source,
+      context: { ...source.context, resolver: embeddedReviewedRuleResolver },
+    });
+    const hook = await renderHook(useAll);
+    await settle();
+    const { report, net, annual } = hook.result.current;
+    expect(report.calculation?.ok).toBe(true);
+    if (!report.calculation?.ok) throw new Error("Auszahlungsprognose fehlt");
+    expect(net?.result.status).toBe("available");
+    expect(mockCalculator.prepare).not.toHaveBeenCalled();
+    const prepare = jest.fn<NonNullable<MonthlyRustNetCalculator["prepare"]>>().mockResolvedValue({
+      annual,
+      forecast: net,
+      projection: report.calculation.value.projection,
+    });
+    mockCalculator = Object.assign(calculator(), { monthlyNetVersion: 1, prepare });
+    await hook.rerender(undefined);
+    await settle();
+    expect(prepare).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.net).toEqual(net);
+    expect(hook.result.current.annual).toEqual(annual);
+  });
   it("shows the same October U/K estimate in the configured November payout and prepared net on Build 57", async () => {
     jest.restoreAllMocks();
     const source = request();

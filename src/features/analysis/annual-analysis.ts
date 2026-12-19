@@ -204,7 +204,13 @@ export function requestAnnualAnalysis(
 ) {
   if (
     calculator &&
-    !supportsNativeYear(request.year, request.entries, request.profile, request.ruleResolver)
+    !supportsNativeYear(
+      request.year,
+      request.entries,
+      request.profile,
+      request.ruleResolver,
+      calculator,
+    )
   )
     calculator = null;
   const parts = annualMonthPartsSession(

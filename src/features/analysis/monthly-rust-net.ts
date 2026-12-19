@@ -1,4 +1,4 @@
-import { supportsNativeYear } from "./analysis-calculator";
+import { supportsNativePayrollMonth } from "./analysis-calculator";
 import { prepareAutomaticNetPaySteps } from "@/features/salary/automatic-net-pay-preparation";
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { RuleCatalogRuntimeDiagnosis } from "@/application/rule-catalog-runtime";
@@ -8,7 +8,10 @@ import {
   type AnalysisSalaryRequest,
   type PreparedAnalysisSalary,
 } from "./analysis-salary";
-import { createStoredMonthlyRustSalaryPreparation } from "./monthly-rust-salary-preparation";
+import {
+  createStoredMonthlyRustSalaryPreparation,
+  monthlySalarySources,
+} from "./monthly-rust-salary-preparation";
 import { createAnalysisResultCache, isCurrentAnalysisMonth } from "./analysis-result-cache";
 import type { AnalysisWorkYield } from "./analysis-work-queue";
 import {
@@ -23,35 +26,34 @@ export type MonthlyRustNetCalculator = ((
   request: AnalysisSalaryRequest,
 ) => Promise<AutomaticNetPayForecast>) & {
   readonly cacheIdentity: string;
+  readonly monthlyNetVersion?: number;
+  readonly externalPayrollGeneration?: number;
   readonly prepare?: (request: AnalysisSalaryRequest) => Promise<PreparedAnalysisSalary>;
 };
 const completed = createAnalysisResultCache<AutomaticNetPayForecast>();
-const settingsJson = (value: unknown) =>
-  JSON.stringify(value, (_key, part) =>
-    part !== null && typeof part === "object" && !Array.isArray(part)
-      ? Object.fromEntries(
-          Object.keys(part)
-            .sort()
-            .map((key) => [key, part[key]]),
-        )
-      : part,
-  );
+
+export function selectMonthlyNetCalculator(
+  request: AnalysisSalaryRequest,
+  calculator: MonthlyRustNetCalculator | null | undefined,
+) {
+  return calculator &&
+    supportsNativePayrollMonth(
+      request.month,
+      request.context.entries,
+      request.profile,
+      request.context.resolver,
+      calculator,
+    )
+    ? calculator
+    : null;
+}
 
 export function monthlyRustNetRequest(
   request: AnalysisSalaryRequest,
   calculator: MonthlyRustNetCalculator | null | undefined,
 ): AnalysisSalaryRequest {
-  if (
-    calculator &&
-    supportsNativeYear(
-      Number(request.month.slice(0, 4)),
-      request.context.entries,
-      request.profile,
-      request.context.resolver,
-    )
-  ) {
-    return { ...request, netCalculationIdentity: calculator.cacheIdentity };
-  }
+  const selected = selectMonthlyNetCalculator(request, calculator);
+  if (selected) return { ...request, netCalculationIdentity: selected.cacheIdentity };
   if (!request.netCalculationIdentity) return request;
   const clean = { ...request };
   delete clean.netCalculationIdentity;
@@ -99,9 +101,14 @@ export function createStoredMonthlyRustNetCalculator(
 ): MonthlyRustNetCalculator {
   const read = createStoredMonthlyRustInputReader(db, diagnosis);
   const finance = createMonthlyRustFinanceBridge(transport);
+  const prepare =
+    process.env.EXPO_PUBLIC_RUST_SALARY_PREPARATION === "1"
+      ? createStoredMonthlyRustSalaryPreparation(db, transport, diagnosis)
+      : undefined;
   const calculator: MonthlyRustNetCalculator = Object.assign(
     async (request: AnalysisSalaryRequest) => {
       const input = monthlyRustNetRequest(request, calculator);
+      if (!input.netCalculationIdentity) throw new Error("RUST_NET_MONTH_UNSUPPORTED");
       if (!input.settings) throw new Error("RUST_NET_SETTINGS_MISSING");
       const key = analysisSalaryKey(input);
       const cached = completed.read(
@@ -111,30 +118,7 @@ export function createStoredMonthlyRustNetCalculator(
       );
       if (cached) return cached;
       const captured = await read({ entries: input.context.entries, profile: input.profile });
-      const sources = { ...captured.sources };
-      const timeline = input.payment?.sourceSettings;
-      if (timeline)
-        sources.NET_PAY_SETTINGS_TIMELINE = timeline.map((saved) => ({
-          month: saved.settings.month,
-          settings_json: JSON.stringify(saved.settings),
-          revision: saved.revision,
-          created_at: saved.createdAt,
-          updated_at: saved.updatedAt,
-        }));
-      // Only original saved/requested domain records cross this boundary.
-      // Calculated gross, projection and tax values are never sent from TS.
-      if (input.payment)
-        sources.SALARY_PAYMENT_PREFERENCES = { value: JSON.stringify(input.payment.preferences) };
-      const rows = sources.NET_PAY_SETTINGS_TIMELINE;
-      if (
-        !Array.isArray(rows) ||
-        !rows.some(
-          (row) =>
-            row.month === input.settings?.month &&
-            settingsJson(JSON.parse(row.settings_json)) === settingsJson(input.settings),
-        )
-      )
-        throw new Error("RUST_NET_SETTINGS_SUPERSEDED");
+      const sources = monthlySalarySources(input, captured.sources);
       const result = monthlyRustNetResult(
         input,
         await finance(
@@ -158,11 +142,22 @@ export function createStoredMonthlyRustNetCalculator(
     {
       cacheIdentity:
         transport.expectedEngineVersion +
-        (process.env.EXPO_PUBLIC_RUST_SALARY_PREPARATION === "1"
-          ? ":salary-preparation-v1"
-          : ":monthly-net-v1"),
-      ...(process.env.EXPO_PUBLIC_RUST_SALARY_PREPARATION === "1"
-        ? { prepare: createStoredMonthlyRustSalaryPreparation(db, transport, diagnosis) }
+        (prepare ? ":salary-preparation-v1" : ":monthly-net-v1") +
+        (transport.monthlyNetVersion === 1 ? ":dated-payroll-v1" : ""),
+      monthlyNetVersion: transport.monthlyNetVersion,
+      ...(transport.externalPayrollVersion === 1 &&
+      diagnosis.source === "STORED" &&
+      diagnosis.selectedGeneration != null
+        ? { externalPayrollGeneration: diagnosis.selectedGeneration }
+        : {}),
+      ...(prepare
+        ? {
+            prepare: async (request: AnalysisSalaryRequest) => {
+              if (!selectMonthlyNetCalculator(request, calculator))
+                throw new Error("RUST_NET_MONTH_UNSUPPORTED");
+              return prepare(request);
+            },
+          }
         : {}),
     },
   );
@@ -173,15 +168,9 @@ export function* monthlyRustNetSteps(
   request: AnalysisSalaryRequest,
   calculator: MonthlyRustNetCalculator,
 ): Generator<AnalysisWorkYield, AutomaticNetPayForecast, void> {
-  if (
-    request.settings &&
-    !supportsNativeYear(
-      Number(request.month.slice(0, 4)),
-      request.context.entries,
-      request.profile,
-      request.context.resolver,
-    )
-  )
+  if (!request.settings) throw new Error("RUST_NET_SETTINGS_MISSING");
+  const selected = selectMonthlyNetCalculator(request, calculator);
+  if (!selected)
     return yield* prepareAutomaticNetPaySteps(
       request.month,
       request.settings,
@@ -190,7 +179,7 @@ export function* monthlyRustNetSteps(
       request.payment,
     );
   let result: AutomaticNetPayForecast | undefined;
-  yield calculator(request).then((value) => {
+  yield selected(request).then((value) => {
     result = value;
   });
   if (!result) throw new Error("RUST_NET_OUTPUT_INVALID");

@@ -83,7 +83,13 @@ export function createAnnualAnalysisWarmupRuntime(
                 );
                 const calculator =
                   nativeCalculator &&
-                  supportsNativeYear(year, selected.entries, input.profile, input.ruleResolver)
+                  supportsNativeYear(
+                    year,
+                    selected.entries,
+                    input.profile,
+                    input.ruleResolver,
+                    nativeCalculator,
+                  )
                     ? nativeCalculator
                     : null;
                 const request: AnnualAnalysisRequest = annualRustRequest(

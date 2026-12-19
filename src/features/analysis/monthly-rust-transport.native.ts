@@ -8,6 +8,8 @@ interface NativeMonthEngine {
   readonly timeChecksVersion?: number;
   readonly payrollContinuationVersion?: number;
   readonly externalPayrollVersion?: number;
+  readonly monthlyNetVersion?: number;
+  readonly annualPayoutVersion?: number;
   invoke(operation: string, json: string, lane: "finance" | "checks" | null): Promise<string>;
   invokeSource(header: string, body: string): Promise<string>;
   invokeCalendarRanks(header: string, body: string): Promise<string>;
@@ -42,6 +44,15 @@ export function getMonthlyRustTransport(): MonthlyRustTransport | null {
     native.payrollContinuationVersion === 1 &&
     summaryVersion
       ? { externalPayrollVersion: 1 }
+      : {}),
+    ...(native.monthlyNetVersion === 1 && native.payrollContinuationVersion === 1 && summaryVersion
+      ? { monthlyNetVersion: 1 }
+      : {}),
+    ...(native.annualPayoutVersion === 1 &&
+    native.timeChecksVersion === 1 &&
+    native.payrollContinuationVersion === 1 &&
+    summaryVersion
+      ? { annualPayoutVersion: 1 }
       : {}),
     invoke: (operation, json) =>
       native.invoke(

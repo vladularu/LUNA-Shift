@@ -143,8 +143,8 @@
     {
       "path": "modules/luna-engine/ios/LunaEngineModule.swift",
       "kind": "added",
-      "sha256": "ea578a24002c682218c56c035dfbe2d60ba04e820618f73c09b6fc4cb6f0fcaf",
-      "reason": "Exportiert die native Fähigkeit und tatsächlich kompilierte Rust-Engine-Version für die Jahresbrutto-Summe. Preview-Sammelstand. Stellt die versionierte Exportoperation auf der vorhandenen nativen Arbeitswarteschlange bereit. Meldet die Versionen der nativen Tarifzeitprüfung und der TVöD-P-Fortrechnung getrennt an iOS. Advertise external payroll snapshot support to matching iOS clients."
+      "sha256": "cfa328f5c1d36c415cd1878a5fa70fcd8d695d462afe1fc84f65a58445296881",
+      "reason": "Exportiert die native Fähigkeit und tatsächlich kompilierte Rust-Engine-Version für die Jahresbrutto-Summe. Preview-Sammelstand. Stellt die versionierte Exportoperation auf der vorhandenen nativen Arbeitswarteschlange bereit. Meldet die Versionen der nativen Tarifzeitprüfung und der TVöD-P-Fortrechnung getrennt an iOS. Advertise external payroll snapshot support to matching iOS clients. Advertise distinct native monthly net and annual payout readers."
     },
     {
       "path": "modules/luna-engine/package.json",
@@ -2633,8 +2633,8 @@
     {
       "path": "modules/luna-engine/rust/src/contract.rs",
       "kind": "added",
-      "sha256": "323f6f58b3fc4f634e5f545b808e4faa2e887a75804d7117fd3cadf7b05babb8",
-      "reason": "Validiert den kompakten nativen Jahresbrutto-Auftrag aus Preview 56 als reinen Brutto-Auftrag im Verdienerzeitraum."
+      "sha256": "88821b7fdd7465f6b93de1ce323462ec1b205caea364cf21a951f3c7103ee584",
+      "reason": "Validiert den kompakten nativen Jahresbrutto-Auftrag aus Preview 56 als reinen Brutto-Auftrag im Verdienerzeitraum. Admit only the bounded annual payout request shape."
     },
     {
       "path": "modules/luna-engine/rust/src/contract/assembly.rs",
@@ -4691,8 +4691,8 @@
     {
       "path": "modules/luna-engine/rust/src/report/financial/net.rs",
       "kind": "added",
-      "sha256": "ce4582ffe41baa37b3c25017b94bbfbe7f53d0e08c335fd772d4fc794515b9ef",
-      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Präzisiert den Steuerstand im Jahresbericht."
+      "sha256": "f83b79ba199b5ea3847fb6ffa3f790dac100910073321db08c1577e268f70aa7",
+      "reason": "Preview recovery package 1, 2026-11-15: Reuse the exact frozen Build-54 native input, independently checked against the preserved archive/import manifest. No native source modification, new native build, UI adoption or TestFlight delivery. This input restores the existing Preview runtime for the monthly calculation adapter only. Physical iPhone acceptance remains pending. Jahreswechsel 2026/27. Präzisiert den Steuerstand im Jahresbericht. Reuse prepared financial evidence and attach monthly payouts to the selected year."
     },
     {
       "path": "modules/luna-engine/rust/src/report/financial/net_reuse.rs",
@@ -5309,8 +5309,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/dispatch.rs",
       "kind": "added",
-      "sha256": "0768e960a5bb2867475a8a50d289dac3794e309578de0f3202ae07391df3698b",
-      "reason": "Leitet den kompakten Jahresbrutto-Auftrag an die native Rust-Auswertung weiter."
+      "sha256": "bab8d02764a7b31be7f23c92cf4e4df212f5bae80549ced84f9ca94ae70d2d18",
+      "reason": "Leitet den kompakten Jahresbrutto-Auftrag an die native Rust-Auswertung weiter. Route the opt-in annual net summary separately from legacy reports."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/export_report/collation.rs",
@@ -5459,8 +5459,8 @@
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/mod.rs",
       "kind": "added",
-      "sha256": "d77b5dc00f4928a4f18120cdf4f1411b23cd316cfe60ab6f7de4b3cc581fbf15",
-      "reason": "Verpackt die native Jahresbrutto-Auswertung im vorhandenen Berichtsformat."
+      "sha256": "a5019ad8186756927107f5ecddb035ec7eb4234cbe93497369454905594e8cf8",
+      "reason": "Verpackt die native Jahresbrutto-Auswertung im vorhandenen Berichtsformat. Route the opt-in annual net summary separately from legacy reports."
     },
     {
       "path": "modules/luna-engine/rust/src/runtime/financial_report/model.rs",
@@ -6923,8 +6923,8 @@
     {
       "path": "modules/luna-engine/rust/tests/ffi_reports.rs",
       "kind": "added",
-      "sha256": "ad1795f05cefde0db59044b8f18f5a9861abdc49a73d797a0660da903267a63c",
-      "reason": "Prüft die native Jahresbrutto-Summe, die Antwortgröße und unzulässige Auftragskombinationen."
+      "sha256": "15d690e931a44b3d233124d50edcc34a3fc2d041c0f92884c08a1432d987e279",
+      "reason": "Prüft die native Jahresbrutto-Summe, die Antwortgröße und unzulässige Auftragskombinationen. Check the compact payout response and its native byte bound."
     },
     {
       "path": "modules/luna-engine/rust/tests/ffi_salary_payment_timing.rs",
@@ -9143,8 +9143,8 @@
     {
       "path": "src/features/analysis/analysis-background-preparation.tsx",
       "kind": "modified",
-      "sha256": "9f48c2636dc5ee8c813237e2d2b9b39d087bdd34e6bf259ebb5d3c3a6937b820",
-      "reason": "Preview monthly checks package 4, 2026-11-16: Supply the existing background runtime with the bundle-gated native checks calculator. Render output remains null, with no JSX or UI change. Implementation only; iPhone acceptance pending. TestFlight unchanged. Lädt die Module für Auswertung und Gehalt nach dem ersten Kalenderbild in getrennten Leerlaufphasen vor, ohne die Navigation zu ändern."
+      "sha256": "e604dbe8e60a09bf8251d41f9ad29961d79a2cc44c570a134fd55830dbf92ec2",
+      "reason": "Preview monthly checks package 4, 2026-11-16: Supply the existing background runtime with the bundle-gated native checks calculator. Render output remains null, with no JSX or UI change. Implementation only; iPhone acceptance pending. TestFlight unchanged. Lädt die Module für Auswertung und Gehalt nach dem ersten Kalenderbild in getrennten Leerlaufphasen vor, ohne die Navigation zu ändern. Use the effective working-time profile during annual preparation."
     },
     {
       "path": "src/features/analysis/analysis-cache-codec.ts",
@@ -9161,8 +9161,8 @@
     {
       "path": "src/features/analysis/analysis-cache-version.generated.ts",
       "kind": "added",
-      "sha256": "58a5b329e12789d3e3c400e89d022300d3d34b77b7aa3ab1bb4c70a36711fddc",
-      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt. Jahreswechsel 2027, Bereitschaftshinweis. Alte Auswertungshinweise aus dem Cache ausschließen. Verwirft ältere Auswertungsergebnisse nach der Umstellung auf gemeinsame Regeln und neue Rechenwege. Invalidate results for the reviewed payroll contract changes. Track the portable payroll schema import in the analysis source digest. Include the formatted payroll source in the cache version. Invalidate cached analyses after payroll resolver and native capability changes."
+      "sha256": "75cca8a827d4b70c5418418cc6f03409c81b138dc025db04204fef5e3fe6fc8e",
+      "reason": "Jahreswechsel 2027, Paket E. Berechnungsstand nach der Anpassung der Berichtsauswertung neu ermittelt. Jahreswechsel 2027, Paket F. Cache-Version für die ergänzten Jahresdaten neu ermittelt. Jahreswechsel 2027, Bereitschaftshinweis. Alte Auswertungshinweise aus dem Cache ausschließen. Verwirft ältere Auswertungsergebnisse nach der Umstellung auf gemeinsame Regeln und neue Rechenwege. Invalidate results for the reviewed payroll contract changes. Track the portable payroll schema import in the analysis source digest. Include the formatted payroll source in the cache version. Invalidate cached analyses after payroll resolver and native capability changes. Invalidate analyses using the previous monthly and annual reader contracts."
     },
     {
       "path": "src/features/analysis/analysis-compliance-cache.ts",
@@ -9239,8 +9239,8 @@
     {
       "path": "src/features/analysis/analysis-salary.ts",
       "kind": "modified",
-      "sha256": "817e5635d346aed7799e88b9af8764c8ce5d72c658cfb92fb834c6b2f6df84c2",
-      "reason": "Preview salary preparation package5, 2026-11-16: Route active payout salary preparation through the supplied complete native calculator before any TS annual or payout math. Preserve the existing full salary cache and progress contract; default/reference path unchanged. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Bezieht Referenzdienste bei der Wiederverwendung berechneter Gehaltsmonate ein. Preview Build 57, U/K-Automatik: Verwendet die Kalenderprognose für Auszahlung und Netto auf Build 57. U/K-Preview: Verwendet die kalenderbasierte Berechnung für betroffene Gehaltsprognosen auf Preview 57. Preview Build 57: Includes the reference calendar in salary cache keys for the supported agreements. Verwendet für die Gehaltsvorbereitung dieselbe Jahresprüfung wie die Netto- und Detailansichten."
+      "sha256": "82cafd34f1bbbf6ef3e5f96bfb1a486aafa1c3b27232aefa11fe5848ab5722cd",
+      "reason": "Preview salary preparation package5, 2026-11-16: Route active payout salary preparation through the supplied complete native calculator before any TS annual or payout math. Preserve the existing full salary cache and progress contract; default/reference path unchanged. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Bezieht Referenzdienste bei der Wiederverwendung berechneter Gehaltsmonate ein. Preview Build 57, U/K-Automatik: Verwendet die Kalenderprognose für Auszahlung und Netto auf Build 57. U/K-Preview: Verwendet die kalenderbasierte Berechnung für betroffene Gehaltsprognosen auf Preview 57. Preview Build 57: Includes the reference calendar in salary cache keys for the supported agreements. Verwendet für die Gehaltsvorbereitung dieselbe Jahresprüfung wie die Netto- und Detailansichten. Keep foreground and background salary calculations on the same supported native reader."
     },
     {
       "path": "src/features/analysis/analysis-screen.tsx",
@@ -9257,8 +9257,8 @@
     {
       "path": "src/features/analysis/analysis-warmup-runtime.ts",
       "kind": "modified",
-      "sha256": "7041fb26b10d2cee42249a3835df9afee82bc00bded26268e116743990baad88",
-      "reason": "Preview monthly checks package 4, 2026-11-16: Prepare monthly checks using the same native calculator and versioned key as visible consumers; retain the original background scheduling, cancellation and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Bereitet VKA-Monate mit derselben Berechnung wie die sichtbare Ansicht vor. U/K-Preview: Bereitet dieselbe kalenderbasierte Monatsberechnung wie die Auswertung vor. Plant die erste Gehaltsvorbereitung ohne Änderungswartezeit und bereitet ein abweichendes Arbeitszeitprofil nur für den ersten Monat separat vor. Bereitet Monate, Prüfungen und Detailprofile mit denselben Entscheidungen wie im Vordergrund vor."
+      "sha256": "0395df64e99a8504a9fc858f731390d6f64ddf8e1614e0fecb19906863537a25",
+      "reason": "Preview monthly checks package 4, 2026-11-16: Prepare monthly checks using the same native calculator and versioned key as visible consumers; retain the original background scheduling, cancellation and persistence. Implementation only; iPhone acceptance pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Bereitet VKA-Monate mit derselben Berechnung wie die sichtbare Ansicht vor. U/K-Preview: Bereitet dieselbe kalenderbasierte Monatsberechnung wie die Auswertung vor. Plant die erste Gehaltsvorbereitung ohne Änderungswartezeit und bereitet ein abweichendes Arbeitszeitprofil nur für den ersten Monat separat vor. Bereitet Monate, Prüfungen und Detailprofile mit denselben Entscheidungen wie im Vordergrund vor. Keep foreground and background salary calculations on the same supported native reader."
     },
     {
       "path": "src/features/analysis/analysis-work-queue.ts",
@@ -9275,14 +9275,14 @@
     {
       "path": "src/features/analysis/annual-analysis-warmup.ts",
       "kind": "modified",
-      "sha256": "665f7050d4a2ce546dbd208f1104485d266feda6663d8368f7b58191c3a053ac",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Use the same injected annual calculator and cache key in existing background annual preparation; no new scheduler or readiness architecture. iPhone package-3 acceptance remains pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Legt den Rechenweg vor der Bildung des Jahresschlüssels auch für Hintergrundaufgaben fest."
+      "sha256": "7fe91a581d4c6aa3dd4ae11980ace28469791dbb7bc2d1d6202127118c3385b8",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Use the same injected annual calculator and cache key in existing background annual preparation; no new scheduler or readiness architecture. iPhone package-3 acceptance remains pending. TestFlight unchanged. Diagnosis-only follow-up after matching iPhone report 1794867274877 confirms the quick-stamp JS input stall persists on OTA 01a1e664-ef9c-7318-9702-3c41dc8a2018. Include untagged input-preparation jobs as numeric Stage 0 and measure synchronous spans >=8ms in source/catalog JSON decode, native transport encode/decode, rank ordering, annual selection and month/year/salary/compliance key preparation. No payloads, identifiers, titles, errors or prototypes are recorded/modified. Preserve all operation results, original error identity, ordering, persistence, domain rules and native runtime; regenerate only the required calculation-cache identity with the unchanged generator. No claimed latency fix or TestFlight authorization; another device report is required. Legt den Rechenweg vor der Bildung des Jahresschlüssels auch für Hintergrundaufgaben fest. Keep foreground and background salary calculations on the same supported native reader."
     },
     {
       "path": "src/features/analysis/annual-analysis.ts",
       "kind": "modified",
-      "sha256": "6e47d78305899a3a38b5bce38ffe574f668a435081615ea8f23c5a2900b57b1f",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Inject the optional native year calculation into the original shared/persistent annual task; use engine-bound keys and skip unused legacy monthly-part reads. iPhone package-3 acceptance remains pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Übernimmt automatische Aufschläge bei den monatlichen Bruttowerten im Jahresbericht. U/K-Preview: Hält in Jahresberichten die Berechnung der regionalen Tarifzulage konsistent. Bewahrt die kalenderbasierte Jahresrechnung bei vorläufigen Tarifen und Auszahlungsjahren."
+      "sha256": "2cbd23d05621cf24f7aaf5a44af76292cdc057595c4f4be546fa754caf813920",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Inject the optional native year calculation into the original shared/persistent annual task; use engine-bound keys and skip unused legacy monthly-part reads. iPhone package-3 acceptance remains pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Übernimmt automatische Aufschläge bei den monatlichen Bruttowerten im Jahresbericht. U/K-Preview: Hält in Jahresberichten die Berechnung der regionalen Tarifzulage konsistent. Bewahrt die kalenderbasierte Jahresrechnung bei vorläufigen Tarifen und Auszahlungsjahren. Keep foreground and background salary calculations on the same supported native reader."
     },
     {
       "path": "src/features/analysis/annual-core-report.ts",
@@ -9311,8 +9311,8 @@
     {
       "path": "src/features/analysis/annual-net-pay-cache.ts",
       "kind": "added",
-      "sha256": "dfe90fbd1ff170e93fe0f7063336525c238faa60890be51a2c4786dc70f0169f",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Require and validate the original mathematical salary forecast for native annual snapshots while preserving legacy cache acceptance. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Alte und unvollständige Auszahlungsdaten für 2027 verwerfen. Verlangt in allen Auszahlungsjahren die zugehörigen Monatswerte und die vollständige Gehaltsprognose."
+      "sha256": "16df53ec427067d1d1053db8e1e781b1cddf97c1fd9afc4315ec5d1b94af5421",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Require and validate the original mathematical salary forecast for native annual snapshots while preserving legacy cache acceptance. iPhone package-3 acceptance remains pending. TestFlight unchanged. Jahreswechsel 2027, Paket F. Alte und unvollständige Auszahlungsdaten für 2027 verwerfen. Verlangt in allen Auszahlungsjahren die zugehörigen Monatswerte und die vollständige Gehaltsprognose. Validate annual payout rows and native totals before storing or presenting the salary panel."
     },
     {
       "path": "src/features/analysis/annual-net-pay-view.tsx",
@@ -9323,8 +9323,8 @@
     {
       "path": "src/features/analysis/annual-net-pay.ts",
       "kind": "added",
-      "sha256": "8f410db29c1f9e56b6705bb289934ee9b15e0073636c56350d55969049adf6de",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Add only optional engine cache identity and the original salary forecast DTO to annual net request/result types. Original TS computation remains unchanged when disabled. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Erhält die Sonderzahlungsprognose im Jahresnetto mit VKA-Abwesenheit. U/K-Preview: Verwendet dieselben Voraussetzungen für die Jahresprognose mit Arbeitgeber-Tarifregion. Jahreswechsel 2027, Paket F. Brutto und Netto 2027 aus derselben Auszahlungsprojektion vorbereiten, auch ohne Nettoeinrichtung. Bereitet auch Folgejahre nach Auszahlungsmonat vor und bewahrt gespeicherte Sonderzahlungen bei vorläufigen Tarifen."
+      "sha256": "412413b62ee9a903ca8633f4dc8ddcdeed7da15a464f41a614fce5383213bba9",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Add only optional engine cache identity and the original salary forecast DTO to annual net request/result types. Original TS computation remains unchanged when disabled. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Erhält die Sonderzahlungsprognose im Jahresnetto mit VKA-Abwesenheit. U/K-Preview: Verwendet dieselben Voraussetzungen für die Jahresprognose mit Arbeitgeber-Tarifregion. Jahreswechsel 2027, Paket F. Brutto und Netto 2027 aus derselben Auszahlungsprojektion vorbereiten, auch ohne Nettoeinrichtung. Bereitet auch Folgejahre nach Auszahlungsmonat vor und bewahrt gespeicherte Sonderzahlungen bei vorläufigen Tarifen. Validate annual payout rows and native totals before storing or presenting the salary panel."
     },
     {
       "path": "src/features/analysis/annual-overview.tsx",
@@ -9335,8 +9335,8 @@
     {
       "path": "src/features/analysis/annual-payout.ts",
       "kind": "added",
-      "sha256": "45af6578cb7b715e07e5e7c533f3dc3b4cf9105594bc12e2d694444e1b57b790",
-      "reason": "Jahreswechsel 2027, Paket F. Auszahlungen in Cent je Monat zusammenfassen und Sonderzahlungen einmal anrechnen. Überträgt das Jahresbrutto nach Auszahlungsmonat auch für Folgejahre auf die Gehaltsansicht."
+      "sha256": "667df6e90657014674fb441f46bc250b273ac526efa94b5ba91102026882e3fc",
+      "reason": "Jahreswechsel 2027, Paket F. Auszahlungen in Cent je Monat zusammenfassen und Sonderzahlungen einmal anrechnen. Überträgt das Jahresbrutto nach Auszahlungsmonat auch für Folgejahre auf die Gehaltsansicht. Validate annual payout rows and native totals before storing or presenting the salary panel."
     },
     {
       "path": "src/features/analysis/annual-premium-report.tsx",
@@ -9401,8 +9401,8 @@
     {
       "path": "src/features/analysis/annual-rust-bridge.ts",
       "kind": "added",
-      "sha256": "f81927c7ca65d226913c9ce02b4ad31eb734f624d8dacffd2943fdc5faee17f2",
-      "reason": "Preview annual buffer fix, 2026-11-16: Wire the temporary native-month financial response and the compact year net/forecast path into unchanged AnnualReport/AnnualNetPay DTOs. Version the bridge cache identity and preserve existing test-month restrictions. iPhone package-3 acceptance remains pending. TestFlight unchanged."
+      "sha256": "f39587a14cecb640fdf8d48b4e793d5469243286ffd09142b8d763c3bf0b5f95",
+      "reason": "Preview annual buffer fix, 2026-11-16: Wire the temporary native-month financial response and the compact year net/forecast path into unchanged AnnualReport/AnnualNetPay DTOs. Version the bridge cache identity and preserve existing test-month restrictions. iPhone package-3 acceptance remains pending. TestFlight unchanged. Validate annual payout rows and native totals before storing or presenting the salary panel."
     },
     {
       "path": "src/features/analysis/annual-rust-month-totals.ts",
@@ -9611,8 +9611,8 @@
     {
       "path": "src/features/analysis/monthly-rust-finance.ts",
       "kind": "added",
-      "sha256": "5e53bedc449a8dc528fb4437e916f749af76b24a9435b3474f7d2b6c0f88f249",
-      "reason": "Nutzt für Jahresbrutto einen nativen Rust-Auftrag bei unterstützten iOS-Builds und behält die zwölf Monatsantworten für vorhandene Builds. Sendet den versionierten Fortrechnungsmodus ausschließlich für die Monatsauswertung mit nativer Unterstützung und mitgeliefertem Katalog. Negotiate external payroll support and the stored generation for dated monthly calculations."
+      "sha256": "22046effea434e31989f06f87e1e0acf630206354f80d5ea2356019b0318d392",
+      "reason": "Nutzt für Jahresbrutto einen nativen Rust-Auftrag bei unterstützten iOS-Builds und behält die zwölf Monatsantworten für vorhandene Builds. Sendet den versionierten Fortrechnungsmodus ausschließlich für die Monatsauswertung mit nativer Unterstützung und mitgeliefertem Katalog. Negotiate external payroll support and the stored generation for dated monthly calculations. Request a compact payout year in one call while keeping earned time and checks separate."
     },
     {
       "path": "src/features/analysis/monthly-rust-native.fixture.json",
@@ -9629,8 +9629,8 @@
     {
       "path": "src/features/analysis/monthly-rust-net.ts",
       "kind": "added",
-      "sha256": "12665154f525a64f925eafa4ff8f915f234e9884915514c5ac78733038f9ea16",
-      "reason": "Preview salary preparation package5, 2026-11-16: Provide an optional complete salary-preparation method and distinct engine cache identity behind EXPO_PUBLIC_RUST_SALARY_PREPARATION=1. Preserve the existing native earned-net path and default bundle behavior. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Verwendet die konsistente Netto-Prognose für VKA-Abwesenheiten in der Dienstmonatsansicht. U/K-Preview: Verwendet für regionale Abweichungen dieselbe Nettobasis wie die Auszahlung. Verhindert bei nicht unterstützter Nettoermittlung einen nativen Schlüssel und einen abweichenden Steuerweg je Dienst."
+      "sha256": "bec713560a15d8dba662a3d57dbf792f720278b6e909c2a3aee3801fd783b4eb",
+      "reason": "Preview salary preparation package5, 2026-11-16: Provide an optional complete salary-preparation method and distinct engine cache identity behind EXPO_PUBLIC_RUST_SALARY_PREPARATION=1. Preserve the existing native earned-net path and default bundle behavior. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Verwendet die konsistente Netto-Prognose für VKA-Abwesenheiten in der Dienstmonatsansicht. U/K-Preview: Verwendet für regionale Abweichungen dieselbe Nettobasis wie die Auszahlung. Verhindert bei nicht unterstützter Nettoermittlung einen nativen Schlüssel und einen abweichenden Steuerweg je Dienst. Resolve the settings timeline, reader contract and provisional basis consistently for monthly net."
     },
     {
       "path": "src/features/analysis/monthly-rust-salary-preparation.fixture.json",
@@ -9641,8 +9641,8 @@
     {
       "path": "src/features/analysis/monthly-rust-salary-preparation.ts",
       "kind": "added",
-      "sha256": "33c4ffeeec0d2099edccfc29da986419a8ca2d5162a0945201c20c65574193fa",
-      "reason": "Preview salary preparation package5, 2026-11-16: Validate and map original native annual, payout projection and net DTOs; verify raw settings and saved annual-payment inputs. Attach existing loaded profile/shift metadata without TS salary calculation, retaining test-month behavior and unavailable states. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged."
+      "sha256": "f749a8433ff776363482c07cff2d1524b79575155be98aef1f1880406f331682",
+      "reason": "Preview salary preparation package5, 2026-11-16: Validate and map original native annual, payout projection and net DTOs; verify raw settings and saved annual-payment inputs. Attach existing loaded profile/shift metadata without TS salary calculation, retaining test-month behavior and unavailable states. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Resolve the settings timeline, reader contract and provisional basis consistently for monthly net."
     },
     {
       "path": "src/features/analysis/monthly-rust-source.ts",
@@ -9659,8 +9659,8 @@
     {
       "path": "src/features/analysis/monthly-rust-transport.native.ts",
       "kind": "added",
-      "sha256": "8891cbe112aef7292fc12ba7dc09ad2e1e823f191b9f53f713ec58b541571cef",
-      "reason": "Erkennt die native Jahresbrutto-Fähigkeit und verwendet die vom nativen Modul gelieferte Engine-Version. Liest die getrennten Fähigkeiten nur bei gültiger Modulkennung und bekannter Version ein. Negotiate external payroll support and the stored generation for dated monthly calculations."
+      "sha256": "b99992e47cba487538ef973234bfa1e08dd456f5e027f2b1082d45276612f735",
+      "reason": "Erkennt die native Jahresbrutto-Fähigkeit und verwendet die vom nativen Modul gelieferte Engine-Version. Liest die getrennten Fähigkeiten nur bei gültiger Modulkennung und bekannter Version ein. Negotiate external payroll support and the stored generation for dated monthly calculations. Resolve the settings timeline, reader contract and provisional basis consistently for monthly net."
     },
     {
       "path": "src/features/analysis/monthly-rust-transport.ts",
@@ -9683,8 +9683,8 @@
     {
       "path": "src/features/analysis/persistent-salary-value.ts",
       "kind": "added",
-      "sha256": "71306dbe505b8e6bb2a784445f9a1400fda076d0676c40cb0990c80dbc49795d",
-      "reason": "Preview salary preparation package5, 2026-11-16: Export the existing exact projection validator for the native boundary; no change to existing validation policy or stored-data schema. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Prüft gespeicherte Ergebnisse mit der zusätzlichen Gehaltsgruppe und den optionalen Tagesbeträgen. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt."
+      "sha256": "4b2fc53ccff2727a3771b26e2d9fc416784204a13dd0c0abc9236d82c7ffc9fc",
+      "reason": "Preview salary preparation package5, 2026-11-16: Export the existing exact projection validator for the native boundary; no change to existing validation policy or stored-data schema. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. VKA-Preview § 21: Prüft gespeicherte Ergebnisse mit der zusätzlichen Gehaltsgruppe und den optionalen Tagesbeträgen. Quellprüfung für iOS Preview 65. Rechnet die manuelle Einspringzulage einmal im eingestellten Auszahlungsmonat ein und zeigt sie im Gehalt. Resolve the settings timeline, reader contract and provisional basis consistently for monthly net."
     },
     {
       "path": "src/features/analysis/planning-hint-details.tsx",
@@ -9779,8 +9779,8 @@
     {
       "path": "src/features/analysis/use-annual-net-pay.ts",
       "kind": "added",
-      "sha256": "13ee31e824378287c2e28b4856f81823f7ae9744f9fdebd6bdb3eef8c79617dc",
-      "reason": "Preview annual buffer fix, 2026-11-16: Preserve original test-month cache acceptance when no annual supplement is requested; normal native annual results continue to require the validated mathematical salary forecast. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Berechnet das Jahresnetto aus den Monatsprognosen und dem verfügbaren Arbeitsmodell. U/K-Preview: Hält den Jahresnettobericht mit den korrigierten Einzelmonaten konsistent. Wählt den Jahresrechner und verlangt passende Gehaltsprognosen auch bei kalenderbasierten Ausnahmen."
+      "sha256": "a68cf0d23bf13cadf03cff40ec402fd752c22a83df5326a2f5beb70ae0998642",
+      "reason": "Preview annual buffer fix, 2026-11-16: Preserve original test-month cache acceptance when no annual supplement is requested; normal native annual results continue to require the validated mathematical salary forecast. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Preview Build 57, U/K-Automatik: Berechnet das Jahresnetto aus den Monatsprognosen und dem verfügbaren Arbeitsmodell. U/K-Preview: Hält den Jahresnettobericht mit den korrigierten Einzelmonaten konsistent. Wählt den Jahresrechner und verlangt passende Gehaltsprognosen auch bei kalenderbasierten Ausnahmen. Keep reader identity and salary preparation consistent across hooks and cached results."
     },
     {
       "path": "src/features/analysis/use-annual-report.ts",
@@ -9839,8 +9839,8 @@
     {
       "path": "src/features/analysis/use-simple-annual-report.ts",
       "kind": "modified",
-      "sha256": "5a5eea4bace61c5b409d81ebf086026819f2b150ae3f3601c1cdfec9c9a4da3a",
-      "reason": "Preview Rust annual package 3, 2026-11-16: Wire the original annual hook to the optional native calculation; preserve its result API, retry, cancellation, state, existing cache and every UI consumer. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Teilt die Auswahl des Jahresrechners mit der Hintergrundvorbereitung und ihren Cache-Schlüsseln."
+      "sha256": "436e68caa3edc915cb7f68eefb0bfab3008d686c349d843935334f3eac262755",
+      "reason": "Preview Rust annual package 3, 2026-11-16: Wire the original annual hook to the optional native calculation; preserve its result API, retry, cancellation, state, existing cache and every UI consumer. iPhone package-3 acceptance remains pending. TestFlight unchanged. Tariffortrechnung aus iOS Preview Build 56. Vorlaeufigen Tarifstand in Gehalt und Auswertung weitergeben oder anzeigen. Teilt die Auswahl des Jahresrechners mit der Hintergrundvorbereitung und ihren Cache-Schlüsseln. Keep reader identity and salary preparation consistent across hooks and cached results."
     },
     {
       "path": "src/features/analysis/weekend-assessment-summary.tsx",
@@ -10559,8 +10559,8 @@
     {
       "path": "src/features/salary/use-rust-salary-preparation.ts",
       "kind": "added",
-      "sha256": "85e23f85d8c8debeb0c74b80711a742bd7d5ba75e3c8e24a8d81d41599608ef4",
-      "reason": "Preview salary preparation package5, 2026-11-16: Reuse the existing committed salary-input store, persistent full salary cache and provider facts for report, annual editor, net and background. Preserve unknown-input loading/error handling and never calculate salary in the hook. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Gibt das hinterlegte Arbeitsmodell an die vorbereitete Gehaltsprognose weiter. Verwendet bestehende Jahressummen bei identischem Datenstand und vermeidet die doppelte Schlüsselbildung für Netto."
+      "sha256": "3572e5c816e6738228efd4e5c8ea263ab283e931a966d68f362b61187d370536",
+      "reason": "Preview salary preparation package5, 2026-11-16: Reuse the existing committed salary-input store, persistent full salary cache and provider facts for report, annual editor, net and background. Preserve unknown-input loading/error handling and never calculate salary in the hook. Implementation/local verification only; iPhone acceptance pending. TestFlight unchanged. Preview Build 57, U/K-Automatik: Gibt das hinterlegte Arbeitsmodell an die vorbereitete Gehaltsprognose weiter. Verwendet bestehende Jahressummen bei identischem Datenstand und vermeidet die doppelte Schlüsselbildung für Netto. Keep reader identity and salary preparation consistent across hooks and cached results."
     },
     {
       "path": "src/features/salary/use-salary-report.ts",
@@ -12539,8 +12539,8 @@
     {
       "path": "src/features/analysis/analysis-calculator.ts",
       "kind": "added",
-      "sha256": "7c0142e573f044cdadf2763bc7ec24da7197cc1bee0374a87f305226d3389d6e",
-      "reason": "Prüft vor dem Cachezugriff die Version der nativen Fähigkeiten, den Profilumfang und die Katalogabdeckung für jeden Rechenweg. Prevent use of legacy readers or the wrong selected generation for payroll data."
+      "sha256": "abec2ecad4ba3e9604e56dab11cdabf834518ba013cfd04ab7fe1df7c8664ab2",
+      "reason": "Prüft vor dem Cachezugriff die Version der nativen Fähigkeiten, den Profilumfang und die Katalogabdeckung für jeden Rechenweg. Prevent use of legacy readers or the wrong selected generation for payroll data. Verify snapshot generation, period coverage and available salary evidence before choosing a reader."
     },
     {
       "path": "modules/luna-engine/rust/src/rules/validation/policy.rs",
@@ -12649,6 +12649,30 @@
       "kind": "added",
       "sha256": "f10f2a614d9111bd95cfe8d2b894b57b640a90214bc6fac0ea3d0f8cc4976b29",
       "reason": "Share isolated synthetic legal package fixtures across payroll tests."
+    },
+    {
+      "path": "src/infrastructure/database/net-pay-profile-repository.ts",
+      "kind": "modified",
+      "sha256": "425230a9067730cbda6b79f5713860963044f2a6c92efa6041a92b39c807aedf",
+      "reason": "Share the original database row parser with preparation without importing the database layer."
+    },
+    {
+      "path": "modules/luna-engine/rust/src/report/financial/annual_payout.rs",
+      "kind": "added",
+      "sha256": "71f2a227328ff192f5881d0720653188793cb7f86f6c1994e68113b0ab2992bc",
+      "reason": "Calculate monthly and annual paid amounts in Rust with annual payments applied once."
+    },
+    {
+      "path": "modules/luna-engine/rust/tests/annual_net_summary.rs",
+      "kind": "added",
+      "sha256": "6666ac0461c464f9497301cd8bc314c482db0879eb59cd952a8b81528746717c",
+      "reason": "Cover lagged annual payouts, blocked months, missing data and payment revisions."
+    },
+    {
+      "path": "src/infrastructure/database/net-pay-profile-row.ts",
+      "kind": "added",
+      "sha256": "f6b49a92ad90309d51314643ee875fcddaca29ab8398bcc3a92ef2e75af30249",
+      "reason": "Isolate saved net profile row decoding from database and runtime dependencies."
     }
   ]
 }

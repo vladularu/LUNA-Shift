@@ -1,11 +1,17 @@
 import { validateAnnualSalaryPayments } from "@/domain/annual-salary-payment";
+import { usesAnnualPayouts } from "@/domain/annual-payment-period";
 import { isNetPayPensionScheme } from "@/domain/net-pay-pension-schemes";
-import { SALARY_PAYMENT_GROUPS, type SalaryPaymentProjection } from "@/domain/salary-payment";
+import {
+  addSalaryPaymentMonths,
+  SALARY_PAYMENT_GROUPS,
+  type SalaryPaymentProjection,
+} from "@/domain/salary-payment";
 import { validateProfile, validateShift } from "@/domain/validation";
 import type { SaveProfileInput, SaveShiftInput } from "@/domain/types";
 import { ALLOWANCE_STATUSES } from "@/domain/types";
 import type { AnalysisSalaryRequest, PreparedAnalysisSalary } from "./analysis-salary";
 import type { AutomaticNetPayForecast } from "@/engine/net-pay-automatic-forecast";
+import { findNetPayRules } from "@/engine/net-pay-annual-rules";
 
 const record = (v: unknown): v is Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v);
@@ -339,6 +345,41 @@ function classification(v: unknown): boolean {
     )
   );
 }
+function matchesPayrollBasis(result: Record<string, unknown>, request?: AnalysisSalaryRequest) {
+  if (!request) return true;
+  const year = Number(request.month.slice(0, 4));
+  if (!usesAnnualPayouts(year) && !request.context.resolver.payrollPolicy) return true;
+  const rules = findNetPayRules(year, request.context.resolver);
+  if (!rules || !record(result.pay) || !record(result.classification)) return false;
+  const matches = (value: unknown) =>
+    record(value) &&
+    value.payrollYear === rules.basis.payrollYear &&
+    value.rulesYear === rules.basis.rulesYear &&
+    value.status === rules.basis.status &&
+    value.revision === rules.basis.revision;
+  return (
+    result.pay.ruleVersion === rules.ruleVersion &&
+    matches(result.pay.calculationBasis) &&
+    matches(result.classification.calculationBasis)
+  );
+}
+function timingEstimate(v: unknown, payoutMonth?: string) {
+  return (
+    record(v) &&
+    v.method === "SOURCE_ADJUSTMENT" &&
+    month(v.sourceMonth) &&
+    (v.lag === 1 || v.lag === 2) &&
+    (!payoutMonth || addSalaryPaymentMonths(v.sourceMonth, v.lag) === payoutMonth) &&
+    optional(
+      v.crossYearTaxEstimate,
+      (estimate) =>
+        record(estimate) &&
+        estimate.assumedPayment === "MONTH_END" &&
+        cents(estimate.annualTaxableGrossCents) &&
+        (estimate.annualBasis === "PAYROLL" || estimate.annualBasis === "CURRENT_REGULAR_PAY"),
+    )
+  );
+}
 function forecast(v: unknown, request?: AnalysisSalaryRequest): boolean {
   if (!record(v) || !month(v.sourceMonth) || !record(v.result)) return false;
   if (v.result.status === "unavailable")
@@ -352,6 +393,8 @@ function forecast(v: unknown, request?: AnalysisSalaryRequest): boolean {
     v.result.status === "available" &&
     classification(v.result.classification) &&
     net(v.result.pay, request?.month) &&
+    matchesPayrollBasis(v.result, request) &&
+    optional(v.payrollTimingEstimate, (estimate) => timingEstimate(estimate, request?.month)) &&
     optional(v.basicHourlyPayCents, cents) &&
     optional(v.regularGrossCents, cents) &&
     optional(v.pensionOmitted, (b) => typeof b === "boolean") &&
@@ -433,5 +476,8 @@ export function persistentSalaryValue(
   const needsForecast =
     request?.settings?.version === 2 && request.payment?.perspective !== "EARNED";
   if (value.forecast === null) return !needsForecast;
-  return forecast(value.forecast, request);
+  return (
+    forecast(value.forecast, request) &&
+    (!request || (record(value.forecast) && value.forecast.sourceMonth === request.settings?.month))
+  );
 }

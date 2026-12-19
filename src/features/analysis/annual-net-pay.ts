@@ -1,5 +1,5 @@
 import { usesAnnualPayouts } from "@/domain/annual-payment-period";
-import { annualPayout, type AnnualPayout } from "./annual-payout";
+import { annualPayout, type AnnualPayout, type NativePayoutTotals } from "./annual-payout";
 import { salaryPaymentInputSteps } from "@/features/salary/salary-payment-input";
 import { RuleResolutionError } from "@/rules/rule-resolver";
 import { supportsNativeYear } from "./analysis-calculator";
@@ -25,6 +25,7 @@ export interface AnnualNetPayMonth {
   readonly preliminary: boolean;
 }
 export interface AnnualNetPay {
+  readonly payoutTotals?: NativePayoutTotals;
   readonly salaryForecast?: import("./analysis-salary").PreparedAnalysisSalary["annual"];
   readonly year: number;
   readonly months: readonly AnnualNetPayMonth[];
@@ -35,6 +36,7 @@ export interface AnnualNetPay {
 }
 export interface AnnualNetPayRequest {
   readonly calculationIdentity?: string;
+  readonly includeSalaryForecast?: boolean;
   readonly year: number;
   readonly profile: UserProfile;
   readonly timeline: readonly SavedMonthlyNetPaySettings[];
@@ -140,7 +142,13 @@ export function* annualNetPaySteps(
   }
   const result = summarizeAnnualNetPay(input.year, months);
   if (
-    supportsNativeYear(input.year, input.context.entries, input.profile, input.context.resolver) ||
+    (!input.includeSalaryForecast &&
+      supportsNativeYear(
+        input.year,
+        input.context.entries,
+        input.profile,
+        input.context.resolver,
+      )) ||
     input.context.testMonths?.some((month) => month.startsWith(`${input.year}-`))
   )
     return result;
