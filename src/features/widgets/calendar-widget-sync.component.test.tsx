@@ -378,7 +378,8 @@ it("records numeric build/publication spans separately from deferred refreshes",
     const work = calendarPerformance
       .report()
       .events.filter((event) => event.kind === "widget-work");
-    expect(work.map((event) => event.values.phase)).toEqual([3, 1, 2]);
+    expect(work.map((event) => event.values.phase)).toEqual([3, 1, 2, 5]);
+    expect(work[3].values.duration).toBeGreaterThanOrEqual(0);
     expect(work[1].values).toMatchObject({ input: 0, duration: expect.any(Number) });
     expect(work[2].values).toMatchObject({ count: 15, duration: expect.any(Number) });
     expect(
@@ -414,6 +415,70 @@ it("discards a pending pre-edit query and publishes the latest state after relea
     await screen.unmount();
     release();
   }
+});
+
+it("continues an idle widget preparation on Home without another read or publication", async () => {
+  let change!: (state: "inactive" | "background") => void;
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, callback) => {
+    change = callback;
+    return { remove: jest.fn() };
+  });
+  let lateIdle!: () => void;
+  jest.spyOn(globalThis, "requestIdleCallback").mockImplementationOnce((callback) => {
+    lateIdle = () => callback({ didTimeout: false, timeRemaining: () => 50 });
+    return 1;
+  });
+  const p = ports();
+  const screen = await render(<CalendarWidgetSync ports={p.value} />);
+  expect(publish).not.toHaveBeenCalled();
+  await act(async () => {
+    change("inactive");
+    change("background");
+  });
+  expect(p.load).toHaveBeenCalledTimes(1);
+  expect(mockPrepareBackground).toHaveBeenCalledTimes(1);
+  expect(publish).toHaveBeenCalledTimes(1);
+  expect(publish.mock.calls[0][0]).toHaveLength(15);
+  expect(publish.mock.calls[0][0][0].props.nextShiftTimeline).toBeDefined();
+  await act(async () => lateIdle());
+  expect(publish).toHaveBeenCalledTimes(1);
+  await screen.unmount();
+});
+
+it("finishes a pending database read when going Home and does not restart it", async () => {
+  let home!: () => void;
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, callback) => {
+    home = () => callback("background");
+    return { remove: jest.fn() };
+  });
+  let finish!: (value: readonly CalendarEntry[]) => void;
+  const read = new Promise<readonly CalendarEntry[]>((resolve) => {
+    finish = resolve;
+  });
+  const p = ports(jest.fn<LoadEntries>().mockReturnValue(read));
+  const screen = await render(<CalendarWidgetSync ports={p.value} />);
+  await act(async () => home());
+  expect(p.load).toHaveBeenCalledTimes(1);
+  await act(async () => finish([]));
+  expect(publish).toHaveBeenCalledTimes(1);
+  expect(globalThis.requestIdleCallback).not.toHaveBeenCalled();
+  await screen.unmount();
+});
+
+it("rebuilds a resumed timeline after the clock rolls back on the same day", async () => {
+  let home!: () => void;
+  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, callback) => {
+    home = () => callback("background");
+    return { remove: jest.fn() };
+  });
+  jest.spyOn(globalThis, "requestIdleCallback").mockImplementationOnce(() => 1);
+  const p = ports();
+  const screen = await render(<CalendarWidgetSync ports={p.value} />);
+  jest.setSystemTime(new Date("2026-12-31T11:00:00Z"));
+  await act(async () => home());
+  expect(publish).toHaveBeenCalledTimes(1);
+  expect(publish.mock.calls[0][0][0].date.getTime()).toBe(Date.now());
+  await screen.unmount();
 });
 
 it("flushes on background even when the stamping tool remains selected", async () => {

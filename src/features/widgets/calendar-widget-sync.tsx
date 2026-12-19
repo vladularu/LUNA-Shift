@@ -3,7 +3,7 @@ import { startupPresentation } from "@/infrastructure/startup-presentation";
 import { useVisibleSharedCalendars } from "@/application/shared-calendars-context";
 import { useRuleCatalogRuntime } from "@/application/rule-catalog-runtime-provider";
 import { widgetCalendarHighlightSteps } from "./widget-calendar-highlights";
-import { prepareWidgetWork } from "./calendar-widget-preparation";
+import { createWidgetWorkPause, prepareWidgetWork } from "./calendar-widget-preparation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { AppState } from "react-native";
 import { calendarWidgetDeferral } from "@/application/calendar-widget-deferral";
@@ -81,6 +81,10 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
     }
     let active = true;
     let appState = AppState.currentState;
+    // The effect owns one input revision. New entries, profile, photo, settings or
+    // calendars tear it down. Never resume the preceding effect's queued work.
+    const idle = createWidgetWorkPause();
+    let inFlight: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeZone = profile?.timeZone ?? "Europe/Berlin";
     const sickHeader = resolveSickHeader(templates);
@@ -95,6 +99,9 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
         return;
       }
       const revision = ++sequence.current;
+      inFlight = revision;
+      idle.wake();
+      const elapsed = calendarPerformance.span("widget-work", { phase: 5 });
       const isCurrent = () => active && revision === sequence.current && !shouldDefer();
       try {
         const now = new Date();
@@ -210,6 +217,7 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
             timeline = await prepareWidgetWork(build(), {
               isCurrent,
               foreground: () => appState !== "background",
+              pause: idle.pause,
               onSlice: (duration) => {
                 cpu += duration;
                 maximum = Math.max(maximum, duration);
@@ -227,7 +235,11 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
             });
           }
           if (timeline === null || !isCurrent()) return;
-          if (nextWidgetMidnight(new Date(), timeZone).getTime() !== dayEndsAt) {
+          const finishedAt = new Date();
+          if (
+            finishedAt < publishedAt ||
+            nextWidgetMidnight(finishedAt, timeZone).getTime() !== dayEndsAt
+          ) {
             void refresh();
             return;
           }
@@ -246,6 +258,7 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
             };
           } finally {
             finishPublish();
+            elapsed();
           }
           try {
             pruneCalendarWidgetBackgrounds(backgroundFileName);
@@ -262,6 +275,8 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
       } catch (cause) {
         if (active && revision === sequence.current)
           ports.diagnostics.record("provider", "CALENDAR_WIDGET_SYNC_FAILED", cause);
+      } finally {
+        if (inFlight === revision) inFlight = undefined;
       }
     }
     function schedule() {
@@ -286,14 +301,23 @@ function SupportedCalendarWidgetSync({ ports }: { readonly ports: PflegeShiftPor
         void refresh();
         schedule();
       } else if (state === "background" && startupPresentation.isReady()) {
-        // A selected tool can remain active when the user goes Home. Publish
-        // the saved state then, while foreground taps no longer compete.
-        void refresh();
+        // A pending read or sliced preparation already covers this effect.
+        // A deferred stamping session, on the other hand, has no running job.
+        if (
+          inFlight !== undefined &&
+          inFlight === sequence.current &&
+          !calendarWidgetDeferral.getSnapshot()
+        ) {
+          idle.wake();
+        } else {
+          void refresh();
+        }
       }
     });
     return () => {
       cancelStartup();
       active = false;
+      idle.wake();
       sequence.current += 1;
       if (timer !== undefined) clearTimeout(timer);
       subscription.remove();
