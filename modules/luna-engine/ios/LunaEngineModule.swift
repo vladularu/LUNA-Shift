@@ -22,6 +22,9 @@ public final class LunaEngineModule: Module {
     Name("LunaEngine")
     Constant("transportAbiVersion") { 1 }
     Constant("annualGrossSummaryEngineVersion") { Self.annualGrossSummaryEngineVersion() }
+    Constant("timeChecksVersion") { 1 }
+    // v1 covers dated TVöD P payroll. Other tariff families require separate parity checks.
+    Constant("payrollContinuationVersion") { 1 }
     Constant("exportFormatVersion") { 1 }
     AsyncFunction("invoke") { (operation: String, payload: String, lane: String?, promise: Promise) in
       do {

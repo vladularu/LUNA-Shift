@@ -1,4 +1,4 @@
-import { needsCalendarSalaryInYear } from "./calendar-salary-projection";
+import { supportsNativeYear } from "./analysis-calculator";
 import type {
   CalendarEntry,
   MonthlyTariffDecision,
@@ -202,7 +202,10 @@ export function requestAnnualAnalysis(
   progress?: (value: AnnualReport) => void,
   calculator: AnnualRustCalculator | null = null,
 ) {
-  if (calculator && needsCalendarSalaryInYear(request.year, request.entries, request.profile))
+  if (
+    calculator &&
+    !supportsNativeYear(request.year, request.entries, request.profile, request.ruleResolver)
+  )
     calculator = null;
   const parts = annualMonthPartsSession(
     request.year,

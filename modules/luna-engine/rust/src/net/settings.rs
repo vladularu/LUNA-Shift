@@ -41,32 +41,30 @@ pub fn valid_settings_month(month: &str) -> bool {
     super::valid_month(month) && ("1900"..="4099").contains(&&month[..4])
 }
 
+pub(super) const CONTRIBUTING_PENSION_SCHEMES: &[&str] = &[
+    "VBL_WEST",
+    "VBL_EAST",
+    "KZVK",
+    "KZVK_DORTMUND",
+    "EZVK_DARMSTADT",
+    "EZVK_KARLSRUHE",
+    "BVK_I",
+    "BVK_II",
+    "KVBW_I",
+    "KVBW_II",
+    "RZVK",
+    "KVW_I",
+    "KVW_II",
+    "KVK_I",
+    "ZVK_DARMSTADT_I",
+    "ZVK_DARMSTADT_II",
+    "KVBBG",
+    "ZVK_SACHSEN",
+    "ZVK_THUERINGEN",
+];
+
 fn pension_scheme(scheme: &str) -> bool {
-    [
-        "UNKNOWN",
-        "NONE",
-        "OTHER",
-        "VBL_WEST",
-        "VBL_EAST",
-        "KZVK",
-        "KZVK_DORTMUND",
-        "EZVK_DARMSTADT",
-        "EZVK_KARLSRUHE",
-        "BVK_I",
-        "BVK_II",
-        "KVBW_I",
-        "KVBW_II",
-        "RZVK",
-        "KVW_I",
-        "KVW_II",
-        "KVK_I",
-        "ZVK_DARMSTADT_I",
-        "ZVK_DARMSTADT_II",
-        "KVBBG",
-        "ZVK_SACHSEN",
-        "ZVK_THUERINGEN",
-    ]
-    .contains(&scheme)
+    matches!(scheme, "UNKNOWN" | "NONE" | "OTHER") || CONTRIBUTING_PENSION_SCHEMES.contains(&scheme)
 }
 
 pub fn validate_net_pay_automation(value: &Value) -> Result<Value, SettingsError> {

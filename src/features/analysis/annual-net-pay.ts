@@ -1,7 +1,8 @@
+import { usesAnnualPayouts } from "@/domain/annual-payment-period";
 import { annualPayout, type AnnualPayout } from "./annual-payout";
 import { salaryPaymentInputSteps } from "@/features/salary/salary-payment-input";
 import { RuleResolutionError } from "@/rules/rule-resolver";
-import { needsCalendarSalaryInYear } from "./calendar-salary-projection";
+import { supportsNativeYear } from "./analysis-calculator";
 import {
   collectAnnualSalaryPayments,
   resolveNetPaySettings,
@@ -87,7 +88,7 @@ export function* annualNetPaySteps(
     const blocked = input.context.testMonths?.includes(month);
     const saved = blocked ? null : resolveNetPaySettings(month, input.timeline);
     let projection;
-    if (input.year === 2027 && !blocked) {
+    if (usesAnnualPayouts(input.year) && !blocked) {
       try {
         projection = yield* salaryPaymentInputSteps(
           month,
@@ -139,8 +140,7 @@ export function* annualNetPaySteps(
   }
   const result = summarizeAnnualNetPay(input.year, months);
   if (
-    (input.year !== 2027 &&
-      !needsCalendarSalaryInYear(input.year, input.context.entries, input.profile)) ||
+    supportsNativeYear(input.year, input.context.entries, input.profile, input.context.resolver) ||
     input.context.testMonths?.some((month) => month.startsWith(`${input.year}-`))
   )
     return result;

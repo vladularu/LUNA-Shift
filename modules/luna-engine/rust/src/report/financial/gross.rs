@@ -9,6 +9,8 @@ use serde_json::Value;
 #[serde(rename_all = "camelCase")]
 pub struct FinancialGrossMonth {
     month: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    provisional_tariff_months: Option<Value>,
     time_premium_amount: Option<f64>,
     estimated_gross_amount: Option<f64>,
     premium_amount: f64,
@@ -109,6 +111,7 @@ fn annual_gross(
             .is_some_and(|pay| pay["available"] == true && !pay["estimatedGrossAmount"].is_null());
         let mut row = FinancialGrossMonth {
             month,
+            provisional_tariff_months: pay.and_then(|p| p.get("provisionalTariffMonths")).cloned(),
             time_premium_amount: None,
             estimated_gross_amount: None,
             premium_amount: 0.0,

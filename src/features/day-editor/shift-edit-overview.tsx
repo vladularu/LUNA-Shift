@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { quantityText } from "@/ui/quantity-text";
 import { StyleSheet, View } from "react-native";
 import { usePflegeShiftProfile } from "@/application/pflegeshift-provider";
@@ -8,11 +9,14 @@ import { employmentProfileAt } from "@/domain/employment-history";
 import { DUTY_LABELS } from "@/domain/special-duty";
 import type { ShiftEntry, UserProfile } from "@/domain/types";
 import { ownSalaryMonthPay } from "@/engine/manual-salary-gross";
-import { calculateShiftPremiumBreakdown } from "@/engine/pay";
+import { payrollTariffContinuation } from "@/engine/payroll-tariff-continuation";
+import { isPayrollTariffContinuation } from "@/engine/payroll-tariff-dates";
 import { remunerationShiftDays } from "@/engine/remuneration-shift-days";
+import { calculateShiftPremiumBreakdown } from "@/engine/simple-pay";
 import { projectRegularPayShifts } from "@/engine/special-duty";
 import { getTariffRulePackage } from "@/engine/tariff";
 import { formatEuro } from "@/features/analysis/salary-summary-state";
+import { provisionalTariffCaption } from "@/features/salary/provisional-tariff-caption";
 import type { RuleResolver } from "@/rules/rule-resolver";
 import { usePalette } from "@/theme/palette";
 import { SPACING } from "@/theme/tokens";
@@ -45,11 +49,20 @@ export function shiftOverviewPremium(
         ? own.reduce((sum, pay) => sum + Math.round(pay.timePremiumAmount * 100), 0) / 100
         : null;
     }
-    if (!getTariffRulePackage(shift.date, resolver)) return null;
+    const payrollResolver = isPayrollTariffContinuation(resolver)
+      ? resolver
+      : payrollTariffContinuation(resolver, shift.date.slice(0, 7)).resolver;
+    if (
+      !getTariffRulePackage(shift.date, payrollResolver) ||
+      remunerationShiftDays(shift, datedProfile.timeZone).some(
+        ({ date }) => date !== shift.date && !getTariffRulePackage(date, payrollResolver),
+      )
+    )
+      return null;
     const { premiumLines, overtimePremiumAmount } = calculateShiftPremiumBreakdown(
       shift,
       datedProfile,
-      resolver,
+      payrollResolver,
     );
     return premiumLines.reduce((total, line) => total + line.amount, overtimePremiumAmount);
   } catch {
@@ -76,10 +89,25 @@ export function ShiftEditOverview({
   const { startTime, endTime, specialDuty } = shift;
   const type = outage ? "SICK" : shift.type;
   const bonusCents = shift.substitutionBonusCents ?? 0;
-  const timePremium =
-    outage || (specialDuty && specialDuty.kind !== "SPLIT")
-      ? null
-      : shiftOverviewPremium(shift, effectiveProfile, resolver);
+  const { timePremium, tariffCaption } = useMemo(() => {
+    if (outage || (specialDuty && specialDuty.kind !== "SPLIT"))
+      return { timePremium: null, tariffCaption: undefined };
+    const continuation = payrollTariffContinuation(resolver, shift.date.slice(0, 7));
+    const timePremium = shiftOverviewPremium(shift, effectiveProfile, continuation.resolver);
+    return {
+      timePremium,
+      tariffCaption:
+        timePremium === null
+          ? undefined
+          : provisionalTariffCaption([...continuation.referenceMonths]),
+    };
+  }, [effectiveProfile, outage, resolver, shift, specialDuty]);
+  const premiumDetail = [
+    bonusCents > 0 ? `Einspringzulage ${formatEuro(bonusCents / 100)}` : undefined,
+    tariffCaption,
+  ]
+    .filter(Boolean)
+    .join("\n");
   const showHours = !shift.allDay && !specialDuty && startTime !== null && endTime !== null;
   const timeLabel = showHours
     ? `${startTime} – ${endTime}`
@@ -141,7 +169,7 @@ export function ShiftEditOverview({
           durationLabel={specialDuty ? "Dauer" : "Arbeitszeit"}
           label="Zuschlag gesamt"
           amount={formatEuro(bonusCents > 0 ? (timePremium ?? 0) + bonusCents / 100 : timePremium)}
-          detail={bonusCents > 0 ? `Einspringzulage ${formatEuro(bonusCents / 100)}` : undefined}
+          detail={premiumDetail}
         />
       )}
       {specialDuty && specialDuty.kind !== "SPLIT" && bonusCents > 0 ? (

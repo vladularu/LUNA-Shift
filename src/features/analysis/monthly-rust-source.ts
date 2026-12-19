@@ -132,5 +132,8 @@ export function createStoredMonthlyRustCalculator(
   const calculate = createMonthlyRustBridge(transport);
   const read = createStoredMonthlyRustInputReader(db, diagnosis);
   const stored: MonthlyRustCalculator = async (request) => calculate(request, await read(request));
-  return Object.assign(stored, { cacheIdentity: transport.expectedEngineVersion });
+  return Object.assign(stored, {
+    cacheIdentity: transport.expectedEngineVersion,
+    payrollContinuationVersion: transport.payrollContinuationVersion,
+  });
 }

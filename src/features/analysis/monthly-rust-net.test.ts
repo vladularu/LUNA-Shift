@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
 import { analysisSalaryKey, type AnalysisSalaryRequest } from "./analysis-salary";
-import { monthlyRustNetRequest, monthlyRustNetResult } from "./monthly-rust-net";
+import {
+  monthlyRustNetSteps,
+  monthlyRustNetRequest,
+  monthlyRustNetResult,
+} from "./monthly-rust-net";
 import type { MonthlyRustNetCalculator } from "./monthly-rust-net";
 import type { MonthlyRustDomainReport } from "./monthly-rust-finance";
 import fixture from "./monthly-rust-net.fixture.json";
@@ -52,6 +56,35 @@ describe("original net DTO over the existing Rust finance transport", () => {
     expect(monthlyRustNetResult(request, report(unavailable))).toBe(unavailable);
     expect(monthlyRustNetResult(request, report(unavailable)).result).not.toHaveProperty("pay");
   });
+  it.each(["2027-04", "2028-01"])(
+    "keeps per-duty tax detail on the same payroll path for %s",
+    (month) => {
+      const legacy = Object.assign(
+        async () => {
+          throw Error("legacy native calculation");
+        },
+        { cacheIdentity: "old" },
+      );
+      const input = {
+        ...request,
+        month,
+        payment: request.payment
+          ? { ...request.payment, perspective: "EARNED" as const }
+          : undefined,
+      };
+      expect(monthlyRustNetRequest(input, legacy)).toBe(input);
+      expect(monthlyRustNetRequest({ ...input, netCalculationIdentity: "stale" }, legacy)).toEqual(
+        input,
+      );
+      const steps = monthlyRustNetSteps(input, legacy);
+      let next = steps.next();
+      while (!next.done) {
+        expect(next.value).not.toBeInstanceOf(Promise);
+        next = steps.next();
+      }
+      expect(next.value.result.status).toBe(month === "2027-04" ? "available" : "unavailable");
+    },
+  );
   it("keeps original TS keys and separates engine identities", () => {
     const calculator = (identity: string) =>
       Object.assign(async () => fixture.value, {

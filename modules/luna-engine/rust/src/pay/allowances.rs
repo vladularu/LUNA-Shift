@@ -86,6 +86,10 @@ fn matching_amount(
         return Ok(0.0);
     }
     let candidates = applicable_allowance_rules(kind, input, rules);
+    // An allowance that ended before the table stays expired in a forecast.
+    if candidates.is_empty() && input.rule_package.continued_for_payroll {
+        return Ok(0.0);
+    }
     if candidates.len() != 1 {
         return Err(TariffError(format!(
             "Expected one {kind} allowance rule on {}, found {}.",

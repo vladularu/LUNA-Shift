@@ -169,14 +169,20 @@ pub fn calculate_legacy_assessment(
     input: &MonthPayInput<'_>,
     resolver: &RuleResolver,
 ) -> Result<Value, MonthPayError> {
-    let first = parse_date(&format!("{}-01", input.month))?;
-    let date = first.to_string();
-    let settings = effective_settings(input.profile, input.settings, &date)?;
-    let Some(package) = tariff::get_tariff_rule_package(&date, resolver) else {
+    let date = month_range(input.month)?.start;
+    legacy_assessment_at(input, &resolver.for_payroll(input.month), &date)
+}
+
+fn legacy_assessment_at(
+    input: &MonthPayInput<'_>,
+    resolver: &RuleResolver,
+    date: &str,
+) -> Result<Value, MonthPayError> {
+    let settings = effective_settings(input.profile, input.settings, date)?;
+    let Some(package) = tariff::get_tariff_rule_package(date, resolver) else {
         return Ok(json!({"assessment":null,"available":false,"tariffLabel":null}));
     };
-    let version =
-        tariff::get_tariff_version(&date, resolver)?.ok_or(MonthPayError::InvalidInput)?;
+    let version = tariff::get_tariff_version(date, resolver)?.ok_or(MonthPayError::InvalidInput)?;
     let relevant: Vec<Value> =
         select_legacy_assessment_shifts(input.month, input.assessment_shifts, package)?
             .into_iter()
@@ -189,7 +195,7 @@ pub fn calculate_legacy_assessment(
             &settings,
             resolver,
             string(input.profile, "timeZone")?,
-            None,
+            Some(date),
             None,
         )?;
         result["available"] = json!(true);
@@ -212,11 +218,12 @@ pub fn calculate_legacy_assessment(
         vec![]
     };
     let assessment =
-        pattern::assess_tvoed_pattern_refs(&work, &settings, resolver, Some(&date), None, None)?;
+        pattern::assess_tvoed_pattern_refs(&work, &settings, resolver, Some(date), None, None)?;
     Ok(json!({"assessment":assessment,"available":true,"tariffLabel":version.label}))
 }
 
 fn calculate_legacy_month(
+    first: &str,
     input: &MonthPayInput<'_>,
     resolver: &RuleResolver,
     capture: bool,
@@ -234,13 +241,11 @@ fn calculate_legacy_month(
             manual::create_manual_monthly_pay_estimate(input.month, cents)?,
         ));
     }
-    let first = format!("{}-01", input.month);
-    parse_date(&first)?;
-    let package = tariff::get_tariff_rule_package(&first, resolver);
-    let version = tariff::get_tariff_version(&first, resolver)?;
-    let assessment_result = calculate_legacy_assessment(input, resolver)?;
+    let package = tariff::get_tariff_rule_package(first, resolver);
+    let version = tariff::get_tariff_version(first, resolver)?;
+    let assessment_result = legacy_assessment_at(input, resolver, first)?;
     let assessment = if assessment_result["assessment"].is_null() {
-        pattern::assess_tvoed_pattern(&[], input.settings, resolver, Some(&first), None, None)?
+        pattern::assess_tvoed_pattern(&[], input.settings, resolver, Some(first), None, None)?
     } else {
         assessment_result["assessment"].clone()
     };
@@ -255,7 +260,7 @@ fn calculate_legacy_month(
     };
     let table = tariff
         .as_ref()
-        .map(|t| tariff::get_monthly_table_amount(t, &first, resolver))
+        .map(|t| tariff::get_monthly_table_amount(t, first, resolver))
         .transpose()?
         .flatten();
     let (Some(version), Some(tariff), Some(package), Some(table)) =
@@ -309,7 +314,7 @@ fn calculate_legacy_month(
             .map_err(|_| MonthPayError::InvalidInput)?,
         );
     }
-    let full_time = tariff::get_tariff_full_time_weekly_minutes(&tariff, &first, resolver)?
+    let full_time = tariff::get_tariff_full_time_weekly_minutes(&tariff, first, resolver)?
         .ok_or(MonthPayError::InvalidInput)?;
     let personal = round_money(table * (numeric(input.profile, "weeklyMinutes")? / full_time));
     let premiums = round_money(
@@ -338,7 +343,7 @@ fn calculate_legacy_month(
         .sum();
     let status = confirmed.or_else(|| assessment["suggestedAllowance"].as_str());
     let allowance = allowances::calculate_monthly_allowance_amounts(&AllowanceCalculationInput {
-        date: &first,
+        date: first,
         full_time_weekly_minutes: full_time,
         tariff: Some(&tariff),
         weekly_minutes: numeric(input.profile, "weeklyMinutes")?,
@@ -361,6 +366,7 @@ fn month_work<'a>(input: &'a MonthPayInput<'a>) -> impl Iterator<Item = &'a Valu
 }
 
 fn calculate_uncached(
+    effective_date: &str,
     input: &MonthPayInput<'_>,
     resolver: &RuleResolver,
     capture: bool,
@@ -384,7 +390,7 @@ fn calculate_uncached(
             )?))
         };
     }
-    calculate_legacy_month(input, resolver, capture)
+    calculate_legacy_month(effective_date, input, resolver, capture)
 }
 
 /// One result is composed from dated periods; fixed components are rounded per
@@ -411,13 +417,65 @@ fn calculate_regular_month_impl(
     capture: bool,
 ) -> Result<RegularMonthEvidence, MonthPayError> {
     let range = month_range(input.month)?;
-    let first = parse_date(&range.start)?;
     let periods = periods::payroll_employment_periods(input.profile, input.month, &range.end)?;
     let periods = periods.as_array().ok_or(MonthPayError::InvalidInput)?;
+    let has_legacy = periods.iter().any(|p| p["profile"]["tariff"].is_object());
+    let payroll = has_legacy.then(|| resolver.for_payroll(input.month));
+    let resolver = payroll.as_ref().unwrap_or(resolver);
+    let periods = split_tariff_changes(periods, &range.end, resolver)?;
+    let mut result = price_periods(input, resolver, capture, &periods, &range.start)?;
+    resolver.annotate_payroll(&mut result.estimate);
+    Ok(result)
+}
+
+// Package boundaries are independent of dated changes to the employment contract.
+fn split_tariff_changes(
+    periods: &[Value],
+    last_day: &str,
+    resolver: &RuleResolver,
+) -> Result<Vec<Value>, MonthPayError> {
+    let mut result = Vec::new();
+    for period in periods {
+        let mut current = period.clone();
+        if period["profile"]["tariff"].is_object() {
+            let from = string(period, "from")?;
+            let until = period["until"].as_str();
+            let mut date = parse_date(from)?;
+            let mut package = resolver.resolve_tariff(from, None).ok();
+            while date.to_string().as_str() < last_day {
+                date = date.tomorrow().map_err(|_| MonthPayError::InvalidInput)?;
+                let day = date.to_string();
+                if until.is_some_and(|end| day.as_str() >= end) {
+                    break;
+                }
+                let next = resolver.resolve_tariff(&day, None).ok();
+                if package.map(std::ptr::from_ref) != next.map(std::ptr::from_ref) {
+                    current["until"] = json!(day);
+                    result.push(current);
+                    current = period.clone();
+                    current["from"] = json!(day);
+                    package = next;
+                }
+            }
+        }
+        result.push(current);
+    }
+    Ok(result)
+}
+
+fn price_periods(
+    input: &MonthPayInput<'_>,
+    resolver: &RuleResolver,
+    capture: bool,
+    periods: &[Value],
+    month_start: &str,
+) -> Result<RegularMonthEvidence, MonthPayError> {
+    let first = parse_date(month_start)?;
     if periods.len() == 1 {
         let profile = &periods[0]["profile"];
-        let settings = effective_settings(profile, input.settings, &range.start)?;
+        let settings = effective_settings(profile, input.settings, month_start)?;
         return calculate_uncached(
+            month_start,
             &MonthPayInput {
                 profile,
                 settings: &settings,
@@ -466,8 +524,9 @@ fn calculate_regular_month_impl(
             settings: &settings,
             ..*input
         };
-        let captured = calculate_uncached(&current, resolver, capture)?;
+        let captured = calculate_uncached(from, &current, resolver, capture)?;
         let fixed = calculate_uncached(
+            from,
             &MonthPayInput {
                 shifts: &[],
                 ..current

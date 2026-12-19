@@ -335,6 +335,35 @@ describe("annual PDF uses the UI net-pay rules", () => {
       }
     }
   });
+  it.each([0, 1, 2] as const)(
+    "keeps 2028 gross aligned with the payout PDF for lag %i without inventing net rules",
+    (lag) => {
+      const input = fixture("2026-01", lag, 2028);
+      const request = {
+        ...input,
+        context: {
+          ...input.context,
+          entries: [
+            forecastShift({ id: "prior", date: "2027-11-18", substitutionBonusCents: 7523 }),
+            forecastShift({ id: "carry", date: "2027-12-31", substitutionBonusCents: 13456 }),
+            ...input.context.entries,
+            forecastShift({ id: "leap", date: "2028-02-29", substitutionBonusCents: 7512 }),
+          ],
+        },
+      };
+      const { ui, pdf } = check(request);
+      const salary = withAnnualPayouts(earnedReport(request), ui);
+      expect(ui.netCents).toBeNull();
+      expect(ui.availableMonthCount).toBe(0);
+      expect(ui.months.every((m) => m.payout != null)).toBe(true);
+      expect(salary.estimatedGrossAmount).toBeGreaterThan(0);
+      expect(salary.estimatedGrossAmount).toBe(pdf.gross);
+      expect(salary.months.map((m) => m.estimatedGrossAmount)).toEqual(
+        pdf.monthly.map((m) => m.gross),
+      );
+      expect(persistentAnnualNetPay(ui, 2028, true)).toBe(true);
+    },
+  );
   it("retains previous-year basis notices in the following year's PDF", () => {
     const { ui, report } = check(fixture("2027-01", 0, 2027));
     expect(ui.availableMonthCount).toBeGreaterThan(0);

@@ -1,5 +1,6 @@
 import type { SpecialDuty } from "@/domain/special-duty";
 import type { UserProfile } from "@/domain/types";
+import policy from "../../modules/luna-engine/rust/src/pay/duty_policy.json";
 
 export type DutyTariffFamily = "TVOED_K" | "TVOED_B" | "TVL_43" | "TVH_43" | "TVUK";
 
@@ -27,45 +28,11 @@ export function standbyLevels(
         : ["I", "II", "III", "A", "B", "C", "D"];
 }
 
-export const DUTY_RULE_SOURCES = {
-  TVOED_K: {
-    version: "2026-01-01",
-    standby: "§§ 45–46 TVöD BT-K / Anlage G",
-    onCall: "§ 8 Abs. 3 TVöD AT",
-  },
-  TVOED_B: {
-    version: "2026-01-01",
-    standby: "§§ 45–46 TVöD BT-B / Anlage G",
-    onCall: "§ 8 Abs. 3 TVöD AT",
-  },
-  TVL_43: {
-    version: "2026-02-14",
-    standby: "§ 42 Nr. 6 / § 43 Nr. 5 TV-L / Anlage E",
-    onCall: "§ 8 Abs. 5 TV-L",
-  },
-  TVH_43: {
-    version: "2026-03-27",
-    standby: "§ 42 Nr. 6 / § 43 Nr. 5 TV-H / Anlage D",
-    onCall: "§ 8 Abs. 5 TV-H",
-  },
-  TVUK: { version: "2025-01-01", standby: "§ 12 Abs. 1 TV-UK", onCall: "§ 12 Abs. 2 TV-UK" },
-} as const;
+export const DUTY_RULE_SOURCES = Object.freeze(policy.sources);
 
 /** Source coverage of the calculation rules, independently of the dated hourly amounts. */
-const DUTY_RULE_REVIEWED_UNTIL: Readonly<Record<DutyTariffFamily, string>> = {
-  TVOED_K: "2027-12-31",
-  TVOED_B: "2027-12-31",
-  TVL_43: "2027-12-31",
-  TVH_43: "2027-12-31",
-  TVUK: "2027-12-31",
-};
-
 export function supportsDutyRules(family: DutyTariffFamily, from: string, to = from): boolean {
-  return (
-    from >= DUTY_RULE_SOURCES[family].version &&
-    from <= to &&
-    to <= DUTY_RULE_REVIEWED_UNTIL[family]
-  );
+  return from >= DUTY_RULE_SOURCES[family].version && from <= to && to <= policy.reviewedUntil;
 }
 
 /** Normal case only. These are entgelt factors, NEVER the legal working-time factor. */

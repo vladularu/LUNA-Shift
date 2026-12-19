@@ -1,3 +1,4 @@
+import tariffReview from "../../modules/luna-engine/rust/src/compliance/tariff/review.json";
 import type { TariffComplianceEvidence } from "./tariff-compliance";
 
 type BaseFamily = "TVOED_K" | "TVOED_B" | "TVL_KR" | "TVL_GENERAL" | "TVH_KR" | "TVUK";
@@ -51,22 +52,11 @@ const twoFree =
 
 /** Review coverage is not the legal expiry of a tariff. */
 export const TARIFF_TIME_REVIEW = {
-  from: "2026-01-01",
+  from: tariffReview.from,
   version: "2026-11-19",
 } as const;
 
-const REVIEWED_UNTIL: Readonly<Record<TariffTimeFamily, string>> = {
-  TVOED_K: "2027-12-31",
-  TVOED_B: "2027-12-31",
-  TVL_KR: "2027-12-31",
-  TVL_GENERAL: "2027-12-31",
-  TVH_KR: "2026-12-31",
-  TVUK: "2027-12-31",
-  TVAOED_K: "2027-12-31",
-  TVAOED_B: "2027-12-31",
-  TVAL_KR: "2027-12-31",
-  TVAL_GENERAL: "2027-12-31",
-};
+const REVIEWED_UNTIL: Readonly<Record<TariffTimeFamily, string>> = tariffReview.until;
 
 export function hasReviewedTariffTimePolicy(family: TariffTimeFamily, date: string): boolean {
   return date >= TARIFF_TIME_REVIEW.from && date <= REVIEWED_UNTIL[family];

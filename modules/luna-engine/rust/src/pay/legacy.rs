@@ -114,7 +114,10 @@ pub fn calculate_shift_for_profile(
     profile: &Value,
     resolver: &RuleResolver,
 ) -> Result<ShiftPremiumBreakdown, PayError> {
-    calculate_shift_from_classified(shift, profile, resolver, None)
+    if let Some((breakdown, _)) = price_tariff_change(shift, profile, resolver)? {
+        return Ok(breakdown);
+    }
+    calculate_shift_from_classified(shift, profile, resolver, None, None)
 }
 
 fn calculate_shift_from_classified(
@@ -122,9 +125,10 @@ fn calculate_shift_from_classified(
     profile: &Value,
     resolver: &RuleResolver,
     classified: Option<&ClassifiedMinutes>,
+    segment: Option<(&str, f64)>,
 ) -> Result<ShiftPremiumBreakdown, PayError> {
     let id = string(shift, "id")?.to_owned();
-    let date = string(shift, "date")?;
+    let date = segment.map_or(string(shift, "date")?, |(date, _)| date);
     let eligible = is_pay_work_shift(shift);
     let raw_tariff = profile.get("tariff").ok_or(PayError::InvalidInput)?;
     let tariff = if raw_tariff.is_null() {
@@ -200,7 +204,9 @@ fn calculate_shift_from_classified(
             amount: round_money((minutes as f64 / 60.0) * rate * (percentage / 100.0)),
         });
     }
-    let overtime = if shift
+    let overtime = if let Some((_, minutes)) = segment {
+        minutes
+    } else if shift
         .get("tariffOvertimeConfirmed")
         .and_then(Value::as_bool)
         == Some(true)
@@ -272,12 +278,16 @@ pub fn calculate_shift_premium_trace_for_profile(
     resolver: &RuleResolver,
 ) -> Result<Value, PayError> {
     let date = string(shift, "date")?;
+    if let Some((_, trace)) = price_tariff_change(shift, profile, resolver)? {
+        return Ok(trace);
+    }
     let classifier = tariff::get_tariff_rule_package(date, resolver)
         .map(|p| PremiumRules::from_json(p.rules()))
         .transpose()?;
     let trace =
         premium_minutes::premium_minute_trace(shift, profile, classifier.as_ref(), resolver)?;
-    let breakdown = calculate_shift_from_classified(shift, profile, resolver, trace.classified())?;
+    let breakdown =
+        calculate_shift_from_classified(shift, profile, resolver, trace.classified(), None)?;
     let mut premiums = Vec::with_capacity(trace.premiums.len());
     for (index, premium) in trace.premiums.iter().enumerate() {
         let mut value = json!({"ruleId":premium.rule_id,"premiumType":premium.premium_type,"periods":premium.periods});
@@ -289,4 +299,116 @@ pub fn calculate_shift_premium_trace_for_profile(
     Ok(
         json!({"start":trace.start,"end":trace.end,"unpaidBreaks":trace.unpaid_breaks,"breakdown":breakdown,"premiums":premiums}),
     )
+}
+
+// Resolve the next day even when its continued version is unchanged: the
+// salary still needs a reference month. Split only if the actual rates change.
+fn price_tariff_change(
+    shift: &Value,
+    profile: &Value,
+    resolver: &RuleResolver,
+) -> Result<Option<(ShiftPremiumBreakdown, Value)>, PayError> {
+    if !resolver.is_payroll()
+        || !is_pay_work_shift(shift)
+        || profile["tariff"].is_null()
+        || shift["endTime"].as_str() > shift["startTime"].as_str()
+        || shift["endTime"] == "00:00"
+        || shift["startTime"].is_null()
+    {
+        return Ok(None);
+    }
+    let date = string(shift, "date")?;
+    let Some(first) = tariff::get_tariff_rule_package(date, resolver) else {
+        return Ok(None);
+    };
+    let start = premium_minutes::zoned_start(shift, profile)?;
+    let next = start
+        .date()
+        .tomorrow()
+        .map_err(|_| PayError::InvalidInput)?;
+    let midnight = start
+        .time_zone()
+        .to_zoned(next.at(0, 0, 0, 0))
+        .map_err(|_| PayError::InvalidInput)?;
+    let boundary =
+        (midnight.timestamp().as_millisecond() - start.timestamp().as_millisecond()) / 60_000;
+    let span = premium_minutes::span_from_shift(shift, profile)?;
+    if boundary >= span.gross_minutes {
+        return Ok(None);
+    }
+    let following = next.to_string();
+    let Some(second) = tariff::get_tariff_rule_package(&following, resolver) else {
+        return Ok(None);
+    };
+    if first.version_id == second.version_id {
+        return Ok(None);
+    }
+
+    let gross = span.gross_minutes as f64;
+    let pause = shift["breakMinutes"]
+        .as_f64()
+        .ok_or(PayError::InvalidInput)?
+        .min(gross);
+    let break_start = ((gross - pause) / 2.0).floor();
+    let break_end = break_start + pause;
+    let overtime = if shift["tariffOvertimeConfirmed"] == true {
+        shift["overtimeMinutes"]
+            .as_f64()
+            .ok_or(PayError::InvalidInput)?
+            .min(gross - pause)
+    } else {
+        0.0
+    };
+    let late = gross - boundary as f64 - (break_end - break_start.max(boundary as f64)).max(0.0);
+    let mut premiums = Vec::new();
+    let mut parts = Vec::new();
+    for (from, until, day, pkg, extra) in [
+        (0, boundary, date, first, (overtime - late).max(0.0)),
+        (
+            boundary,
+            span.gross_minutes,
+            following.as_str(),
+            second,
+            overtime.min(late),
+        ),
+    ] {
+        let rules = PremiumRules::from_json(pkg.rules())?;
+        let trace = premium_minutes::premium_minute_trace_range(
+            shift,
+            profile,
+            Some(&rules),
+            resolver,
+            Some((from, until)),
+        )?;
+        let priced = calculate_shift_from_classified(
+            shift,
+            profile,
+            resolver,
+            trace.classified(),
+            Some((day, extra)),
+        )?;
+        for (premium, line) in trace.premiums.iter().zip(&priced.premium_lines) {
+            premiums.push(json!({"ruleId":format!("{}:{day}",premium.rule_id),"premiumType":premium.premium_type,"periods":premium.periods,"line":line}));
+        }
+        parts.push((priced, trace));
+    }
+    let mut parts = parts.into_iter();
+    let (mut combined, trace) = parts.next().ok_or(PayError::InvalidInput)?;
+    let (second, _) = parts.next().ok_or(PayError::InvalidInput)?;
+    combined.premium_lines.extend(second.premium_lines);
+    combined.overtime_base_amount =
+        round_money(combined.overtime_base_amount + second.overtime_base_amount);
+    combined.overtime_premium_amount =
+        round_money(combined.overtime_premium_amount + second.overtime_premium_amount);
+    combined.total_amount = round_money(
+        combined
+            .premium_lines
+            .iter()
+            .map(|line| line.amount)
+            .sum::<f64>()
+            + combined.overtime_base_amount
+            + combined.overtime_premium_amount,
+    );
+    let trace = json!({"start":trace.start,"end":trace.end,"unpaidBreaks":trace.unpaid_breaks,"breakdown":combined,"premiums":premiums});
+    Ok(Some((combined, trace)))
 }

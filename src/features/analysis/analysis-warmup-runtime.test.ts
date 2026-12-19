@@ -136,6 +136,30 @@ describe("reconciled background stages", () => {
     background.stop();
   });
 
+  it.each(["2027-01", "2028-04"])(
+    "keeps background month and checks off the legacy engine in %s",
+    async (month) => {
+      mock.blockMonth = false;
+      const checksCalculator = Object.assign(vi.fn<MonthlyRustChecksCalculator>(), {
+        cacheIdentity: "old",
+      });
+      const monthlyCalculator = vi.fn<MonthlyRustCalculator>();
+      runtime().prepare({
+        ...fresh(),
+        months: [month],
+        checksCalculator,
+        monthlyCalculator,
+        timeline: null,
+        annualPayments: null,
+      });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(monthlyCalculator).not.toHaveBeenCalled();
+      expect(checksCalculator).not.toHaveBeenCalled();
+      expect(mock.month).toBe(1);
+      expect(mock.checks).toBe(1);
+    },
+  );
+
   it("prepares native checks once and isolates a changed engine without TS checks", async () => {
     mock.blockMonth = false;
     const calculate = Object.assign(

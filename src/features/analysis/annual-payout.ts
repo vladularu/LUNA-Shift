@@ -1,3 +1,4 @@
+import { usesAnnualPayouts } from "@/domain/annual-payment-period";
 import type { SalaryPaymentProjection } from "@/domain/salary-payment";
 import type { AnnualNetPay } from "./annual-net-pay";
 import type { AnnualReport } from "./annual-report";
@@ -72,7 +73,7 @@ export function validAnnualPayout(value: unknown): boolean {
 
 /** Project only the salary panel. The separate earned-premiums panel keeps its service dates. */
 export function withAnnualPayouts(report: AnnualReport, prepared: AnnualNetPay): AnnualReport {
-  if (report.year !== 2027 || prepared.year !== report.year || !prepared.salaryForecast)
+  if (!usesAnnualPayouts(report.year) || prepared.year !== report.year || !prepared.salaryForecast)
     return report;
   let gross = 0,
     premiums = 0,

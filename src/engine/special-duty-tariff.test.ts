@@ -4,10 +4,54 @@ import {
   onCallBaseHours,
   onCallPaidMinutes,
   dutyTariffFamily,
+  supportsDutyRules,
 } from "./special-duty-tariff";
+import policy from "../../modules/luna-engine/rust/src/pay/duty_policy.json";
+import tables from "./standby-tables.json";
 import { work } from "./remuneration-test-fixtures";
 
 describe("dated standby rule reference cases (not full payroll)", () => {
+  it.each([
+    ["TVOED_K", "2025-12-31", "2026-01-01"],
+    ["TVOED_B", "2025-12-31", "2026-01-01"],
+    ["TVL_43", "2026-02-13", "2026-02-14"],
+    ["TVH_43", "2026-03-26", "2026-03-27"],
+    ["TVUK", "2024-12-31", "2025-01-01"],
+  ] as const)(
+    "keeps %s duty rules separate from hourly table coverage",
+    (family, before, start) => {
+      expect(supportsDutyRules(family, before)).toBe(false);
+      expect(supportsDutyRules(family, start, "2027-12-31")).toBe(true);
+      expect(supportsDutyRules(family, start, before)).toBe(false);
+      expect(supportsDutyRules(family, "2027-12-31", "2028-01-01")).toBe(false);
+    },
+  );
+
+  it("maps every hourly table column exactly once in chronological order", () => {
+    for (const [periods, table] of [
+      [policy.vka, tables.vka.TVOED_K],
+      [policy.vka, tables.vka.TVOED_B],
+      [policy.tvh, tables.tvh],
+      [policy.tvl, tables.tvl],
+    ] as const) {
+      const columns: number[] = [];
+      let previous = "";
+      for (const period of periods) {
+        expect(period.from > previous).toBe(true);
+        expect(period.source).toBeTruthy();
+        columns.push(period.column);
+        if ("eastColumn" in period) columns.push(period.eastColumn);
+        previous = period.from;
+      }
+      columns.sort((a, b) => a - b);
+      for (const row of Object.values(table)) {
+        expect(columns).toEqual([...row.keys()]);
+      }
+    }
+    expect(policy.hourlyFrom).toBe("2026-01-01");
+    expect(policy.tvoedTableEnd).toBe("2027-03-31");
+  });
+
   it.each([
     ["I", 0.6],
     ["II", 0.75],

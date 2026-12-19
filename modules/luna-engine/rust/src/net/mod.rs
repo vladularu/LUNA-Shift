@@ -1,6 +1,7 @@
 //! Offline monthly net pay. Domain statuses remain distinct from kernel errors.
 pub(crate) mod absence_pay;
 pub mod annual_payment;
+mod annual_rules;
 pub mod automation;
 pub mod gross_evidence;
 pub mod payment_projection;
@@ -19,9 +20,7 @@ use jiff::{ToSpan, civil::Date};
 use pension::{Pension, calculate_pension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use social_insurance::{
-    SocialInsurance, TRANSITION_ZONE_UPPER_CENTS, calculate_social_insurance, care_discount_count,
-};
+use social_insurance::{SocialInsurance, calculate_social_insurance, care_discount_count};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,21 +57,7 @@ pub fn resolve_calculation_basis(month: &str, mode: CalculationMode) -> Option<C
     if !valid_month(month) {
         return None;
     }
-    match &month[..4] {
-        "2026" => Some(CalculationBasis {
-            payroll_year: 2026,
-            rules_year: 2026,
-            status: "VERIFIED",
-            revision: "DE-NET-2026-VERIFIED-v1",
-        }),
-        "2027" if mode == CalculationMode::Forecast => Some(CalculationBasis {
-            payroll_year: 2027,
-            rules_year: 2026,
-            status: "PREVIOUS_YEAR_ESTIMATE",
-            revision: "DE-NET-2027-PAP2026-SV2027-v2",
-        }),
-        _ => None,
-    }
+    annual_rules::find(month[..4].parse().ok()?)?.calculation_basis(mode)
 }
 
 /// JSON numbers can use exponent or decimal notation. Validate them as exact
@@ -404,7 +389,9 @@ pub fn calculate_monthly_net_pay(
             reason: "Die weiteren Netto-Abzüge sind ungültig.",
         });
     };
-    let limits = social_insurance::SocialInsuranceLimits::monthly(calculation_basis.payroll_year)?;
+    let annual =
+        annual_rules::find(calculation_basis.payroll_year).ok_or(PapError::InvalidDecimal)?;
+    let limits = annual.social_insurance;
     let (pension, regular_pension) = if js_truthy(&input["pension"]) {
         let pension = match calculate_pension(
             calculation_basis.payroll_year,
@@ -453,9 +440,9 @@ pub fn calculate_monthly_net_pay(
     );
     if regular_social
         <= if apprentice {
-            32_500
+            limits.apprentice_upper_cents
         } else {
-            TRANSITION_ZONE_UPPER_CENTS
+            limits.transition_zone_upper_cents
         }
     {
         return Ok(Unsupported {
@@ -481,11 +468,7 @@ pub fn calculate_monthly_net_pay(
     }
     Ok(NetPayResult::Available(Box::new(AvailableNetPay {
         month: month.into(),
-        rule_version: if calculation_basis.payroll_year == 2027 {
-            calculation_basis.revision
-        } else {
-            "DE-2026-PAP1-SV2026-PROTOTYPE"
-        },
+        rule_version: &annual.rule_version,
         calculation_basis,
         amounts: adjusted_amounts,
         tax,

@@ -1,4 +1,4 @@
-import { needsCalendarSalaryInMonth } from "./calendar-salary-projection";
+import { selectMonthCalculator } from "./analysis-calculator";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MonthPreparationError } from "./analysis-preparation-failure";
 import {
@@ -10,7 +10,6 @@ import {
 } from "./monthly-analysis";
 import { analysisWorkPriority } from "./analysis-work-queue";
 import type { RuleResolver } from "@/rules/rule-resolver";
-import { hasProvisionalPayrollTariff } from "@/engine/simple-pay";
 import { calendarPerformance } from "@/application/calendar-performance";
 import type { PersistentAnalysisCache } from "./persistent-analysis-cache";
 import { persistentMonthValue } from "./persistent-analysis-values";
@@ -29,22 +28,19 @@ export function usePreparedMonthlyAnalysis(
   persistent: PersistentAnalysisCache | null = null,
   nativeCalculator: MonthlyRustCalculator | null = null,
 ) {
-  const rust = useMemo(() => {
-    if (
-      !request ||
-      !nativeCalculator ||
-      request.month >= "2027-01" ||
-      needsCalendarSalaryInMonth(request.month, request.entries, request.profile)
-    )
-      return null;
-    try {
-      return hasProvisionalPayrollTariff(request.month, request.profile, request.ruleResolver)
-        ? null
-        : nativeCalculator;
-    } catch {
-      return null;
-    }
-  }, [nativeCalculator, request]);
+  const rust = useMemo(
+    () =>
+      request
+        ? selectMonthCalculator(
+            nativeCalculator,
+            request.month,
+            request.entries,
+            request.profile,
+            request.ruleResolver,
+          )
+        : null,
+    [nativeCalculator, request],
+  );
   const effectiveRequest = useMemo(
     () => (request === null ? null : monthlyRustRequest(request, rust)),
     [request, rust],

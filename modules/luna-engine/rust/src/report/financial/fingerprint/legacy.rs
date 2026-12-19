@@ -40,7 +40,8 @@ impl FinancialFingerprintBook {
                     families::select_assessment_shifts(family, &self.plan.entries, month)
                         .map_err(|e| FinancialError::invalid(e.to_string()))?
                 } else if profile.get("tariff").is_some_and(|v| !v.is_null()) {
-                    let package = tariff::get_tariff_rule_package(&range.start, &self.resolver)
+                    let payroll = self.resolver.for_payroll(month);
+                    let package = tariff::get_tariff_rule_package(&period.from, &payroll)
                         .ok_or_else(|| {
                             FinancialError::invalid("Tarifgrundlage für den Finanzschlüssel fehlt.")
                         })?;

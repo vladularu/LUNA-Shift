@@ -2,7 +2,7 @@ use super::types::{round_integer, text, truthy};
 use super::{DutyOvertimeRates, SpecialDutyError, StandbyHourlyRate};
 use crate::pay::{
     conditions::{ConditionShift, RuleConditions, conditions_match},
-    duty_policy::{duty_tariff_family, supports_duty_rules},
+    duty_policy::{self, duty_tariff_family, supports_duty_rules},
     families::{self, Family},
     tariff::{self, TariffProfile},
 };
@@ -157,8 +157,6 @@ pub(crate) fn tables() -> Result<&'static Value, SpecialDutyError> {
         .map_err(|_| SpecialDutyError::InvalidInput)
 }
 
-pub(super) const TVOED_STANDBY_TABLE_END: &str = "2027-03-31";
-
 pub(super) fn tvoed_standby_key<'a>(
     profile: &'a Value,
     agreement: &'a Value,
@@ -186,10 +184,11 @@ pub fn standby_hourly_rate(
     let Some(family) = duty_tariff_family(profile) else {
         return Ok(None);
     };
+    let policy = duty_policy::policy().ok_or(SpecialDutyError::InvalidInput)?;
     let tariff_value = serde_json::to_value(family).map_err(|_| SpecialDutyError::InvalidInput)?;
     if regular.is_none()
         || tariff_value != agreement["tariff"]
-        || date < "2026-01-01"
+        || date < policy.hourly_from
         || !supports_duty_rules(family, date, date)
     {
         return Ok(None);
@@ -208,7 +207,7 @@ pub fn standby_hourly_rate(
         return Ok(Some(StandbyHourlyRate {
             cents: regular.ok_or(SpecialDutyError::InvalidInput)?,
             group: text(&profile["tvUkNursingTariff"], "payGroup")?.into(),
-            source: "§ 12 Abs. 1 TV-UK".into(),
+            source: duty_policy::rule_source(family).standby.into(),
         }));
     }
     if truthy(profile.get("nursingTrainingTariff")) || truthy(profile.get("tvalPflegeTariff")) {
@@ -219,72 +218,55 @@ pub fn standby_hourly_rate(
         let Some(key) = agreement["payGroup"].as_str() else {
             return Ok(None);
         };
-        if tables[if tariff == "TVH_43" { "tvh" } else { "tvl" }]
-            .get(key)
-            .is_none()
-        {
-            return Ok(None);
-        }
         if tariff == "TVH_43" {
-            return Ok(tables["tvh"][key][if date >= "2027-10-01" {
-                2
-            } else {
-                usize::from(date >= "2026-07-01")
-            }]
-            .as_i64()
-            .map(|cents| StandbyHourlyRate {
-                cents,
-                group: format!("Kr. {}", key.get(3..).unwrap_or("")),
-                source: if date >= "2027-10-01" {
-                    "Anlage D TV-H, 01.10.2027"
-                } else {
-                    "Anlage D TV-H, 01.08.2025 / 01.07.2026"
-                }
-                .into(),
-            }));
+            let Some(period) = policy.tvh.iter().rfind(|p| p.from <= date) else {
+                return Ok(None);
+            };
+            return Ok(tables["tvh"][key][period.column]
+                .as_i64()
+                .map(|cents| StandbyHourlyRate {
+                    cents,
+                    group: format!("Kr. {}", key.get(3..).unwrap_or("")),
+                    source: period.source.into(),
+                }));
         }
-        let region = text(&profile["tvlKrTariff"], "universityRegion")?;
-        if !["WEST", "EAST"].contains(&region) {
+        let Some(period) = policy.tvl.iter().rfind(|p| p.from <= date) else {
+            return Ok(None);
+        };
+        let row = &tables["tvl"][key];
+        if !row.is_array() {
             return Ok(None);
         }
-        let index = if date >= "2027-03-01" {
-            4 + usize::from(region == "EAST")
-        } else {
-            usize::from(date >= "2026-04-01") + if region == "EAST" { 2 } else { 0 }
+        let (index, label) = match text(&profile["tvlKrTariff"], "universityRegion")? {
+            "WEST" => (period.column, "West"),
+            "EAST" => (
+                period.east_column.ok_or(SpecialDutyError::InvalidInput)?,
+                "Ost",
+            ),
+            _ => return Ok(None),
         };
-        return Ok(tables["tvl"][key][index]
-            .as_i64()
-            .map(|cents| StandbyHourlyRate {
-                cents,
-                group: format!(
-                    "Kr. {} · {}",
-                    key.get(3..).unwrap_or(""),
-                    if region == "WEST" { "West" } else { "Ost" }
-                ),
-                source: if date >= "2027-03-01" {
-                    "Anlage E TV-L, 01.03.2027"
-                } else {
-                    "Anlage E TV-L, 01.11.2025 / 01.04.2026"
-                }
-                .into(),
-            }));
+        return Ok(row[index].as_i64().map(|cents| StandbyHourlyRate {
+            cents,
+            group: format!("Kr. {} · {label}", key.get(3..).unwrap_or("")),
+            source: period.source.into(),
+        }));
     }
-    if date > TVOED_STANDBY_TABLE_END {
+    if date > policy.tvoed_table_end {
         return Ok(None);
     }
     let Some(key) = tvoed_standby_key(profile, agreement, &tables["vka"][tariff]) else {
         return Ok(None);
     };
-    Ok(
-        tables["vka"][tariff][key][usize::from(date >= "2026-05-01")]
-            .as_i64()
-            .map(|cents| StandbyHourlyRate {
-                cents,
-                group: key.into(),
-                source: format!(
-                    "Anlage G TVöD {}, 01.04.2025 / 01.05.2026",
-                    if tariff == "TVOED_K" { "BT-K" } else { "BT-B" }
-                ),
-            }),
-    )
+    let Some(period) = policy.vka.iter().rfind(|p| p.from <= date) else {
+        return Ok(None);
+    };
+    Ok(tables["vka"][tariff][key][period.column]
+        .as_i64()
+        .map(|cents| StandbyHourlyRate {
+            cents,
+            group: key.into(),
+            source: period
+                .source
+                .replace("{part}", if tariff == "TVOED_K" { "BT-K" } else { "BT-B" }),
+        }))
 }

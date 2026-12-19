@@ -1,3 +1,4 @@
+import { usesAnnualPayouts } from "@/domain/annual-payment-period";
 import { withAnnualPayouts } from "./annual-payout";
 import type { AnnualReport } from "./annual-report";
 import { withAnnualSalaryPayments } from "./annual-salary-payments";
@@ -40,7 +41,7 @@ function useOriginalAnnualSalaryPayments(
   const enabled =
     includeSalary && !pending && !testMonths.some((month) => month.startsWith(`${report.year}-`));
   const data = useNetPayProfile(`${report.year}-12`, enabled || (!pending && includeNet));
-  const payout = enabled && report.year === 2027;
+  const payout = enabled && usesAnnualPayouts(report.year);
   const net = useAnnualNetPay(report.year, data, (!pending && includeNet) || payout, testMonths);
   const annual = useAnnualSalaryForecast(
     report.year,
@@ -79,7 +80,8 @@ export function useRustAnnualSalaryPayments(
     !pending && (includeNet || enabled),
     testMonths,
   );
-  if (enabled && report.year === 2027) return payoutState(report, prepared, data, includeNet);
+  if (enabled && usesAnnualPayouts(report.year))
+    return payoutState(report, prepared, data, includeNet);
   const forecast = prepared.report?.salaryForecast;
   return {
     net: includeNet ? prepared : { report: null, loading: false, error: null },
