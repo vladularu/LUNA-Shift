@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forecastProfile } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS } from "@/engine/simple-pay";
 import { createRuleResolver } from "@/rules/rule-resolver";
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
 import { createAnalysisWarmupRuntime, type AnalysisWarmupInput } from "./analysis-warmup-runtime";
 import type { MonthlyRustNetCalculator } from "./monthly-rust-net";
 import type { MonthlyRustCalculator } from "./monthly-rust-bridge";
@@ -14,6 +15,7 @@ import type { MonthlyComplianceResult } from "@/domain/types";
 const mock = vi.hoisted(() => ({
   month: 0,
   salary: 0,
+  salaryIdentities: [] as (string | undefined)[],
   checks: 0,
   blockMonth: true,
   blockSalary: true,
@@ -34,8 +36,9 @@ vi.mock("./analysis-salary", () => ({
   analysisSalaryKey: (input: unknown) => JSON.stringify(input),
   readAnalysisSalary: () => null,
   retainPreparedAnalysisSalary: (_request: unknown, _key: string, result: unknown) => result,
-  prepareAnalysisSalarySteps: function* () {
+  prepareAnalysisSalarySteps: function* (input: { readonly netCalculationIdentity?: string }) {
     mock.salary++;
+    mock.salaryIdentities.push(input.netCalculationIdentity);
     while (mock.blockSalary) yield 0;
     return { annual: { proposal: null, payments: [], automatic: false }, forecast: null };
   },
@@ -79,6 +82,7 @@ const runtime = () => {
   return value;
 };
 beforeEach(() => {
+  mock.salaryIdentities.length = 0;
   Object.assign(mock, { month: 0, salary: 0, checks: 0, blockMonth: true, blockSalary: true });
   vi.useFakeTimers();
   vi.stubGlobal(
@@ -95,6 +99,31 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("reconciled background stages", () => {
+  it.each([
+    [undefined, undefined, [undefined]],
+    [1, undefined, ["monthly", "monthly"]],
+    [1, 9, [undefined]],
+  ] as const)(
+    "warms distinct 2027 salary details only with the matching reader (%s, %s)",
+    (monthlyNetVersion, externalPayrollGeneration, expected) => {
+      mock.blockMonth = mock.blockSalary = false;
+      const input = fresh();
+      runtime().prepare({
+        ...input,
+        months: ["2027-01"],
+        resolver: embeddedReviewedRuleResolver,
+        profile: { ...input.profile, weeklyMinutes: 1800 },
+        netCalculator: Object.assign(vi.fn<MonthlyRustNetCalculator>(), {
+          cacheIdentity: "monthly",
+          monthlyNetVersion,
+          externalPayrollGeneration,
+          prepare: vi.fn<NonNullable<MonthlyRustNetCalculator["prepare"]>>(),
+        }),
+      });
+      vi.advanceTimersByTime(500);
+      expect(mock.salaryIdentities).toEqual(expected);
+    },
+  );
   it("starts the first salary task without an edit debounce after the startup read", () => {
     mock.blockMonth = false;
     mock.blockSalary = false;

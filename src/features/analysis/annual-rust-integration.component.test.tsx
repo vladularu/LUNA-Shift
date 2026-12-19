@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react-native";
 import { beforeEach, afterEach, describe, expect, it, jest } from "@jest/globals";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
 import type { AnnualReport } from "./annual-report";
 import type { AnnualAnalysisRequest } from "./annual-analysis";
 import type { AnnualNetPay, AnnualNetPayRequest } from "./annual-net-pay";
@@ -25,6 +26,43 @@ const report = () =>
     ...fixture.report,
     distribution: new Map(fixture.report.distribution as [string, number][]),
   }) as unknown as AnnualReport;
+function netFor2027(test = false): AnnualNetPay {
+  const rows = fixture.net.months.map((row, i) => ({
+    ...row,
+    month: row.month.replace("2026-", "2027-"),
+    payout: null,
+    status: test && i === 0 ? "Im Testmonat gesperrt" : "Noch nicht eingerichtet",
+  }));
+  const net = oldNet.summarizeAnnualNetPay(2027, rows);
+  return test
+    ? net
+    : {
+        ...net,
+        salaryForecast: {
+          payments: [],
+          automatic: false,
+          proposal: null,
+          issue: { code: "NO_TARIFF" },
+        },
+        payoutTotals: {
+          paymentBasis: "PAYOUT",
+          availablePayMonthCount: 0,
+          estimatedGrossAmount: 0,
+          premiumAmount: 0,
+          overtimeAmount: 0,
+          allowanceAmount: 0,
+          specialDutyAmount: 0,
+          annualPaymentAmount: 0,
+          months: rows.map(({ month }) => ({
+            month,
+            estimatedGrossAmount: null,
+            timePremiumAmount: null,
+            premiumAmount: 0,
+            annualPaymentAmount: 0,
+          })),
+        },
+      };
+}
 const request = () =>
   ({
     ...fixture.base,
@@ -95,6 +133,53 @@ describe("existing annual hooks with Rust data only", () => {
 
     expect(hook.result.current.report).toEqual(updated);
     expect(mockCalculator.report).not.toHaveBeenCalled();
+  });
+  it("uses the new calculator for both earned and payout views and shares the warmed result", async () => {
+    mockCalculator = { ...mockCalculator, annualPayoutVersion: 1 };
+    const input = { ...request(), year: 2027, ruleResolver: embeddedReviewedRuleResolver };
+    const net = netFor2027();
+    const updated = {
+      ...report(),
+      year: 2027,
+      months: report().months.map((row, i) => ({ ...row, month: net.months[i].month })),
+    };
+    const netRequest = {
+      ...fixture.netRequest,
+      year: 2027,
+      context: { ...fixture.netRequest.context, resolver: input.ruleResolver },
+    } as unknown as AnnualNetPayRequest;
+    jest.mocked(mockCalculator.report).mockResolvedValue(updated);
+    jest.mocked(mockCalculator.net).mockResolvedValue(net);
+    const warm = await renderHook(() => usePreparedAnnualNetPay(netRequest, true, 30));
+    const earned = await renderHook(() => useSimpleAnnualReport(input));
+    await settle();
+    expect(earned.result.current.report).toEqual(updated);
+    expect(warm.result.current.report).toEqual(net);
+    const visible = await renderHook(() => usePreparedAnnualNetPay(netRequest, true));
+    expect(visible.result.current.report).toEqual(net);
+    expect(mockCalculator.report).toHaveBeenCalledTimes(1);
+    expect(mockCalculator.net).toHaveBeenCalledTimes(1);
+    expect(oldNet.annualNetPaySteps).not.toHaveBeenCalled();
+    expect(oldReport.buildAnnualAvailableReportSteps).not.toHaveBeenCalled();
+  });
+  it("does not reuse test-year net results on remount", async () => {
+    mockCalculator = { ...mockCalculator, annualPayoutVersion: 1 };
+    jest.mocked(mockCalculator.net).mockResolvedValue(netFor2027(true));
+    const input = {
+      ...fixture.netRequest,
+      year: 2027,
+      context: {
+        ...fixture.netRequest.context,
+        resolver: embeddedReviewedRuleResolver,
+        testMonths: ["2027-01"],
+      },
+    } as unknown as AnnualNetPayRequest;
+    const first = await renderHook(() => usePreparedAnnualNetPay(input, true));
+    await settle();
+    await first.unmount();
+    await renderHook(() => usePreparedAnnualNetPay(input, true));
+    await settle();
+    expect(mockCalculator.net).toHaveBeenCalledTimes(2);
   });
   it("uses the existing failure and retry flow instead of waiting indefinitely", async () => {
     const input = request();

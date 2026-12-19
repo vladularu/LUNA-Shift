@@ -17,6 +17,7 @@ import {
   selectMonthCalculator,
   selectChecksCalculator,
   supportsNativeYear,
+  supportsNativePayrollMonth,
 } from "./analysis-calculator";
 
 const native = Object.assign(vi.fn<MonthlyRustCalculator>(), { payrollContinuationVersion: 1 });
@@ -58,8 +59,28 @@ describe("calculator capabilities for a dated snapshot", () => {
     expect(supportsNativeYear(2026, [], profile, external)).toBe(false);
     expect(choose(native)).toBeNull();
     expect(choose(selected, { ...external })).toBeNull();
+    const current = { annualPayoutVersion: 1, monthlyNetVersion: 1, externalPayrollGeneration: 8 };
+    expect(supportsNativeYear(2027, [], profile, external, current)).toBe(true);
+    expect(supportsNativePayrollMonth("2027-01", [], profile, external, current)).toBe(true);
+    for (const generation of [9, undefined]) {
+      const stale = { ...current, externalPayrollGeneration: generation };
+      expect(supportsNativeYear(2027, [], profile, external, stale)).toBe(false);
+      expect(supportsNativePayrollMonth("2026-03", [], profile, external, stale)).toBe(false);
+    }
     selected.externalPayrollGeneration = 9;
     expect(choose(selected)).toBeNull();
+  });
+  it("checks each financial capability and prior December before selecting a reader", () => {
+    const monthly = { monthlyNetVersion: 1 };
+    const yearly = { annualPayoutVersion: 1 };
+    expect(supportsNativeYear(2027, [], profile, resolver, yearly)).toBe(true);
+    expect(supportsNativeYear(2027, [], profile, resolver, monthly)).toBe(false);
+    expect(supportsNativePayrollMonth("2027-01", [], profile, resolver, monthly)).toBe(true);
+    expect(supportsNativePayrollMonth("2027-01", [], profile, resolver, yearly)).toBe(false);
+    expect(supportsNativeYear(2028, [], profile, resolver, yearly)).toBe(false);
+    const prior = [forecastShift({ date: "2026-12-19", substitutionBonusCents: 1000 })];
+    expect(supportsNativePayrollMonth("2027-01", prior, profile, resolver, monthly)).toBe(false);
+    expect(supportsNativeYear(2027, prior, profile, resolver, yearly)).toBe(false);
   });
   it("preserves historical calculations without claiming unsupported annual payouts", () => {
     const old = vi.fn<MonthlyRustCalculator>();

@@ -35,6 +35,22 @@ pub(crate) fn annual_gross_summary(facts: &SnapshotFacts, year: i16) -> Result<V
     }))
 }
 
+pub(crate) fn annual_net_summary(facts: &SnapshotFacts, year: i16) -> Result<Value, ReportIssue> {
+    let timeline = facts.net_settings()?;
+    let preferences = model::preferences(facts, SalaryPerspective::Payout)?;
+    let owner = facts.financial_context().map_err(model::source_error)?;
+    let mut context = owner
+        .lock()
+        .map_err(|_| ReportIssue::new("FINANCIAL_CONTEXT_UNAVAILABLE"))?;
+    crate::report::financial::net::annual_net_summary(
+        i32::from(year),
+        timeline.timeline(),
+        &preferences,
+        &mut context,
+    )
+    .map_err(model::calculation_error)
+}
+
 pub fn gross(
     facts: &SnapshotFacts,
     period: &ReportPeriod,

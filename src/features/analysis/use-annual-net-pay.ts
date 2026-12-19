@@ -1,4 +1,5 @@
 import { supportsNativeYear } from "./analysis-calculator";
+import { usesAnnualPayouts } from "@/domain/annual-payment-period";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useIsFocused } from "expo-router";
 import {
@@ -99,6 +100,7 @@ export function usePreparedAnnualNetPay(
         inputRequest.context.entries,
         inputRequest.profile,
         inputRequest.context.resolver,
+        nativeCalculator,
       )
         ? nativeCalculator
         : null,
@@ -108,7 +110,13 @@ export function usePreparedAnnualNetPay(
     () => (inputRequest ? annualRustNetRequest(inputRequest, calculator) : null),
     [inputRequest, calculator],
   );
-  const persistent = useAnalysisPersistentResults();
+  const stored = useAnalysisPersistentResults();
+  const transient = !!(
+    request &&
+    usesAnnualPayouts(request.year) &&
+    request.context.testMonths?.some((month) => month.startsWith(`${request.year}-`))
+  );
+  const persistent = transient ? null : stored;
   const resolver = request?.context.resolver ?? null;
   const key = useMemo(() => (request ? annualNetPayKey(request) : null), [request]);
   const currentRequest = useRef(request);
@@ -121,7 +129,8 @@ export function usePreparedAnnualNetPay(
     report: AnnualNetPay | null;
     error: string | null;
   } | null>(null);
-  const cached = key === null || resolver === null ? null : results.read(resolver, key);
+  const cached =
+    transient || key === null || resolver === null ? null : results.read(resolver, key);
   const matching = key !== null && state?.key === key && state.resolver === resolver ? state : null;
   const settled = cached !== null || matching !== null;
   useEffect(() => {
@@ -141,6 +150,7 @@ export function usePreparedAnnualNetPay(
           value,
           input.year,
           (calculator !== null ||
+            input.includeSalaryForecast === true ||
             !supportsNativeYear(
               input.year,
               input.context.entries,
@@ -148,6 +158,7 @@ export function usePreparedAnnualNetPay(
               input.context.resolver,
             )) &&
             !input.context.testMonths?.some((month) => month.startsWith(`${input.year}-`)),
+          calculator?.annualPayoutVersion === 1 && usesAnnualPayouts(input.year),
         ),
       steps: () =>
         calculator ? annualRustSteps(() => calculator.net(input)) : annualNetPaySteps(input),
@@ -156,7 +167,9 @@ export function usePreparedAnnualNetPay(
           setState({
             key,
             resolver,
-            report: results.read(resolver, key) ?? results.write(resolver, key, report),
+            report: transient
+              ? report
+              : (results.read(resolver, key) ?? results.write(resolver, key, report)),
             error: null,
           });
       },
@@ -174,7 +187,7 @@ export function usePreparedAnnualNetPay(
       active = false;
       job.cancel();
     };
-  }, [enabled, key, resolver, settled, priority, persistent, calculator]);
+  }, [enabled, key, resolver, settled, priority, persistent, calculator, transient]);
   const error = matching?.error ?? null;
   return {
     report: cached ?? matching?.report ?? null,

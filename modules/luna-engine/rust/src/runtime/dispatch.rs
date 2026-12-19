@@ -137,7 +137,18 @@ pub fn calculate(work: &Work) -> Result<Option<ComputedCalculation>, JobError> {
             return Ok(None);
         }
         let net = if finance_lane && requested.net() {
-            source.net(period, request.perspective())
+            if let ReportPeriod::Year { year } = period
+                && request.annual_net_summary()
+            {
+                SectionPresentation {
+                    output: SectionOutput::from_result(
+                        super::financial_report::annual_net_summary(lease.facts(), *year),
+                    ),
+                    ..not_requested()
+                }
+            } else {
+                source.net(period, request.perspective())
+            }
         } else {
             not_requested()
         };

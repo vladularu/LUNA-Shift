@@ -70,7 +70,9 @@ export function useSimpleAnnualReport({
   const nativeCalculator = useAnnualRustCalculator();
   const calculator = useMemo(
     () =>
-      nativeCalculator && profile && supportsNativeYear(year, entries, profile, ruleResolver)
+      nativeCalculator &&
+      profile &&
+      supportsNativeYear(year, entries, profile, ruleResolver, nativeCalculator)
         ? nativeCalculator
         : null,
     [nativeCalculator, entries, profile, ruleResolver, year],

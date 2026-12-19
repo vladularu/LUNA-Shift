@@ -1,7 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { SQLiteDatabase } from "expo-sqlite";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
-import { analysisSalaryKey, type AnalysisSalaryRequest } from "./analysis-salary";
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
+import { requireNetPayRules } from "@/engine/net-pay-annual-rules";
 import {
+  analysisSalaryKey,
+  prepareAnalysisSalarySteps,
+  type AnalysisSalaryRequest,
+} from "./analysis-salary";
+import { salaryPersistenceRequest } from "./salary-persistence-test-fixtures";
+import {
+  createStoredMonthlyRustNetCalculator,
   monthlyRustNetSteps,
   monthlyRustNetRequest,
   monthlyRustNetResult,
@@ -19,6 +28,122 @@ const report = (value: unknown): MonthlyRustDomainReport => ({
   sections: { net: { state: "READY", value } },
 });
 describe("original net DTO over the existing Rust finance transport", () => {
+  it("uses only the selected external generation when the transport reads it", async () => {
+    const transport = {
+      expectedEngineVersion: "current",
+      monthlyNetVersion: 1,
+      invoke: vi.fn(),
+      source: vi.fn(),
+      calendarRanks: vi.fn(),
+      catalogFinalize: vi.fn(),
+    };
+    const diagnosis = {
+      source: "STORED" as const,
+      activeGeneration: 9,
+      selectedGeneration: 8,
+      keyId: "test",
+      fallbackReason: null,
+    };
+    const db = {} as SQLiteDatabase;
+    const legacy = createStoredMonthlyRustNetCalculator(db, transport, diagnosis);
+    const current = createStoredMonthlyRustNetCalculator(
+      db,
+      { ...transport, externalPayrollVersion: 1 },
+      diagnosis,
+    );
+    expect(legacy.externalPayrollGeneration).toBeUndefined();
+    expect(current.monthlyNetVersion).toBe(1);
+    expect(current.externalPayrollGeneration).toBe(8);
+    await expect(current(request)).rejects.toThrow("RUST_NET_MONTH_UNSUPPORTED");
+    expect(transport.invoke).not.toHaveBeenCalled();
+  });
+  it("accepts the dated payment basis only for the matching payroll month and source adjustment", () => {
+    const rules = requireNetPayRules(2027);
+    const input = { ...request, month: "2027-01" };
+    const pay = {
+      ...fixture.value.result.pay,
+      month: input.month,
+      calculationBasis: rules.basis,
+      ruleVersion: rules.ruleVersion,
+    };
+    const classification = {
+      ...fixture.value.result.classification,
+      calculationBasis: rules.basis,
+    };
+    const value = {
+      ...fixture.value,
+      result: { ...fixture.value.result, pay, classification },
+      payrollTimingEstimate: {
+        method: "SOURCE_ADJUSTMENT",
+        lag: 2,
+        sourceMonth: "2026-11",
+        crossYearTaxEstimate: {
+          assumedPayment: "MONTH_END",
+          annualTaxableGrossCents: 5000000,
+          annualBasis: "PAYROLL",
+        },
+      },
+    };
+    const read = (dto: unknown) =>
+      monthlyRustNetResult(input, {
+        ...report(dto),
+        period: { kind: "MONTH", month: input.month },
+      });
+    expect(read(value)).toBe(value);
+    for (const bad of [
+      { ...value, result: { ...value.result, pay: { ...pay, calculationBasis: undefined } } },
+      {
+        ...value,
+        result: { ...value.result, classification: fixture.value.result.classification },
+      },
+      { ...value, result: { ...value.result, pay: { ...pay, ruleVersion: "stale" } } },
+      {
+        ...value,
+        payrollTimingEstimate: { ...value.payrollTimingEstimate, sourceMonth: "2026-10" },
+      },
+      {
+        ...value,
+        payrollTimingEstimate: { ...value.payrollTimingEstimate, crossYearTaxEstimate: {} },
+      },
+    ])
+      expect(() => read(bad)).toThrow("RUST_NET_OUTPUT_INVALID");
+  });
+  it("selects the same 2027 engine for a complete payout and direct earned-month net", async () => {
+    const initial = salaryPersistenceRequest("2027-10");
+    const input = {
+      ...initial,
+      context: { ...initial.context, resolver: embeddedReviewedRuleResolver },
+    };
+    const reference = prepareAnalysisSalarySteps(input, analysisSalaryKey(input));
+    let step = reference.next();
+    while (!step.done) step = reference.next();
+    const prepared = step.value;
+    const native = Object.assign(
+      vi.fn<MonthlyRustNetCalculator>().mockResolvedValue(prepared.forecast!),
+      {
+        cacheIdentity: "dated-net",
+        monthlyNetVersion: 1,
+        prepare: vi.fn().mockResolvedValue(prepared),
+      },
+    );
+    const selected = monthlyRustNetRequest(input, native);
+    expect(selected.netCalculationIdentity).toBe(native.cacheIdentity);
+    const payout = prepareAnalysisSalarySteps(
+      selected,
+      analysisSalaryKey(selected),
+      undefined,
+      native,
+    );
+    await payout.next().value;
+    expect(payout.next()).toEqual({ done: true, value: prepared });
+    expect(native.prepare).toHaveBeenCalledWith(selected);
+    expect(native).not.toHaveBeenCalled();
+    const earned = { ...selected, payment: undefined };
+    const direct = monthlyRustNetSteps(earned, native);
+    await direct.next().value;
+    expect(direct.next()).toEqual({ done: true, value: prepared.forecast });
+    expect(native).toHaveBeenCalledWith(earned);
+  });
   it("reads the actual raw net result without native views", () => {
     const input = {
       ...report(fixture.value),

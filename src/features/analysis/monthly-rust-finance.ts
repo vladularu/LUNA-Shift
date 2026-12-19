@@ -20,6 +20,8 @@ export interface MonthlyRustTransport {
   readonly timeChecksVersion?: number;
   readonly payrollContinuationVersion?: number;
   readonly externalPayrollVersion?: number;
+  readonly monthlyNetVersion?: number;
+  readonly annualPayoutVersion?: number;
   invoke(operation: MonthlyRustOperation, json: string): Promise<string>;
   source(header: string, body: string): Promise<string>;
   calendarRanks(header: string, body: string): Promise<string>;
@@ -162,16 +164,18 @@ export function createMonthlyRustFinanceBridge(
         )
           throw new Error("RUST_MONTH_CATALOG_INVALID");
         const rawCatalog = part.payload.data.value;
-        // Exact-only snapshots (including net, annual and old iOS adapters)
-        // keep their original wire contract and cannot observe provisional pay.
+        // Only a reader advertising the matching operation may consume dated payroll.
         const useDatedPayroll =
           transport.payrollContinuationVersion === 1 &&
-          "month" in request &&
-          request.perspective === "EARNED" &&
-          request.sections.time &&
-          request.sections.gross &&
-          !request.sections.net &&
-          !request.sections.checks;
+          ("year" in request
+            ? transport.annualPayoutVersion === 1
+            : !request.sections.checks &&
+              ((request.perspective === "EARNED" &&
+                request.sections.time &&
+                request.sections.gross &&
+                !request.sections.net) ||
+                (transport.monthlyNetVersion === 1 &&
+                  (request.sections.net || request.includeSalaryPreparation))));
         const value =
           useDatedPayroll &&
           record(rawCatalog) &&
@@ -264,7 +268,13 @@ export function createMonthlyRustFinanceBridge(
             guard: { snapshot: identity, requestId, requestRevision: epoch },
             periods: [period],
             sections,
-            perspective: request.perspective,
+            perspective:
+              "year" in request &&
+              request.year >= 2027 &&
+              !sections.net &&
+              transport.annualPayoutVersion === 1
+                ? "EARNED"
+                : request.perspective,
             priority: "INTERACTIVE",
             ...extra,
           },
@@ -343,15 +353,29 @@ export function createMonthlyRustFinanceBridge(
     const sections: RecordValue = Object.fromEntries(
       ["time", "gross", "net", "checks"].map((key) => [key, { state: "NOT_REQUESTED" }]),
     );
-    if (request.sections.time || request.sections.net) {
+    const payoutSummary =
+      request.year >= 2027 &&
+      request.sections.net &&
+      request.perspective === "PAYOUT" &&
+      transport.annualPayoutVersion === 1;
+    if (payoutSummary) {
+      const report = await run(
+        period,
+        { time: false, gross: false, net: true, checks: false },
+        false,
+        { annualNetSummary: true },
+      );
+      sections.net = report.sections.net;
+    }
+    if (request.sections.time || (request.sections.net && !payoutSummary)) {
       const report = await run(period, {
         time: request.sections.time,
         gross: false,
-        net: request.sections.net,
+        net: request.sections.net && !payoutSummary,
         checks: false,
       });
       sections.time = report.sections.time;
-      sections.net = report.sections.net;
+      if (!payoutSummary) sections.net = report.sections.net;
     }
     if (request.sections.gross && transport.supportsAnnualGrossSummary) {
       const report = await run(
@@ -408,7 +432,7 @@ export function createMonthlyRustFinanceBridge(
       sections.checks = report.sections.checks;
     }
     let salaryForecast: unknown;
-    if (request.sections.net && request.includeSalaryForecast !== false) {
+    if (!payoutSummary && request.sections.net && request.includeSalaryForecast !== false) {
       // Existing bounded monthly payroll response already contains the original
       // mathematical annual forecast. No payroll UI frame is returned to React.
       const report = await run(

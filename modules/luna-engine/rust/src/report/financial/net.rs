@@ -1,4 +1,6 @@
 //! Complete earned/cash net preparation and annual salary rows over native facts.
+#[path = "annual_payout.rs"]
+mod payout;
 #[path = "net_reuse.rs"]
 pub mod reuse;
 use super::{FinancialError, annual_salary::annual_salary_forecast, source::FinancialContext};
@@ -7,7 +9,7 @@ use crate::net::{
     payment_projection::SalaryPaymentProjection,
     payment_schedule::{PaymentPreferences, SalaryPerspective},
     payout_forecast::{AutomaticPaymentInput, calculate_automatic_payment_net_pay_forecast},
-    settings::resolve_net_pay_settings,
+    settings::{collect_annual_salary_payments, resolve_net_pay_settings},
 };
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -146,15 +148,22 @@ fn prepared(
     }
     let profile = Arc::clone(context.calculation_profile());
     let resolver = context.resolver_handle();
-    let projection = if let Some(payment) = payout {
-        Some(match payment.projection {
-            Some(projection) => projection.clone(),
+    // The annual payout summary already owns the projection for this month.
+    // Borrow it through the net calculation instead of copying source evidence.
+    let built;
+    let projection = match payout {
+        Some(payment) => Some(match payment.projection {
+            Some(projection) => projection,
             None => {
-                context.salary_projection(month, payment.preferences, SalaryPerspective::Payout)?
+                built = context.salary_projection(
+                    month,
+                    payment.preferences,
+                    SalaryPerspective::Payout,
+                )?;
+                &built
             }
-        })
-    } else {
-        None
+        }),
+        None => None,
     };
     // Original preparation builds the current gross before proposing the annual
     // amount. Reusing its cached native evidence preserves that failure order.
@@ -179,7 +188,7 @@ fn prepared(
         month,
         &forecast_settings,
         payout,
-        projection.as_ref(),
+        projection,
         shared_scope,
     );
     if let Some(value) = context
@@ -192,7 +201,7 @@ fn prepared(
         return Ok(value.as_ref().clone());
     }
     context.net_passes = context.net_passes.saturating_add(1);
-    let result = if let (Some(payment), Some(projection)) = (payout, projection.as_ref()) {
+    let result = if let (Some(payment), Some(projection)) = (payout, projection) {
         let request = AutomaticPaymentInput {
             month,
             profile,
@@ -363,6 +372,70 @@ pub fn annual_net_pay(
     if let Some(cached) = context.annual_net.get(&namespace) {
         return Ok(cached.clone());
     }
+    let (result, _) = annual_rows(year, timeline, preferences, context, perspective, false)?;
+    if result.available_month_count > 0 {
+        if context.annual_net.len() >= 12
+            && let Some(oldest) = context.annual_net.keys().next().cloned()
+        {
+            context.annual_net.remove(&oldest);
+        }
+        context.annual_net.insert(namespace, result.clone());
+    }
+    Ok(result)
+}
+
+/// Opt-in annual payout report. Legacy callers keep their original result and
+/// year cache, including years computed without payroll preferences.
+pub fn annual_net_summary(
+    year: i32,
+    timeline: &[Value],
+    preferences: &PaymentPreferences,
+    context: &mut FinancialContext<'_>,
+) -> Result<Value, FinancialError> {
+    if !(2027..=4099).contains(&year) {
+        return Err(FinancialError::invalid("Ungültiges Auszahlungsjahr."));
+    }
+    let (summary, payouts) = annual_rows(
+        year,
+        timeline,
+        preferences,
+        context,
+        SalaryPerspective::Payout,
+        true,
+    )?;
+    let mut result = json!(summary);
+    for (index, payout) in payouts.iter().enumerate() {
+        result["months"][index]["payout"] = json!(payout);
+    }
+    let prefix = format!("{year}-");
+    if !context
+        .test_months()
+        .iter()
+        .any(|month| month.starts_with(&prefix))
+    {
+        let saved = collect_annual_salary_payments(timeline)
+            .map_err(|error| FinancialError::invalid(error.to_string()))?;
+        let forecast = annual_salary_forecast(
+            year,
+            context,
+            saved
+                .as_array()
+                .ok_or_else(|| FinancialError::invalid("Ungültige Sonderzahlungen."))?,
+        )?;
+        result["payoutTotals"] = payout::totals(&summary.months, &payouts, &forecast["payments"])?;
+        result["salaryForecast"] = forecast;
+    }
+    Ok(result)
+}
+
+fn annual_rows(
+    year: i32,
+    timeline: &[Value],
+    preferences: &PaymentPreferences,
+    context: &mut FinancialContext<'_>,
+    perspective: SalaryPerspective,
+    include_payouts: bool,
+) -> Result<(AnnualNetPay, Vec<Option<payout::AnnualPayout>>), FinancialError> {
     // Share an unchanged month's forecast with ordinary month requests. The
     // settings timeline is hashed once for the year, never once per month.
     let month_scope = key(&if perspective == SalaryPerspective::Payout {
@@ -380,7 +453,8 @@ pub fn annual_net_pay(
     } else {
         None
     };
-    let mut months = vec![];
+    let mut months = Vec::with_capacity(12);
+    let mut payouts = Vec::new();
     for index in 1..=12 {
         let month = format!("{year}-{index:02}");
         let blocked = context.test_months().contains(&month);
@@ -390,6 +464,33 @@ pub fn annual_net_pay(
             resolve_net_pay_settings(&month, timeline)
                 .map_err(|error| FinancialError::invalid(error.to_string()))?
         };
+        // A gross payout remains meaningful even without net settings. A
+        // missing tariff for one month must not discard the rest of the year.
+        let projection = if include_payouts && !blocked {
+            match context.salary_projection(&month, preferences, perspective) {
+                Ok(projection) => Some(projection),
+                Err(error) if error.rule_failure => {
+                    payouts.push(None);
+                    months.push(AnnualNetPayMonth {
+                        month,
+                        net_cents: None,
+                        status: Some(error.message),
+                        notes: vec![],
+                        preliminary: false,
+                    });
+                    continue;
+                }
+                Err(error) => return Err(error),
+            }
+        } else {
+            None
+        };
+        if include_payouts {
+            payouts.push(match &projection {
+                Some(projection) => payout::from_projection(projection)?,
+                None => None,
+            });
+        }
         if blocked || selected["settings"]["version"] != 2 {
             months.push(AnnualNetPayMonth {
                 month,
@@ -410,7 +511,7 @@ pub fn annual_net_pay(
                 preferences,
                 perspective,
                 source_settings: timeline,
-                projection: None,
+                projection: projection.as_ref(),
             };
             let forecast = prepared(
                 &month,
@@ -424,14 +525,5 @@ pub fn annual_net_pay(
             months.push(annual_net_pay_month(&month, &forecast)?);
         }
     }
-    let result = summarize_annual_net_pay(year, months);
-    if result.available_month_count > 0 {
-        if context.annual_net.len() >= 12
-            && let Some(oldest) = context.annual_net.keys().next().cloned()
-        {
-            context.annual_net.remove(&oldest);
-        }
-        context.annual_net.insert(namespace, result.clone());
-    }
-    Ok(result)
+    Ok((summarize_annual_net_pay(year, months), payouts))
 }

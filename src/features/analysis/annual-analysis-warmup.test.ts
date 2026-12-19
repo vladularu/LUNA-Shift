@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-test-fixtures";
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS } from "@/engine/simple-pay";
 import { createRuleResolver } from "@/rules/rule-resolver";
+import { embeddedReviewedRuleResolver } from "@/rules/embedded-reviewed-rules";
 import { scheduleAnalysisWork } from "./analysis-work-queue";
 import {
   createAnnualAnalysisWarmupRuntime,
@@ -125,6 +126,17 @@ describe("annual preparation reconciliation", () => {
       undefined,
       undefined,
     ]);
+  });
+  it("selects the compact annual engine for a covered payout year before warming the cache", async () => {
+    runtime = createAnnualAnalysisWarmupRuntime(null, 120, {
+      cacheIdentity: "annual-payout",
+      annualPayoutVersion: 1,
+      report: vi.fn(),
+      net: vi.fn(),
+    });
+    runtime.prepare({ ...input(), years: [2027], ruleResolver: embeddedReviewedRuleResolver });
+    await vi.runAllTimersAsync();
+    expect(JSON.parse(mock.keys[0]).calculationIdentity).toBe("annual-payout");
   });
   it("retries a failed lease and bounds requested years, then stops all remaining work", async () => {
     const first = input();

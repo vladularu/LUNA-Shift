@@ -7,6 +7,8 @@ import { forecastProfile, forecastShift } from "@/engine/net-pay-tvoed-forecast-
 import { DEFAULT_TVOED_WORK_PATTERN_SETTINGS } from "@/engine/simple-pay";
 import { bundledRuleResolver } from "@/rules/rule-resolver";
 import { prepareAutomaticNetPay } from "@/features/salary/automatic-net-pay-preparation";
+import { annualRustNetRequest } from "./annual-rust-bridge";
+import { annualNetPayKey } from "./annual-net-pay-cache";
 import {
   annualNetPaySteps,
   annualNetPayMonth,
@@ -44,6 +46,13 @@ function finish(request: AnnualNetPayRequest) {
   }
 }
 describe("annual net pay from existing monthly payout forecasts", () => {
+  it("retains a distinct forecast for the Rust salary panel when its reader is unavailable", () => {
+    const request = input();
+    const fallback = annualRustNetRequest(request, null, true);
+    expect(annualNetPayKey(fallback)).not.toBe(annualNetPayKey(request));
+    expect(finish(fallback).salaryForecast).toBeDefined();
+    expect(annualRustNetRequest(request, null, false)).toBe(request);
+  });
   it("retains saved annual payments when an early tariff expiry requires the calendar path", () => {
     const source = input();
     const settings = source.timeline[0].settings;

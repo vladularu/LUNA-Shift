@@ -62,6 +62,17 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 describe("native net data hook with unchanged detail-page inputs", () => {
+  it("keeps the original 2027 earned-month forecast on a legacy build", async () => {
+    const hook = await renderHook(() =>
+      useRustAutomaticNetPay("2027-04", mockRequest.settings, true, [], [], "EARNED"),
+    );
+    await settle();
+    expect(mockCalculator).not.toHaveBeenCalled();
+    expect(hook.result.current?.result).toMatchObject({
+      status: "available",
+      pay: { month: "2027-04", calculationBasis: { payrollYear: 2027, rulesYear: 2026 } },
+    });
+  });
   it("starts outside render and keeps unchanged inputs settled", async () => {
     const hook = await renderHook(
       ({ enabled }: { enabled: boolean }) =>

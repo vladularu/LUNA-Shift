@@ -71,10 +71,150 @@ export function validAnnualPayout(value: unknown): boolean {
   );
 }
 
+export interface NativePayoutTotals {
+  readonly paymentBasis: "PAYOUT";
+  readonly availablePayMonthCount: number;
+  readonly estimatedGrossAmount: number;
+  readonly premiumAmount: number;
+  readonly overtimeAmount: number;
+  readonly allowanceAmount: number;
+  readonly specialDutyAmount: number;
+  readonly annualPaymentAmount: number;
+  readonly months: readonly {
+    readonly month: string;
+    readonly estimatedGrossAmount: number | null;
+    readonly timePremiumAmount: number | null;
+    readonly premiumAmount: number;
+    readonly annualPaymentAmount: number;
+    readonly provisionalTariffMonths?: readonly string[];
+  }[];
+}
+
+function money(amount: unknown): amount is number {
+  return (
+    typeof amount === "number" &&
+    amount >= 0 &&
+    Number.isSafeInteger(Math.round(amount * 100)) &&
+    Math.round(amount * 100) / 100 === amount
+  );
+}
+
+/** Validate the native wire/cache shape before it can replace salary fields. */
+export function validNativePayoutTotals(value: unknown, year: number): value is NativePayoutTotals {
+  if (!value || typeof value !== "object") return false;
+  const totals = value as NativePayoutTotals;
+  if (
+    totals.paymentBasis !== "PAYOUT" ||
+    !Array.isArray(totals.months) ||
+    totals.months.length !== 12 ||
+    ![
+      totals.estimatedGrossAmount,
+      totals.premiumAmount,
+      totals.overtimeAmount,
+      totals.allowanceAmount,
+      totals.specialDutyAmount,
+      totals.annualPaymentAmount,
+    ].every(money)
+  )
+    return false;
+  // Cross-check cached totals in cents. None of these checks supplies a displayed value.
+  const cents = (amount: number) => Math.round(amount * 100);
+  let available = 0,
+    gross = 0,
+    annual = 0,
+    premiums = 0,
+    variable = 0;
+  for (let i = 0; i < 12; i++) {
+    const row = totals.months[i] as NativePayoutTotals["months"][number];
+    if (
+      !row ||
+      row.month !== String(year) + "-" + String(i + 1).padStart(2, "0") ||
+      !money(row.premiumAmount) ||
+      !money(row.annualPaymentAmount)
+    )
+      return false;
+    const months = row.provisionalTariffMonths;
+    if (
+      months !== undefined &&
+      (!Array.isArray(months) ||
+        months.some((m) => typeof m !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(m)))
+    )
+      return false;
+    if (row.estimatedGrossAmount === null) {
+      if (
+        row.timePremiumAmount !== null ||
+        row.premiumAmount !== 0 ||
+        row.annualPaymentAmount !== 0
+      )
+        return false;
+    } else {
+      if (!money(row.estimatedGrossAmount) || !money(row.timePremiumAmount)) return false;
+      if (
+        row.annualPaymentAmount > row.estimatedGrossAmount ||
+        row.timePremiumAmount > row.premiumAmount
+      )
+        return false;
+      available++;
+      gross += cents(row.estimatedGrossAmount);
+      annual += cents(row.annualPaymentAmount);
+      premiums += cents(row.timePremiumAmount);
+      variable += cents(row.premiumAmount);
+    }
+  }
+  return (
+    totals.availablePayMonthCount === available &&
+    gross === cents(totals.estimatedGrossAmount) &&
+    annual === cents(totals.annualPaymentAmount) &&
+    premiums === cents(totals.premiumAmount) &&
+    variable ===
+      premiums +
+        cents(totals.allowanceAmount) +
+        cents(totals.overtimeAmount) +
+        cents(totals.specialDutyAmount)
+  );
+}
+
+function applyNativeTotals(report: AnnualReport, totals: NativePayoutTotals): AnnualReport {
+  const {
+    paymentBasis,
+    availablePayMonthCount,
+    estimatedGrossAmount,
+    premiumAmount,
+    overtimeAmount,
+    allowanceAmount,
+    specialDutyAmount,
+    annualPaymentAmount,
+  } = totals;
+  return {
+    ...report,
+    paymentBasis,
+    availablePayMonthCount,
+    estimatedGrossAmount,
+    premiumAmount,
+    overtimeAmount,
+    allowanceAmount,
+    specialDutyAmount,
+    annualPaymentAmount,
+    months: report.months.map((item) => {
+      const row = totals.months.find((m) => m.month === item.month);
+      if (!row) throw new Error("RUST_ANNUAL_PERIOD_MISMATCH");
+      return {
+        ...item,
+        estimatedGrossAmount: row.estimatedGrossAmount,
+        timePremiumAmount: row.timePremiumAmount,
+        premiumAmount: row.premiumAmount,
+        annualPaymentAmount: row.annualPaymentAmount,
+        provisionalTariffMonths: row.provisionalTariffMonths,
+      };
+    }),
+  };
+}
+
 /** Project only the salary panel. The separate earned-premiums panel keeps its service dates. */
 export function withAnnualPayouts(report: AnnualReport, prepared: AnnualNetPay): AnnualReport {
   if (!usesAnnualPayouts(report.year) || prepared.year !== report.year || !prepared.salaryForecast)
     return report;
+  if (prepared.payoutTotals) return applyNativeTotals(report, prepared.payoutTotals);
   let gross = 0,
     premiums = 0,
     overtime = 0,

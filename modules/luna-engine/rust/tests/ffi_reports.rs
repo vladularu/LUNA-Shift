@@ -142,6 +142,54 @@ fn original_raw_sql_gross_and_net_cross_the_real_c_scheduler_and_owned_buffers()
             &case["expected"]["net"]["value"],
             case["id"].as_str().unwrap(),
         );
+        if index == 0 {
+            let mut summary = request.clone();
+            summary["guard"]["requestId"] = json!("ffi-annual-net");
+            summary["guard"]["requestRevision"] = json!(2);
+            summary["periods"] = json!([{"kind":"YEAR","year":2027}]);
+            summary["perspective"] = json!("PAYOUT");
+            summary["sections"]["gross"] = json!(false);
+            summary["annualNetSummary"] = json!(true);
+            for (path, replacement) in [
+                ("/periods", json!([{"kind":"MONTH","month":"2027-01"}])),
+                ("/periods/0/year", json!(2026)),
+                ("/perspective", json!("EARNED")),
+                ("/sections/gross", json!(true)),
+                ("/sections/time", json!(true)),
+                ("/sections/net", json!(false)),
+            ] {
+                let mut invalid = summary.clone();
+                *invalid.pointer_mut(path).unwrap() = replacement;
+                let bytes = envelope(json!({"kind":"CALCULATE","request":invalid}));
+                assert!(contract::parse_request(&bytes).is_err(), "{path}");
+            }
+            let bytes = envelope(json!({"kind":"CALCULATE","request":summary}));
+            // SAFETY: the serialized request remains readable during synchronous admission.
+            let admitted = take(unsafe { luna_engine_admit(bytes.as_ptr(), bytes.len(), 0) });
+            assert_eq!(admitted["state"], "QUEUED", "{admitted}");
+            let buffer = luna_engine_run_next(0);
+            let size = buffer.length;
+            let result = take(buffer);
+            assert_eq!(result["state"], "COMPLETED", "{result}");
+            assert_eq!(result["result"]["request"], summary);
+            assert!(size < 32768, "annual net summary was {size} bytes");
+            let report = &result["result"]["reports"][0];
+            assert_eq!(report["views"]["net"]["state"], "NOT_REQUESTED");
+            let net = &report["sections"]["net"];
+            assert_eq!(net["state"], "READY", "{net}");
+            let rows = net["value"]["months"].as_array().unwrap();
+            assert_eq!(rows.len(), 12);
+            assert!(rows.iter().all(|row| row.get("payout").is_some()));
+            assert!(net["value"]["salaryForecast"]["payments"].is_array());
+            assert_eq!(net["value"]["payoutTotals"]["paymentBasis"], "PAYOUT");
+            assert_eq!(
+                net["value"]["payoutTotals"]["months"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                12
+            );
+        }
         if case["period"]["kind"] == "YEAR" && case["perspective"] == "EARNED" {
             let mut summary = request.clone();
             summary["guard"]["requestId"] = json!(format!("ffi-summary-{index}"));

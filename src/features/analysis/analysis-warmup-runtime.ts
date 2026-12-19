@@ -362,7 +362,7 @@ export function createAnalysisWarmupRuntime(
                 );
                 yield 0;
                 if (current !== generation) return;
-                if (detail && salaryKey === overviewKey) {
+                if (detail && (!salary.netCalculationIdentity || salaryKey === overviewKey)) {
                   discard("detail:" + month);
                   continue;
                 }

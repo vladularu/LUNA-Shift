@@ -1,5 +1,4 @@
 import { isTariffAbsence } from "@/domain/absence-pay";
-import { supportsNativeYear } from "./analysis-calculator";
 import type { AnnualSalaryPayment } from "@/domain/annual-salary-payment";
 import type { MonthlyNetPaySettings } from "@/domain/net-pay-profile";
 import type { UserProfile } from "@/domain/types";
@@ -24,7 +23,11 @@ import {
 import { createAnalysisResultCache, isCurrentAnalysisMonth } from "./analysis-result-cache";
 import { createAnalysisEntryKeys } from "./analysis-entry-keys";
 import type { AnalysisWorkYield } from "./analysis-work-queue";
-import { monthlyRustNetSteps, type MonthlyRustNetCalculator } from "./monthly-rust-net";
+import {
+  monthlyRustNetSteps,
+  selectMonthlyNetCalculator,
+  type MonthlyRustNetCalculator,
+} from "./monthly-rust-net";
 
 export interface AnalysisSalaryRequest {
   readonly netCalculationIdentity?: string;
@@ -136,16 +139,7 @@ export function* prepareAnalysisSalarySteps(
   onAnnualReady?: (annual: PreparedAnalysisSalary["annual"]) => void,
   netCalculator?: MonthlyRustNetCalculator | null,
 ): Generator<AnalysisWorkYield, PreparedAnalysisSalary, void> {
-  if (
-    netCalculator &&
-    !supportsNativeYear(
-      Number(request.month.slice(0, 4)),
-      request.context.entries,
-      request.profile,
-      request.context.resolver,
-    )
-  )
-    netCalculator = null;
+  netCalculator = selectMonthlyNetCalculator(request, netCalculator);
   if (netCalculator?.prepare && request.payment?.perspective !== "EARNED") {
     let prepared: PreparedAnalysisSalary | undefined;
     yield netCalculator.prepare(request).then((value) => {

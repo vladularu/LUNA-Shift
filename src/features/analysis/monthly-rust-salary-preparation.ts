@@ -1,7 +1,8 @@
 import type { SQLiteDatabase } from "expo-sqlite";
 import type { RuleCatalogRuntimeDiagnosis } from "@/application/rule-catalog-runtime";
 import { employmentProfileAt } from "@/domain/employment-history";
-import { collectAnnualSalaryPayments } from "@/domain/net-pay-profile";
+import { collectAnnualSalaryPayments, resolveNetPaySettings } from "@/domain/net-pay-profile";
+import { mapNetPayProfileRow } from "@/infrastructure/database/net-pay-profile-row";
 import { selectMonthlyAnalysisEntries } from "./analysis-data";
 import type { AnalysisSalaryRequest, PreparedAnalysisSalary } from "./analysis-salary";
 import {
@@ -31,6 +32,40 @@ const canonical = (value: unknown) =>
   );
 const needsNet = (request: AnalysisSalaryRequest) =>
   request.settings?.version === 2 && request.payment?.perspective !== "EARNED";
+
+/** Match Rust's effective settings, including revisions of annual payments
+ * saved in other months. Send only the original records to the engine. */
+export function monthlySalarySources(
+  request: AnalysisSalaryRequest,
+  captured: Readonly<Record<string, unknown>>,
+) {
+  const sources = { ...captured };
+  const timeline = request.payment?.sourceSettings;
+  if (timeline) {
+    if (canonical(collectAnnualSalaryPayments(timeline)) !== canonical(request.annualPayments))
+      throw new Error("RUST_SALARY_PAYMENTS_SUPERSEDED");
+    sources.NET_PAY_SETTINGS_TIMELINE = timeline.map((saved) => ({
+      month: saved.settings.month,
+      settings_json: JSON.stringify(saved.settings),
+      revision: saved.revision,
+      created_at: saved.createdAt,
+      updated_at: saved.updatedAt,
+    }));
+  }
+  if (request.payment)
+    sources.SALARY_PAYMENT_PREFERENCES = { value: JSON.stringify(request.payment.preferences) };
+  if (request.settings?.version === 2) {
+    const rows = sources.NET_PAY_SETTINGS_TIMELINE;
+    if (!Array.isArray(rows)) throw new Error("RUST_NET_SETTINGS_SUPERSEDED");
+    const selected = resolveNetPaySettings(
+      request.month,
+      timeline ?? rows.map(mapNetPayProfileRow),
+    );
+    if (!selected || canonical(selected.settings) !== canonical(request.settings))
+      throw new Error("RUST_NET_SETTINGS_SUPERSEDED");
+  }
+  return sources;
+}
 
 /** Original DTOs only. Attach existing loaded row metadata; never recalculate pay. */
 export function monthlyRustSalaryPreparationResult(
@@ -97,33 +132,7 @@ export function createStoredMonthlyRustSalaryPreparation(
     if (request.payment?.perspective === "EARNED")
       throw new Error("RUST_SALARY_PERSPECTIVE_UNSUPPORTED");
     const captured = await read({ entries: request.context.entries, profile: request.profile }),
-      sources = { ...captured.sources };
-    const timeline = request.payment?.sourceSettings;
-    if (timeline) {
-      if (canonical(collectAnnualSalaryPayments(timeline)) !== canonical(request.annualPayments))
-        throw new Error("RUST_SALARY_PAYMENTS_SUPERSEDED");
-      sources.NET_PAY_SETTINGS_TIMELINE = timeline.map((saved) => ({
-        month: saved.settings.month,
-        settings_json: JSON.stringify(saved.settings),
-        revision: saved.revision,
-        created_at: saved.createdAt,
-        updated_at: saved.updatedAt,
-      }));
-    }
-    if (request.payment)
-      sources.SALARY_PAYMENT_PREFERENCES = { value: JSON.stringify(request.payment.preferences) };
-    if (needsNet(request)) {
-      const rows = sources.NET_PAY_SETTINGS_TIMELINE;
-      if (
-        !Array.isArray(rows) ||
-        !rows.some(
-          (row) =>
-            row.month === request.settings?.month &&
-            canonical(JSON.parse(row.settings_json)) === canonical(request.settings),
-        )
-      )
-        throw new Error("RUST_NET_SETTINGS_SUPERSEDED");
-    }
+      sources = monthlySalarySources(request, captured.sources);
     const tests = new Set(request.context.testMonths ?? []);
     const salaryForecastMonth = tests.has(request.month)
       ? Array.from(

@@ -18,6 +18,7 @@ import { analysisSalaryKey, type AnalysisSalaryRequest } from "@/features/analys
 import { useAnalysisPersistentResults } from "@/features/analysis/analysis-persistent-results";
 import { usePreparedAnalysisSalary } from "@/features/analysis/use-prepared-analysis-salary";
 import { useMonthlyRustNetCalculator } from "@/features/analysis/use-monthly-rust-net-calculator";
+import { monthlyRustNetRequest } from "@/features/analysis/monthly-rust-net";
 import { useSalaryPaymentPreferences } from "./salary-payment-preferences";
 
 interface Overrides {
@@ -59,15 +60,19 @@ export function useRustSalaryPreparation(
   const projectionIdentity = useMemo(() => {
     // Only salary and annual value retention need this second, settings-independent key.
     if (!enabled || overrides || !profile || !payment.ready) return null;
-    return analysisSalaryKey({
-      month,
-      profile,
-      settings: null,
-      annualPayments: [],
-      netCalculationIdentity: calculator?.cacheIdentity,
-      payment: { preferences: payment.preferences, perspective: "PAYOUT", sourceSettings: [] },
-      context: { entries, tariffDecisions, workPatternSettings, resolver, testMonths },
-    });
+    return analysisSalaryKey(
+      monthlyRustNetRequest(
+        {
+          month,
+          profile,
+          settings: null,
+          annualPayments: [],
+          payment: { preferences: payment.preferences, perspective: "PAYOUT", sourceSettings: [] },
+          context: { entries, tariffDecisions, workPatternSettings, resolver, testMonths },
+        },
+        calculator,
+      ),
+    );
   }, [
     enabled,
     overrides,
@@ -75,7 +80,7 @@ export function useRustSalaryPreparation(
     profile,
     payment.ready,
     payment.preferences,
-    calculator?.cacheIdentity,
+    calculator,
     entries,
     tariffDecisions,
     workPatternSettings,
