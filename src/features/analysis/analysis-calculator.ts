@@ -54,7 +54,18 @@ export function selectMonthCalculator(
   profile: UserProfile,
   resolver: RuleResolver,
 ) {
-  if (!native || needsCalendarSalaryInMonth(month, entries, profile)) return null;
+  if (
+    !native ||
+    needsCalendarSalaryInMonth(
+      month,
+      entries,
+      profile,
+      native.absencePayrollVersion === 1 &&
+        native.payrollContinuationVersion === 1 &&
+        matchesPayrollSnapshot(native, resolver),
+    )
+  )
+    return null;
   try {
     if (
       resolver.payrollPolicy &&
@@ -97,6 +108,7 @@ export function selectMonthCalculator(
 }
 
 interface PayrollReader {
+  readonly absencePayrollVersion?: number;
   readonly externalPayrollGeneration?: number;
   readonly annualPayoutVersion?: number;
   readonly monthlyNetVersion?: number;
@@ -122,7 +134,15 @@ function supportsPayrollWindow(
   current: boolean,
   checks: boolean,
 ) {
-  if (needsCalendarSalaryInYear(year, entries, profile)) return false;
+  if (
+    needsCalendarSalaryInYear(
+      year,
+      entries,
+      profile,
+      current && reader?.absencePayrollVersion === 1,
+    )
+  )
+    return false;
   const dated = usesAnnualPayouts(year) || !!resolver.payrollPolicy;
   if (dated && !current) return false;
   if (

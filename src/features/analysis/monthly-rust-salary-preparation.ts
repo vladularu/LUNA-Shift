@@ -126,7 +126,11 @@ export function createStoredMonthlyRustSalaryPreparation(
   transport: MonthlyRustTransport,
   diagnosis: RuleCatalogRuntimeDiagnosis,
 ) {
-  const read = createStoredMonthlyRustInputReader(db, diagnosis),
+  const read = createStoredMonthlyRustInputReader(
+      db,
+      diagnosis,
+      transport.absencePayrollVersion === 1 ? "ABSENCE_PAYROLL" : "FULL",
+    ),
     finance = createMonthlyRustFinanceBridge(transport);
   return async (request: AnalysisSalaryRequest): Promise<PreparedAnalysisSalary> => {
     if (request.payment?.perspective === "EARNED")

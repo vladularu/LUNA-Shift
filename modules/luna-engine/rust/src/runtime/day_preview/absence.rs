@@ -1,27 +1,16 @@
 //! Preview only. Neither the edited shift nor the overtime comparison is saved.
-mod history;
-mod rate;
 #[cfg(test)]
 mod tests;
 
 use crate::{
-    net::{absence_pay, payment_schedule::add_salary_payment_months},
-    pay::pattern::WorkPatternSettings,
-    rules::RuleResolver,
+    net::absence_pay::{
+        self,
+        history::{self, Family, History, Source, family, reference_months},
+    },
     runtime::{facts::SnapshotFacts, report::ReportIssue, target_ui::month_title},
 };
-use history::{Family, History, family};
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
-
-struct Source<'a> {
-    profile: &'a Value,
-    pricing_profile: &'a Value,
-    resolver: &'a RuleResolver,
-    settings: &'a WorkPatternSettings,
-    decisions: &'a [Value],
-    tests: &'a BTreeSet<String>,
-}
+use std::collections::BTreeMap;
 
 fn invalid() -> ReportIssue {
     ReportIssue::new("ABSENCE_PREVIEW_UNAVAILABLE")
@@ -63,7 +52,7 @@ pub(super) fn calculate(
         pricing_profile: pricing.base(),
         resolver: facts.catalog()?.resolver(),
         settings: facts.work_pattern()?.settings(),
-        decisions: facts.tariff_decisions()?.decisions(),
+        decisions: history::Decisions::Rows(facts.tariff_decisions()?.decisions()),
         tests: facts.test_months()?.months(),
     };
     preview(&source, date, entries, draft)
@@ -157,7 +146,7 @@ fn preview(
         return Err(ReportIssue::new("ABSENCE_PREVIEW_UNSUPPORTED"));
     }
     let shifts = calendar(date, kind, entries, draft)?;
-    let mut history = History::new(source, &shifts);
+    let mut history = History::new(source, &shifts, None);
     let pay = match history.price(month, None, 0, &mut BTreeMap::new()) {
         Ok(pay) => pay,
         Err(reason) => return Ok(json!({"value":"Offen","reason":reason})),
@@ -182,7 +171,9 @@ fn preview(
         Some(Family::Tvh) => "§ 21 TV-H",
         _ => "§ 21 TVöD",
     };
-    let titles = reference_months(reference)?.map(|m| month_title(&m).unwrap_or(m));
+    let titles = reference_months(reference)
+        .map_err(|_| invalid())?
+        .map(|m| month_title(&m).unwrap_or(m));
     let detail = if day.is_some_and(|d| d["manual"] == true) {
         "Tagessatz laut Abrechnung.".into()
     } else {
@@ -251,17 +242,13 @@ fn find_day<'a>(pay: &'a Value, date: &str) -> Option<&'a Value> {
         .iter()
         .find(|row| row["date"] == date)
 }
-fn reference_months(month: &str) -> Result<[String; 3], ReportIssue> {
-    let prior = |delta| add_salary_payment_months(month, delta).map_err(|_| invalid());
-    Ok([prior(-3)?, prior(-2)?, prior(-1)?])
-}
 
 fn comparison(
     history: &mut History<'_>,
     date: &str,
     reference: &str,
 ) -> Result<Option<Value>, ReportIssue> {
-    let months = reference_months(reference)?;
+    let months = reference_months(reference).map_err(|_| invalid())?;
     let mut services = Vec::new();
     for shift in history.shifts {
         let Some(day) = shift["date"]

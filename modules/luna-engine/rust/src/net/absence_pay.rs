@@ -4,11 +4,19 @@ use jiff::civil::Date;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub(crate) mod history;
+mod rate;
 #[path = "absence_restore.rs"]
 mod restore;
 
 pub(crate) fn absence(v: &Value) -> bool {
     matches!(v["type"].as_str(), Some("VACATION" | "SICK")) && v["deletedAt"].is_null()
+}
+pub(crate) fn eligible_for(profile: &Value, resolver: &crate::rules::RuleResolver) -> bool {
+    if !resolver.payroll_continuation_enabled() {
+        return eligible(profile);
+    }
+    history::selected_family(|key| &profile[key]).is_some()
 }
 pub(crate) fn eligible(profile: &Value) -> bool {
     (!profile["tariff"].is_null() || !profile["vkaETariff"].is_null())

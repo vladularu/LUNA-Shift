@@ -1,0 +1,219 @@
+{
+  "settings": {
+    "version": 2,
+    "month": "2026-01",
+    "profile": {
+      "birthDate": "1990-01-15",
+      "taxClass": 1,
+      "factorPermille": null,
+      "churchTaxRatePercent": 0,
+      "childAllowanceHalfUnits": 0,
+      "isParent": false,
+      "childrenUnder25": 0,
+      "worksInSaxony": false,
+      "healthAdditionalRateBps": 290,
+      "monthlyTaxAllowanceCents": 0
+    },
+    "specialCases": [],
+    "sfnBasicHourlyPayCents": null,
+    "automation": {
+      "fullMonthAndPayConfirmed": true,
+      "plannedWorkConfirmed": true,
+      "additionalRecurringGrossCents": 0,
+      "additionalNetDeductionCents": 0,
+      "pensionScheme": "NONE"
+    }
+  },
+  "days": [
+    {
+      "date": "2026-07-14",
+      "cents": 1000
+    },
+    {
+      "date": "2026-08-14",
+      "cents": 1017
+    },
+    {
+      "date": "2026-09-14",
+      "cents": 1034
+    },
+    {
+      "date": "2026-10-14",
+      "cents": 1051
+    },
+    {
+      "date": "2026-11-14",
+      "cents": 1068
+    },
+    {
+      "date": "2026-12-14",
+      "cents": 1085
+    },
+    {
+      "date": "2027-01-14",
+      "cents": 1102
+    }
+  ],
+  "checks": [
+    {
+      "month": "2026-12",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 0
+        }
+      ],
+      "paid": [
+        {
+          "month": "2026-12",
+          "cents": 1085
+        }
+      ],
+      "netCents": 274084,
+      "grossCents": 425325
+    },
+    {
+      "month": "2027-01",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 0
+        }
+      ],
+      "paid": [
+        {
+          "month": "2027-01",
+          "cents": 1102
+        }
+      ],
+      "netCents": 272822,
+      "grossCents": 425342
+    },
+    {
+      "month": "2026-12",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 1
+        }
+      ],
+      "paid": [
+        {
+          "month": "2026-11",
+          "cents": 1068
+        }
+      ],
+      "netCents": 274079,
+      "grossCents": 425308
+    },
+    {
+      "month": "2027-01",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 1
+        }
+      ],
+      "paid": [
+        {
+          "month": "2026-12",
+          "cents": 1085
+        }
+      ],
+      "netCents": 272808,
+      "grossCents": 425325
+    },
+    {
+      "month": "2026-12",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 2
+        }
+      ],
+      "paid": [
+        {
+          "month": "2026-10",
+          "cents": 1051
+        }
+      ],
+      "netCents": 274074,
+      "grossCents": 425291
+    },
+    {
+      "month": "2027-01",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 2
+        }
+      ],
+      "paid": [
+        {
+          "month": "2026-11",
+          "cents": 1068
+        }
+      ],
+      "netCents": 272803,
+      "grossCents": 425308
+    },
+    {
+      "month": "2026-12",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 2
+        },
+        {
+          "month": "2026-12",
+          "lag": 1
+        },
+        {
+          "month": "2027-01",
+          "lag": 0
+        }
+      ],
+      "paid": [
+        {
+          "month": "2026-10",
+          "cents": 1051
+        }
+      ],
+      "netCents": 274074,
+      "grossCents": 425291
+    },
+    {
+      "month": "2027-01",
+      "plan": [
+        {
+          "month": "2026-01",
+          "lag": 2
+        },
+        {
+          "month": "2026-12",
+          "lag": 1
+        },
+        {
+          "month": "2027-01",
+          "lag": 0
+        }
+      ],
+      "paid": [
+        {
+          "month": "2026-11",
+          "cents": 1068
+        },
+        {
+          "month": "2026-12",
+          "cents": 1085
+        },
+        {
+          "month": "2027-01",
+          "cents": 1102
+        }
+      ],
+      "netCents": 273958,
+      "grossCents": 427495
+    }
+  ]
+}

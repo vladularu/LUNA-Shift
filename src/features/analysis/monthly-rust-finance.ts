@@ -21,6 +21,7 @@ export interface MonthlyRustTransport {
   readonly dayEditorPreviewVersion?: number;
   readonly dayEditorTemplateVersion?: number;
   readonly dayPreviewVersion?: number;
+  readonly absencePayrollVersion?: number;
   invokeFormResource?(header: string, body: string): Promise<unknown>;
   readonly payrollContinuationVersion?: number;
   readonly externalPayrollVersion?: number;

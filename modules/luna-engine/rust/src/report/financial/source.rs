@@ -7,8 +7,8 @@ use crate::net::payment_projection::{
     ProjectionError, SalaryPaymentProjection, SalaryPaymentSource,
 };
 use crate::net::payment_schedule::{
-    PAYMENT_GROUPS, PaymentPreferences, SalaryPerspective, add_salary_payment_months,
-    resolve_salary_payment_period, salary_payment_required_months,
+    PAYMENT_GROUPS, PaymentPreferences, SalaryPerspective, absence_payment_month,
+    add_salary_payment_months, resolve_salary_payment_period, salary_payment_required_months,
     validate_salary_payment_preferences,
 };
 use crate::net::provider::{NativeGrossEvidenceProvider, ResolverHandle, SourceDataScope};
@@ -128,13 +128,14 @@ impl<'a> SalarySourceBook<'a> {
             decisions: Arc::new(decisions),
             work_pattern_settings: input.work_pattern_settings.clone(),
         };
-        let native = match &resolver {
+        let mut native = match &resolver {
             ResolverHandle::Borrowed(resolver) => NativeGrossEvidenceProvider::new(scope, resolver),
             ResolverHandle::Shared(_) => {
                 NativeGrossEvidenceProvider::with_resolver(scope, resolver.clone())
             }
         }
         .map_err(|_| error())?;
+        native.set_test_months(input.test_months);
         Ok(Self {
             profile: Arc::clone(input.profile),
             entries,
@@ -346,34 +347,49 @@ impl<'a> SalarySourceBook<'a> {
         let effective = self.effective_preferences(month, preferences, perspective)?;
         let mut months = salary_payment_required_months(month, &effective, perspective)
             .map_err(|failure| FinancialError::invalid(failure.to_string()))?;
-        let incoming = add_salary_payment_months(month, -2)
+        // The current app uses the saved claim-month rhythm even when a
+        // manual-pay override changed the ordinary delays. Archived exact-only
+        // projections retain their original two-month absence schedule.
+        let mut absence_months = BTreeMap::new();
+        let earliest = if perspective == SalaryPerspective::Payout {
+            -2
+        } else {
+            0
+        };
+        for delta in earliest..=0 {
+            let claim = add_salary_payment_months(month, delta)
+                .map_err(|e| FinancialError::invalid(e.to_string()))?;
+            let payment = if self.resolver.as_ref().payroll_continuation_enabled() {
+                absence_payment_month(preferences, &claim)
+            } else {
+                add_salary_payment_months(&claim, 2)
+            }
             .map_err(|e| FinancialError::invalid(e.to_string()))?;
-        let mut has_incoming = false;
-        if perspective == SalaryPerspective::Payout {
+            if claim != month && payment != month {
+                continue;
+            }
             for s in self
                 .raw_shifts
                 .iter()
                 .filter(|s| crate::net::absence_pay::absence(s))
             {
-                if let Some(date) = s["date"].as_str().filter(|d| d.starts_with(&incoming))
-                    && crate::net::absence_pay::eligible(
+                if let Some(date) = s["date"].as_str().filter(|d| d.starts_with(&claim))
+                    && crate::net::absence_pay::eligible_for(
                         &self
                             .native
                             .profile_view_at(date)
                             .map_err(|_| error())?
                             .calculation,
+                        self.resolver.as_ref(),
                     )
                 {
-                    has_incoming = true;
+                    if !months.contains(&claim) {
+                        months.push(claim.clone());
+                    }
+                    absence_months.insert(claim, payment);
                     break;
                 }
             }
-        }
-        let incoming = has_incoming.then_some(incoming);
-        if let Some(claim) = &incoming
-            && !months.contains(claim)
-        {
-            months.push(claim.clone());
         }
         let mut sources = BTreeMap::new();
         for source in months {
@@ -383,7 +399,7 @@ impl<'a> SalarySourceBook<'a> {
             month,
             perspective,
             &effective,
-            incoming.as_deref(),
+            Some(&absence_months),
             |month| {
                 sources
                     .get(month)

@@ -1,5 +1,9 @@
+mod monthly;
+
 use super::*;
+use crate::pay::pattern::WorkPatternSettings;
 use crate::runtime::catalog::compiled_legacy;
+use std::collections::BTreeSet;
 
 fn vka() -> Value {
     json!({"federalState":"NW","holidayRegion":"NONE","weeklyMinutes":2310,
@@ -22,7 +26,7 @@ fn run(profile: &Value, date: &str, entries: &[Value], draft: &Value, tests: &[&
             pricing_profile: profile,
             resolver: catalog.resolver(),
             settings: &WorkPatternSettings::default(),
-            decisions: &[],
+            decisions: history::Decisions::Rows(&[]),
             tests: &tests.iter().map(|s| s.to_string()).collect(),
         },
         date,
@@ -111,7 +115,7 @@ fn preview_table_and_fallback_cents_never_cross_catalogs() {
         pricing_profile: &p,
         resolver: catalog.resolver(),
         settings: &WorkPatternSettings::default(),
-        decisions: &[],
+        decisions: history::Decisions::Rows(&[]),
         tests: &BTreeSet::new(),
     };
     let mut entries = nights();

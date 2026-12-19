@@ -39,15 +39,50 @@ function needsSpecialDutyBilling(entries: readonly CalendarEntry[], from: string
     );
   });
 }
+// Only open the verified TVoeD P route for simple employment histories.
+// A prior reference period can affect a later absence even across a year boundary.
+function supportsAbsencePayroll(
+  profile: UserProfile,
+  entries: readonly CalendarEntry[],
+  enabled: boolean,
+) {
+  return (
+    enabled &&
+    !!profile.tariff &&
+    !profile.ownRemuneration &&
+    !profile.salaryBasisConflict &&
+    profile.manualMonthlyGrossCents == null &&
+    !profile.workplaceHistory?.length &&
+    !profile.employmentTimeline?.length &&
+    !profile.vkaETariff &&
+    !profile.tvhKrTariff &&
+    !profile.tvlKrTariff &&
+    !profile.tvUkNursingTariff &&
+    !profile.nursingTrainingTariff &&
+    !profile.tvalPflegeTariff &&
+    !entries.some(
+      (e) =>
+        e.kind === "SHIFT" &&
+        e.deletedAt === null &&
+        ((e.substitutionBonusCents ?? 0) > 0 ||
+          !!e.specialDuty ||
+          isSickOutage(e) ||
+          (e.type === "SICK" && e.absencePay != null && e.absencePay.day !== "AUTO")),
+    )
+  );
+}
+
 export function needsCalendarSalaryInMonth(
   month: string,
   entries: readonly CalendarEntry[],
   profile: UserProfile,
+  nativeAbsences = false,
 ) {
   return (
     hasOwnSalaryMonth(profile, month) ||
     needsCalendarShiftCredit(entries, month + "-01", month + "-31") ||
-    hasTariffAbsenceInMonth(month, entries, profile) ||
+    (hasTariffAbsenceInMonth(month, entries, profile) &&
+      !supportsAbsencePayroll(profile, entries, nativeAbsences)) ||
     needsEmployerRegion(profile, month + "-01", month + "-31") ||
     needsSpecialDutyBilling(entries, month + "-01", month + "-31")
   );
@@ -56,6 +91,7 @@ export function needsCalendarSalaryInYear(
   year: number,
   entries: readonly CalendarEntry[],
   profile: UserProfile,
+  nativeAbsences = false,
 ) {
   return (
     [
@@ -64,7 +100,8 @@ export function needsCalendarSalaryInYear(
       ...Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`),
     ].some((month) => hasOwnSalaryMonth(profile, month)) ||
     needsCalendarShiftCredit(entries, year - 1 + "-11-01", year + "-12-31") ||
-    hasTariffAbsenceInPayrollYear(year, entries, profile) ||
+    (hasTariffAbsenceInPayrollYear(year, entries, profile) &&
+      !supportsAbsencePayroll(profile, entries, nativeAbsences)) ||
     needsEmployerRegion(profile, year - 1 + "-11-01", year + "-12-31") ||
     needsSpecialDutyBilling(entries, year - 1 + "-11-01", year + "-12-31")
   );

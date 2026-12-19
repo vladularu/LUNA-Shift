@@ -27,6 +27,7 @@ export type MonthlyRustNetCalculator = ((
 ) => Promise<AutomaticNetPayForecast>) & {
   readonly cacheIdentity: string;
   readonly monthlyNetVersion?: number;
+  readonly absencePayrollVersion?: number;
   readonly externalPayrollGeneration?: number;
   readonly prepare?: (request: AnalysisSalaryRequest) => Promise<PreparedAnalysisSalary>;
 };
@@ -99,7 +100,11 @@ export function createStoredMonthlyRustNetCalculator(
   transport: MonthlyRustTransport,
   diagnosis: RuleCatalogRuntimeDiagnosis,
 ): MonthlyRustNetCalculator {
-  const read = createStoredMonthlyRustInputReader(db, diagnosis);
+  const read = createStoredMonthlyRustInputReader(
+    db,
+    diagnosis,
+    transport.absencePayrollVersion === 1 ? "ABSENCE_PAYROLL" : "FULL",
+  );
   const finance = createMonthlyRustFinanceBridge(transport);
   const prepare =
     process.env.EXPO_PUBLIC_RUST_SALARY_PREPARATION === "1"
@@ -144,6 +149,7 @@ export function createStoredMonthlyRustNetCalculator(
         transport.expectedEngineVersion +
         (prepare ? ":salary-preparation-v1" : ":monthly-net-v1") +
         (transport.monthlyNetVersion === 1 ? ":dated-payroll-v1" : ""),
+      absencePayrollVersion: transport.absencePayrollVersion,
       monthlyNetVersion: transport.monthlyNetVersion,
       ...(transport.externalPayrollVersion === 1 &&
       diagnosis.source === "STORED" &&

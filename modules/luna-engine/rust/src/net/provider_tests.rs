@@ -341,18 +341,19 @@ fn vka_absence_pay_earned_and_delayed_payout_from_real_native_salary_provider() 
         input["assessmentShifts"] = json!(entries);
         input["decisions"] = json!({});
         let mut provider = NativeGrossEvidenceProvider::new(scope(&input), &resolver).unwrap();
-        let mut project = |month, perspective, incoming| {
-            project_with_absences(month, perspective, &prefs, incoming, |m| {
+        let claims = std::collections::BTreeMap::from([("2026-09".into(), "2026-11".into())]);
+        let mut project = |month, perspective| {
+            project_with_absences(month, perspective, &prefs, Some(&claims), |m| {
                 provider
                     .source(m)
                     .map_err(|_| ProjectionError::InvalidSource)
             })
             .unwrap()
         };
-        let earned = project("2026-09", SalaryPerspective::Earned, None);
+        let earned = project("2026-09", SalaryPerspective::Earned);
         assert_eq!(earned.pay["absencePayAmount"], 45.0, "{id}");
         assert!(earned.available);
-        let september = project("2026-09", SalaryPerspective::Payout, None);
+        let september = project("2026-09", SalaryPerspective::Payout);
         assert_eq!(
             september
                 .outgoing_contributions
@@ -367,7 +368,7 @@ fn vka_absence_pay_earned_and_delayed_payout_from_real_native_salary_provider() 
                 - september.pay["estimatedGrossAmount"].as_f64().unwrap(),
             45.0
         );
-        let november = project("2026-11", SalaryPerspective::Payout, Some("2026-09"));
+        let november = project("2026-11", SalaryPerspective::Payout);
         assert!(november.available);
         let line = november
             .contributions

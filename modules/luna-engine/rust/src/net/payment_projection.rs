@@ -1,7 +1,8 @@
 //! Move Rust-created source-month claims into a cash month; never reprice them.
 use super::payment_schedule::{
     PAYMENT_GROUPS, PaymentGroup, PaymentPreferences, SalaryPerspective, ScheduleError,
-    salary_component_payment_month, salary_payment_required_months, salary_payment_sources,
+    absence_payment_month, salary_component_payment_month, salary_payment_required_months,
+    salary_payment_sources,
 };
 use serde::Serialize;
 use serde::ser::SerializeStruct;
@@ -238,17 +239,20 @@ pub(crate) fn project_with_absences<F>(
     month: &str,
     perspective: SalaryPerspective,
     preferences: &PaymentPreferences,
-    incoming: Option<&str>,
+    absence_months: Option<&BTreeMap<String, String>>,
     mut provider: F,
 ) -> Result<SalaryPaymentProjection, ProjectionError>
 where
     F: FnMut(&str) -> Result<SalaryPaymentSource, ProjectionError>,
 {
     let mut months = salary_payment_required_months(month, preferences, perspective)?;
-    if let Some(claim) = incoming
-        && !months.iter().any(|m| m == claim)
-    {
-        months.push(claim.to_owned());
+    let regular_source_count = months.len();
+    if let Some(absences) = absence_months {
+        for claim in absences.keys() {
+            if !months.contains(claim) {
+                months.push(claim.clone());
+            }
+        }
     }
     let sources = months
         .iter()
@@ -263,7 +267,7 @@ where
         .copied()
         .ok_or(ProjectionError::MissingSource)?;
     let same_month = perspective == SalaryPerspective::Payout
-        && salary_payment_required_months(month, preferences, perspective)?.len() == 1
+        && regular_source_count == 1
         && PAYMENT_GROUPS
             .into_iter()
             .map(|group| salary_component_payment_month(preferences, month, group))
@@ -412,32 +416,47 @@ where
             }
         }
     }
-    let absence_line =
-        |source: &SalaryPaymentSource| -> Result<PaymentContribution, ProjectionError> {
-            Ok(PaymentContribution {
-                group: "ABSENCE_PAY".into(),
-                claim_month: source.month.clone(),
-                payment_month: Some(super::payment_schedule::add_salary_payment_months(
-                    &source.month,
-                    2,
-                )?),
-                amount_cents: cents(number(&source.pay["absencePayAmount"])?)?,
-            })
-        };
-    if perspective == SalaryPerspective::Payout && current.pay.get("absencePayAmount").is_some() {
-        let line = absence_line(current)?;
-        if line.amount_cents > 0 {
-            outgoing.push(line);
-        }
-    }
-    let absence_source = if perspective == SalaryPerspective::Earned {
-        Some(current)
+    // The full salary source supplies the original, unmodified timing for each
+    // claim. Standalone projections can only infer it from their loaded sources.
+    let inferred;
+    let absence_months = if let Some(months) = absence_months {
+        months
     } else {
-        incoming.and_then(|claim| by_month.get(claim).copied())
-    }
-    .filter(|s| s.pay.get("absencePayAmount").is_some());
-    if let Some(source) = absence_source {
-        contributions.push(absence_line(source)?);
+        inferred = sources
+            .iter()
+            .filter(|source| source.pay.get("absencePayAmount").is_some())
+            .map(|source| {
+                Ok((
+                    source.month.clone(),
+                    absence_payment_month(preferences, &source.month)?,
+                ))
+            })
+            .collect::<Result<BTreeMap<_, _>, ScheduleError>>()?;
+        &inferred
+    };
+    let mut absences = Vec::new();
+    for (claim, payment) in absence_months {
+        let source = by_month
+            .get(claim.as_str())
+            .copied()
+            .ok_or(ProjectionError::MissingSource)?;
+        let Some(amount) = source.pay.get("absencePayAmount") else {
+            continue;
+        };
+        let line = PaymentContribution {
+            group: "ABSENCE_PAY".into(),
+            claim_month: claim.clone(),
+            payment_month: Some(payment.clone()),
+            amount_cents: cents(number(amount)?)?,
+        };
+        if perspective == SalaryPerspective::Payout && payment != month {
+            if claim == month && line.amount_cents > 0 {
+                outgoing.push(line);
+            }
+            continue;
+        }
+        absences.push(&source.pay);
+        contributions.push(line);
         for note in source.pay["absencePayNotes"]
             .as_array()
             .into_iter()
@@ -500,10 +519,18 @@ where
     if !provisional.is_empty() {
         object.insert("provisionalTariffMonths".into(), json!(provisional));
     }
-    for key in ["absencePayAmount", "absencePayDays", "absencePayNotes"] {
-        object.remove(key);
-        if let Some(value) = absence_source.and_then(|source| source.pay.get(key)) {
-            object.insert(key.to_owned(), value.clone());
+    if absences.is_empty() {
+        for key in ["absencePayAmount", "absencePayDays", "absencePayNotes"] {
+            object.remove(key);
+        }
+    } else {
+        object.insert("absencePayAmount".into(), euros(sum(&["ABSENCE_PAY"])));
+        for key in ["absencePayDays", "absencePayNotes"] {
+            let rows = absences
+                .iter()
+                .flat_map(|pay| pay[key].as_array().into_iter().flatten().cloned())
+                .collect();
+            object.insert(key.to_owned(), Value::Array(rows));
         }
     }
     object.insert("available".into(), json!(available));

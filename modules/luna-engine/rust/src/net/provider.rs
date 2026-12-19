@@ -2,6 +2,7 @@
 //! value can be deserialized into this scope or supplied by the JS adapter.
 #[path = "provider_reuse.rs"]
 pub mod reuse;
+use super::absence_pay::{self, history};
 use super::gross_evidence::{
     EvidenceNeed, GrossEvidenceError, GrossEvidenceProvider, GrossMonthEvidence, PremiumEvidence,
     TraceCoverage,
@@ -94,6 +95,7 @@ pub struct NativeGrossEvidenceProvider<'a> {
     recency: VecDeque<String>,
     pricing_passes: u64,
     reference_depth: u8,
+    test_months: BTreeSet<String>,
     reuse: Option<reuse::ReuseBinding>,
     #[cfg(test)]
     calculations: usize,
@@ -215,9 +217,16 @@ impl<'a> NativeGrossEvidenceProvider<'a> {
                 Arc::clone(&scope.assessment_shifts)
             };
         let mut regular_assessment_shifts = regular_assessment_shifts;
-        if scope.profile["tariff"].is_object() || scope.profile["vkaETariff"].is_object() {
+        let current = resolver.as_ref().payroll_continuation_enabled();
+        if current || scope.profile["tariff"].is_object() || scope.profile["vkaETariff"].is_object()
+        {
             for shift in scope.assessment_shifts.iter() {
-                if let Some(planned) = super::absence_pay::planned_assessment(shift) {
+                let plan = if current {
+                    history::planned_assessment(&scope.profile, shift)
+                } else {
+                    absence_pay::planned_assessment(shift)
+                };
+                if let Some(planned) = plan {
                     Arc::make_mut(&mut regular_assessment_shifts).push(planned);
                 }
             }
@@ -237,10 +246,15 @@ impl<'a> NativeGrossEvidenceProvider<'a> {
             recency: VecDeque::new(),
             pricing_passes: 0,
             reference_depth: 0,
+            test_months: BTreeSet::new(),
             reuse: None,
             #[cfg(test)]
             calculations: 0,
         })
+    }
+
+    pub(crate) fn set_test_months(&mut self, months: &BTreeSet<String>) {
+        self.test_months.clone_from(months);
     }
 
     pub(crate) fn enable_reuse(
@@ -406,21 +420,33 @@ impl<'a> NativeGrossEvidenceProvider<'a> {
         let profile = Arc::clone(&self.scope.profile);
         let resolver = self.resolver.clone();
         let mut tariff_days = BTreeSet::new();
-        for shift in shifts.iter().filter(|s| super::absence_pay::absence(s)) {
+        for shift in shifts.iter().filter(|s| absence_pay::absence(s)) {
             if let Some(date) = shift["date"].as_str().filter(|d| d.starts_with(month))
-                && super::absence_pay::eligible(
+                && absence_pay::eligible_for(
                     &self
                         .profiles
                         .at(date)
                         .map_err(|_| GrossEvidenceError)?
                         .calculation,
+                    resolver.as_ref(),
                 )
             {
                 tariff_days.insert(date.to_owned());
             }
         }
-        if !tariff_days.is_empty() {
-            super::absence_pay::apply(
+        if !tariff_days.is_empty() && resolver.as_ref().payroll_continuation_enabled() {
+            let source = history::Source {
+                profile: &profile,
+                pricing_profile: &calculation_profile,
+                resolver: resolver.as_ref(),
+                settings: &self.scope.work_pattern_settings,
+                decisions: history::Decisions::Indexed(&self.scope.decisions),
+                tests: &self.test_months,
+            };
+            history::History::new(&source, &shifts, Some(&self.regular_assessment_shifts))
+                .apply_month(month, &mut core.pay);
+        } else if !tariff_days.is_empty() {
+            absence_pay::apply(
                 month,
                 &mut core.pay,
                 &shifts,

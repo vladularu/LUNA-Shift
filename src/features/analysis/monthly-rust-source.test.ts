@@ -62,6 +62,25 @@ it("prepares the loaded calendar window while rejecting changed revisions inside
     expect(native.plannedShift).toEqual({ ...school.absencePay?.plannedShift, type: "CUSTOM" });
     expect(native).not.toHaveProperty("sickRestore");
     expect(school.absencePay?.plannedShift?.type).toBe("TRAINING");
+    const currentReader = createStoredMonthlyRustInputReader(
+      adapter.db,
+      {
+        source: "APP_EMBEDDED",
+        activeGeneration: null,
+        selectedGeneration: null,
+        keyId: null,
+        fallbackReason: null,
+      },
+      "ABSENCE_PAYROLL",
+    );
+    const currentWindow = await currentReader({ ...request, entries: [current, missed, school] });
+    const raw = currentWindow.sources.CALENDAR_ENTRIES as typeof rows;
+    for (const entry of [current, missed, school]) {
+      expect(
+        JSON.parse(raw.shiftRows.find((row) => row.id === entry.id)!.absence_pay_json),
+      ).toEqual(entry.absencePay);
+    }
+    expect(currentWindow.sources).toHaveProperty("NET_PAY_SETTINGS_TIMELINE");
     await saveShift(adapter.db, { ...shift({ date: "2020-01-10" }), id: undefined });
     expect((await read(request)).sources.CALENDAR_ENTRIES).toEqual(
       initial.sources.CALENDAR_ENTRIES,

@@ -1,10 +1,10 @@
 //! Reference-period rules from engine/vka-absence-pay.ts. The regular month
 //! and the comparison scenario use the same pricing and rounding sequence.
 use super::{
-    BTreeMap, BTreeSet, Value, absence_pay,
-    history::{Family, History, Memo, VKA_CHANGES, family, field},
-    month_title, reference_months,
+    self as absence_pay, BTreeMap, BTreeSet, Value,
+    history::{Family, History, Memo, VKA_CHANGES, family, field, reference_months},
 };
+use crate::runtime::target_ui::month_title;
 use jiff::civil::Date;
 use serde_json::json;
 
@@ -231,7 +231,7 @@ impl History<'_> {
         )
     }
 
-    pub fn automatic(&self, request: Request<'_>, memo: &mut Memo) -> Result<i64, String> {
+    pub(super) fn automatic(&self, request: Request<'_>, memo: &mut Memo) -> Result<i64, String> {
         let Request {
             start,
             date,
